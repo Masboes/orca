@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { Activity } from 'lucide-react-native'
 import { Animated, Easing, StyleSheet, View } from 'react-native'
+import { colors } from '../theme/mobile-theme'
 import type { AgentDotState } from '../worktree/agent-row-display'
 
 // Per-agent state indicator, 1:1 with desktop AgentStateDot
@@ -9,13 +10,13 @@ import type { AgentDotState } from '../worktree/agent-row-display'
 // for idle. Distinct from the worktree-level AgentSpinner, which collapses the
 // agent vocabulary into the 5-state rollup the sidebar dot uses.
 const DOT_COLORS: Record<Exclude<AgentDotState, 'working' | 'monitoring'>, string> = {
-  done: '#10b981',
-  blocked: '#ef4444',
-  waiting: '#ef4444',
-  interrupted: '#ef4444',
+  done: colors.agentDone,
+  blocked: colors.agentAttention,
+  waiting: colors.agentAttention,
+  interrupted: colors.agentAttention,
   idle: 'rgba(115,115,115,0.4)'
 }
-const WORKING_COLOR = '#eab308'
+const WORKING_COLOR = colors.agentWorking
 
 export function AgentStateDot({ state }: { state: AgentDotState }) {
   const spinValue = useRef(new Animated.Value(0)).current

@@ -29,7 +29,7 @@ import {
   Sun
 } from 'lucide-react-native'
 import { colors, radii, spacing, typography } from '../src/theme/mobile-theme'
-import { paperCard } from '../src/theme/paper-surface'
+import { paperCard, paperSwitch } from '../src/theme/paper-surface'
 import { editorialText } from '../src/theme/editorial-type'
 import { setFullscreenMode, useFullscreenMode } from '../src/layout/fullscreen-mode'
 import {
@@ -129,8 +129,7 @@ export default function SettingsScreen() {
               value={fullscreen}
               onValueChange={setFullscreenMode}
               accessibilityLabel="Full screen: hide the status bar and gesture line"
-              trackColor={{ false: colors.bgRaised, true: colors.textSecondary }}
-              thumbColor={colors.textPrimary}
+              {...paperSwitch}
             />
           </View>
           <View style={styles.separator} />
@@ -142,8 +141,7 @@ export default function SettingsScreen() {
               disabled={fullscreen}
               onValueChange={(v) => void setHideGestureLine(v).catch(() => {})}
               accessibilityLabel="Hide the gesture line and keep the status bar"
-              trackColor={{ false: colors.bgRaised, true: colors.textSecondary }}
-              thumbColor={colors.textPrimary}
+              {...paperSwitch}
             />
           </View>
           <View style={styles.separator} />
@@ -154,8 +152,7 @@ export default function SettingsScreen() {
               value={awakeWhileAgentWorks}
               onValueChange={(v) => void setAwakeWhileAgentWorks(v).catch(() => {})}
               accessibilityLabel="Keep the screen on while an agent in the open orca works"
-              trackColor={{ false: colors.bgRaised, true: colors.textSecondary }}
-              thumbColor={colors.textPrimary}
+              {...paperSwitch}
             />
           </View>
           <View style={styles.separator} />

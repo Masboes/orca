@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { View, Text, Pressable, TextInput, StyleSheet, Switch } from 'react-native'
 import { ChevronDown, ChevronRight } from 'lucide-react-native'
 import { colors, spacing, radii, typography } from '../theme/mobile-theme'
+import { paperSwitch } from '../theme/paper-surface'
 import { MobileAgentIcon } from '../components/MobileAgentIcon'
 import {
   getQuickCommandAgentLabel,
@@ -167,8 +168,7 @@ export function QuickCommandEditorForm({
                 <Switch
                   value={draft.appendEnter}
                   onValueChange={(appendEnter) => onChange({ appendEnter })}
-                  trackColor={{ false: colors.bgRaised, true: colors.accentBlue }}
-                  thumbColor={colors.surfaceBright}
+                  {...paperSwitch}
                 />
               </View>
             ) : null}

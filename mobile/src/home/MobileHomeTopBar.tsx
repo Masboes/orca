@@ -32,9 +32,10 @@ const styles = StyleSheet.create({
     paddingTop: spacing.sm,
     paddingBottom: spacing.md
   },
-  brandLockup: { flexDirection: 'row', alignItems: 'center', minWidth: 0 },
+  brandLockup: { flex: 1, flexDirection: 'row', alignItems: 'center', minWidth: 0 },
   logoMark: { marginRight: spacing.sm },
-  brandName: editorialText.barTitle,
+  // flex: 1, or Android measures the serif short and clips the last letter.
+  brandName: { ...editorialText.barTitle, flex: 1 },
   iconButton: {
     width: 44,
     height: 44,

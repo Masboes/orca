@@ -23,3 +23,10 @@ export const paperBead = {
   borderWidth: 1,
   borderColor: colors.borderSubtle
 } as const satisfies ViewStyle
+
+// Every switch: a paper thumb that moves onto a slate track, so on and off differ in more than position.
+export const paperSwitch = {
+  trackColor: { false: colors.controlTrackOff, true: colors.textPrimary },
+  thumbColor: colors.surfaceElevated,
+  ios_backgroundColor: colors.controlTrackOff
+} as const

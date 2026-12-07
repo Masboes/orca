@@ -1,6 +1,6 @@
 import { Pressable, Switch, Text, View } from 'react-native'
 import type { WorkspaceCreateSetupDecision } from '../tasks/workspace-create-params'
-import { colors } from '../theme/mobile-theme'
+import { paperSwitch } from '../theme/paper-surface'
 import { newWorktreeFormStyles as styles } from './new-worktree-form-styles'
 import type { SetupRunPolicy } from './new-worktree-modal-types'
 
@@ -61,8 +61,7 @@ export function NewWorkspaceSetupScriptField({
             <Switch
               value={runSetup}
               onValueChange={onRunSetupChange}
-              trackColor={{ false: colors.borderSubtle, true: colors.textSecondary }}
-              thumbColor={colors.textPrimary}
+              {...paperSwitch}
               style={styles.setupSwitch}
             />
           </View>

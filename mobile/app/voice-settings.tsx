@@ -12,7 +12,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useRouter } from 'expo-router'
 import { ChevronLeft, ChevronRight } from 'lucide-react-native'
 import { colors, radii, spacing, typography } from '../src/theme/mobile-theme'
-import { paperCard } from '../src/theme/paper-surface'
+import { paperCard, paperSwitch } from '../src/theme/paper-surface'
 import { editorialText } from '../src/theme/editorial-type'
 import { loadHosts } from '../src/transport/host-store'
 import type { HostProfile } from '../src/transport/types'
@@ -233,8 +233,7 @@ export default function VoiceSettingsScreen(): React.JSX.Element {
                 <Switch
                   value={enabled}
                   onValueChange={(v) => void handleToggleEnabled(v)}
-                  trackColor={{ false: colors.bgRaised, true: colors.textSecondary }}
-                  thumbColor={colors.textPrimary}
+                  {...paperSwitch}
                 />
               </View>
 

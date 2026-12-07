@@ -3,7 +3,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useRouter } from 'expo-router'
 import { ChevronLeft } from 'lucide-react-native'
 import { colors, spacing, typography } from '../src/theme/mobile-theme'
-import { paperCard } from '../src/theme/paper-surface'
+import { paperCard, paperSwitch } from '../src/theme/paper-surface'
 import { editorialText } from '../src/theme/editorial-type'
 import { useMobileDefaultSessionViewPreference } from '../src/session/use-mobile-default-session-view-preference'
 
@@ -48,8 +48,7 @@ export default function NativeChatSettingsScreen() {
               accessibilityLabel="Open sessions in Chat UI"
               value={chatDefault}
               onValueChange={(next) => setDefaultView(next ? 'chat' : 'terminal')}
-              trackColor={{ false: colors.bgRaised, true: colors.textSecondary }}
-              thumbColor={colors.textPrimary}
+              {...paperSwitch}
             />
           </View>
         </View>

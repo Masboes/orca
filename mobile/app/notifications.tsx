@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useRouter, useFocusEffect } from 'expo-router'
 import { ChevronLeft } from 'lucide-react-native'
 import { colors, spacing, typography } from '../src/theme/mobile-theme'
-import { paperCard } from '../src/theme/paper-surface'
+import { paperCard, paperSwitch } from '../src/theme/paper-surface'
 import { editorialText } from '../src/theme/editorial-type'
 import {
   loadPushNotificationsEnabled,
@@ -90,8 +90,7 @@ export default function NotificationsScreen() {
             value={switchEnabled}
             disabled={notificationsBlocked}
             onValueChange={(v) => void togglePush(v)}
-            trackColor={{ false: colors.bgRaised, true: colors.textSecondary }}
-            thumbColor={colors.textPrimary}
+            {...paperSwitch}
           />
         </View>
         <Text style={styles.hint}>{hint}</Text>

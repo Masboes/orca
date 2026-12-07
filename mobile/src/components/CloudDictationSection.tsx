@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Pressable, StyleSheet, Switch, Text, TextInput, View } from 'react-native'
 import { colors, radii, spacing, typography } from '../theme/mobile-theme'
 import { editorialText } from '../theme/editorial-type'
-import { paperCard } from '../theme/paper-surface'
+import { paperCard, paperSwitch } from '../theme/paper-surface'
 import {
   CLOUD_DICTATION_PROVIDER_NAMES,
   CLOUD_DICTATION_PROVIDERS,
@@ -108,8 +108,7 @@ export function CloudDictationSection() {
                 value={settings.enabled}
                 disabled={busy}
                 onValueChange={(v) => void run(() => setCloudDictationOptions({ enabled: v }))}
-                trackColor={{ false: colors.bgRaised, true: colors.textSecondary }}
-                thumbColor={colors.textPrimary}
+                {...paperSwitch}
                 accessibilityLabel={`Dictate with ${name}`}
               />
             </View>

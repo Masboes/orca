@@ -3,6 +3,7 @@ import { ActivityIndicator, Pressable, StyleSheet, Switch, Text, View } from 're
 import { Check, Download } from 'lucide-react-native'
 import { BottomDrawer } from './BottomDrawer'
 import { colors, radii, spacing, typography } from '../theme/mobile-theme'
+import { paperSwitch } from '../theme/paper-surface'
 import type { RpcClient } from '../transport/rpc-client'
 import { triggerError, triggerSuccess } from '../platform/haptics'
 import { useDictationSetupPoller } from '../dictation/use-dictation-setup-poller'
@@ -142,7 +143,11 @@ export function MobileDictationSetupSheet({ visible, client, onClose, onReady }:
           <>
             <View style={styles.enableRow}>
               <Text style={styles.enableLabel}>Dictation enabled</Text>
-              <Switch value={setup.enabled} onValueChange={(v) => void handleToggleEnabled(v)} />
+              <Switch
+                {...paperSwitch}
+                value={setup.enabled}
+                onValueChange={(v) => void handleToggleEnabled(v)}
+              />
             </View>
 
             {setup.models.map((model) => {

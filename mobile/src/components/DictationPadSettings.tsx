@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet, Switch, Text, View } from 'react-native'
 import { colors, radii, spacing, typography } from '../theme/mobile-theme'
 import { editorialText } from '../theme/editorial-type'
-import { paperCard } from '../theme/paper-surface'
+import { paperCard, paperSwitch } from '../theme/paper-surface'
 import { setDictationAutoSend, useDictationAutoSend } from '../dictation/dictation-auto-send'
 import { setDictationCues, useDictationCues } from '../dictation/dictation-cues'
 import { setDictationMarker, useDictationMarker } from '../dictation/dictation-marker'
@@ -93,8 +93,7 @@ export function DictationPadSettings() {
           <Switch
             value={glass}
             onValueChange={(v) => void setPadGlass(v).catch(() => {})}
-            trackColor={{ false: colors.bgRaised, true: colors.textSecondary }}
-            thumbColor={colors.textPrimary}
+            {...paperSwitch}
             accessibilityLabel="Glass pad"
           />
         </View>
@@ -109,8 +108,7 @@ export function DictationPadSettings() {
           <Switch
             value={timerShown}
             onValueChange={(v) => void setTalkTimerShown(v).catch(() => {})}
-            trackColor={{ false: colors.bgRaised, true: colors.textSecondary }}
-            thumbColor={colors.textPrimary}
+            {...paperSwitch}
             accessibilityLabel="Show talk timer"
           />
         </View>
@@ -125,8 +123,7 @@ export function DictationPadSettings() {
           <Switch
             value={cues}
             onValueChange={(v) => void setDictationCues(v).catch(() => {})}
-            trackColor={{ false: colors.bgRaised, true: colors.textSecondary }}
-            thumbColor={colors.textPrimary}
+            {...paperSwitch}
             accessibilityLabel="Click and buzz"
           />
         </View>
@@ -142,8 +139,7 @@ export function DictationPadSettings() {
           <Switch
             value={marker}
             onValueChange={(v) => void setDictationMarker(v).catch(() => {})}
-            trackColor={{ false: colors.bgRaised, true: colors.textSecondary }}
-            thumbColor={colors.textPrimary}
+            {...paperSwitch}
             accessibilityLabel="Mark dictated text"
           />
         </View>
@@ -158,8 +154,7 @@ export function DictationPadSettings() {
           <Switch
             value={enabled}
             onValueChange={(v) => void setDictationAutoSend(v).catch(() => {})}
-            trackColor={{ false: colors.bgRaised, true: colors.textSecondary }}
-            thumbColor={colors.textPrimary}
+            {...paperSwitch}
             accessibilityLabel="Send after dictation"
           />
         </View>

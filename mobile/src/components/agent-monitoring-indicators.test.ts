@@ -3,8 +3,10 @@ import { act, create } from 'react-test-renderer'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { AgentSpinner } from './AgentSpinner'
 import { AgentStateDot } from './AgentStateDot'
+import { colors } from '../theme/mobile-theme'
 
-const DESKTOP_WORKING_COLOR = '#eab308'
+// The active theme's working hue: desktop yellow in dark, its earth-tone twin in light.
+const DESKTOP_WORKING_COLOR = colors.agentWorking
 
 type MonitoringTestRenderer = {
   readonly root: {

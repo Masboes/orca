@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { Activity } from 'lucide-react-native'
 import { Animated, Easing, StyleSheet, View } from 'react-native'
+import { colors } from '../theme/mobile-theme'
 import type { AgentWorkingMode } from '../../../src/shared/agent-status-types'
 
 type WorktreeStatus = 'working' | 'active' | 'permission' | 'done' | 'inactive'
@@ -12,10 +13,10 @@ type WorktreeStatus = 'working' | 'active' | 'permission' | 'done' | 'inactive'
 // for 'inactive', same red for 'permission'. Diverging palettes here lose
 // the design intent ('moving' vs 'alive' vs 'completed') the desktop encodes.
 const STATUS_COLORS: Record<WorktreeStatus, string> = {
-  working: '#eab308',
-  active: '#10b981',
-  done: '#10b981',
-  permission: '#ef4444',
+  working: colors.agentWorking,
+  active: colors.agentDone,
+  done: colors.agentDone,
+  permission: colors.agentAttention,
   inactive: 'rgba(115,115,115,0.4)'
 }
 

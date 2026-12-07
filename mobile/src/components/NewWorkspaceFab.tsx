@@ -48,11 +48,11 @@ const styles = StyleSheet.create({
     // reads as the primary action while staying monochrome (STYLEGUIDE: color is
     // for state). Tight shadow avoids the muddy halo that made it look disabled.
     backgroundColor: colors.surfaceBright,
-    shadowColor: '#000',
-    shadowOpacity: 0.25,
-    shadowRadius: 4,
+    shadowColor: colors.textPrimary,
+    shadowOpacity: 0.16,
+    shadowRadius: 6,
     shadowOffset: { width: 0, height: 2 },
-    elevation: 4
+    elevation: 3
   },
   fabPressed: {
     backgroundColor: colors.textPrimary

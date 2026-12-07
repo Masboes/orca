@@ -3,6 +3,7 @@ import { View, Text, Pressable, TextInput, Switch } from 'react-native'
 import { ChevronLeft } from 'lucide-react-native'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { colors } from '../theme/mobile-theme'
+import { paperSwitch } from '../theme/paper-surface'
 import { BottomDrawer } from './BottomDrawer'
 import {
   buildTerminalShortcutKey,
@@ -386,12 +387,7 @@ export function CustomKeyModal({ visible, onClose, onKeysChanged, onManageShortc
             />
             <View style={styles.switchRow}>
               <Text style={styles.switchLabel}>Press Enter</Text>
-              <Switch
-                value={macroEnter}
-                onValueChange={setMacroEnter}
-                trackColor={{ false: colors.bgRaised, true: colors.textSecondary }}
-                thumbColor={colors.textPrimary}
-              />
+              <Switch value={macroEnter} onValueChange={setMacroEnter} {...paperSwitch} />
             </View>
             <Pressable
               style={[styles.saveButton, !macroText.trim() && styles.saveButtonDisabled]}
