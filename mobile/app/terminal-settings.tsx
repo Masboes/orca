@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { View, Text, Pressable } from 'react-native'
 import { MaterialSwitch } from '../src/components/MaterialSwitch'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { useSettingsGutter } from '../src/layout/settings-reading-width'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import Animated, {
   useAnimatedRef,
@@ -124,6 +125,7 @@ function HostFitRow({
 export default function TerminalSettingsScreen() {
   const router = useRouter()
   const insets = useSafeAreaInsets()
+  const gutter = useSettingsGutter()
   const [hosts, setHosts] = useState<HostProfile[]>([])
   useEffect(() => {
     void loadHosts().then(setHosts)
@@ -256,7 +258,9 @@ export default function TerminalSettingsScreen() {
   )
 
   return (
-    <GestureHandlerRootView style={[styles.container, { paddingTop: insets.top + spacing.sm }]}>
+    <GestureHandlerRootView
+      style={[styles.container, gutter, { paddingTop: insets.top + spacing.sm }]}
+    >
       <View style={styles.topRow}>
         <Pressable style={styles.backButton} onPress={() => router.back()}>
           <ArrowLeft size={24} color={colors.onSurface} />

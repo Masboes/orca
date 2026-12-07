@@ -1,5 +1,6 @@
 import { View, Text, StyleSheet, Pressable, Linking, Platform } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { useSettingsGutter } from '../src/layout/settings-reading-width'
 import { useRouter } from 'expo-router'
 import { ArrowLeft, Globe } from 'lucide-react-native'
 import Svg, { Path } from 'react-native-svg'
@@ -40,9 +41,10 @@ function XIcon({ size = 16, color = colors.textSecondary }) {
 export default function AboutScreen() {
   const router = useRouter()
   const insets = useSafeAreaInsets()
+  const gutter = useSettingsGutter()
 
   return (
-    <View style={[styles.container, { paddingTop: insets.top + spacing.sm }]}>
+    <View style={[styles.container, gutter, { paddingTop: insets.top + spacing.sm }]}>
       <View style={styles.topRow}>
         <Pressable style={styles.backButton} onPress={() => router.back()}>
           <ArrowLeft size={24} color={colors.onSurface} />

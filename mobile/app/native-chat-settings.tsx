@@ -1,6 +1,7 @@
 import { View, Text, StyleSheet, Pressable, ScrollView } from 'react-native'
 import { MaterialSwitch } from '../src/components/MaterialSwitch'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { useSettingsGutter } from '../src/layout/settings-reading-width'
 import { useRouter } from 'expo-router'
 import { ArrowLeft } from 'lucide-react-native'
 import { colors, spacing, typography } from '../src/theme/mobile-theme'
@@ -10,12 +11,13 @@ import { useMobileDefaultSessionViewPreference } from '../src/session/use-mobile
 export default function NativeChatSettingsScreen() {
   const router = useRouter()
   const insets = useSafeAreaInsets()
+  const gutter = useSettingsGutter()
 
   const { defaultView, setDefaultView } = useMobileDefaultSessionViewPreference()
   const chatDefault = defaultView === 'chat'
 
   return (
-    <View style={[styles.container, { paddingTop: insets.top + spacing.sm }]}>
+    <View style={[styles.container, gutter, { paddingTop: insets.top + spacing.sm }]}>
       <View style={styles.topRow}>
         <Pressable
           accessibilityRole="button"

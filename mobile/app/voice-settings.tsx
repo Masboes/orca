@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { MaterialSwitch } from '../src/components/MaterialSwitch'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { useSettingsGutter } from '../src/layout/settings-reading-width'
 import { useRouter } from 'expo-router'
 import { ArrowLeft, ChevronRight } from 'lucide-react-native'
 import { colors, spacing, typography } from '../src/theme/mobile-theme'
@@ -37,6 +38,7 @@ type ModelBusyAction = { modelId: string; type: 'download' | 'select' | 'delete'
 export default function VoiceSettingsScreen(): React.JSX.Element {
   const router = useRouter()
   const insets = useSafeAreaInsets()
+  const gutter = useSettingsGutter()
 
   const [hosts, setHosts] = useState<HostProfile[]>([])
   useEffect(() => {
@@ -186,7 +188,7 @@ export default function VoiceSettingsScreen(): React.JSX.Element {
   const selectedModelLabel = selectedModel?.label ?? 'None selected'
 
   return (
-    <View style={[styles.container, { paddingTop: insets.top + spacing.sm }]}>
+    <View style={[styles.container, gutter, { paddingTop: insets.top + spacing.sm }]}>
       <View style={styles.topRow}>
         <Pressable style={styles.backButton} onPress={() => router.back()}>
           <ArrowLeft size={24} color={colors.onSurface} />

@@ -4757,7 +4757,7 @@ export default function SessionScreen() {
                         size={18}
                         color={
                           liveInputEnabled
-                            ? colors.onPrimary
+                            ? colors.onPrimaryContainer
                             : canCompose
                               ? colors.textSecondary
                               : colors.textMuted

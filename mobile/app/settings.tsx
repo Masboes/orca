@@ -10,6 +10,7 @@ import {
 } from 'react-native'
 import { MaterialSwitch } from '../src/components/MaterialSwitch'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { useSettingsGutter } from '../src/layout/settings-reading-width'
 import { useFocusEffect, useRouter } from 'expo-router'
 import {
   ArrowLeft,
@@ -48,6 +49,7 @@ import { retryPendingHostCredentialCleanup } from '../src/transport/host-store'
 export default function SettingsScreen() {
   const router = useRouter()
   const insets = useSafeAreaInsets()
+  const gutter = useSettingsGutter()
   const fullscreen = useFullscreenMode()
   const hideGestureLine = useHideGestureLine()
   const awakeWhileAgentWorks = useAwakeWhileAgentWorks()
@@ -110,7 +112,7 @@ export default function SettingsScreen() {
   const showCredentialCleanup = pendingCredentialCount > 0 || credentialStorageUnreadable
 
   return (
-    <View style={[styles.container, { paddingTop: insets.top + spacing.sm }]}>
+    <View style={[styles.container, gutter, { paddingTop: insets.top + spacing.sm }]}>
       <View style={styles.topRow}>
         <Pressable style={styles.backButton} onPress={() => router.back()}>
           <ArrowLeft size={24} color={colors.onSurface} />

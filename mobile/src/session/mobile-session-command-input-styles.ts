@@ -115,14 +115,15 @@ export const mobileSessionCommandInputStyles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center'
   },
-  // Icon-only keys stay a 48dp-wide pill: a full thumb target without crowding the scroller.
-  rowButton: { width: 48, paddingHorizontal: 0 },
+  // Icon-only keys stay a 44dp-wide pill: a full thumb target without crowding the scroller.
+  rowButton: { width: 44, paddingHorizontal: 0 },
   accessoryKeyPressed: {
     backgroundColor: colors.outlineVariant,
     borderRadius: shape.medium
   },
+  // A selected toggle in the toolbar: primaryContainer, clearly on without being the darkest thing on screen.
   accessoryKeyActive: {
-    backgroundColor: colors.primary
+    backgroundColor: colors.primaryContainer
   },
   customAccessoryKey: {
     borderWidth: 1,
@@ -137,7 +138,7 @@ export const mobileSessionCommandInputStyles = StyleSheet.create({
     fontFamily: typography.monoFamily
   },
   accessoryKeyTextActive: {
-    color: colors.onPrimary,
+    color: colors.onPrimaryContainer,
     fontWeight: '700'
   },
   accessoryKeyTextDisabled: {

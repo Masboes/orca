@@ -73,7 +73,11 @@ export const padStyles = StyleSheet.create({
   left: offset(-REACH, 0),
   right: offset(REACH, 0),
   // Enter is the tonal (secondaryContainer) key: marked, but quieter than the mic.
-  enter: { backgroundColor: colors.secondaryContainer },
+  enter: {
+    backgroundColor: colors.secondaryContainer,
+    borderWidth: 1.5,
+    borderColor: colors.outline
+  },
   centre: {
     position: 'absolute',
     left: SIZE / 2 - MIC / 2,

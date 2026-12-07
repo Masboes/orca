@@ -9,6 +9,7 @@ import {
   Platform
 } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { useSettingsGutter } from '../src/layout/settings-reading-width'
 import { useRouter } from 'expo-router'
 import {
   ArrowLeft,
@@ -56,6 +57,7 @@ function StatusIcon({ status }: { status: CheckResult['status'] }) {
 export default function TroubleshootScreen() {
   const router = useRouter()
   const insets = useSafeAreaInsets()
+  const gutter = useSettingsGutter()
   const [expandedId, setExpandedId] = useState<string | null>(null)
   const [diagnosticStatus, setDiagnosticStatus] = useState<DiagnosticStatus>('idle')
   const [checks, setChecks] = useState<CheckResult[]>([])
@@ -178,7 +180,7 @@ export default function TroubleshootScreen() {
   return (
     <View
       ref={setTroubleshootRootRef}
-      style={[styles.container, { paddingTop: insets.top + spacing.sm }]}
+      style={[styles.container, gutter, { paddingTop: insets.top + spacing.sm }]}
     >
       <View style={styles.topRow}>
         <Pressable style={styles.backButton} onPress={() => router.back()}>
