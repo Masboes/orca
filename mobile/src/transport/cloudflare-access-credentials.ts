@@ -19,10 +19,12 @@ const SECRET_KEY_PREFIX = 'orca.cf-access.'
 const WEB_SECRET_KEY_PREFIX = 'orca:web-cf-access:'
 
 let loading: Promise<void> | null = null
+// Saves read-modify-write the hostname index; one at a time so none drops another's entry.
+let saving: Promise<void> = Promise.resolve()
 
 export function ensureCloudflareAccessLoaded(): Promise<void> {
   loading ??= loadAll().catch(() => {
-    // A failed read dials without the headers, which Access refuses visibly; retry on the next load.
+    // An unreadable index dials without headers, which Access refuses visibly; the next host load retries.
     loading = null
   })
   return loading
@@ -30,34 +32,53 @@ export function ensureCloudflareAccessLoaded(): Promise<void> {
 
 async function loadAll(): Promise<void> {
   for (const hostname of await readIndex()) {
-    const raw = await readSecret(hostname)
-    const parsed = raw ? parseCredentials(raw) : null
-    if (parsed) {
-      setCachedCloudflareAccess(hostname, parsed)
+    try {
+      const raw = await readSecret(hostname)
+      const parsed = raw ? parseCredentials(raw) : null
+      if (parsed) {
+        setCachedCloudflareAccess(hostname, parsed)
+      }
+    } catch {
+      // One unreadable entry must not keep the others from loading.
     }
   }
 }
 
-export async function saveCloudflareAccessCredentials(
+export function saveCloudflareAccessCredentials(
+  endpoint: string,
+  credentials: CloudflareAccessCredentials | null
+): Promise<void> {
+  const next = saving.then(() => writeCredentials(endpoint, credentials))
+  saving = next.catch(() => {})
+  return next
+}
+
+async function writeCredentials(
   endpoint: string,
   credentials: CloudflareAccessCredentials | null
 ): Promise<void> {
   const hostname = cloudflareAccessHostname(endpoint)
   if (!hostname) {
-    throw new Error('This address has no hostname to attach a Cloudflare token to.')
+    if (credentials) {
+      throw new Error('A Cloudflare token needs a hostname address, not an IP literal.')
+    }
+    return
   }
   await ensureCloudflareAccessLoaded()
+  // Throws when storage is unreadable, so a save never rewrites the index from a failed read.
   const index = new Set(await readIndex())
   if (credentials) {
     await writeSecret(hostname, JSON.stringify(credentials))
     index.add(hostname)
-    setCachedCloudflareAccess(hostname, credentials)
   } else {
-    await deleteSecret(hostname)
     index.delete(hostname)
-    setCachedCloudflareAccess(hostname, null)
   }
   await AsyncStorage.setItem(INDEX_KEY, JSON.stringify([...index]))
+  if (!credentials) {
+    await deleteSecret(hostname).catch(() => {})
+  }
+  // The dial cache changes only once the change is stored.
+  setCachedCloudflareAccess(hostname, credentials)
 }
 
 function parseCredentials(raw: string): CloudflareAccessCredentials | null {
@@ -81,13 +102,14 @@ function parseCredentials(raw: string): CloudflareAccessCredentials | null {
   return null
 }
 
+// A missing index is empty; a failed read throws, so it is retried instead of remembered as empty.
 async function readIndex(): Promise<string[]> {
-  try {
-    const value: unknown = JSON.parse((await AsyncStorage.getItem(INDEX_KEY)) ?? '[]')
-    return Array.isArray(value) ? value.filter((v): v is string => typeof v === 'string') : []
-  } catch {
+  const raw = await AsyncStorage.getItem(INDEX_KEY)
+  if (raw === null) {
     return []
   }
+  const value: unknown = JSON.parse(raw)
+  return Array.isArray(value) ? value.filter((v): v is string => typeof v === 'string') : []
 }
 
 // Expo SecureStore has no web backend; web keeps the token in AsyncStorage like the device token.
@@ -112,4 +134,5 @@ function deleteSecret(hostname: string): Promise<void> {
 export function resetCloudflareAccessForTests(): void {
   resetCloudflareAccessCacheForTests()
   loading = null
+  saving = Promise.resolve()
 }

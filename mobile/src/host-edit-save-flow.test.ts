@@ -182,18 +182,40 @@ describe('edit host handleSave', () => {
       order.push('endpoint')
     })
     const renderer = await renderEditHostRoute()
-    setFieldValue(renderer, 'Address', 'wss://dev.boezer.ai')
+    setFieldValue(renderer, 'Address', 'wss://desk.example.com')
     setFieldValue(renderer, 'Cloudflare Access client ID', ' id.access ')
     setFieldValue(renderer, 'Cloudflare Access client secret', 'secret')
     await pressSave(renderer)
 
     expect(dependencies.saveCloudflareAccessCredentials).toHaveBeenCalledWith(
-      'wss://dev.boezer.ai:443',
+      'wss://desk.example.com:443',
       { clientId: 'id.access', clientSecret: 'secret' }
     )
     expect(order).toEqual(['token', 'endpoint'])
     expect(dependencies.forceReconnectHost).toHaveBeenCalledWith('host-1')
     act(() => renderer.unmount())
+  })
+
+  it('does not carry a stored token to a new hostname', async () => {
+    const { setCachedCloudflareAccess, resetCloudflareAccessCacheForTests } =
+      await import('./transport/cloudflare-access-headers')
+    setCachedCloudflareAccess('desk.example.com', { clientId: 'id.access', clientSecret: 'secret' })
+    dependencies.loadHosts.mockResolvedValueOnce([
+      { ...HOST_FIXTURE, endpoint: 'wss://desk.example.com:443' }
+    ])
+    const renderer = await renderEditHostRoute()
+    setFieldValue(renderer, 'Address', 'wss://other.example.org')
+    await act(async () => {
+      await Promise.resolve()
+    })
+    const secret = renderer.root
+      .findAllByType('TextInput')
+      .find((node) => node.props.accessibilityLabel === 'Cloudflare Access client secret')
+    expect(secret?.props.value).toBe('')
+    await pressSave(renderer)
+    expect(dependencies.saveCloudflareAccessCredentials).not.toHaveBeenCalled()
+    act(() => renderer.unmount())
+    resetCloudflareAccessCacheForTests()
   })
 
   it('will not save half a Cloudflare token', async () => {

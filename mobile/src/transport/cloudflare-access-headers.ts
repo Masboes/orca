@@ -29,8 +29,20 @@ export function getCachedCloudflareAccess(endpoint: string): CloudflareAccessCre
   return (hostname && cache.get(hostname)) || null
 }
 
+/** Header values must be visible ASCII; anything else would also surface verbatim in native errors. */
+export function isValidCloudflareAccessValue(value: string): boolean {
+  return /^[\x21-\x7e]{1,512}$/.test(value)
+}
+
+/** Only TLS dials carry the token; a plain ws:// dial to the same hostname would expose it on the network. */
 export function cloudflareAccessHeaders(endpoint: string): Record<string, string> | undefined {
-  const credentials = getCachedCloudflareAccess(endpoint)
+  let secure = false
+  try {
+    secure = new URL(endpoint).protocol === 'wss:'
+  } catch {
+    return undefined
+  }
+  const credentials = secure ? getCachedCloudflareAccess(endpoint) : null
   return credentials
     ? {
         'CF-Access-Client-Id': credentials.clientId,

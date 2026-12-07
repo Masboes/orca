@@ -9,9 +9,9 @@ function persistedAfterEdit(stored: string, input = displayHostEndpoint(stored))
 
 describe('resolveHostEndpointEdit', () => {
   it('gives a bare wss:// address port 443, not the desktop port', () => {
-    expect(resolveHostEndpointEdit('ws://100.65.65.123:6769', 'wss://dev.boezer.ai')).toEqual({
+    expect(resolveHostEndpointEdit('ws://100.65.65.123:6769', 'wss://desk.example.com')).toEqual({
       kind: 'changed',
-      endpoint: 'wss://dev.boezer.ai:443'
+      endpoint: 'wss://desk.example.com:443'
     })
     expect(resolveHostEndpointEdit('ws://100.65.65.123:6769', 'dev.box:7000')).toEqual({
       kind: 'changed',

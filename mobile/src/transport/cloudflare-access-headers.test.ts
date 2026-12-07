@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   cloudflareAccessHeaders,
   cloudflareAccessHostname,
+  isValidCloudflareAccessValue,
   openWebSocket,
   resetCloudflareAccessCacheForTests,
   setCachedCloudflareAccess
@@ -16,14 +17,25 @@ describe('Cloudflare Access headers', () => {
   })
 
   it('keys tokens by hostname, whatever the scheme or port', () => {
-    expect(cloudflareAccessHostname('wss://Dev.Boezer.ai:443')).toBe('dev.boezer.ai')
+    expect(cloudflareAccessHostname('wss://Desk.Example.com:443')).toBe('desk.example.com')
     expect(cloudflareAccessHostname('not a url')).toBeNull()
-    setCachedCloudflareAccess('dev.boezer.ai', TOKEN)
-    expect(cloudflareAccessHeaders('wss://dev.boezer.ai:443')).toEqual({
+    setCachedCloudflareAccess('desk.example.com', TOKEN)
+    expect(cloudflareAccessHeaders('wss://desk.example.com:443')).toEqual({
       'CF-Access-Client-Id': 'id.access',
       'CF-Access-Client-Secret': 'secret'
     })
     expect(cloudflareAccessHeaders('ws://100.65.65.123:6769')).toBeUndefined()
+  })
+
+  it('never sends the token over a plain ws:// dial, even to the same hostname', () => {
+    setCachedCloudflareAccess('desk.example.com', TOKEN)
+    expect(cloudflareAccessHeaders('ws://desk.example.com:80')).toBeUndefined()
+  })
+
+  it('accepts only visible ASCII token values', () => {
+    expect(isValidCloudflareAccessValue('abc.access')).toBe(true)
+    expect(isValidCloudflareAccessValue('has space')).toBe(false)
+    expect(isValidCloudflareAccessValue('caf\u00e9')).toBe(false)
   })
 
   it('dials with the headers only where a token is stored', () => {
@@ -36,11 +48,11 @@ describe('Cloudflare Access headers', () => {
         }
       }
     )
-    setCachedCloudflareAccess('dev.boezer.ai', TOKEN)
-    openWebSocket('wss://dev.boezer.ai:443')
+    setCachedCloudflareAccess('desk.example.com', TOKEN)
+    openWebSocket('wss://desk.example.com:443')
     openWebSocket('ws://100.65.65.123:6769')
     expect(calls[0]).toEqual([
-      'wss://dev.boezer.ai:443',
+      'wss://desk.example.com:443',
       null,
       { headers: { 'CF-Access-Client-Id': 'id.access', 'CF-Access-Client-Secret': 'secret' } }
     ])
@@ -48,8 +60,8 @@ describe('Cloudflare Access headers', () => {
   })
 
   it('stops sending once the token is cleared', () => {
-    setCachedCloudflareAccess('dev.boezer.ai', TOKEN)
-    setCachedCloudflareAccess('dev.boezer.ai', null)
-    expect(cloudflareAccessHeaders('wss://dev.boezer.ai')).toBeUndefined()
+    setCachedCloudflareAccess('desk.example.com', TOKEN)
+    setCachedCloudflareAccess('desk.example.com', null)
+    expect(cloudflareAccessHeaders('wss://desk.example.com')).toBeUndefined()
   })
 })

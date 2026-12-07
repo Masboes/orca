@@ -19,9 +19,11 @@ import { displayHostEndpoint } from '../../../src/transport/host-endpoint'
 import { resolveHostEndpointEdit } from '../../../src/transport/host-endpoint-edit'
 import { useForceReconnect, usePrimeHosts } from '../../../src/transport/client-context'
 import type { HostProfile } from '../../../src/transport/types'
-import { getCachedCloudflareAccess } from '../../../src/transport/cloudflare-access-headers'
 import { saveCloudflareAccessCredentials } from '../../../src/transport/cloudflare-access-credentials'
-import { HostCloudflareAccessFields } from '../../../src/components/HostCloudflareAccessFields'
+import {
+  HostCloudflareAccessFields,
+  useHostCloudflareAccessForm
+} from '../../../src/components/HostCloudflareAccessFields'
 
 export default function EditHostScreen() {
   const router = useRouter()
@@ -35,10 +37,6 @@ export default function EditHostScreen() {
   const [name, setName] = useState('')
   const [address, setAddress] = useState('')
   const [saveError, setSaveError] = useState<string | null>(null)
-  // Cloudflare Access service token for an address behind Access (e.g. a tunnel hostname); both or neither.
-  const [cfClientId, setCfClientId] = useState('')
-  const [cfClientSecret, setCfClientSecret] = useState('')
-  const [storedCf, setStoredCf] = useState({ clientId: '', clientSecret: '' })
   const [saving, setSaving] = useState(false)
   // Why: setSaving is async, so a second trigger before the re-render could
   // still read stale state and re-enter handleSave; the ref closes that race.
@@ -60,11 +58,6 @@ export default function EditHostScreen() {
       setHost(found)
       setName(found.name)
       setAddress(displayHostEndpoint(found.endpoint))
-      const cf = getCachedCloudflareAccess(found.endpoint)
-      const loadedCf = { clientId: cf?.clientId ?? '', clientSecret: cf?.clientSecret ?? '' }
-      setStoredCf(loadedCf)
-      setCfClientId(loadedCf.clientId)
-      setCfClientSecret(loadedCf.clientSecret)
       setLoadError(null)
     } catch (err) {
       setLoadError(err instanceof Error ? err.message : 'Failed to load host.')
@@ -81,13 +74,14 @@ export default function EditHostScreen() {
     [address, host]
   )
 
+  const targetEndpoint =
+    host && endpointEdit && endpointEdit.kind !== 'invalid' ? endpointEdit.endpoint : null
+  const cf = useHostCloudflareAccessForm(targetEndpoint)
+
   const nameTrimmed = name.trim()
   const nameChanged = host != null && nameTrimmed.length > 0 && nameTrimmed !== host.name
   const endpointChanged = endpointEdit?.kind === 'changed'
-  const cfId = cfClientId.trim()
-  const cfSecret = cfClientSecret.trim()
-  const cfChanged = cfId !== storedCf.clientId || cfSecret !== storedCf.clientSecret
-  const cfIncomplete = cfId.length > 0 !== cfSecret.length > 0
+  const { changed: cfChanged, incomplete: cfIncomplete } = cf
   const canSave =
     host != null &&
     endpointEdit != null &&
@@ -112,7 +106,7 @@ export default function EditHostScreen() {
     }
 
     if (cfIncomplete) {
-      setSaveError('Enter both the Cloudflare client ID and secret, or clear both.')
+      setSaveError('Enter both the Cloudflare client ID and secret without spaces, or clear both.')
       return
     }
 
@@ -130,13 +124,9 @@ export default function EditHostScreen() {
       // Why: a single mutateStoredHosts pass so name + endpoint commit
       // atomically — a mid-save failure can never persist one without the
       // other, and a host removed mid-edit throws instead of no-oping.
-      // A new address gets the token too: it is keyed by hostname, and the form shows it as this host's.
-      if (cfChanged || (nextEndpoint !== undefined && cfId.length > 0)) {
+      if (cfChanged && targetEndpoint) {
         // Saved first: a later dial to the new address must already carry the token.
-        await saveCloudflareAccessCredentials(
-          nextEndpoint ?? host.endpoint,
-          cfId ? { clientId: cfId, clientSecret: cfSecret } : null
-        )
+        await saveCloudflareAccessCredentials(targetEndpoint, cf.credentials)
       }
       if (willRename || nextEndpoint !== undefined) {
         await updateHostNameAndEndpoint(host.id, {
@@ -281,19 +271,20 @@ export default function EditHostScreen() {
             ) : null}
 
             <HostCloudflareAccessFields
-              clientId={cfClientId}
-              clientSecret={cfClientSecret}
+              clientId={cf.clientId}
+              clientSecret={cf.clientSecret}
               onChangeClientId={(value) => {
-                setCfClientId(value)
+                cf.setClientId(value)
                 setSaveError(null)
               }}
               onChangeClientSecret={(value) => {
-                setCfClientSecret(value)
+                cf.setClientSecret(value)
                 setSaveError(null)
               }}
               labelStyle={styles.label}
               inputStyle={styles.input}
               hintStyle={styles.hint}
+              editable={cf.hostname !== null}
             />
 
             {saveError ? <Text style={styles.errorText}>{saveError}</Text> : null}
