@@ -10,6 +10,9 @@ export const hostScreenPrimaryStyles = StyleSheet.create({
   topChrome: {
     backgroundColor: colors.surface
   },
+  topChromeScrolled: {
+    backgroundColor: colors.surfaceContainer
+  },
   statusBar: {
     flexDirection: 'row',
     alignItems: 'center',

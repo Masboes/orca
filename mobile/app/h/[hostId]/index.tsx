@@ -770,6 +770,8 @@ export function HostScreen({
   const existingWorktreePaths = useMemo(() => worktrees.map((w) => w.path), [worktrees])
 
   const { sectionListRef, onScrollToIndexFailed } = useActiveWorktreeScroll(sections)
+  // M3 top app bar: flat on the page at rest, the container tone once content scrolls under it.
+  const [listScrolled, setListScrolled] = useState(false)
 
   const isReadOnly = connState === 'auth-failed'
 
@@ -784,7 +786,13 @@ export function HostScreen({
   return (
     // The header's own colour runs up under the status bar (clock, battery), so that strip matches the sidebar.
     <SafeAreaView style={styles.container} edges={[]}>
-      <View style={[styles.topChrome, { paddingTop: insets.top }]}>
+      <View
+        style={[
+          styles.topChrome,
+          listScrolled && styles.topChromeScrolled,
+          { paddingTop: insets.top }
+        ]}
+      >
         <View style={styles.statusBar}>
           <Pressable
             style={styles.backButton}
@@ -1143,6 +1151,8 @@ export function HostScreen({
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="on-drag"
           onScrollToIndexFailed={onScrollToIndexFailed}
+          onScroll={(event) => setListScrolled(event.nativeEvent.contentOffset.y > 4)}
+          scrollEventThrottle={32}
           // Why: edge-to-edge under the system nav bar; insets.bottom keeps the last row above it.
           contentContainerStyle={[
             styles.list,

@@ -223,29 +223,28 @@ const styles = StyleSheet.create({
   },
   backdrop: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(0,0,0,0.5)'
+    backgroundColor: colors.scrim
   },
   anchor: {
     flex: 1,
     flexDirection: 'row',
     justifyContent: 'flex-end'
   },
+  // M3 modal side sheet: surfaceContainerLow with 16dp start corners; the scrim carries the depth.
   drawer: {
     height: '100%',
-    backgroundColor: colors.bgBase,
+    backgroundColor: colors.surfaceContainerLow,
     borderTopLeftRadius: 16,
     borderBottomLeftRadius: 16,
-    paddingHorizontal: spacing.md,
-    borderLeftWidth: StyleSheet.hairlineWidth,
-    borderLeftColor: colors.borderSubtle,
+    paddingHorizontal: spacing.lg,
     ...Platform.select({
       ios: {
         shadowColor: '#000',
-        shadowOffset: { width: -2, height: 0 },
-        shadowOpacity: 0.2,
-        shadowRadius: 10
+        shadowOffset: { width: -1, height: 0 },
+        shadowOpacity: 0.06,
+        shadowRadius: 8
       },
-      android: { elevation: 8 }
+      android: { elevation: 1 }
     })
   }
 })

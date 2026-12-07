@@ -41,7 +41,7 @@ export function UsageBar({
 }) {
   // Why: round then clamp so bar width, color, and label share one value (desktop parity).
   const used = usedPercent == null ? null : Math.max(0, Math.min(100, Math.round(usedPercent)))
-  // Why: same consumption bands as desktop barColor (green <60, amber <80, red ≥80).
+  // Why: the desktop's consumption bands (<60, <80, ≥80); the calm band is the M3 progress primary, not green.
   const barColor =
     used == null
       ? colors.textMuted
@@ -49,7 +49,7 @@ export function UsageBar({
         ? colors.statusRed
         : used >= 60
           ? colors.statusAmber
-          : colors.statusGreen
+          : colors.primary
   return (
     <View style={styles.usageBarColumn}>
       <View style={styles.usageBar}>
@@ -103,7 +103,7 @@ const styles = StyleSheet.create({
     flex: 1,
     height: 6,
     borderRadius: 3,
-    backgroundColor: colors.bgRaised,
+    backgroundColor: colors.secondaryContainer,
     overflow: 'hidden'
   },
   usageFill: {
