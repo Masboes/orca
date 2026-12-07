@@ -89,6 +89,7 @@ export function TerminalPaneView({
         onTerminalQueryReply={(bytes) => onTerminalQueryReply(handle, bytes)}
         onTerminalTap={() => onTerminalTap(handle)}
         padTapZone={active && padTapZone}
+        visible={active}
         onPadZoneTap={onPadZoneTap}
         onFileTap={(pathText, line, column) => onFileTap(handle, pathText, line, column)}
         onOpenUrl={(url) => onOpenUrl(handle, url)}

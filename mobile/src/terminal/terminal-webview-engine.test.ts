@@ -70,6 +70,10 @@ function createWebglRecoveryHarness(failSecondAttach = false) {
       timers.push(callback)
       return timers.length
     },
+    requestAnimationFrame: (callback: () => void) => {
+      timers.push(callback)
+      return timers.length
+    },
     term,
     terminalGeneration: 1,
     terminalThemeInput,
@@ -233,6 +237,13 @@ describe('terminal WebView bundled engine', () => {
     expect(harness.applyTerminalTheme).toHaveBeenCalledWith(harness.terminalThemeInput)
     expect(harness.addons[0]?.clearTextureAtlas).toHaveBeenCalledTimes(1)
     expect(harness.term.refresh).toHaveBeenCalledTimes(1)
+    // Android can restore its GPU surface late: the atlas is rebuilt and every row repainted again shortly after.
+    const timersAfterVisible = harness.timers.splice(0)
+    for (const timer of timersAfterVisible) {
+      timer()
+    }
+    expect(harness.addons[0]?.clearTextureAtlas).toHaveBeenCalledTimes(2)
+    expect(harness.term.refresh.mock.calls.length).toBeGreaterThan(1)
   })
 
   it('answers native readiness probes from the live document', () => {

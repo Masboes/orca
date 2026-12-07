@@ -27,3 +27,4 @@ export type TerminalWebViewCommand =
   | { type: 'do-select-all'; id?: number }
   | { type: 'set-theme'; id?: number; terminalTheme?: RuntimeMobileTerminalTheme }
   | { type: 'set-pad-tap-zone'; id?: number; enabled: boolean }
+  | { type: 'repaint'; id?: number }

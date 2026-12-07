@@ -73,6 +73,8 @@ export type TerminalWebViewProps = {
   textScale?: number
   /** A tap in the top two-thirds, right half shows or hides the floating dictation pad instead. */
   padTapZone?: boolean
+  /** Whether the pane is on screen; turning visible again repaints every row (Android keeps stale glyphs). */
+  visible?: boolean
   onWebReady?: () => void
   onEngineError?: (message: string) => void
 } & TerminalSelectionEvents

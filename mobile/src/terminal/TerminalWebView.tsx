@@ -1,5 +1,5 @@
 import { useRef, useCallback, forwardRef, useImperativeHandle, useEffect, useMemo } from 'react'
-import { Platform, View } from 'react-native'
+import { AppState, Platform, View } from 'react-native'
 import { WebView, type WebViewMessageEvent } from 'react-native-webview'
 import type { TerminalOscLinkRange } from '../../../src/shared/terminal-osc-link-ranges'
 import type { TerminalWebViewHandle, TerminalWebViewProps } from './terminal-webview-contract'
@@ -26,6 +26,7 @@ export const TerminalWebView = forwardRef<TerminalWebViewHandle, Props>(function
     terminalTheme,
     textScale = 1,
     padTapZone = false,
+    visible = true,
     onWebReady,
     onEngineError,
     onSelectionMode,
@@ -230,6 +231,23 @@ export const TerminalWebView = forwardRef<TerminalWebViewHandle, Props>(function
   useEffect(() => {
     postMessage({ type: 'set-theme', terminalTheme })
   }, [postMessage, terminalThemeKey, terminalTheme])
+
+  // Android can bring the app back with a stale GPU surface; repaint on resume and when the pane shows again.
+  const wasVisibleRef = useRef(visible)
+  useEffect(() => {
+    if (visible && !wasVisibleRef.current) {
+      postMessage({ type: 'repaint' })
+    }
+    wasVisibleRef.current = visible
+  }, [postMessage, visible])
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state === 'active' && wasVisibleRef.current) {
+        postMessage({ type: 'repaint' })
+      }
+    })
+    return () => sub.remove()
+  }, [postMessage])
 
   useEffect(() => {
     padTapZoneRef.current = padTapZone

@@ -6,6 +6,18 @@ export const TERMINAL_WEBGL_RECOVERY_JS = `
     try { term.refresh(0, Math.max(0, term.rows - 1)); } catch (e) {}
   }
 
+  // Why: Android can restore a stale GPU surface on resume (old glyphs stay until a scroll). Rebuild the glyph
+  // atlas and repaint every row now, after two frames and once more shortly after, so a slow restore is caught.
+  function repaintTerminalSurfaceSoon() {
+    try { if (webglAddon && webglAddon.clearTextureAtlas) webglAddon.clearTextureAtlas(); } catch (e) {}
+    refreshTerminalSurface();
+    requestAnimationFrame(function() { requestAnimationFrame(refreshTerminalSurface); });
+    setTimeout(function() {
+      try { if (webglAddon && webglAddon.clearTextureAtlas) webglAddon.clearTextureAtlas(); } catch (e) {}
+      refreshTerminalSurface();
+    }, 300);
+  }
+
   function cancelWebglContextRecovery() {
     if (!webglRecoveryTimer) return;
     clearTimeout(webglRecoveryTimer);
@@ -56,7 +68,6 @@ export const TERMINAL_WEBGL_RECOVERY_JS = `
     // Why: iOS may restore the xterm model while discarding GPU pixels/theme
     // paint state, so visibility must rebuild the atlas and repaint every row.
     applyTerminalTheme(terminalThemeInput);
-    try { if (webglAddon && webglAddon.clearTextureAtlas) webglAddon.clearTextureAtlas(); } catch (e) {}
-    refreshTerminalSurface();
+    repaintTerminalSurfaceSoon();
   });
 `
