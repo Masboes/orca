@@ -46,4 +46,16 @@ export const TERMINAL_SURFACE_SWAP_JS = String.raw`
     pendingTerm = null;
     pendingSurface = null;
   }
+
+  // Why: a 'clear' between init() and its rAF, or a write callback that never
+  // returns, leaves the swap pending forever: touches go to the hidden surface
+  // and writes never pump, so the terminal looks frozen. Finish it after a wait.
+  var SURFACE_SWAP_RECOVERY_MS = 2000;
+  function scheduleSurfaceSwapRecovery(swap, nextTerm, onRecover) {
+    setTimeout(function() {
+      if (pendingSurface !== swap.nextSurface || term !== nextTerm) return;
+      commitTerminalSurfaceSwap(swap, nextTerm);
+      onRecover();
+    }, SURFACE_SWAP_RECOVERY_MS);
+  }
 `

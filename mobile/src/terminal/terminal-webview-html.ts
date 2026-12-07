@@ -737,6 +737,14 @@ ${TERMINAL_WEBGL_RECOVERY_JS}
     attachTermObservers();
     attachTerminalQueryReplyBridge(term, gen);
 
+    scheduleSurfaceSwapRecovery(surfaceSwap, nextTerm, function() {
+      ready = true;
+      everReady = true;
+      writesDraining = false;
+      pumpWrites(terminalGeneration);
+      notify({ type: 'ready', cols: term.cols, rows: term.rows });
+      notify({ type: 'error', message: 'terminal surface swap recovered after a stall', fatal: false });
+    });
     requestAnimationFrame(function() {
       if (gen !== terminalGeneration) return;
       ready = true;

@@ -20,7 +20,7 @@ import {
   type PadPosition
 } from './floating-dictation-pad-position'
 import { PAD, padStyles as styles } from './floating-dictation-pad-styles'
-import { ArrowRing, DictationRing, keyInput } from './floating-pad-rings'
+import { ArrowRing, DictationRing, keyInput, SwapCorner } from './floating-pad-rings'
 
 type Props = {
   /** Live terminal input that can send; otherwise Back leaves the session as usual. */
@@ -163,25 +163,29 @@ export function FloatingDictationPad(props: Props) {
       if (!current.props.enabled) {
         return false
       }
-      if (!current.open) {
-        // Opening never starts the mic; only the middle button does.
-        setProfile('dictation')
-        setOpen(true)
-      } else if (current.profile === 'dictation') {
-        // The arrows take over: a running recording stops and is inserted, a starting mic is cancelled.
-        if (current.isStarting) {
-          current.props.onCancelDictation()
-        } else if (current.isRecording) {
-          current.props.onToggleDictation()
-        }
-        current.props.stopRepeat()
-        setProfile('arrows')
-      } else {
+      // Back opens the pad in the last profile and closes it again; opening never starts the mic.
+      if (current.open) {
         close()
+      } else {
+        setOpen(true)
       }
       return true
     }
   })
+
+  const swapProfile = () => {
+    const current = live.current
+    if (current.profile === 'dictation') {
+      // The arrows take over: a running recording stops and is inserted, a starting mic is cancelled.
+      if (current.isStarting) {
+        current.props.onCancelDictation()
+      } else if (current.isRecording) {
+        current.props.onToggleDictation()
+      }
+    }
+    current.props.stopRepeat()
+    setProfile(current.profile === 'dictation' ? 'arrows' : 'dictation')
+  }
 
   const centre = useMemo(() => {
     const base = fraction.layout === layout ? fraction.position : DEFAULT_PAD_POSITION
@@ -348,6 +352,7 @@ export function FloatingDictationPad(props: Props) {
           ) : (
             <ArrowRing actions={keyActions} />
           )}
+          <SwapCorner profile={profile} onSwap={swapProfile} />
           <View style={styles.centre} pointerEvents="box-none">
             <View
               {...micResponder.panHandlers}

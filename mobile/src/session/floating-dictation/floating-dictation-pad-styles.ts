@@ -7,6 +7,7 @@ const BUTTON = 48
 const REACH = 59
 const SIZE = 2 * REACH + BUTTON
 const GLOW = MIC + 18
+const CORNER = 36
 
 export const PAD = { size: SIZE }
 
@@ -35,6 +36,18 @@ export const padStyles = StyleSheet.create({
     width: BUTTON,
     height: BUTTON,
     borderRadius: BUTTON / 2,
+    alignItems: 'center',
+    justifyContent: 'center'
+  },
+  // Smaller than the ring keys, in the free top-right corner of the cross.
+  corner: {
+    ...raised,
+    position: 'absolute',
+    width: CORNER,
+    height: CORNER,
+    borderRadius: CORNER / 2,
+    left: SIZE - CORNER,
+    top: 0,
     alignItems: 'center',
     justifyContent: 'center'
   },

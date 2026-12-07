@@ -7,6 +7,8 @@ import {
   CornerDownLeft,
   Delete,
   Hand,
+  Mic,
+  Move,
   X,
   type LucideIcon
 } from 'lucide-react-native'
@@ -115,6 +117,31 @@ export function DictationRing({
         <X size={20} color={colors.textSecondary} strokeWidth={2.2} />
       </Pressable>
     </>
+  )
+}
+
+/** The top-right corner: switches to the other profile, showing the profile it switches to. */
+export function SwapCorner({
+  profile,
+  onSwap
+}: {
+  profile: 'dictation' | 'arrows'
+  onSwap: () => void
+}) {
+  const Icon = profile === 'dictation' ? Move : Mic
+  return (
+    <Pressable
+      style={styles.corner}
+      onPress={() => {
+        triggerSelection()
+        onSwap()
+      }}
+      hitSlop={6}
+      accessibilityRole="button"
+      accessibilityLabel={profile === 'dictation' ? 'Show arrow keys' : 'Show dictation'}
+    >
+      <Icon size={16} color={colors.textSecondary} strokeWidth={2.3} />
+    </Pressable>
   )
 }
 

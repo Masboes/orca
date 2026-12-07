@@ -185,4 +185,56 @@ describe('terminal WebView init surface replacement', () => {
     expect((surfaces[0] as HTMLElement).style.visibility).toBe('visible')
     expect(terminals.map((terminal) => terminal.disposed)).toEqual([true, true, false])
   })
+  it('finishes a swap that a clear stalled, so the terminal takes touches and output again', () => {
+    vi.useFakeTimers()
+    try {
+      dispatchInit(51, 'scrollback')
+      // A clear before the first frame used to leave the hidden surface in front and writes unpumped.
+      window.dispatchEvent(new MessageEvent('message', { data: JSON.stringify({ type: 'clear' }) }))
+      animationFrames.shift()?.()
+      window.dispatchEvent(
+        new MessageEvent('message', { data: JSON.stringify({ type: 'write', data: 'live' }) })
+      )
+      expect(writes).toEqual([])
+
+      vi.advanceTimersByTime(2000)
+
+      const surfaces = document.querySelectorAll('#terminal-container > div')
+      expect(surfaces).toHaveLength(1)
+      expect((surfaces[0] as HTMLElement).style.visibility).toBe('visible')
+      expect(writes.length).toBeGreaterThan(0)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('leaves a swap that finished normally alone', () => {
+    vi.useFakeTimers()
+    try {
+      dispatchInit(51, 'scrollback')
+      animationFrames.shift()?.()
+      for (let step = 0; step < 5; step++) {
+        vi.advanceTimersByTime(20)
+        while (writeCallbacks.length > 0) {
+          writeCallbacks.shift()?.()
+        }
+      }
+      expect((document.querySelector('#terminal-surface') as HTMLElement).style.visibility).toBe(
+        'visible'
+      )
+      const post = (
+        window as unknown as { ReactNativeWebView: { postMessage: ReturnType<typeof vi.fn> } }
+      ).ReactNativeWebView.postMessage
+      post.mockClear()
+
+      vi.advanceTimersByTime(2000)
+
+      const errors = post.mock.calls.filter(([data]) =>
+        String(data).includes('surface swap recovered')
+      )
+      expect(errors).toEqual([])
+    } finally {
+      vi.useRealTimers()
+    }
+  })
 })
