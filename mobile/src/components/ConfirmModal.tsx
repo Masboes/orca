@@ -1,5 +1,5 @@
 import { View, Text, Pressable, StyleSheet } from 'react-native'
-import { colors, spacing, radii, typography } from '../theme/mobile-theme'
+import { colors, shape, spacing, type } from '../theme/mobile-theme'
 import { BottomDrawer } from './BottomDrawer'
 
 type Props = {
@@ -61,51 +61,49 @@ const styles = StyleSheet.create({
     paddingBottom: spacing.lg
   },
   title: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: colors.textPrimary
+    ...type.titleLarge,
+    color: colors.onSurface
   },
   message: {
-    fontSize: typography.bodySize,
-    color: colors.textSecondary,
-    marginTop: spacing.xs,
-    lineHeight: 20
+    ...type.bodyMedium,
+    color: colors.onSurfaceVariant,
+    marginTop: spacing.sm
   },
   buttons: {
     flexDirection: 'row',
     gap: spacing.sm
   },
+  // M3 buttons: 40dp pills. Cancel is tonal; confirm is filled in the primary role.
   button: {
     flex: 1,
-    paddingVertical: spacing.sm + 2,
-    borderRadius: radii.button,
-    alignItems: 'center'
+    height: 40,
+    borderRadius: 20,
+    alignItems: 'center',
+    justifyContent: 'center'
   },
   cancelButton: {
-    backgroundColor: colors.bgPanel
+    backgroundColor: colors.secondaryContainer
   },
   confirmButton: {
-    backgroundColor: colors.textPrimary
+    backgroundColor: colors.primary
   },
   destructiveButton: {
     backgroundColor: colors.statusRed
   },
   pressed: {
-    opacity: 0.7
+    opacity: 0.88,
+    borderRadius: shape.medium
   },
   cancelText: {
-    fontSize: typography.bodySize,
-    fontWeight: '600',
-    color: colors.textSecondary
+    ...type.labelLarge,
+    color: colors.onSecondaryContainer
   },
   confirmText: {
-    fontSize: typography.bodySize,
-    fontWeight: '600',
-    color: colors.bgBase
+    ...type.labelLarge,
+    color: colors.onPrimary
   },
   destructiveText: {
-    fontSize: typography.bodySize,
-    fontWeight: '600',
+    ...type.labelLarge,
     color: '#fff'
   }
 })

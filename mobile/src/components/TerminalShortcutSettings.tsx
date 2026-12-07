@@ -317,14 +317,7 @@ export function TerminalShortcutSettings({
 }
 
 const styles = StyleSheet.create({
-  groupHeading: {
-    fontSize: 11,
-    fontWeight: '600',
-    color: colors.textMuted,
-    letterSpacing: 0.5,
-    marginBottom: spacing.xs,
-    paddingHorizontal: spacing.xs
-  },
+  groupHeading: { ...settingsChromeStyles.subheader },
   groupTopGap: {
     marginTop: spacing.xl
   },
@@ -357,16 +350,8 @@ const styles = StyleSheet.create({
   rowContent: {
     flex: 1
   },
-  rowLabel: {
-    fontSize: typography.bodySize,
-    fontWeight: '500',
-    color: colors.textPrimary
-  },
-  rowSublabel: {
-    fontSize: typography.bodySize - 2,
-    color: colors.textSecondary,
-    marginTop: 2
-  },
+  rowLabel: { ...settingsChromeStyles.rowLabel },
+  rowSublabel: { ...settingsChromeStyles.rowSublabel },
   keycap: {
     minWidth: 62,
     alignItems: 'center',

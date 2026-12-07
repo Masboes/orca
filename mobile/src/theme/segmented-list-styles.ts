@@ -75,5 +75,25 @@ export const settingsChromeStyles = StyleSheet.create({
     minHeight: 56,
     paddingVertical: spacing.md,
     paddingHorizontal: spacing.lg
-  }
+  },
+  subheader: {
+    ...type.titleSmall,
+    color: colors.primary,
+    marginBottom: spacing.sm,
+    paddingHorizontal: spacing.xs
+  },
+  rowLabel: { ...type.bodyLarge, color: colors.onSurface },
+  rowSublabel: { ...type.bodyMedium, color: colors.onSurfaceVariant, marginTop: 2 },
+  // M3 Expressive connected button group: 36dp pills 2dp apart; the choice is filled in the primary role.
+  segments: { flexDirection: 'row', alignItems: 'center', gap: 2 },
+  segment: {
+    height: 36,
+    justifyContent: 'center',
+    paddingHorizontal: spacing.md + 2,
+    borderRadius: shape.small,
+    backgroundColor: colors.surfaceContainerHigh
+  },
+  segmentOn: { backgroundColor: colors.primary, borderRadius: 18 },
+  segmentText: { ...type.labelLarge, color: colors.onSurfaceVariant },
+  segmentTextOn: { color: colors.onPrimary }
 })

@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native'
 import type { HomeStatsSummary } from '../stats/home-stats-total'
-import { colors, spacing } from '../theme/mobile-theme'
+import { colors, spacing, type } from '../theme/mobile-theme'
 
 function formatDuration(ms: number): string {
   const totalMinutes = Math.floor(ms / 60_000)
@@ -43,11 +43,10 @@ export function MobileHomeListHeader({ stats }: { stats: HomeStatsSummary | null
 
 const styles = StyleSheet.create({
   hero: { paddingTop: spacing.xs, paddingBottom: spacing.md },
+  // M3 headline: regular weight, the size does the work.
   heroTitle: {
-    color: colors.textPrimary,
-    fontSize: 24,
-    fontWeight: '800',
-    letterSpacing: -0.3
+    ...type.headlineMedium,
+    color: colors.onSurface
   },
   statsRow: { flexDirection: 'row', gap: 10, marginBottom: spacing.lg },
   statCard: {
@@ -67,11 +66,8 @@ const styles = StyleSheet.create({
   },
   statLabel: { color: colors.textMuted, fontSize: 11, fontWeight: '500', marginTop: 2 },
   sectionHeading: {
-    fontSize: 11,
-    fontWeight: '600',
-    color: colors.textMuted,
-    textTransform: 'uppercase',
-    letterSpacing: 0.6,
+    ...type.titleSmall,
+    color: colors.primary,
     marginBottom: spacing.sm,
     paddingHorizontal: spacing.xs
   }

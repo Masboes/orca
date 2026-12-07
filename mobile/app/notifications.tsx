@@ -122,12 +122,7 @@ const styles = StyleSheet.create({
     ...settingsChromeStyles.section
   },
   row: { ...settingsChromeStyles.row },
-  rowLabel: {
-    flex: 1,
-    fontSize: typography.bodySize,
-    fontWeight: '500',
-    color: colors.textPrimary
-  },
+  rowLabel: { ...settingsChromeStyles.rowLabel },
   hint: {
     fontSize: typography.metaSize,
     color: colors.textMuted,

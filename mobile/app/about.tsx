@@ -119,12 +119,7 @@ const styles = StyleSheet.create({
   rowPressed: {
     backgroundColor: colors.bgRaised
   },
-  rowLabel: {
-    flex: 1,
-    fontSize: typography.bodySize,
-    fontWeight: '500',
-    color: colors.textPrimary
-  },
+  rowLabel: { ...settingsChromeStyles.rowLabel },
   rowValue: {
     flex: 1,
     textAlign: 'right',

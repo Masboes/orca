@@ -341,16 +341,7 @@ const styles = StyleSheet.create({
   checkDetailFail: {
     color: colors.statusRed
   },
-  sectionHeading: {
-    fontSize: typography.metaSize,
-    fontWeight: '600',
-    color: colors.textMuted,
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
-    marginBottom: spacing.sm,
-    marginTop: spacing.sm,
-    paddingHorizontal: spacing.xs
-  },
+  sectionHeading: { ...settingsChromeStyles.subheader },
   section: {
     ...settingsChromeStyles.section,
     marginBottom: spacing.lg

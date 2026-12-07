@@ -1,5 +1,6 @@
 import { StyleSheet } from 'react-native'
 import { colors, spacing, type, typography } from '../theme/mobile-theme'
+import { SEGMENT_OUTER_RADIUS } from '../theme/segmented-list-styles'
 
 export const hostScreenSecondaryStyles = StyleSheet.create({
   errorText: {
@@ -46,45 +47,42 @@ export const hostScreenSecondaryStyles = StyleSheet.create({
     marginBottom: spacing.md
   },
   filterModalTitle: {
-    fontSize: 15,
-    fontWeight: '600',
-    color: colors.textPrimary
+    ...type.titleLarge,
+    color: colors.onSurface
   },
   clearFiltersText: {
     fontSize: 13,
     color: colors.textSecondary
   },
   filterSectionLabel: {
-    fontSize: 11,
-    fontWeight: '600',
-    color: colors.textMuted,
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
-    marginBottom: spacing.xs,
+    ...type.titleSmall,
+    color: colors.primary,
+    marginBottom: spacing.sm,
     paddingHorizontal: spacing.xs
   },
+  // Grouped tiles on the sheet: the lowest container tone, 2dp seams in the sheet's own tone.
   filterGroup: {
-    backgroundColor: colors.bgPanel,
-    borderRadius: 12,
+    backgroundColor: colors.surfaceContainerLowest,
+    borderRadius: SEGMENT_OUTER_RADIUS,
     overflow: 'hidden',
-    marginBottom: spacing.md
+    marginBottom: spacing.lg
   },
   filterRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    minHeight: 56,
     paddingVertical: spacing.md,
-    paddingHorizontal: spacing.md + 2,
-    gap: spacing.sm
+    paddingHorizontal: spacing.lg,
+    gap: spacing.md
   },
   filterRowText: {
     flex: 1,
-    fontSize: typography.bodySize,
-    color: colors.textPrimary
+    ...type.bodyLarge,
+    color: colors.onSurface
   },
   filterSeparator: {
-    height: StyleSheet.hairlineWidth,
-    backgroundColor: colors.borderSubtle,
-    marginHorizontal: spacing.md
+    height: 2,
+    backgroundColor: colors.surfaceContainerLow
   },
   filterRepoDot: {
     width: 8,
@@ -109,14 +107,16 @@ export const hostScreenSecondaryStyles = StyleSheet.create({
     flexDirection: 'row',
     gap: spacing.sm
   },
+  // M3 buttons: 40dp pills; cancel is tonal, the destructive action filled.
   confirmBtn: {
     flex: 1,
-    paddingVertical: spacing.sm + 2,
-    borderRadius: 10,
-    alignItems: 'center'
+    height: 40,
+    borderRadius: 20,
+    alignItems: 'center',
+    justifyContent: 'center'
   },
   confirmBtnCancel: {
-    backgroundColor: colors.bgPanel
+    backgroundColor: colors.secondaryContainer
   },
   confirmBtnDestructive: {
     backgroundColor: colors.statusRed
@@ -125,13 +125,11 @@ export const hostScreenSecondaryStyles = StyleSheet.create({
     opacity: 0.7
   },
   confirmBtnCancelText: {
-    fontSize: typography.bodySize,
-    fontWeight: '600',
-    color: colors.textSecondary
+    ...type.labelLarge,
+    color: colors.onSecondaryContainer
   },
   confirmBtnDestructiveText: {
-    fontSize: typography.bodySize,
-    fontWeight: '600',
+    ...type.labelLarge,
     color: '#fff'
   }
 })

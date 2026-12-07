@@ -65,14 +65,7 @@ const styles = StyleSheet.create({
   topRow: { ...settingsChromeStyles.topRow },
   backButton: { ...settingsChromeStyles.backButton },
   heading: { ...settingsChromeStyles.heading },
-  groupHeading: {
-    fontSize: 11,
-    fontWeight: '600',
-    color: colors.textMuted,
-    letterSpacing: 0.5,
-    marginBottom: spacing.xs,
-    paddingHorizontal: spacing.xs
-  },
+  groupHeading: { ...settingsChromeStyles.subheader },
   groupDescription: {
     fontSize: typography.bodySize - 1,
     color: colors.textSecondary,
@@ -89,14 +82,6 @@ const styles = StyleSheet.create({
   rowContent: {
     flex: 1
   },
-  rowLabel: {
-    fontSize: typography.bodySize,
-    fontWeight: '500',
-    color: colors.textPrimary
-  },
-  rowSublabel: {
-    fontSize: typography.bodySize - 2,
-    color: colors.textSecondary,
-    marginTop: 2
-  }
+  rowLabel: { ...settingsChromeStyles.rowLabel },
+  rowSublabel: { ...settingsChromeStyles.rowSublabel }
 })

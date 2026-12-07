@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 import { MaterialSwitch } from './MaterialSwitch'
-import { colors, radii, spacing, typography } from '../theme/mobile-theme'
+import { spacing } from '../theme/mobile-theme'
 import { settingsChromeStyles } from '../theme/segmented-list-styles'
 import { setDictationAutoSend, useDictationAutoSend } from '../dictation/dictation-auto-send'
 import { setDictationCues, useDictationCues } from '../dictation/dictation-cues'
@@ -173,29 +173,17 @@ export function DictationPadSettings() {
 // Mirrors app/voice-settings.tsx so this group reads as part of that screen.
 const styles = StyleSheet.create({
   wrap: { marginBottom: spacing.lg },
-  groupHeading: {
-    fontSize: 11,
-    fontWeight: '600',
-    color: colors.textMuted,
-    letterSpacing: 0.5,
-    marginBottom: spacing.xs,
-    paddingHorizontal: spacing.xs
-  },
+  groupHeading: { ...settingsChromeStyles.subheader },
   section: { ...settingsChromeStyles.section },
   row: { ...settingsChromeStyles.row },
   rowContent: { flex: 1 },
-  rowLabel: { fontSize: typography.bodySize, fontWeight: '500', color: colors.textPrimary },
-  rowSublabel: { fontSize: typography.bodySize - 2, color: colors.textSecondary, marginTop: 2 },
+  rowLabel: { ...settingsChromeStyles.rowLabel },
+  rowSublabel: { ...settingsChromeStyles.rowSublabel },
   divider: { ...settingsChromeStyles.separator },
   segmentsWrap: { flexWrap: 'wrap', alignSelf: 'flex-start', marginTop: spacing.sm },
-  segments: {
-    flexDirection: 'row',
-    borderRadius: radii.button,
-    backgroundColor: colors.bgRaised,
-    padding: 2
-  },
-  segment: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: radii.button - 2 },
-  segmentOn: { backgroundColor: colors.bgBase },
-  segmentText: { fontSize: typography.metaSize, color: colors.textSecondary, fontWeight: '500' },
-  segmentTextOn: { color: colors.textPrimary }
+  segments: { ...settingsChromeStyles.segments },
+  segment: { ...settingsChromeStyles.segment },
+  segmentOn: { ...settingsChromeStyles.segmentOn },
+  segmentText: { ...settingsChromeStyles.segmentText },
+  segmentTextOn: { ...settingsChromeStyles.segmentTextOn }
 })

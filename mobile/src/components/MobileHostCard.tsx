@@ -7,7 +7,7 @@ import { verdictDisplayLabel } from '../transport/connection-health'
 import { mobileConnectionPathLabel } from '../transport/mobile-connection-path-label'
 import type { MobileConnectionPath } from '../transport/stable-logical-rpc-client'
 import type { ConnectionState, HostCatalogEntry, HostProfile } from '../transport/types'
-import { colors, radii, spacing } from '../theme/mobile-theme'
+import { colors, radii, spacing, shape } from '../theme/mobile-theme'
 import { homeHostWorktreeSummary, type HostWorktreeInfo } from '../worktree/home-worktree-info'
 import { StatusDot } from './StatusDot'
 
@@ -143,9 +143,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     borderRadius: radii.card,
-    backgroundColor: colors.bgPanel,
-    borderWidth: 1,
-    borderColor: colors.borderSubtle,
+    backgroundColor: colors.surfaceContainer,
     overflow: 'hidden'
   },
   cardMain: {
@@ -156,16 +154,16 @@ const styles = StyleSheet.create({
     paddingLeft: spacing.md,
     paddingVertical: 12
   },
-  cardPressed: { backgroundColor: colors.bgRaised },
+  cardPressed: { backgroundColor: colors.surfaceContainerHigh },
   iconImage: { width: 46, height: 46 },
   icon: {
     width: 46,
     height: 46,
-    borderRadius: 13,
+    borderRadius: shape.medium,
     overflow: 'hidden',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.bgRaised,
+    backgroundColor: colors.secondaryContainer,
     marginRight: 14
   },
   main: { flex: 1, minWidth: 0, marginRight: spacing.sm },
