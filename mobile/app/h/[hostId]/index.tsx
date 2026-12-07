@@ -782,8 +782,9 @@ export function HostScreen({
   }
 
   return (
-    <SafeAreaView style={styles.container} edges={['top']}>
-      <View style={styles.topChrome}>
+    // The header's own colour runs up under the status bar (clock, battery), so that strip matches the sidebar.
+    <SafeAreaView style={styles.container} edges={[]}>
+      <View style={[styles.topChrome, { paddingTop: insets.top }]}>
         <View style={styles.statusBar}>
           <Pressable
             style={styles.backButton}
