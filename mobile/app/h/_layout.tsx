@@ -169,9 +169,7 @@ export default function HostGroupLayout() {
               onHideSidebar={canCollapseSidebar ? hideSidebar : undefined}
             />
             {/* Dedicated drag handle straddling the right border — see resizer note. */}
-            <View style={styles.resizeHandle} {...resizer.panHandlers}>
-              <View style={styles.resizeGrip} pointerEvents="none" />
-            </View>
+            <View style={styles.resizeHandle} {...resizer.panHandlers} />
           </View>
         ) : null}
         <View style={styles.detail}>
@@ -189,9 +187,7 @@ export default function HostGroupLayout() {
             />
             <View style={[styles.sidebarOverlay, { width: sidebarWidth }]}>
               <HostScreen embedded hostId={hostId} action={action} onHideSidebar={hideSidebar} />
-              <View style={styles.resizeHandle} {...resizer.panHandlers}>
-                <View style={styles.resizeGrip} pointerEvents="none" />
-              </View>
+              <View style={styles.resizeHandle} {...resizer.panHandlers} />
             </View>
           </>
         ) : null}
@@ -219,18 +215,7 @@ const styles = StyleSheet.create({
     right: 0,
     width: RESIZE_EDGE_WIDTH,
     zIndex: 20,
-    elevation: 20,
-    alignItems: 'flex-end',
-    justifyContent: 'center',
-    paddingRight: 3
-  },
-  // A visible pill so the drag edge can be found; the whole 24pt edge still takes the drag.
-  resizeGrip: {
-    width: 4,
-    height: 36,
-    borderRadius: 2,
-    backgroundColor: colors.textMuted,
-    opacity: 0.35
+    elevation: 20
   },
   detail: {
     flex: 1,
