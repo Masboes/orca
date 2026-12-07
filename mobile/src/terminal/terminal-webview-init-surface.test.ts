@@ -280,4 +280,24 @@ describe('terminal WebView init surface replacement', () => {
     }
     expect(resize).toHaveBeenCalledWith(80, 30)
   })
+  it('reports a stalled frame clock after output, so the app can nudge the view', () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    try {
+      dispatchInit(80, 'scrollback')
+      animationFrames.shift()?.()
+      const post = (
+        window as unknown as { ReactNativeWebView: { postMessage: ReturnType<typeof vi.fn> } }
+      ).ReactNativeWebView.postMessage
+      post.mockClear()
+      // Frames never run here (the stub queues them), like a WebView whose frame clock Android paused.
+      window.dispatchEvent(
+        new MessageEvent('message', { data: JSON.stringify({ type: 'write', data: 'new output' }) })
+      )
+      vi.advanceTimersByTime(700)
+      const stalls = post.mock.calls.filter(([data]) => String(data).includes('frame-stall'))
+      expect(stalls).toHaveLength(1)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
 })

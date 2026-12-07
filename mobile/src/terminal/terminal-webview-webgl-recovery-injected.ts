@@ -44,7 +44,22 @@ export const TERMINAL_WEBGL_RECOVERY_JS = `
     if (hostVisible) repaintTerminalSurfaceSoon();
   }
 
+  // Why: Android's WebView can stop producing frames while JS keeps running, so new output stays undrawn until
+  // a touch. After output, expect a frame within a moment; if none comes, ask the app to nudge the native view.
+  var frameWatchPending = false;
+  function watchForFrame() {
+    if (frameWatchPending || !hostVisible) return;
+    frameWatchPending = true;
+    var framed = false;
+    requestAnimationFrame(function() { framed = true; });
+    setTimeout(function() {
+      frameWatchPending = false;
+      if (!framed) notify({ type: 'frame-stall' });
+    }, 600);
+  }
+
   function repaintTerminalSurfaceSoon() {
+    watchForFrame();
     wakeTerminalRenderer();
     try { if (webglAddon && webglAddon.clearTextureAtlas) webglAddon.clearTextureAtlas(); } catch (e) {}
     refreshTerminalSurface();

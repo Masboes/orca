@@ -1,6 +1,7 @@
 import { useRef, useCallback, forwardRef, useImperativeHandle, useEffect, useMemo } from 'react'
 import { AppState, Platform, View } from 'react-native'
 import { useTerminalPadGlass } from './use-terminal-pad-glass'
+import { useTerminalFrameNudge } from './use-terminal-frame-nudge'
 import { WebView, type WebViewMessageEvent } from 'react-native-webview'
 import type { TerminalOscLinkRange } from '../../../src/shared/terminal-osc-link-ranges'
 import type { TerminalWebViewHandle, TerminalWebViewProps } from './terminal-webview-contract'
@@ -50,6 +51,7 @@ export const TerminalWebView = forwardRef<TerminalWebViewHandle, Props>(function
 ) {
   const webViewRef = useRef<WebView>(null)
   const frameRef = useRef<View>(null)
+  const { nudgeStyle, onFrameStall } = useTerminalFrameNudge()
   // Read on web-ready, which a reload can fire without the prop changing.
   const padTapZoneRef = useRef(padTapZone)
   const isWebReadyRef = useRef(false)
@@ -160,6 +162,8 @@ export const TerminalWebView = forwardRef<TerminalWebViewHandle, Props>(function
         readyResolveRef.current = null
         readyPromiseRef.current = null
         resolve?.()
+      } else if (msg.type === 'frame-stall') {
+        onFrameStall()
       } else if (msg.type === 'measure-result') {
         const resolve = measureResolveRef.current
         measureResolveRef.current = null
@@ -188,6 +192,7 @@ export const TerminalWebView = forwardRef<TerminalWebViewHandle, Props>(function
     },
     [
       confirmWebReady,
+      onFrameStall,
       reportEngineError,
       onSelectionMode,
       onSelectionCopy,
@@ -408,7 +413,7 @@ export const TerminalWebView = forwardRef<TerminalWebViewHandle, Props>(function
       <WebView
         ref={webViewRef}
         source={XTERM_WEBVIEW_SOURCE}
-        style={TERMINAL_WEBVIEW_FRAME_STYLES.webview}
+        style={[TERMINAL_WEBVIEW_FRAME_STYLES.webview, nudgeStyle]}
         originWhitelist={['*']}
         javaScriptEnabled
         scrollEnabled={false}

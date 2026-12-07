@@ -767,6 +767,7 @@ ${TERMINAL_PROMPT_JUMP_JS}
     updateMouseModeFromData(data);
     enqueueWrite(data);
     pumpWrites(terminalGeneration);
+    watchForFrame();
     // Why: first live data chunk after init may widen the buffer past
     // what the post-replay applyFitScale measured. Re-fit once after this
     // chunk drains to catch the wider line. Subsequent chunks don't re-fit
