@@ -115,6 +115,7 @@ export function MobileSessionSheet(props: Props) {
         <Pressable
           style={({ pressed }) => [
             styles.tab,
+            styles.tabIconOnly,
             pressed && styles.tabPressed,
             !props.canCreate && styles.disabled
           ]}
@@ -127,6 +128,7 @@ export function MobileSessionSheet(props: Props) {
         <Pressable
           style={({ pressed }) => [
             styles.tab,
+            styles.tabIconOnly,
             pressed && styles.tabPressed,
             !props.canCreate && styles.disabled
           ]}
@@ -160,7 +162,7 @@ export function MobileSessionChip({
 }) {
   return (
     <Pressable
-      style={({ pressed }) => [styles.chip, pressed && styles.tabPressed]}
+      style={({ pressed }) => [styles.chip, pressed && styles.chipPressed]}
       onPress={onPress}
       hitSlop={4}
       accessibilityRole="button"
@@ -173,50 +175,60 @@ export function MobileSessionChip({
       <Text style={[styles.chipMeta, warning && styles.retry]} numberOfLines={1}>
         {summary}
       </Text>
-      <ChevronUp size={12} color={colors.textMuted} strokeWidth={2.4} />
+      <ChevronUp size={13} color={colors.textMuted} strokeWidth={2.2} />
     </Pressable>
   )
 }
 
 const styles = StyleSheet.create({
+  // Sits inside a toolbar glass group, so it has no fill of its own: a press draws a nested capsule.
   chip: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    gap: 5,
     flexShrink: 1,
     minWidth: 56,
-    maxWidth: 140,
-    minHeight: 30,
-    paddingHorizontal: 8,
-    borderRadius: radii.button,
-    backgroundColor: colors.bgRaised
+    maxWidth: 148,
+    height: 36,
+    paddingHorizontal: spacing.sm + 2,
+    borderRadius: radii.capsule
   },
-  chipTitle: { flexShrink: 1, fontSize: 12, fontWeight: '600', color: colors.textPrimary },
-  chipMeta: { fontSize: 11, color: colors.textSecondary },
-  header: { paddingHorizontal: spacing.xs, paddingBottom: spacing.sm },
-  title: { fontSize: 15, fontWeight: '600', color: colors.textPrimary },
-  summary: { fontSize: typography.metaSize, color: colors.textSecondary, marginTop: 2 },
+  chipPressed: { backgroundColor: colors.glassPressed },
+  chipTitle: { flexShrink: 1, fontSize: 13, fontWeight: '600', color: colors.textPrimary },
+  chipMeta: { fontSize: 12, color: colors.textMuted, fontVariant: ['tabular-nums'] },
+  header: { paddingHorizontal: spacing.xs, paddingTop: spacing.xs, paddingBottom: spacing.md },
+  title: {
+    fontSize: 20,
+    fontWeight: '700',
+    letterSpacing: -0.3,
+    color: colors.textPrimary
+  },
+  summary: { fontSize: typography.footnoteSize, color: colors.textMuted, marginTop: 2 },
   retry: { color: colors.statusAmber },
   tabs: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 6,
+    gap: spacing.sm,
     paddingHorizontal: spacing.xs,
-    paddingBottom: spacing.md
+    paddingBottom: spacing.lg
   },
+  // Tabs are a row of nested capsules on the sheet: white like the cards, the active one inked.
   tab: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
     maxWidth: 200,
-    minHeight: 32,
-    paddingHorizontal: 10,
-    borderRadius: radii.button,
-    backgroundColor: colors.bgRaised
+    height: 36,
+    paddingHorizontal: 14,
+    borderRadius: radii.capsule,
+    backgroundColor: colors.groupedCard,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.glassRim
   },
-  tabActive: { backgroundColor: colors.textPrimary },
+  tabIconOnly: { width: 36, paddingHorizontal: 0, justifyContent: 'center' },
+  tabActive: { backgroundColor: colors.textPrimary, borderColor: colors.textPrimary },
   tabPressed: { opacity: 0.7 },
-  tabText: { fontSize: 13, color: colors.textSecondary },
+  tabText: { fontSize: 14, color: colors.textSecondary },
   tabTextActive: { color: colors.bgBase, fontWeight: '600' },
   disabled: { opacity: 0.4 }
 })

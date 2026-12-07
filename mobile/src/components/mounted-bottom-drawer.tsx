@@ -386,7 +386,8 @@ export function MountedBottomDrawer({
               styles.drawer,
               fillAvailable ? styles.drawerFill : null,
               {
-                width: '100%',
+                // Inset sheets take their width from the side margins; wide ones are capped and centered.
+                width: isWideLayout || fillAvailable ? '100%' : undefined,
                 maxWidth: isWideLayout ? modalMaxWidth : undefined,
                 maxHeight: screenHeight - insets.top - spacing.lg,
                 // Why: fill sheets shrink height AND lift with marginBottom so the
@@ -396,13 +397,18 @@ export function MountedBottomDrawer({
                 height: fillHeight,
                 marginBottom: fillAvailable ? keyboardInset : 0,
                 paddingBottom:
-                  fillAvailable && keyboardInset > 0 ? spacing.sm : insets.bottom + spacing.lg
+                  fillAvailable && keyboardInset > 0
+                    ? spacing.sm
+                    : fillAvailable
+                      ? insets.bottom + spacing.lg
+                      : Math.max(insets.bottom - spacing.sm, 0) + spacing.md
               },
               drawerStyle
             ]}
           >
             {body}
-            <View style={styles.bottomExtension} />
+            {/* Only an edge-attached sheet needs paper under its overshoot; an inset one shows the backdrop. */}
+            {fillAvailable ? <View style={styles.bottomExtension} /> : null}
           </Animated.View>
         </View>
       </GestureHandlerRootView>

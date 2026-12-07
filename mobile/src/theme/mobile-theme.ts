@@ -68,7 +68,30 @@ export const darkColors = {
   syntaxMeta: '#c586c0',
 
   // Terminal WebView background (Tokyonight) — separate from app chrome
-  terminalBg: '#1a1b26'
+  terminalBg: '#1a1b26',
+
+  // Inset-grouped screens: the ground one step back, the cards one step forward.
+  groupedBg: '#0c0c0c',
+  groupedCard: '#1c1c1b',
+
+  // The control layer (toolbars, sheets, pad keys) floats over content as one glass
+  // material. No real blur outside the terminal WebView, so it is a translucent fill,
+  // a hairline rim and a light top edge.
+  glassFill: 'rgba(40,40,38,0.88)',
+  glassFillDense: 'rgba(30,30,29,0.97)',
+  glassRim: 'rgba(255,255,255,0.10)',
+  glassHighlight: 'rgba(255,255,255,0.08)',
+  glassHighlightFade: 'rgba(255,255,255,0)',
+  glassPressed: 'rgba(255,255,255,0.10)',
+  // Shadow tint: depth reads as distance, never as a dark halo.
+  glassShadow: 'rgba(0,0,0,0.35)',
+  sheetBackdrop: 'rgba(0,0,0,0.45)',
+  // The chosen segment of a segmented control.
+  selectionFill: 'rgba(255,255,255,0.14)',
+
+  // The mic while recording: a calm red fill with a white glyph, like Voice Memos.
+  recordingFill: '#b5534a',
+  onRecording: '#ffffff'
 } as const
 
 // Every palette exposes exactly the dark palette's tokens, so a screen can read
@@ -128,7 +151,25 @@ export const lightColors: ThemeColors = {
   // Matches the page rather than staying dark. In terminal mode the terminal is
   // the whole screen, so a dark pane under a light app reads as a bug, not as
   // the convention it is when the terminal is one pane among several.
-  terminalBg: '#faf9f5'
+  terminalBg: '#faf9f5',
+
+  groupedBg: '#f3f1ea',
+  groupedCard: '#fffefb',
+
+  // Warm white, never blue-white; the rim is a brown-grey so it stays in the paper family.
+  glassFill: 'rgba(255,254,251,0.86)',
+  // Sheets: a shade under the cards they hold, so white rows lift off it.
+  glassFillDense: 'rgba(246,244,238,0.98)',
+  glassRim: 'rgba(84,70,44,0.13)',
+  glassHighlight: 'rgba(255,255,255,0.95)',
+  glassHighlightFade: 'rgba(255,255,255,0)',
+  glassPressed: 'rgba(84,70,44,0.09)',
+  glassShadow: 'rgba(70,55,30,0.10)',
+  sheetBackdrop: 'rgba(40,34,22,0.24)',
+  selectionFill: '#ffffff',
+
+  recordingFill: '#bd5a4e',
+  onRecording: '#ffffff'
 }
 
 const palettes: Record<ThemeName, ThemeColors> = {
@@ -161,7 +202,13 @@ export const spacing = {
 
 export const radii = {
   row: 8,
+  // Inset-grouped cards. Rows inside stay square; only the card is rounded.
   card: 16,
+  // A button inside a grouped card (card radius minus its inset), so the shapes nest.
+  control: 10,
+  // Partial-height sheets float inset from the screen edges: concentric with the display corner.
+  sheet: 26,
+  capsule: 999,
   button: 8,
   input: 8,
   camera: 8,
@@ -170,9 +217,23 @@ export const radii = {
   surface: 22
 } as const
 
+// Shadows as boxShadow strings, tinted from the palette. Wide and faint: distance, not a halo.
+export const depth = {
+  // Floating controls: the toolbar groups and the pad keys.
+  float: `0 4px 14px ${colors.glassShadow}, 0 1px 2px ${colors.glassShadow}`,
+  // Cards that sit on the grouped ground.
+  low: `0 1px 2px ${colors.glassShadow}`,
+  // Sheets: a broad soft lift off the dimmed page.
+  sheet: `0 8px 32px ${colors.glassShadow}`
+} as const
+
 export const typography = {
+  // One scale, after Apple's text styles, set a step smaller for Roboto on a 411 dp wide phone.
+  largeTitleSize: 30,
   titleSize: 18,
+  headlineSize: 16,
   bodySize: 14,
+  footnoteSize: 13,
   metaSize: 12,
   monoFamily: 'monospace' as const,
   // Agent prose only. UI chrome stays on the system sans — mixing a serif into

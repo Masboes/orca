@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native'
-import { colors } from '../../theme/mobile-theme'
+import { colors, depth } from '../../theme/mobile-theme'
 
 // An even 3×3 grid: the mic in the middle, eight equal round keys around it at the same spacing.
 const MIC = 60
@@ -28,17 +28,13 @@ const offset = (dx: number, dy: number) => ({
   top: SIZE / 2 + dy - BUTTON / 2
 })
 
-// The app's paper tones rather than pure white, so the pad reads as part of the warm theme.
+// The control layer's glass: warm translucent white, a hairline rim, and a wide faint lift off the
+// terminal (boxShadow, not elevation, which draws a grey disc under a translucent fill).
 const raised = {
-  backgroundColor: colors.bgPanel,
-  borderWidth: 1,
-  borderColor: colors.borderSubtle,
-  shadowColor: '#000',
-  // A faint lift off the terminal, not a dark halo.
-  shadowOpacity: 0.06,
-  shadowRadius: 4,
-  shadowOffset: { width: 0, height: 1 },
-  elevation: 2
+  backgroundColor: colors.glassFill,
+  borderWidth: StyleSheet.hairlineWidth,
+  borderColor: colors.glassRim,
+  boxShadow: depth.float
 } as const
 
 export const padStyles = StyleSheet.create({
@@ -66,13 +62,13 @@ export const padStyles = StyleSheet.create({
   cornerTopLeft: offset(-REACH, -REACH),
   cornerBottomLeft: offset(-REACH, REACH),
   cornerBottomRight: offset(REACH, REACH),
-  escText: { fontSize: 13, fontWeight: '700', color: colors.textSecondary, letterSpacing: 0.3 },
+  escText: { fontSize: 13, fontWeight: '600', color: colors.textSecondary, letterSpacing: 0.2 },
   up: offset(0, -REACH),
   down: offset(0, REACH),
   left: offset(-REACH, 0),
   right: offset(REACH, 0),
-  // A light tint marks Enter without making it the heaviest key; the mic stays the main action.
-  enter: { backgroundColor: colors.bgRaised, borderColor: colors.textMuted },
+  // A darker rim marks Enter without making it the heaviest key; the mic stays the main action.
+  enter: { borderColor: colors.textMuted },
   centre: {
     position: 'absolute',
     left: SIZE / 2 - MIC / 2,
@@ -84,13 +80,14 @@ export const padStyles = StyleSheet.create({
   },
   mic: {
     ...raised,
-    backgroundColor: colors.bgRaised,
+    backgroundColor: colors.groupedCard,
     width: MIC,
     height: MIC,
     borderRadius: MIC / 2,
     alignItems: 'center',
     justifyContent: 'center'
   },
-  micRecording: { borderColor: colors.statusRed, borderWidth: 2 },
+  // Recording, like Voice Memos: the whole mic fills a calm red. No ring, no pulse.
+  micRecording: { backgroundColor: colors.recordingFill, borderColor: colors.recordingFill },
   micDragging: { transform: [{ scale: 1.08 }], borderColor: colors.textSecondary }
 })

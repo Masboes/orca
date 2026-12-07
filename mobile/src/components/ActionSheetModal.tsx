@@ -1,7 +1,7 @@
 import { useRef, type ReactNode } from 'react'
 import { ActivityIndicator, View, Text, Pressable, StyleSheet } from 'react-native'
 import { Edit3, Trash2, type LucideIcon } from 'lucide-react-native'
-import { colors, spacing, typography } from '../theme/mobile-theme'
+import { colors, radii, spacing, typography } from '../theme/mobile-theme'
 import { BottomDrawer } from './BottomDrawer'
 
 export type ActionSheetAction = {
@@ -79,7 +79,8 @@ export function ActionSheetContent({ title, message, actions, onClose }: Content
               >
                 {customIcon ?? (
                   <Icon
-                    size={16}
+                    size={18}
+                    strokeWidth={1.8}
                     color={action.destructive ? colors.statusRed : colors.textSecondary}
                   />
                 )}
@@ -158,36 +159,41 @@ const styles = StyleSheet.create({
     color: colors.textMuted,
     marginTop: 2
   },
+  // A grouped card on the sheet, its radius nested inside the sheet's (sheet radius minus inset).
   actionGroup: {
-    backgroundColor: colors.bgPanel,
-    borderRadius: 12,
+    backgroundColor: colors.groupedCard,
+    borderRadius: radii.sheet - spacing.md,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.glassRim,
     overflow: 'hidden'
   },
+  // Inset past the icon, so the hairline starts under the label.
   separator: {
     height: StyleSheet.hairlineWidth,
     backgroundColor: colors.borderSubtle,
-    marginHorizontal: spacing.md
+    marginLeft: spacing.lg + 18 + spacing.md
   },
   action: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.sm + 2,
+    gap: spacing.md,
+    minHeight: 50,
     paddingVertical: spacing.md,
-    paddingHorizontal: spacing.md + 2
+    paddingHorizontal: spacing.lg
   },
   actionDisabled: {
     opacity: 0.58
   },
   actionPressed: {
-    backgroundColor: colors.bgRaised
+    backgroundColor: colors.glassPressed
   },
   actionTextBlock: {
     flex: 1,
     minWidth: 0
   },
   actionText: {
-    fontSize: typography.bodySize,
-    fontWeight: '500',
+    fontSize: 15,
+    fontWeight: '400',
     color: colors.textPrimary
   },
   actionTextDisabled: {

@@ -1,6 +1,11 @@
 import { StyleSheet } from 'react-native'
 
-import { colors, spacing, radii, typography } from '../theme/mobile-theme'
+import { colors, depth, spacing, radii, typography } from '../theme/mobile-theme'
+
+// The toolbar capsule and the keys inside it share a centre: key radius = capsule radius - inset.
+const TOOLBAR_HEIGHT = 42
+const TOOLBAR_INSET = 3
+const KEY_HEIGHT = TOOLBAR_HEIGHT - 2 * TOOLBAR_INSET
 
 export const mobileSessionCommandInputStyles = StyleSheet.create({
   createWarningBanner: {
@@ -64,64 +69,84 @@ export const mobileSessionCommandInputStyles = StyleSheet.create({
     fontSize: typography.bodySize,
     fontWeight: '600'
   },
-  // The same paper tone as the bars down to the screen edge, so the gesture area is not a lighter strip.
+  // No bar of its own: the toolbar groups float on the terminal's paper, down to the screen edge.
   commandDock: {
     zIndex: 20,
-    backgroundColor: colors.bgPanel
+    backgroundColor: colors.terminalBg
   },
   accessoryBar: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    paddingLeft: spacing.sm,
-    borderTopWidth: 1,
-    borderTopColor: colors.borderSubtle,
-    backgroundColor: colors.bgPanel
+    gap: spacing.sm,
+    paddingHorizontal: spacing.sm,
+    paddingTop: spacing.xs,
+    paddingBottom: spacing.xs + 2
   },
-  chipOnlyBar: { paddingVertical: 4 },
+  // One glass capsule per group of controls, as in an iOS toolbar. The keys inside have no fill
+  // of their own; only a press or an active state draws a smaller capsule, concentric with it.
+  toolbarGroup: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flexShrink: 1,
+    height: TOOLBAR_HEIGHT,
+    padding: TOOLBAR_INSET,
+    borderRadius: TOOLBAR_HEIGHT / 2,
+    backgroundColor: colors.glassFill,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.glassRim,
+    boxShadow: depth.float
+  },
+  // The keys scroll inside their capsule and are clipped by its round ends.
+  toolbarKeysGroup: {
+    flex: 1,
+    flexShrink: 1,
+    minWidth: 120,
+    overflow: 'hidden',
+    paddingHorizontal: 0
+  },
   // The chip and the preview give way first, so the keys always keep room to scroll.
   liveInputPreview: {
     flexShrink: 1,
     maxWidth: 90,
+    marginHorizontal: spacing.xs,
     fontSize: 12,
     fontFamily: typography.monoFamily,
     color: colors.textPrimary
   },
   accessoryScroll: {
-    flex: 1,
-    minWidth: 120
+    flex: 1
   },
   accessoryContent: {
-    paddingHorizontal: spacing.sm,
-    paddingVertical: spacing.xs,
-    gap: spacing.xs
+    alignItems: 'center',
+    paddingHorizontal: TOOLBAR_INSET,
+    gap: 2
   },
   accessoryKey: {
-    backgroundColor: colors.bgRaised,
+    height: KEY_HEIGHT,
+    minWidth: 40,
     paddingHorizontal: spacing.sm + 2,
-    paddingVertical: spacing.xs,
-    borderRadius: radii.button,
-    minWidth: 36,
-    alignItems: 'center'
+    borderRadius: KEY_HEIGHT / 2,
+    alignItems: 'center',
+    justifyContent: 'center'
   },
-  // The keyboard and image buttons match the chip's height, so the row reads as one line.
-  rowButton: { minHeight: 30, justifyContent: 'center' },
+  rowButton: { minWidth: 42 },
   accessoryKeyPressed: {
-    backgroundColor: colors.borderSubtle
+    backgroundColor: colors.glassPressed
   },
   accessoryKeyActive: {
     backgroundColor: colors.textPrimary
   },
+  // A user's own key: a faint rim tells it apart from the built-in ones.
   customAccessoryKey: {
-    borderWidth: 1,
-    borderColor: colors.borderSubtle
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.glassRim
   },
   accessoryKeyDisabled: {
     opacity: 0.35
   },
   accessoryKeyText: {
     color: colors.textSecondary,
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: typography.monoFamily
   },
   accessoryKeyTextActive: {
@@ -131,17 +156,17 @@ export const mobileSessionCommandInputStyles = StyleSheet.create({
   accessoryKeyTextDisabled: {
     color: colors.textMuted
   },
+  // Its own small glass group, so it reads as a separate control from the keys.
   keyboardDismissKey: {
     alignItems: 'center',
     justifyContent: 'center',
-    marginLeft: spacing.sm,
-    marginVertical: spacing.xs,
-    backgroundColor: colors.bgRaised,
-    paddingHorizontal: spacing.sm + 2,
-    paddingVertical: 0,
-    borderRadius: radii.button,
-    minWidth: 36,
-    height: 28
+    width: TOOLBAR_HEIGHT,
+    height: TOOLBAR_HEIGHT,
+    borderRadius: TOOLBAR_HEIGHT / 2,
+    backgroundColor: colors.glassFill,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.glassRim,
+    boxShadow: depth.float
   },
   keyboardDismissGlyph: {
     alignItems: 'center',
@@ -158,19 +183,19 @@ export const mobileSessionCommandInputStyles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     minHeight: 46,
-    paddingVertical: spacing.xs + 2,
-    paddingHorizontal: spacing.md,
-    borderTopWidth: 1,
-    borderTopColor: colors.borderSubtle,
-    backgroundColor: colors.bgPanel
+    paddingBottom: spacing.xs + 2,
+    paddingHorizontal: spacing.sm
   },
   textInput: {
     flex: 1,
-    height: 34,
-    backgroundColor: colors.bgRaised,
+    height: TOOLBAR_HEIGHT,
+    backgroundColor: colors.glassFill,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.glassRim,
+    boxShadow: depth.float,
     color: colors.textPrimary,
-    borderRadius: radii.input,
-    paddingHorizontal: spacing.md,
+    borderRadius: TOOLBAR_HEIGHT / 2,
+    paddingHorizontal: spacing.lg,
     paddingVertical: 0,
     fontSize: 14,
     fontFamily: typography.monoFamily,
@@ -217,10 +242,13 @@ export const mobileSessionCommandInputStyles = StyleSheet.create({
     color: colors.textPrimary
   },
   sendButton: {
-    backgroundColor: colors.bgRaised,
-    width: 34,
-    height: 34,
-    borderRadius: 17,
+    backgroundColor: colors.glassFill,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.glassRim,
+    boxShadow: depth.float,
+    width: TOOLBAR_HEIGHT,
+    height: TOOLBAR_HEIGHT,
+    borderRadius: TOOLBAR_HEIGHT / 2,
     alignItems: 'center',
     justifyContent: 'center'
   },

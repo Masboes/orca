@@ -1,5 +1,5 @@
-import { Platform, StyleSheet } from 'react-native'
-import { colors, spacing } from '../theme/mobile-theme'
+import { StyleSheet } from 'react-native'
+import { colors, depth, radii, spacing } from '../theme/mobile-theme'
 
 export const bottomDrawerStyles = StyleSheet.create({
   overlay: {
@@ -11,7 +11,7 @@ export const bottomDrawerStyles = StyleSheet.create({
   },
   backdrop: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(0,0,0,0.5)'
+    backgroundColor: colors.sheetBackdrop
   },
   backdropPressable: {
     ...StyleSheet.absoluteFillObject
@@ -23,39 +23,43 @@ export const bottomDrawerStyles = StyleSheet.create({
   anchorWide: {
     alignItems: 'center'
   },
+  // A partial-height sheet floats inset from the screen edges with every corner rounded,
+  // like an iOS 26 sheet; a fill-height sheet (drawerFill) attaches to the edges instead.
   drawer: {
-    backgroundColor: colors.bgBase,
-    borderTopLeftRadius: 16,
-    borderTopRightRadius: 16,
+    backgroundColor: colors.glassFillDense,
+    borderRadius: radii.sheet,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.glassRim,
+    marginHorizontal: spacing.sm,
+    marginBottom: spacing.sm,
     paddingHorizontal: spacing.md,
-    ...Platform.select({
-      ios: {
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: -2 },
-        shadowOpacity: 0.2,
-        shadowRadius: 10
-      },
-      android: { elevation: 8 }
-    })
+    boxShadow: depth.sheet
   },
   drawerFill: {
     // Why: flex children (results + dock) need a column height budget; without
     // this, fill height alone still leaves staticContent height content-sized.
     overflow: 'hidden',
-    flexDirection: 'column'
+    flexDirection: 'column',
+    // Full height: opaque and attached to the edges, so only the top corners round.
+    backgroundColor: colors.bgBase,
+    marginHorizontal: 0,
+    marginBottom: 0,
+    borderBottomLeftRadius: 0,
+    borderBottomRightRadius: 0,
+    borderWidth: 0
   },
   handle: {
     alignSelf: 'center',
     width: 36,
-    height: 4,
-    borderRadius: 2,
+    height: 5,
+    borderRadius: 2.5,
     backgroundColor: colors.textMuted,
-    opacity: 0.4
+    opacity: 0.28
   },
   handleHitArea: {
     alignItems: 'center',
     paddingTop: spacing.sm,
-    paddingBottom: spacing.md
+    paddingBottom: spacing.sm
   },
   staticContent: {
     minHeight: 0

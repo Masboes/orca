@@ -354,7 +354,7 @@ export function FloatingDictationPad(props: Props) {
               style={[
                 styles.mic,
                 glassKey,
-                // After the glass rim: a red edge while recording, in every look, so silence is still obvious.
+                // After the glass rim: a red fill while recording, in every look, so silence is still obvious.
                 isRecording && styles.micRecording,
                 drag && styles.micDragging
               ]}
@@ -391,7 +391,7 @@ export function FloatingDictationPad(props: Props) {
                     fluidActive && fluidPalette
                       ? fluidIconColor(fluidPalette)
                       : isRecording
-                        ? colors.statusRed
+                        ? colors.onRecording
                         : colors.textPrimary
                   }
                   strokeWidth={2.2}
