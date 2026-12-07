@@ -26,8 +26,15 @@ function createWebglRecoveryHarness(failSecondAttach = false) {
     dispose: ReturnType<typeof vi.fn>
     fireContextLoss: () => void
   }> = []
+  const renderService = {
+    _isPaused: true,
+    _handleIntersectionChange: vi.fn(function (this: { _isPaused: boolean }) {
+      this._isPaused = false
+    })
+  }
   const term = {
     rows: 24,
+    _core: { _renderService: renderService },
     refresh: vi.fn(),
     loadAddon: vi.fn(() => {
       if (failSecondAttach && addons.length === 2) {
@@ -237,6 +244,11 @@ describe('terminal WebView bundled engine', () => {
     expect(harness.applyTerminalTheme).toHaveBeenCalledWith(harness.terminalThemeInput)
     expect(harness.addons[0]?.clearTextureAtlas).toHaveBeenCalledTimes(1)
     expect(harness.term.refresh).toHaveBeenCalledTimes(1)
+    // A renderer paused by its IntersectionObserver is woken first, so the repaint is not just queued.
+    expect(harness.term._core._renderService._handleIntersectionChange).toHaveBeenCalledWith({
+      isIntersecting: true,
+      intersectionRatio: 1
+    })
     // Android can restore its GPU surface late: the atlas is rebuilt and every row repainted again shortly after.
     const timersAfterVisible = harness.timers.splice(0)
     for (const timer of timersAfterVisible) {

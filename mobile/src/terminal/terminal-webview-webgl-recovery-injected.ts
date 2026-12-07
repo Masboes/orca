@@ -8,11 +8,23 @@ export const TERMINAL_WEBGL_RECOVERY_JS = `
 
   // Why: Android can restore a stale GPU surface on resume (old glyphs stay until a scroll). Rebuild the glyph
   // atlas and repaint every row now, after two frames and once more shortly after, so a slow restore is caught.
+  // Why: xterm pauses drawing while an IntersectionObserver says the terminal is off screen, and a refresh then
+  // only marks rows dirty. Android may never report "visible" again after the app resumes, so new output stays
+  // undrawn until a scroll changes the layout. Lift the pause ourselves; xterm then repaints the dirty rows.
+  function wakeTerminalRenderer() {
+    var renderService = term && term._core && term._core._renderService;
+    if (renderService && renderService._isPaused && renderService._handleIntersectionChange) {
+      try { renderService._handleIntersectionChange({ isIntersecting: true, intersectionRatio: 1 }); } catch (e) {}
+    }
+  }
+
   function repaintTerminalSurfaceSoon() {
+    wakeTerminalRenderer();
     try { if (webglAddon && webglAddon.clearTextureAtlas) webglAddon.clearTextureAtlas(); } catch (e) {}
     refreshTerminalSurface();
     requestAnimationFrame(function() { requestAnimationFrame(refreshTerminalSurface); });
     setTimeout(function() {
+      wakeTerminalRenderer();
       try { if (webglAddon && webglAddon.clearTextureAtlas) webglAddon.clearTextureAtlas(); } catch (e) {}
       refreshTerminalSurface();
     }, 300);
