@@ -1,6 +1,5 @@
 import { useCallback } from 'react'
 import type { UseMobileDictationResult } from '../hooks/use-mobile-dictation'
-import { requestDictationSubmit } from './live-dictation-delivery'
 
 export type DictationRouteContext = {
   readonly handle: string | null
@@ -30,14 +29,12 @@ export function useDictationControls(options: Options) {
       if (routeContextRef.current === routeContext) {
         routeContextRef.current = null
       }
-      requestDictationSubmit(false)
       onStartError(err instanceof Error ? err.message : String(err))
     })
   }, [activeHandle, dictation, liveInputTerminalHandles, onStartError, routeContextRef])
 
   const cancelDictation = useCallback(() => {
     routeContextRef.current = null
-    requestDictationSubmit(false)
     void dictation.cancel()
   }, [dictation, routeContextRef])
 
