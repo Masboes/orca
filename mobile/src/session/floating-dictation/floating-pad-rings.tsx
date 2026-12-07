@@ -1,14 +1,11 @@
 import { Pressable, Text } from 'react-native'
 import {
   ArrowDownToLine,
+  ArrowUpToLine,
   ChevronDown,
-  ChevronLeft,
-  ChevronRight,
   ChevronUp,
   CornerDownLeft,
   Delete,
-  Mic,
-  Gamepad2,
   X,
   type LucideIcon
 } from 'lucide-react-native'
@@ -130,35 +127,14 @@ export function DictationRing({
   )
 }
 
-/** The top-right corner: switches to the other profile, showing the profile it switches to. */
-export function SwapCorner({
-  profile,
-  onSwap
+/** The grid's corners: ↑ / ↓ around Enter on the left; to my last message (top) and to the bottom on the right. */
+export function DictationCornerArrows({
+  actions,
+  onJumpToLastPrompt
 }: {
-  profile: 'dictation' | 'arrows'
-  onSwap: () => void
+  actions: KeyActions
+  onJumpToLastPrompt: () => void
 }) {
-  const glass = useGlassKey()
-  const Icon = profile === 'dictation' ? Gamepad2 : Mic
-  return (
-    <Pressable
-      style={[styles.corner, styles.cornerTopRight, glass]}
-      onPress={() => {
-        triggerSelection()
-        onSwap()
-      }}
-      hitSlop={6}
-      accessibilityRole="button"
-      accessibilityLabel={profile === 'dictation' ? 'Show arrow keys' : 'Show dictation'}
-    >
-      <GlassFill />
-      <Icon size={20} color={colors.textSecondary} strokeWidth={2.2} />
-    </Pressable>
-  )
-}
-
-/** Dictation profile corners: ↑ top-left and ↓ bottom-left around Enter, Ctrl+End (to the bottom) bottom-right. */
-export function DictationCornerArrows({ actions }: { actions: KeyActions }) {
   const glass = useGlassKey()
   return (
     <>
@@ -187,6 +163,19 @@ export function DictationCornerArrows({ actions }: { actions: KeyActions }) {
         </Pressable>
       ))}
       <Pressable
+        style={[styles.corner, styles.cornerTopRight, glass]}
+        onPress={() => {
+          triggerSelection()
+          onJumpToLastPrompt()
+        }}
+        hitSlop={4}
+        accessibilityRole="button"
+        accessibilityLabel="Scroll to my last message"
+      >
+        <GlassFill />
+        <ArrowUpToLine size={22} color={colors.textSecondary} strokeWidth={2.3} />
+      </Pressable>
+      <Pressable
         style={[styles.corner, styles.cornerBottomRight, glass]}
         onPress={() => {
           triggerSelection()
@@ -199,42 +188,6 @@ export function DictationCornerArrows({ actions }: { actions: KeyActions }) {
         <GlassFill />
         <ArrowDownToLine size={22} color={colors.textSecondary} strokeWidth={2.3} />
       </Pressable>
-    </>
-  )
-}
-
-/** Arrows profile: a D-pad around Enter, for Claude's multiple-choice questions. */
-export function ArrowRing({ actions }: { actions: KeyActions }) {
-  return (
-    <>
-      <RepeatKey
-        keyId="arrowUp"
-        position={styles.up}
-        Icon={ChevronUp}
-        label="Up"
-        actions={actions}
-      />
-      <RepeatKey
-        keyId="arrowLeft"
-        position={styles.left}
-        Icon={ChevronLeft}
-        label="Left"
-        actions={actions}
-      />
-      <RepeatKey
-        keyId="arrowDown"
-        position={styles.down}
-        Icon={ChevronDown}
-        label="Down"
-        actions={actions}
-      />
-      <RepeatKey
-        keyId="arrowRight"
-        position={styles.right}
-        Icon={ChevronRight}
-        label="Right"
-        actions={actions}
-      />
     </>
   )
 }

@@ -333,6 +333,9 @@ export const TerminalWebView = forwardRef<TerminalWebViewHandle, Props>(function
         writeCoalescer.clear()
         postMessage({ type: 'clear' })
       },
+      scrollToLastPrompt() {
+        postMessage({ type: 'scroll-to-last-prompt' })
+      },
       measureFitDimensions(
         containerHeight?: number
       ): Promise<{ cols: number; rows: number } | null> {
