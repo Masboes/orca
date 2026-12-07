@@ -7,7 +7,9 @@ import { useDictationTalkTime } from '../dictation/dictation-talk-time'
 import {
   VOICE_LOOK_LABELS,
   VOICE_LOOKS,
+  setTalkTimerShown,
   setVoiceLook,
+  useTalkTimerShown,
   useVoiceLook
 } from '../session/floating-dictation/voice-look'
 import {
@@ -23,6 +25,7 @@ export function DictationPadSettings() {
   const voiceLook = useVoiceLook()
   const cues = useDictationCues()
   const marker = useDictationMarker()
+  const timerShown = useTalkTimerShown()
   const talkTime = useDictationTalkTime()
   const minutes = (seconds: number) => `${(seconds / 60).toFixed(1)} min`
   // OpenAI GPT-Transcribe lists 0.0045 USD per minute; ElevenLabs depends on the plan, so no estimate.
@@ -73,6 +76,22 @@ export function DictationPadSettings() {
               </Pressable>
             ))}
           </View>
+        </View>
+        <View style={styles.divider} />
+        <View style={styles.row}>
+          <View style={styles.rowContent}>
+            <Text style={styles.rowLabel}>Show talk timer</Text>
+            <Text style={styles.rowSublabel}>
+              How long the current recording runs, above the pad.
+            </Text>
+          </View>
+          <Switch
+            value={timerShown}
+            onValueChange={(v) => void setTalkTimerShown(v).catch(() => {})}
+            trackColor={{ false: colors.bgRaised, true: colors.textSecondary }}
+            thumbColor={colors.textPrimary}
+            accessibilityLabel="Show talk timer"
+          />
         </View>
         <View style={styles.divider} />
         <View style={styles.row}>

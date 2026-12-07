@@ -3,14 +3,13 @@ import { Animated, Easing, StyleSheet, Text, View } from 'react-native'
 import { colors, typography } from '../../theme/mobile-theme'
 import type { VoiceLevelStream } from '../use-dictation-input-level'
 import { PAD } from './floating-dictation-pad-styles'
-import type { VoiceLook } from './voice-look'
+import { useTalkTimerShown, type VoiceLook } from './voice-look'
 
 const MIC = 64
 const CENTRE = PAD.size / 2
 const BAR_COUNT = 20
 const BAR_RADIUS = MIC / 2 + 10
 const BAR_LENGTH = 16
-const WAVE_BARS = 26
 const RIPPLE_LIMIT = 5
 
 /** `startedAt`: when this recording began, so a pad opened mid-recording shows the true time. */
@@ -22,7 +21,7 @@ function formatElapsed(ms: number): string {
 }
 
 /** How long this recording runs: a blinking red dot and a clear mono count. Mounted only while recording. */
-function TalkTimer({ start, inline = false }: { start: number; inline?: boolean }) {
+function TalkTimerClock({ start }: { start: number }) {
   const [now, setNow] = useState(() => Date.now())
   const blink = useRef(new Animated.Value(1)).current
   useEffect(() => {
@@ -40,11 +39,16 @@ function TalkTimer({ start, inline = false }: { start: number; inline?: boolean 
     }
   }, [blink])
   return (
-    <View style={inline ? styles.timerInline : styles.timerPill} pointerEvents="none">
+    <View style={styles.timerPill} pointerEvents="none">
       <Animated.View style={[styles.recordDot, { opacity: blink }]} />
       <Text style={styles.timerText}>{formatElapsed(now - start)}</Text>
     </View>
   )
+}
+
+/** The clock only when "Show talk timer" is on in Settings → Voice. */
+function TalkTimer(props: { start: number }) {
+  return useTalkTimerShown() ? <TalkTimerClock {...props} /> : null
 }
 
 /** Bars around the mic, each with its own sway, that jump with every syllable. */
@@ -89,22 +93,36 @@ function RadialEqualizer({ stream, startedAt }: VisualizerProps) {
   )
 }
 
-/** The last ~1.7 seconds (26 readings at 15 Hz) as a scrolling waveform in a pill above the pad, with the timer in it. */
-function LiveWaveform({ stream, startedAt }: VisualizerProps) {
-  const [history, setHistory] = useState<number[]>(() => Array<number>(WAVE_BARS).fill(0))
+/** Part of the button itself: a thin red edge around the mic that brightens and swells a little with the voice,
+ *  smoothed over ~a quarter second so it breathes instead of flickering. */
+function SubtleEdge({ stream, startedAt }: VisualizerProps) {
+  const level = useRef(new Animated.Value(0)).current
   useEffect(
-    () => stream.subscribe((level) => setHistory((current) => [...current.slice(1), level])),
-    [stream]
+    () =>
+      stream.subscribe((next) => {
+        Animated.timing(level, {
+          toValue: next,
+          duration: 260,
+          easing: Easing.inOut(Easing.quad),
+          useNativeDriver: true
+        }).start()
+      }),
+    [level, stream]
   )
   return (
-    <View style={styles.wavePill} pointerEvents="none">
-      <View style={styles.waveBars}>
-        {history.map((level, i) => (
-          <View key={i} style={[styles.waveBar, { height: 3 + level * 19 }]} />
-        ))}
-      </View>
-      <TalkTimer start={startedAt} inline />
-    </View>
+    <>
+      <Animated.View
+        pointerEvents="none"
+        style={[
+          styles.edge,
+          {
+            opacity: level.interpolate({ inputRange: [0, 1], outputRange: [0.35, 1] }),
+            transform: [{ scale: level.interpolate({ inputRange: [0, 1], outputRange: [1, 1.1] }) }]
+          }
+        ]}
+      />
+      <TalkTimer start={startedAt} />
+    </>
   )
 }
 
@@ -170,13 +188,13 @@ function Ripples({ stream, startedAt }: VisualizerProps) {
 
 /** The voice feedback behind the pad's buttons while recording, in the look chosen in Settings → Voice. */
 export function VoiceVisualizer({ look, ...props }: VisualizerProps & { look: VoiceLook }) {
-  if (look === 'waveform') {
-    return <LiveWaveform {...props} />
+  if (look === 'equalizer') {
+    return <RadialEqualizer {...props} />
   }
   if (look === 'ripples') {
     return <Ripples {...props} />
   }
-  return <RadialEqualizer {...props} />
+  return <SubtleEdge {...props} />
 }
 
 const styles = StyleSheet.create({
@@ -198,6 +216,16 @@ const styles = StyleSheet.create({
     height: MIC + 18,
     borderRadius: (MIC + 18) / 2,
     backgroundColor: colors.statusRed
+  },
+  edge: {
+    position: 'absolute',
+    left: CENTRE - (MIC + 8) / 2,
+    top: CENTRE - (MIC + 8) / 2,
+    width: MIC + 8,
+    height: MIC + 8,
+    borderRadius: (MIC + 8) / 2,
+    borderWidth: 3,
+    borderColor: colors.statusRed
   },
   ring: {
     position: 'absolute',
@@ -223,7 +251,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.borderSubtle
   },
-  timerInline: { flexDirection: 'row', alignItems: 'center', gap: 5 },
   recordDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.statusRed },
   timerText: {
     color: colors.textPrimary,
@@ -231,21 +258,5 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     fontFamily: typography.monoFamily,
     fontVariant: ['tabular-nums']
-  },
-  wavePill: {
-    position: 'absolute',
-    top: -42,
-    alignSelf: 'center',
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    height: 34,
-    paddingHorizontal: 10,
-    borderRadius: 17,
-    backgroundColor: colors.bgPanel,
-    borderWidth: 1,
-    borderColor: colors.borderSubtle
-  },
-  waveBars: { flexDirection: 'row', alignItems: 'center', gap: 2, height: 24 },
-  waveBar: { width: 3, borderRadius: 1.5, backgroundColor: colors.statusRed }
+  }
 })

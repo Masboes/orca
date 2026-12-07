@@ -26,7 +26,7 @@ import { sweepLeftoverDictationClips } from '../src/dictation/cloud-dictation-re
 import { loadHostPictures } from '../src/home/host-pictures'
 import { loadDictationAutoSend } from '../src/dictation/dictation-auto-send'
 import { loadPadOpacity } from '../src/session/floating-dictation/pad-opacity'
-import { loadVoiceLook } from '../src/session/floating-dictation/voice-look'
+import { loadTalkTimerShown, loadVoiceLook } from '../src/session/floating-dictation/voice-look'
 import { loadDictationCues } from '../src/dictation/dictation-cues'
 import { loadDictationMarker } from '../src/dictation/dictation-marker'
 import { loadDictationTalkTime } from '../src/dictation/dictation-talk-time'
@@ -197,6 +197,7 @@ export default function RootLayout() {
     void loadDictationAutoSend()
     void loadPadOpacity()
     void loadVoiceLook()
+    void loadTalkTimerShown()
     void loadDictationCues()
     void loadDictationMarker()
     void loadDictationTalkTime()

@@ -24,12 +24,12 @@ function isPlausibleKey(value: string): boolean {
 const PROVIDER_TEXT: Record<CloudDictationProvider, { about: string; keyHelp: string }> = {
   elevenlabs: {
     about:
-      'Your recording (up to 5 minutes) is sent to ElevenLabs Scribe when you stop and comes back without filler words.',
+      'Your recording (up to 30 minutes) is sent to ElevenLabs Scribe when you stop and comes back without filler words.',
     keyHelp: 'Paste an ElevenLabs API key with speech-to-text access.'
   },
   openai: {
     about:
-      'Your recording (up to 5 minutes) is sent to OpenAI GPT-Transcribe when you stop and comes back word for word.',
+      'Your recording (up to 12 minutes) is sent to OpenAI GPT-Transcribe when you stop and comes back word for word.',
     keyHelp: 'Paste an OpenAI API key (platform.openai.com → API keys).'
   }
 }

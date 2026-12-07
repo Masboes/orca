@@ -1,11 +1,16 @@
 import { Directory, File as FsFile, Paths } from 'expo-file-system'
 import { markLocalDictation } from './local-dictation-ids'
-import type { ResolvedCloudDictation } from './cloud-dictation-settings'
+import type { CloudDictationProvider, ResolvedCloudDictation } from './cloud-dictation-settings'
 import { transcribeWithElevenLabs } from './elevenlabs-transcription'
 import { transcribeWithOpenAI, wavHeader } from './openai-transcription'
 
-// Five minutes of 16 kHz 16-bit mono (~9.6 MB); the recording stops itself here so memory and upload stay bounded.
-export const MAX_RECORDING_BYTES = 16_000 * 2 * 300
+// 16 kHz 16-bit mono is 32 kB a second. The recording stops itself (and is transcribed) at the cap, which stays
+// under each API's upload limit: OpenAI takes 25 MB per file (~13 min), ElevenLabs far more.
+const BYTES_PER_SECOND = 16_000 * 2
+export const MAX_RECORDING_SECONDS: Record<CloudDictationProvider, number> = {
+  openai: 12 * 60,
+  elevenlabs: 30 * 60
+}
 const CLIP_PREFIX = 'orca-dictation-'
 
 /** One dictation's PCM, kept on the phone and sent to the chosen cloud model in one request when it stops. */
@@ -25,7 +30,8 @@ export class CloudDictationRecording {
   /** False once the cap is reached: the caller stops the recording instead of losing audio silently. */
   append(data: ArrayBuffer | Uint8Array): boolean {
     const bytes = data instanceof Uint8Array ? data : new Uint8Array(data)
-    if (this.full || this.size + bytes.byteLength > MAX_RECORDING_BYTES) {
+    const maxBytes = MAX_RECORDING_SECONDS[this.settings.provider] * BYTES_PER_SECOND
+    if (this.full || this.size + bytes.byteLength > maxBytes) {
       this.full = true
       return false
     }
