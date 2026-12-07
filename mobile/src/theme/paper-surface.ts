@@ -30,3 +30,20 @@ export const paperSwitch = {
   thumbColor: colors.surfaceElevated,
   ios_backgroundColor: colors.controlTrackOff
 } as const
+
+// Segmented choice: an oat track holding a fresh-paper pill for the chosen option.
+export const paperSegments = {
+  track: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: colors.bgRaised,
+    borderRadius: 999,
+    padding: 3
+  },
+  segment: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 999 },
+  segmentOn: {
+    backgroundColor: colors.surfaceElevated,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.borderSubtle
+  }
+} as const satisfies Record<string, ViewStyle>

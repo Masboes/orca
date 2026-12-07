@@ -11,8 +11,8 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useRouter } from 'expo-router'
 import { ChevronLeft, ChevronRight } from 'lucide-react-native'
-import { colors, radii, spacing, typography } from '../src/theme/mobile-theme'
-import { paperCard, paperSwitch } from '../src/theme/paper-surface'
+import { colors, spacing, typography } from '../src/theme/mobile-theme'
+import { paperCard, paperSwitch, paperSegments } from '../src/theme/paper-surface'
 import { editorialText } from '../src/theme/editorial-type'
 import { loadHosts } from '../src/transport/host-store'
 import type { HostProfile } from '../src/transport/types'
@@ -383,19 +383,9 @@ const styles = StyleSheet.create({
     backgroundColor: colors.borderSubtle,
     marginHorizontal: spacing.md
   },
-  segmented: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: colors.bgBase,
-    borderRadius: radii.button,
-    padding: 2
-  },
-  segment: {
-    paddingHorizontal: spacing.md,
-    paddingVertical: 6,
-    borderRadius: radii.button - 1
-  },
-  segmentActive: { backgroundColor: colors.bgRaised },
+  segmented: paperSegments.track,
+  segment: paperSegments.segment,
+  segmentActive: paperSegments.segmentOn,
   segmentText: { fontSize: typography.metaSize, color: colors.textSecondary, fontWeight: '600' },
   segmentTextActive: { color: colors.textPrimary },
   error: { color: colors.statusRed, fontSize: typography.metaSize, marginTop: spacing.md }

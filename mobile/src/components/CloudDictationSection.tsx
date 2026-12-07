@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Pressable, StyleSheet, Switch, Text, TextInput, View } from 'react-native'
 import { colors, radii, spacing, typography } from '../theme/mobile-theme'
 import { editorialText } from '../theme/editorial-type'
-import { paperCard, paperSwitch } from '../theme/paper-surface'
+import { paperCard, paperSwitch, paperSegments } from '../theme/paper-surface'
 import {
   CLOUD_DICTATION_PROVIDER_NAMES,
   CLOUD_DICTATION_PROVIDERS,
@@ -226,15 +226,9 @@ const styles = StyleSheet.create({
     backgroundColor: colors.borderSubtle,
     marginHorizontal: spacing.md
   },
-  segmented: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: colors.bgBase,
-    borderRadius: radii.button,
-    padding: 2
-  },
-  segment: { paddingHorizontal: spacing.sm, paddingVertical: 6, borderRadius: radii.button - 1 },
-  segmentActive: { backgroundColor: colors.bgRaised },
+  segmented: paperSegments.track,
+  segment: paperSegments.segment,
+  segmentActive: paperSegments.segmentOn,
   segmentText: { fontSize: typography.metaSize, color: colors.textSecondary, fontWeight: '600' },
   segmentTextActive: { color: colors.textPrimary },
   keyEntry: { padding: spacing.md + 2, gap: spacing.sm },

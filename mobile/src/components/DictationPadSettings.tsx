@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet, Switch, Text, View } from 'react-native'
-import { colors, radii, spacing, typography } from '../theme/mobile-theme'
+import { colors, spacing, typography } from '../theme/mobile-theme'
 import { editorialText } from '../theme/editorial-type'
-import { paperCard, paperSwitch } from '../theme/paper-surface'
+import { paperCard, paperSwitch, paperSegments } from '../theme/paper-surface'
 import { setDictationAutoSend, useDictationAutoSend } from '../dictation/dictation-auto-send'
 import { setDictationCues, useDictationCues } from '../dictation/dictation-cues'
 import { setDictationMarker, useDictationMarker } from '../dictation/dictation-marker'
@@ -192,14 +192,9 @@ const styles = StyleSheet.create({
   rowSublabel: { fontSize: typography.bodySize - 2, color: colors.textSecondary, marginTop: 2 },
   divider: { height: 1, backgroundColor: colors.borderSubtle, marginLeft: spacing.md + 2 },
   segmentsWrap: { flexWrap: 'wrap', alignSelf: 'flex-start', marginTop: spacing.sm },
-  segments: {
-    flexDirection: 'row',
-    borderRadius: radii.button,
-    backgroundColor: colors.bgRaised,
-    padding: 2
-  },
-  segment: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: radii.button - 2 },
-  segmentOn: { backgroundColor: colors.bgBase },
+  segments: paperSegments.track,
+  segment: paperSegments.segment,
+  segmentOn: paperSegments.segmentOn,
   segmentText: { fontSize: typography.metaSize, color: colors.textSecondary, fontWeight: '500' },
   segmentTextOn: { color: colors.textPrimary }
 })
