@@ -66,8 +66,6 @@ export const padStyles = StyleSheet.create({
   down: offset(0, REACH),
   left: offset(-REACH, 0),
   right: offset(REACH, 0),
-  // A light tint marks Enter without making it the heaviest key; the mic stays the main action.
-  enter: { backgroundColor: colors.bgRaised },
   // A press sinks the bead a little and shades it; calm, but clear under the thumb.
   keyPressed: { backgroundColor: colors.bgRaised, transform: [{ scale: 0.94 }] },
   keyPressedGlass: { transform: [{ scale: 0.94 }] },

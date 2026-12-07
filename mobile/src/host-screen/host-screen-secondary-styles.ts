@@ -1,5 +1,9 @@
 import { StyleSheet } from 'react-native'
-import { colors, spacing, typography } from '../theme/mobile-theme'
+import { insetGroupedStyles } from '../theme/inset-grouped-styles'
+import { colors, radii, spacing, typography } from '../theme/mobile-theme'
+
+// Inset of the host list's section cards from the list's edges.
+const CARD_INSET = spacing.md
 
 export const hostScreenSecondaryStyles = StyleSheet.create({
   errorText: {
@@ -12,9 +16,23 @@ export const hostScreenSecondaryStyles = StyleSheet.create({
   sectionHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.md,
-    paddingBottom: spacing.xs
+    paddingHorizontal: CARD_INSET + spacing.sm,
+    paddingTop: spacing.lg,
+    paddingBottom: spacing.sm
+  },
+  // A row inside a section's inset card; the first and last carry the card's corners.
+  cardRow: {
+    marginHorizontal: CARD_INSET,
+    backgroundColor: colors.groupedCard,
+    overflow: 'hidden'
+  },
+  cardRowFirst: {
+    borderTopLeftRadius: radii.group,
+    borderTopRightRadius: radii.group
+  },
+  cardRowLast: {
+    borderBottomLeftRadius: radii.group,
+    borderBottomRightRadius: radii.group
   },
   sectionIcon: {
     marginRight: spacing.xs
@@ -23,22 +41,20 @@ export const hostScreenSecondaryStyles = StyleSheet.create({
     marginRight: spacing.xs
   },
   sectionTitle: {
-    fontSize: 11,
+    fontSize: typography.subheadSize,
     fontWeight: '600',
-    color: colors.textMuted,
-    textTransform: 'uppercase',
-    letterSpacing: 0.5
+    color: colors.textSecondary
   },
   sectionCount: {
-    fontSize: 11,
+    fontSize: typography.footnoteSize,
     color: colors.textMuted,
-    marginLeft: spacing.xs
+    marginLeft: spacing.sm
   },
+  // Starts at the row's name, past the status column.
   separator: {
-    height: 1,
-    backgroundColor: colors.borderSubtle,
-    marginLeft: spacing.lg + 24,
-    marginRight: spacing.lg
+    height: StyleSheet.hairlineWidth,
+    backgroundColor: colors.separator,
+    marginLeft: spacing.md + 20 + spacing.sm
   },
   filterModalHeader: {
     flexDirection: 'row',
@@ -57,19 +73,14 @@ export const hostScreenSecondaryStyles = StyleSheet.create({
     color: colors.textSecondary
   },
   filterSectionLabel: {
-    fontSize: 11,
-    fontWeight: '600',
-    color: colors.textMuted,
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
-    marginBottom: spacing.xs,
-    paddingHorizontal: spacing.xs
+    ...insetGroupedStyles.sectionHeader,
+    marginTop: 0
   },
   filterGroup: {
-    backgroundColor: colors.bgPanel,
-    borderRadius: 12,
+    backgroundColor: colors.sheetGroupFill,
+    borderRadius: radii.sheet - spacing.md,
     overflow: 'hidden',
-    marginBottom: spacing.md
+    marginBottom: spacing.lg
   },
   filterRow: {
     flexDirection: 'row',
@@ -85,8 +96,8 @@ export const hostScreenSecondaryStyles = StyleSheet.create({
   },
   filterSeparator: {
     height: StyleSheet.hairlineWidth,
-    backgroundColor: colors.borderSubtle,
-    marginHorizontal: spacing.md
+    backgroundColor: colors.separator,
+    marginLeft: spacing.md + 2
   },
   filterRepoDot: {
     width: 8,

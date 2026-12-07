@@ -165,7 +165,7 @@ const styles = StyleSheet.create({
   },
   // Concentric with the sheet: its radius is the sheet's less the sheet's side padding.
   actionGroup: {
-    backgroundColor: colors.glassPressed,
+    backgroundColor: colors.sheetGroupFill,
     borderRadius: radii.sheet - spacing.md,
     overflow: 'hidden'
   },

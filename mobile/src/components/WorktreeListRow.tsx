@@ -82,7 +82,7 @@ function WorktreeListRowComponent<T extends WorktreeListRowItem>({
     <Pressable
       style={({ pressed }) => [
         styles.worktreeRow,
-        lineageDepth > 0 && { paddingLeft: spacing.lg + lineageDepth * 18 },
+        lineageDepth > 0 && { paddingLeft: spacing.md + lineageDepth * 18 },
         item.isActive && styles.worktreeRowActive,
         pressed && styles.worktreeRowPressed
       ]}
@@ -201,26 +201,20 @@ function WorktreeListRowComponent<T extends WorktreeListRowItem>({
 export const WorktreeListRow = memo(WorktreeListRowComponent) as typeof WorktreeListRowComponent
 
 const styles = StyleSheet.create({
+  // Sits inside a section's inset card, so the padding is the card's, not the screen's.
   worktreeRow: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    paddingVertical: spacing.sm + 2,
-    paddingLeft: spacing.lg,
-    paddingRight: spacing.lg,
-    // Reserve the active accent bar width so active/inactive rows align.
-    borderLeftWidth: 2,
-    borderLeftColor: 'transparent'
+    paddingVertical: spacing.md,
+    paddingLeft: spacing.md,
+    paddingRight: spacing.md
   },
   worktreeRowPressed: {
-    backgroundColor: colors.bgRaised
+    backgroundColor: colors.glassPressed
   },
-  // Highlight the worktree currently focused on the desktop, mirroring the
-  // desktop sidebar's selected-card treatment (raised fill + left accent).
+  // The worktree focused on the desktop: a quiet selection fill, the way a sidebar marks the open item.
   worktreeRowActive: {
-    backgroundColor: colors.bgPanel,
-    // Neutral grey accent, matching the desktop's active-tab indicator rather
-    // than a blue line.
-    borderLeftColor: colors.textSecondary
+    backgroundColor: colors.glassSelected
   },
   indicatorCol: {
     width: 20,
@@ -242,7 +236,7 @@ const styles = StyleSheet.create({
     gap: spacing.sm
   },
   worktreeName: {
-    fontSize: 14,
+    fontSize: typography.headlineSize - 1,
     fontWeight: '600',
     color: colors.textPrimary,
     flexShrink: 1
@@ -283,12 +277,12 @@ const styles = StyleSheet.create({
     gap: spacing.xs
   },
   repoName: {
-    fontSize: 11,
+    fontSize: typography.captionSize,
     color: colors.textSecondary,
     maxWidth: 100
   },
   branchName: {
-    fontSize: 11,
+    fontSize: typography.captionSize,
     color: colors.textMuted,
     fontFamily: typography.monoFamily,
     flexShrink: 1

@@ -2,29 +2,24 @@ import { StyleSheet } from 'react-native'
 import { colors, radii, spacing, typography } from '../theme/mobile-theme'
 
 export const hostScreenPrimaryStyles = StyleSheet.create({
+  // The list's grouped ground runs up under the header; no bar fill, no rule.
   container: {
     flex: 1,
-    backgroundColor: colors.bgBase
+    backgroundColor: colors.groupedBg
   },
   topChrome: {
-    backgroundColor: colors.bgPanel,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.borderSubtle
+    backgroundColor: colors.groupedBg
   },
   statusBar: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    minHeight: 34,
+    minHeight: 48,
     paddingTop: spacing.xs,
-    paddingHorizontal: spacing.lg
+    paddingHorizontal: spacing.md
   },
   backButton: {
-    width: 32,
-    height: 32,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: spacing.xs
+    marginRight: spacing.md
   },
   sidebarCollapseButton: {
     width: 24,
@@ -43,17 +38,15 @@ export const hostScreenPrimaryStyles = StyleSheet.create({
   },
   hostNameText: {
     flex: 1,
-    fontSize: 15,
+    fontSize: typography.headlineSize + 1,
     fontWeight: '600',
     color: colors.textPrimary
   },
   reconnectButton: {
-    paddingVertical: 4,
-    paddingHorizontal: spacing.sm,
-    borderRadius: radii.button,
-    backgroundColor: colors.bgPanel,
-    borderWidth: 1,
-    borderColor: colors.borderSubtle
+    paddingVertical: 6,
+    paddingHorizontal: spacing.md,
+    borderRadius: 16,
+    backgroundColor: colors.glassSelected
   },
   reconnectButtonText: {
     color: colors.textPrimary,
@@ -65,16 +58,12 @@ export const hostScreenPrimaryStyles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: spacing.xs + 2,
     paddingHorizontal: spacing.md,
-    gap: spacing.sm,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.borderSubtle
+    gap: spacing.sm
   },
   embeddedToolbar: {
     paddingVertical: spacing.xs + 2,
     paddingHorizontal: spacing.sm,
-    gap: spacing.xs,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.borderSubtle
+    gap: spacing.xs
   },
   embeddedToolbarRow: {
     flexDirection: 'row',
@@ -97,22 +86,21 @@ export const hostScreenPrimaryStyles = StyleSheet.create({
     paddingHorizontal: spacing.xs,
     paddingVertical: 0
   },
+  // Quiet capsules on the ground; an active filter is a shade deeper, not outlined.
   filterChip: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    paddingHorizontal: spacing.sm + 2,
-    paddingVertical: spacing.xs,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: colors.borderSubtle
+    gap: 5,
+    paddingHorizontal: spacing.md,
+    paddingVertical: 6,
+    borderRadius: 16,
+    backgroundColor: colors.glassPressed
   },
   filterChipActive: {
-    borderColor: colors.textSecondary,
-    backgroundColor: colors.bgRaised
+    backgroundColor: colors.glassSelected
   },
   filterChipText: {
-    fontSize: 12,
+    fontSize: typography.footnoteSize,
     color: colors.textSecondary
   },
   filterChipTextActive: {
@@ -130,7 +118,7 @@ export const hostScreenPrimaryStyles = StyleSheet.create({
   sortLabel: {
     flexShrink: 1,
     minWidth: 0,
-    fontSize: 12,
+    fontSize: typography.footnoteSize,
     color: colors.textSecondary
   },
   toolbarSpacer: {
@@ -159,9 +147,7 @@ export const hostScreenPrimaryStyles = StyleSheet.create({
   searchBar: {
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: colors.borderSubtle,
-    backgroundColor: colors.bgPanel
+    backgroundColor: colors.groupedBg
   },
   centered: {
     flex: 1,

@@ -73,6 +73,7 @@ import { setCachedRepos } from '../../../src/cache/repo-cache'
 import { colors, spacing } from '../../../src/theme/mobile-theme'
 import { useResponsiveLayout } from '../../../src/layout/responsive-layout'
 import { hostScreenStyles as styles } from '../../../src/host-screen/host-screen-styles'
+import { GlassCircleButton } from '../../../src/theme/glass-circle-button'
 import { leaveHostRoute } from '../../../src/host-route-exit'
 import { loadPinnedIds, savePinnedIds } from '../../../src/storage/preferences'
 import {
@@ -786,15 +787,11 @@ export function HostScreen({
     <SafeAreaView style={styles.container} edges={[]}>
       <View style={[styles.topChrome, { paddingTop: insets.top }]}>
         <View style={styles.statusBar}>
-          <Pressable
-            style={styles.backButton}
-            onPress={leaveHost}
-            accessibilityRole="button"
-            accessibilityLabel="Back to hosts"
-            hitSlop={8}
-          >
-            <ChevronLeft size={22} color={colors.textPrimary} />
-          </Pressable>
+          <View style={styles.backButton}>
+            <GlassCircleButton onPress={leaveHost} accessibilityLabel="Back to hosts">
+              <ChevronLeft size={22} color={colors.textPrimary} strokeWidth={2} />
+            </GlassCircleButton>
+          </View>
           {(() => {
             const headerVerdict = classifyConnection({
               state: connState,
@@ -1195,19 +1192,30 @@ export function HostScreen({
               colors={[colors.textSecondary]}
             />
           }
-          renderItem={({ item }) => (
-            <WorktreeListRow
-              item={item}
-              isReadOnly={isReadOnly}
-              now={now}
-              status={getWorktreeStatus(item)}
-              repoColor={uniqueRepoColors.get(item.repo) ?? repoColor(item.repo)}
-              repoIcon={repoIconsByName.get(item.repo) ?? null}
-              hideRepo={groupMode === 'repo'}
-              onPress={openWorktreeSession}
-              onLongPress={item.workspaceKind === 'folder-workspace' ? undefined : setActionTarget}
-              onToggleLineage={toggleWorktreeLineage}
-            />
+          renderItem={({ item, index, section }) => (
+            // Each section reads as one inset card: the first and last rows carry its round corners.
+            <View
+              style={[
+                styles.cardRow,
+                index === 0 && styles.cardRowFirst,
+                index === section.data.length - 1 && styles.cardRowLast
+              ]}
+            >
+              <WorktreeListRow
+                item={item}
+                isReadOnly={isReadOnly}
+                now={now}
+                status={getWorktreeStatus(item)}
+                repoColor={uniqueRepoColors.get(item.repo) ?? repoColor(item.repo)}
+                repoIcon={repoIconsByName.get(item.repo) ?? null}
+                hideRepo={groupMode === 'repo'}
+                onPress={openWorktreeSession}
+                onLongPress={
+                  item.workspaceKind === 'folder-workspace' ? undefined : setActionTarget
+                }
+                onToggleLineage={toggleWorktreeLineage}
+              />
+            </View>
           )}
         />
       )}
@@ -1417,6 +1425,11 @@ export default function HostWorktreeRoute() {
   return <HostScreen />
 }
 
+// Drawn on the card's fill so the hairline sits inside the card, inset to the row text.
 function ListSeparator() {
-  return <View style={styles.separator} />
+  return (
+    <View style={styles.cardRow}>
+      <View style={styles.separator} />
+    </View>
+  )
 }

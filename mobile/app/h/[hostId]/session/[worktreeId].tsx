@@ -292,7 +292,7 @@ import {
   reconcileMobileSessionCreateWarningState
 } from '../../../../src/session/mobile-session-create-warning-state'
 import { colors, glass } from '../../../../src/theme/mobile-theme'
-import { GlassSurface } from '../../../../src/theme/glass-surface'
+import { GlassEndFade, GlassSurface } from '../../../../src/theme/glass-surface'
 import { styles } from '../../../../src/session/mobile-session-styles'
 import type { DiffComment } from '../../../../../src/shared/diff-comment-types'
 import type { TerminalQuickCommand } from '../../../../../src/shared/terminal-quick-command-types'
@@ -4868,6 +4868,7 @@ export default function SessionScreen() {
                         <Plus size={18} color={colors.textSecondary} strokeWidth={1.8} />
                       </Pressable>
                     </ScrollView>
+                    <GlassEndFade radius={glass.barHeight / 2} />
                   </GlassSurface>
                 </View>
 

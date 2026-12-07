@@ -106,7 +106,6 @@ export function DictationRing({
         style={({ pressed }) => [
           styles.satellite,
           styles.left,
-          styles.enter,
           glass,
           pressed && (glass ? styles.keyPressedGlass : styles.keyPressed)
         ]}
@@ -115,7 +114,7 @@ export function DictationRing({
         accessibilityLabel="Enter"
       >
         <GlassFill />
-        <CornerDownLeft size={22} color={colors.textPrimary} strokeWidth={2.1} />
+        <CornerDownLeft size={22} color={colors.textPrimary} strokeWidth={2.3} />
       </Pressable>
       <RepeatKey
         keyId="backspace"

@@ -403,7 +403,7 @@ export function MountedBottomDrawer({
                 paddingBottom:
                   fillAvailable && keyboardInset > 0
                     ? spacing.sm
-                    : Math.max(insets.bottom - glass.sheetMargin, 0) + spacing.lg
+                    : Math.max(insets.bottom - glass.sheetMargin, 0) + spacing.sm
               },
               drawerStyle
             ]}

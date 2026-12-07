@@ -79,7 +79,12 @@ export const darkColors = {
   // Glass for the control layer (toolbar, sheets, pad). No blur outside the terminal WebView, so the
   // material is a translucent fill, a hairline edge, a specular light along the top and a soft lift.
   glassFill: 'rgba(40,40,38,0.88)',
-  glassFillSheet: 'rgba(30,30,29,0.97)',
+  // glassFill at zero alpha, for fades that end in the glass (not 'transparent', which greys the midtones).
+  glassFillFade: 'rgba(40,40,38,0)',
+  // Opaque: without blur, a see-through sheet only shows the toolbar behind it as a ghost.
+  glassFillSheet: '#1e1e1d',
+  // A grouped list inside a sheet, one step back from the sheet.
+  sheetGroupFill: '#262625',
   glassEdge: 'rgba(255,255,255,0.10)',
   glassSpecular: 'rgba(255,255,255,0.16)',
   glassSpecularFade: 'rgba(255,255,255,0)',
@@ -165,7 +170,9 @@ export const lightColors: ThemeColors = {
 
   // Warm white glass: on the paper terminal it reads by its edge, its top light and its lift.
   glassFill: 'rgba(253,252,249,0.86)',
-  glassFillSheet: 'rgba(252,251,247,0.97)',
+  glassFillFade: 'rgba(253,252,249,0)',
+  glassFillSheet: '#fbfaf6',
+  sheetGroupFill: '#f1efe8',
   glassEdge: 'rgba(72,60,40,0.12)',
   glassSpecular: 'rgba(255,255,255,1)',
   glassSpecularFade: 'rgba(255,255,255,0)',

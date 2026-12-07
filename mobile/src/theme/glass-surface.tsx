@@ -6,6 +6,7 @@ import {
   type StyleProp,
   type ViewStyle
 } from 'react-native'
+import { LinearGradient as FadeGradient } from 'expo-linear-gradient'
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg'
 import { colors, depth } from './mobile-theme'
 
@@ -87,6 +88,22 @@ export function GlassSurface({
   )
 }
 
+/** Where scrolled content slides under a bar's round end: it fades into the glass instead of being cut. */
+export function GlassEndFade({ radius }: { radius: number }) {
+  return (
+    <FadeGradient
+      pointerEvents="none"
+      start={{ x: 0, y: 0.5 }}
+      end={{ x: 1, y: 0.5 }}
+      colors={[colors.glassFillFade, colors.glassFill]}
+      style={[
+        styles.endFade,
+        { width: radius + 8, borderTopRightRadius: radius, borderBottomRightRadius: radius }
+      ]}
+    />
+  )
+}
+
 export const glassStyles = StyleSheet.create({
   // For a Pressable or Animated.View that cannot be a GlassSurface itself.
   edge: {
@@ -102,5 +119,6 @@ const styles = StyleSheet.create({
     borderColor: colors.glassEdge
   },
   lifted: { boxShadow: depth.float },
-  liftedSheet: { boxShadow: depth.sheet }
+  liftedSheet: { boxShadow: depth.sheet },
+  endFade: { position: 'absolute', top: 0, bottom: 0, right: 0 }
 })
