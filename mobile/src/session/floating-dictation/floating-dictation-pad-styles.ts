@@ -72,7 +72,7 @@ export const padStyles = StyleSheet.create({
   left: offset(-REACH, 0),
   right: offset(REACH, 0),
   // A deeper paper marks Enter without making it the heaviest key; the mic stays the main action.
-  enter: { backgroundColor: colors.bgRaised, borderColor: colors.textMuted },
+  enter: { backgroundColor: colors.bgRaised, borderColor: colors.controlTrack },
   centre: {
     position: 'absolute',
     left: SIZE / 2 - MIC / 2,

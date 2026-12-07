@@ -178,7 +178,13 @@ const styles = StyleSheet.create({
     marginBottom: spacing.xs,
     paddingHorizontal: spacing.xs
   },
-  section: { backgroundColor: colors.bgPanel, borderRadius: radii.card, overflow: 'hidden' },
+  section: {
+    backgroundColor: colors.bgPanel,
+    borderRadius: radii.card,
+    overflow: 'hidden',
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.borderSubtle
+  },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -189,7 +195,11 @@ const styles = StyleSheet.create({
   rowContent: { flex: 1 },
   rowLabel: { fontSize: typography.bodySize, fontWeight: '500', color: colors.textPrimary },
   rowSublabel: { fontSize: typography.bodySize - 2, color: colors.textSecondary, marginTop: 2 },
-  divider: { height: 1, backgroundColor: colors.borderSubtle, marginLeft: spacing.md + 2 },
+  divider: {
+    height: StyleSheet.hairlineWidth,
+    backgroundColor: colors.borderSubtle,
+    marginHorizontal: spacing.md
+  },
   segmentsWrap: { flexWrap: 'wrap', alignSelf: 'flex-start', marginTop: spacing.sm },
   segments: {
     flexDirection: 'row',

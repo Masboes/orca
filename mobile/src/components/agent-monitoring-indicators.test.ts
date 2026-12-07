@@ -3,8 +3,9 @@ import { act, create } from 'react-test-renderer'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { AgentSpinner } from './AgentSpinner'
 import { AgentStateDot } from './AgentStateDot'
+import { colors } from '../theme/mobile-theme'
 
-const DESKTOP_WORKING_COLOR = '#eab308'
+const WORKING_COLOR = colors.statusAmber
 
 type MonitoringTestRenderer = {
   readonly root: {
@@ -54,7 +55,7 @@ describe('mobile monitoring indicators', () => {
     })
 
     expect(renderer?.root.findByType('Activity').props).toMatchObject({
-      color: DESKTOP_WORKING_COLOR,
+      color: WORKING_COLOR,
       size: 10
     })
     expect(animationTiming).not.toHaveBeenCalled()
@@ -69,7 +70,7 @@ describe('mobile monitoring indicators', () => {
     })
 
     expect(renderer?.root.findByType('Activity').props).toMatchObject({
-      color: DESKTOP_WORKING_COLOR,
+      color: WORKING_COLOR,
       size: 12
     })
     expect(animationTiming).not.toHaveBeenCalled()

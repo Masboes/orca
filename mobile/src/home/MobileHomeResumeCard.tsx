@@ -1,17 +1,8 @@
 import { ChevronRight, Terminal } from 'lucide-react-native'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 import { colors, radii, spacing } from '../theme/mobile-theme'
+import { repoColor } from '../worktree/repo-color'
 import type { HomeResumeCard } from '../worktree/home-resume-card'
-
-const REPO_COLORS = ['#8b5cf6', '#3b82f6', '#22c55e', '#f59e0b', '#ef4444', '#ec4899', '#06b6d4']
-
-function homeResumeRepoColor(name: string): string {
-  let hash = 0
-  for (let index = 0; index < name.length; index += 1) {
-    hash = (hash * 31 + name.charCodeAt(index)) | 0
-  }
-  return REPO_COLORS[Math.abs(hash) % REPO_COLORS.length]
-}
 
 export function MobileHomeResumeCard(props: {
   card: HomeResumeCard
@@ -36,10 +27,7 @@ export function MobileHomeResumeCard(props: {
         </Text>
         <View style={styles.resumeSub}>
           <View
-            style={[
-              styles.repoDot,
-              { backgroundColor: homeResumeRepoColor(props.card.worktree.repo) }
-            ]}
+            style={[styles.repoDot, { backgroundColor: repoColor(props.card.worktree.repo) }]}
           />
           <Text style={styles.resumeSubText} numberOfLines={1}>
             {props.card.worktree.repo}

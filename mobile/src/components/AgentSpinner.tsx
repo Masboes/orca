@@ -1,21 +1,21 @@
 import { useEffect, useRef } from 'react'
 import { Activity } from 'lucide-react-native'
 import { Animated, Easing, StyleSheet, View } from 'react-native'
+import { colors } from '../theme/mobile-theme'
 import type { AgentWorkingMode } from '../../../src/shared/agent-status-types'
 
 type WorktreeStatus = 'working' | 'active' | 'permission' | 'done' | 'inactive'
 
-// Why: colors and sizing are 1:1 with the desktop StatusIndicator
+// Why: states and sizing are 1:1 with the desktop StatusIndicator
 // (src/renderer/src/components/sidebar/StatusIndicator.tsx) so the mobile
-// worktree list reads identically to the sidebar — same yellow spinner for
-// 'working', same emerald dot for 'active'/'done', same neutral-500 @ 40%
-// for 'inactive', same red for 'permission'. Diverging palettes here lose
-// the design intent ('moving' vs 'alive' vs 'completed') the desktop encodes.
+// worktree list reads like the sidebar: amber spinner for 'working', green dot
+// for 'active'/'done', neutral for 'inactive', red for 'permission'. The hues
+// are the theme's status tokens, so the meaning carries over in earth tones.
 const STATUS_COLORS: Record<WorktreeStatus, string> = {
-  working: '#eab308',
-  active: '#10b981',
-  done: '#10b981',
-  permission: '#ef4444',
+  working: colors.statusAmber,
+  active: colors.statusGreen,
+  done: colors.statusGreen,
+  permission: colors.statusRed,
   inactive: 'rgba(115,115,115,0.4)'
 }
 

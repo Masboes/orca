@@ -114,6 +114,7 @@ import {
   wasSetupHookPreviouslyApproved
 } from '../../../src/tasks/setup-hook-trust'
 import { colors, radii, spacing, typography } from '../../../src/theme/mobile-theme'
+import { repoColor } from '../../../src/worktree/repo-color'
 import { triggerMediumImpact } from '../../../src/platform/haptics'
 import {
   groupRows,
@@ -2001,15 +2002,6 @@ function repositoryCount(count: number): string {
 
 function buildPartialRepositoryNotice(failedCount: number, totalCount: number): string {
   return `${failedCount} of ${repositoryCount(totalCount)} failed to load.`
-}
-
-function repoColor(name: string): string {
-  const palette = ['#f97316', '#8b5cf6', '#06b6d4', '#ec4899', '#84cc16', '#f59e0b', '#6366f1']
-  let hash = 0
-  for (let i = 0; i < name.length; i += 1) {
-    hash = (hash * 31 + name.charCodeAt(i)) | 0
-  }
-  return palette[Math.abs(hash) % palette.length]!
 }
 
 function getRepoBadgeColor(repo: RepoSummary | undefined, fallbackName: string): string {

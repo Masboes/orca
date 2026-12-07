@@ -1,11 +1,13 @@
+// Earth tones (clay, fig, sky, olive, kraft, heather, cactus): still tell repos apart at a glance,
+// without a row of neon dots on the paper.
 const REPO_COLOR_PALETTE = [
-  '#f97316',
-  '#8b5cf6',
-  '#06b6d4',
-  '#ec4899',
-  '#84cc16',
-  '#f59e0b',
-  '#6366f1'
+  '#c0714f',
+  '#8a6a9a',
+  '#5b87b0',
+  '#7d8f4e',
+  '#b8925f',
+  '#a67a8e',
+  '#5f9488'
 ]
 
 export function repoColor(name: string): string {
