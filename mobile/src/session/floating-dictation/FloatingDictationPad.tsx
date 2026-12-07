@@ -129,8 +129,15 @@ export function FloatingDictationPad(props: Props) {
   useEffect(
     () =>
       onLiveDictationDelivered((sent) => {
-        // With "Send after dictation" the text already went out: the pad's job is done.
-        if (sent && live.current.open && isDictationAutoSendEnabled()) {
+        // With "Send after dictation" the text already went out: the pad's job is done, unless a new
+        // recording or another delivery is already under way.
+        if (
+          sent &&
+          live.current.open &&
+          isDictationAutoSendEnabled() &&
+          !live.current.busy &&
+          !isLiveDictationDeliveryInFlight()
+        ) {
           hide()
           return
         }

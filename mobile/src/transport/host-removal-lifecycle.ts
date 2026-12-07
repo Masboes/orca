@@ -3,6 +3,7 @@ import {
   forgetHostNotificationSession
 } from '../notifications/notification-reconnect-catchup'
 import { removeHost } from './host-store'
+import { removeHostPicture } from '../home/host-pictures'
 
 export async function removeHostAndCloseClient(
   hostId: string,
@@ -17,4 +18,6 @@ export async function removeHostAndCloseClient(
   // re-pair of the same host would inherit a watermark for a counter it never saw.
   forgetHostNotificationSession(hostId)
   void clearWatermark(hostId)
+  // A re-pair of the same host must not bring back the old picture.
+  void removeHostPicture(hostId).catch(() => undefined)
 }

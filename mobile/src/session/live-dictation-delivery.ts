@@ -20,39 +20,31 @@ type LiveDictationDelivery = {
   text: string
   handle: string | null
   flushPendingInput: (handle: string) => Promise<boolean>
-  send: (handle: string, text: string) => Promise<boolean>
-  sendEnter: (handle: string) => Promise<boolean>
+  /** `enter` asks the host to press Enter after the text as one ordered action, once the text is ingested. */
+  send: (handle: string, text: string, enter: boolean) => Promise<boolean>
   notify: (message: string, failed: boolean) => void
 }
 
 /** Types a transcript into the live terminal; one the terminal could not take is copied, never dropped. */
 export async function deliverLiveDictation(delivery: LiveDictationDelivery): Promise<void> {
   const { text, handle } = delivery
+  // Read once, so the action and the message always agree.
+  const submit = isDictationAutoSendEnabled()
   deliveriesInFlight += 1
   try {
     const sent =
       handle !== null &&
       (await delivery.flushPendingInput(handle)) &&
-      (await delivery.send(handle, text))
-    let done = sent
+      (await delivery.send(handle, text, submit))
     if (sent) {
-      // "Send after dictation": Enter follows this delivery's own text, to the same terminal.
-      if (isDictationAutoSendEnabled() && !(await delivery.sendEnter(handle))) {
-        done = false
-        delivery.notify('Text inserted, but Enter was not sent', true)
-      } else {
-        delivery.notify(
-          isDictationAutoSendEnabled() ? 'Dictation sent' : 'Dictation inserted',
-          false
-        )
-      }
+      delivery.notify(submit ? 'Dictation sent' : 'Dictation inserted', false)
     } else {
       await Clipboard.setStringAsync(text).catch(() => undefined)
       delivery.notify('Not sent: dictation copied to the clipboard', true)
     }
     for (const listener of deliveredListeners) {
       try {
-        listener(done)
+        listener(sent)
       } catch {
         // Feedback must never turn a delivered transcript into a failure.
       }

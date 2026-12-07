@@ -9,7 +9,9 @@ const KEY = 'orca:host-pictures'
 const FOLDER = 'host-pictures'
 
 let pictures: Record<string, string> = {}
-let loading: Promise<void> | null = null
+let loaded: Promise<void> | null = null
+// Every change runs after the previous one and starts from the stored map, so no edit can undo another.
+let queue: Promise<unknown> = Promise.resolve()
 const listeners = new Set<() => void>()
 
 function publish(next: Record<string, string>): void {
@@ -19,47 +21,12 @@ function publish(next: Record<string, string>): void {
   }
 }
 
-function folder(): Directory {
-  const dir = new Directory(Paths.document, FOLDER)
-  if (!dir.exists) {
-    dir.create({ intermediates: true })
+function fileExists(uri: string): boolean {
+  try {
+    return new FsFile(uri).exists
+  } catch {
+    return false
   }
-  return dir
-}
-
-export function loadHostPictures(): Promise<void> {
-  loading ??= AsyncStorage.getItem(KEY)
-    .then((raw) => {
-      const value: unknown = raw ? JSON.parse(raw) : {}
-      if (value && typeof value === 'object') {
-        publish(
-          Object.fromEntries(
-            Object.entries(value).filter((entry): entry is [string, string] => {
-              return typeof entry[1] === 'string' && new FsFile(entry[1]).exists
-            })
-          )
-        )
-      }
-    })
-    .catch(() => {
-      loading = null
-    })
-  return loading
-}
-
-export function useHostPicture(hostId: string): string | null {
-  return useSyncExternalStore(
-    (listener) => {
-      listeners.add(listener)
-      return () => listeners.delete(listener)
-    },
-    () => pictures[hostId] ?? null
-  )
-}
-
-async function persist(next: Record<string, string>): Promise<void> {
-  await AsyncStorage.setItem(KEY, JSON.stringify(next))
-  publish(next)
 }
 
 function deleteQuietly(uri: string | undefined): void {
@@ -73,12 +40,56 @@ function deleteQuietly(uri: string | undefined): void {
   }
 }
 
-/** Lets the user pick and crop a square picture; false when they cancelled or denied access. */
-export async function pickHostPicture(hostId: string): Promise<boolean> {
-  const permission = await ImagePicker.requestMediaLibraryPermissionsAsync()
-  if (!permission.granted) {
-    throw new Error('Allow photo access to choose a picture.')
+async function readStored(): Promise<Record<string, string>> {
+  const raw = await AsyncStorage.getItem(KEY)
+  const value: unknown = raw ? JSON.parse(raw) : {}
+  if (!value || typeof value !== 'object' || Array.isArray(value)) {
+    return {}
   }
+  return Object.fromEntries(
+    Object.entries(value).filter(
+      (entry): entry is [string, string] => typeof entry[1] === 'string' && fileExists(entry[1])
+    )
+  )
+}
+
+export function loadHostPictures(): Promise<void> {
+  loaded ??= readStored()
+    .then(publish)
+    .catch(() => {
+      loaded = null
+    })
+  return loaded
+}
+
+export function useHostPicture(hostId: string): string | null {
+  return useSyncExternalStore(
+    (listener) => {
+      listeners.add(listener)
+      return () => listeners.delete(listener)
+    },
+    () => pictures[hostId] ?? null
+  )
+}
+
+/** Runs one change on the stored map; a failed read or write changes nothing. */
+function change(
+  edit: (current: Record<string, string>) => Record<string, string>
+): Promise<{ before: Record<string, string>; after: Record<string, string> }> {
+  const run = queue.then(async () => {
+    const before = await readStored()
+    const after = edit(before)
+    await AsyncStorage.setItem(KEY, JSON.stringify(after))
+    publish(after)
+    return { before, after }
+  })
+  queue = run.catch(() => undefined)
+  return run
+}
+
+/** Lets the user pick and crop a square picture; false when they cancelled. */
+export async function pickHostPicture(hostId: string): Promise<boolean> {
+  // The Android system photo picker grants access to the chosen picture only; no library permission needed.
   const result = await ImagePicker.launchImageLibraryAsync({
     mediaTypes: ['images'],
     allowsEditing: true,
@@ -89,18 +100,31 @@ export async function pickHostPicture(hostId: string): Promise<boolean> {
   if (!asset?.uri) {
     return false
   }
-  const target = new FsFile(folder(), `${hostId.replace(/[^A-Za-z0-9_-]/g, '_')}-${Date.now()}.jpg`)
+  const dir = new Directory(Paths.document, FOLDER)
+  if (!dir.exists) {
+    dir.create({ intermediates: true })
+  }
+  const target = new FsFile(dir, `${hostId.replace(/[^A-Za-z0-9_-]/g, '_')}-${Date.now()}.jpg`)
   new FsFile(asset.uri).copy(target)
-  const previous = pictures[hostId]
-  await persist({ ...pictures, [hostId]: target.uri })
-  deleteQuietly(previous)
+  // The crop is the picker's own cache copy; ours is in the app folder now.
+  if (asset.uri.startsWith(Paths.cache.uri)) {
+    deleteQuietly(asset.uri)
+  }
+  try {
+    const { before } = await change((current) => ({ ...current, [hostId]: target.uri }))
+    deleteQuietly(before[hostId])
+  } catch (error) {
+    deleteQuietly(target.uri)
+    throw error
+  }
   return true
 }
 
 export async function removeHostPicture(hostId: string): Promise<void> {
-  const previous = pictures[hostId]
-  const next = { ...pictures }
-  delete next[hostId]
-  await persist(next)
-  deleteQuietly(previous)
+  const { before } = await change((current) => {
+    const next = { ...current }
+    delete next[hostId]
+    return next
+  })
+  deleteQuietly(before[hostId])
 }

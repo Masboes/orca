@@ -1168,7 +1168,6 @@ export default function SessionScreen() {
           handle: routeContext?.handle ?? activeHandleRef.current,
           flushPendingInput: flushPendingLiveInputBeforeExternalSend,
           send: sendLiveTerminalInput,
-          sendEnter: (handle) => handleAccessoryKey({ bytes: '\r' }, handle),
           notify: (message, failed) => {
             if (failed) {
               triggerError()
@@ -3020,7 +3019,8 @@ export default function SessionScreen() {
   }
 
   const sendLiveTerminalInput = useCallback(
-    async (handle: string, bytes: string): Promise<boolean> => {
+    // `enter`: the host types the text and then Enter as one action, waiting until the text is ingested.
+    async (handle: string, bytes: string, enter = false): Promise<boolean> => {
       const text = normalizeTerminalTextInput(bytes)
       if (text.length === 0) {
         return false
@@ -3048,7 +3048,7 @@ export default function SessionScreen() {
           buildTerminalSendParams({
             terminal: handle,
             text,
-            enter: false,
+            enter,
             deviceToken: deviceTokenRef.current
           }),
           TERMINAL_INPUT_SEND_OPTIONS

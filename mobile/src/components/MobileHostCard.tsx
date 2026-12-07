@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Monitor, MoreVertical } from 'lucide-react-native'
 import { useHostPicture } from '../home/host-pictures'
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native'
@@ -63,6 +64,8 @@ export function MobileHostCard(props: {
     .filter(Boolean)
     .join(', ')
   const picture = useHostPicture(props.host.id)
+  // A picture that no longer loads falls back to the monitor icon.
+  const [failedPicture, setFailedPicture] = useState<string | null>(null)
   return (
     <View style={styles.card}>
       <Pressable
@@ -74,8 +77,12 @@ export function MobileHostCard(props: {
         delayLongPress={400}
       >
         <View style={styles.icon}>
-          {picture ? (
-            <Image source={{ uri: picture }} style={styles.iconImage} />
+          {picture && failedPicture !== picture ? (
+            <Image
+              source={{ uri: picture }}
+              style={styles.iconImage}
+              onError={() => setFailedPicture(picture)}
+            />
           ) : (
             <Monitor size={20} color={connected ? colors.textPrimary : colors.textSecondary} />
           )}

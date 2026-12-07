@@ -12,6 +12,9 @@ const asyncStorage = vi.hoisted(() => ({
 
 vi.mock('@react-native-async-storage/async-storage', () => ({ default: asyncStorage }))
 
+const pictureRemoval = vi.hoisted(() => vi.fn(async () => undefined))
+vi.mock('../home/host-pictures', () => ({ removeHostPicture: pictureRemoval }))
+
 vi.mock('./host-store', () => ({
   removeHost: (hostId: string) => removeHostMock(hostId)
 }))
@@ -87,5 +90,13 @@ describe('host removal lifecycle', () => {
     await Promise.resolve()
 
     expect(asyncStorage.removeItem).toHaveBeenCalledWith('orca:mobileNotificationsWatermark:host-1')
+  })
+})
+
+describe('host picture on removal', () => {
+  it('removes the picture so a re-pair starts without it', async () => {
+    const { removeHostAndCloseClient } = await import('./host-removal-lifecycle')
+    await removeHostAndCloseClient('host-pic', () => {})
+    expect(pictureRemoval).toHaveBeenCalledWith('host-pic')
   })
 })
