@@ -128,6 +128,8 @@ export class ClaudeRedrawHost {
     if (!term || (cols === term.cols && rows === term.rows)) {
       return
     }
+    // A busy program: output lands right before the size change, as it does while Claude streams.
+    this.redraw(false)
     term.resize(cols, rows)
     console.log(`[claude-redraw] host PTY ${cols}x${rows}${silent ? ' (silent)' : ''}`)
     if (!silent) {
