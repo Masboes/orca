@@ -26,6 +26,9 @@ import { sweepLeftoverDictationClips } from '../src/dictation/cloud-dictation-re
 import { loadHostPictures } from '../src/home/host-pictures'
 import { loadDictationAutoSend } from '../src/dictation/dictation-auto-send'
 import { loadPadOpacity } from '../src/session/floating-dictation/pad-opacity'
+import { loadVoiceLook } from '../src/session/floating-dictation/voice-look'
+import { loadDictationCues } from '../src/dictation/dictation-cues'
+import { loadDictationTalkTime } from '../src/dictation/dictation-talk-time'
 
 // Why: keeps the native splash screen visible until the React tree is mounted
 // and ready to render. Without this the user sees a blank white/black frame
@@ -192,6 +195,9 @@ export default function RootLayout() {
     void loadHostPictures()
     void loadDictationAutoSend()
     void loadPadOpacity()
+    void loadVoiceLook()
+    void loadDictationCues()
+    void loadDictationTalkTime()
   }, [])
 
   // Why an effect and not the layout callback: onLayout fires once, so if the

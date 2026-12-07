@@ -1,0 +1,249 @@
+import { useEffect, useRef, useState } from 'react'
+import { Animated, Easing, StyleSheet, Text, View } from 'react-native'
+import { colors, typography } from '../../theme/mobile-theme'
+import type { VoiceLevelStream } from '../use-dictation-input-level'
+import { PAD } from './floating-dictation-pad-styles'
+import type { VoiceLook } from './voice-look'
+
+const MIC = 64
+const CENTRE = PAD.size / 2
+const BAR_COUNT = 20
+const BAR_RADIUS = MIC / 2 + 10
+const BAR_LENGTH = 16
+const WAVE_BARS = 26
+const RIPPLE_LIMIT = 5
+
+function formatElapsed(ms: number): string {
+  const total = Math.max(0, Math.floor(ms / 1000))
+  return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`
+}
+
+/** How long this recording runs: a blinking red dot and a clear mono count. Mounted only while recording. */
+function TalkTimer({ inline = false }: { inline?: boolean }) {
+  const [start] = useState(() => Date.now())
+  const [now, setNow] = useState(start)
+  const blink = useRef(new Animated.Value(1)).current
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 250)
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(blink, { toValue: 0.25, duration: 600, useNativeDriver: true }),
+        Animated.timing(blink, { toValue: 1, duration: 600, useNativeDriver: true })
+      ])
+    )
+    loop.start()
+    return () => {
+      clearInterval(timer)
+      loop.stop()
+    }
+  }, [blink])
+  return (
+    <View style={inline ? styles.timerInline : styles.timerPill} pointerEvents="none">
+      <Animated.View style={[styles.recordDot, { opacity: blink }]} />
+      <Text style={styles.timerText}>{formatElapsed(now - start)}</Text>
+    </View>
+  )
+}
+
+/** Bars around the mic, each with its own sway, that jump with every syllable. */
+function RadialEqualizer({ stream }: { stream: VoiceLevelStream }) {
+  const bars = useRef(Array.from({ length: BAR_COUNT }, () => new Animated.Value(0.2))).current
+  useEffect(() => {
+    const phases = bars.map((_, i) => i * 1.7)
+    return stream.subscribe((level) => {
+      const t = Date.now() / 180
+      bars.forEach((bar, i) => {
+        // A per-bar wobble keeps the ring alive instead of pulsing as one block.
+        const sway = 0.55 + 0.45 * Math.abs(Math.sin(t + phases[i]!))
+        Animated.timing(bar, {
+          toValue: 0.2 + level * 1.6 * sway,
+          duration: 90,
+          easing: Easing.out(Easing.quad),
+          useNativeDriver: true
+        }).start()
+      })
+    })
+  }, [bars, stream])
+  return (
+    <>
+      {bars.map((bar, i) => (
+        <Animated.View
+          key={i}
+          pointerEvents="none"
+          style={[
+            styles.bar,
+            {
+              transform: [
+                { rotate: `${(360 / BAR_COUNT) * i}deg` },
+                { translateY: -BAR_RADIUS - BAR_LENGTH / 2 },
+                { scaleY: bar }
+              ]
+            }
+          ]}
+        />
+      ))}
+      <TalkTimer />
+    </>
+  )
+}
+
+/** The last ~2 seconds as a scrolling waveform in a pill above the pad, with the timer in it. */
+function LiveWaveform({ stream }: { stream: VoiceLevelStream }) {
+  const [history, setHistory] = useState<number[]>(() => Array<number>(WAVE_BARS).fill(0))
+  useEffect(
+    () => stream.subscribe((level) => setHistory((current) => [...current.slice(1), level])),
+    [stream]
+  )
+  return (
+    <View style={styles.wavePill} pointerEvents="none">
+      <View style={styles.waveBars}>
+        {history.map((level, i) => (
+          <View key={i} style={[styles.waveBar, { height: 3 + level * 19 }]} />
+        ))}
+      </View>
+      <TalkTimer inline />
+    </View>
+  )
+}
+
+/** A soft glow that follows the voice, and a ring that spreads out from the mic on each loud syllable. */
+function Ripples({ stream }: { stream: VoiceLevelStream }) {
+  const glow = useRef(new Animated.Value(0)).current
+  const [rings, setRings] = useState<{ id: number; progress: Animated.Value }[]>([])
+  useEffect(() => {
+    let previous = 0
+    let lastRing = 0
+    let nextId = 0
+    return stream.subscribe((level) => {
+      Animated.timing(glow, { toValue: level, duration: 90, useNativeDriver: true }).start()
+      const now = Date.now()
+      if (level > 0.35 && level - previous > 0.1 && now - lastRing > 180) {
+        lastRing = now
+        const progress = new Animated.Value(0)
+        const id = nextId++
+        setRings((current) => [...current.slice(-(RIPPLE_LIMIT - 1)), { id, progress }])
+        Animated.timing(progress, {
+          toValue: 1,
+          duration: 900,
+          easing: Easing.out(Easing.cubic),
+          useNativeDriver: true
+        }).start(() => setRings((current) => current.filter((ring) => ring.id !== id)))
+      }
+      previous = level
+    })
+  }, [glow, stream])
+  return (
+    <>
+      <Animated.View
+        pointerEvents="none"
+        style={[
+          styles.glow,
+          {
+            opacity: glow.interpolate({ inputRange: [0, 1], outputRange: [0.15, 0.6] }),
+            transform: [
+              { scale: glow.interpolate({ inputRange: [0, 1], outputRange: [0.9, 1.25] }) }
+            ]
+          }
+        ]}
+      />
+      {rings.map(({ id, progress }) => (
+        <Animated.View
+          key={id}
+          pointerEvents="none"
+          style={[
+            styles.ring,
+            {
+              opacity: progress.interpolate({ inputRange: [0, 1], outputRange: [0.7, 0] }),
+              transform: [
+                { scale: progress.interpolate({ inputRange: [0, 1], outputRange: [1, 2.4] }) }
+              ]
+            }
+          ]}
+        />
+      ))}
+      <TalkTimer />
+    </>
+  )
+}
+
+/** The voice feedback behind the pad's buttons while recording, in the look chosen in Settings → Voice. */
+export function VoiceVisualizer({ look, stream }: { look: VoiceLook; stream: VoiceLevelStream }) {
+  if (look === 'waveform') {
+    return <LiveWaveform stream={stream} />
+  }
+  if (look === 'ripples') {
+    return <Ripples stream={stream} />
+  }
+  return <RadialEqualizer stream={stream} />
+}
+
+const styles = StyleSheet.create({
+  bar: {
+    position: 'absolute',
+    left: CENTRE - 1.5,
+    top: CENTRE - BAR_LENGTH / 2,
+    width: 3,
+    height: BAR_LENGTH,
+    borderRadius: 1.5,
+    backgroundColor: colors.statusRed,
+    opacity: 0.85
+  },
+  glow: {
+    position: 'absolute',
+    left: CENTRE - (MIC + 18) / 2,
+    top: CENTRE - (MIC + 18) / 2,
+    width: MIC + 18,
+    height: MIC + 18,
+    borderRadius: (MIC + 18) / 2,
+    backgroundColor: colors.statusRed
+  },
+  ring: {
+    position: 'absolute',
+    left: CENTRE - MIC / 2,
+    top: CENTRE - MIC / 2,
+    width: MIC,
+    height: MIC,
+    borderRadius: MIC / 2,
+    borderWidth: 2,
+    borderColor: colors.statusRed
+  },
+  timerPill: {
+    position: 'absolute',
+    top: -34,
+    alignSelf: 'center',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 12,
+    backgroundColor: colors.bgPanel,
+    borderWidth: 1,
+    borderColor: colors.borderSubtle
+  },
+  timerInline: { flexDirection: 'row', alignItems: 'center', gap: 5 },
+  recordDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.statusRed },
+  timerText: {
+    color: colors.textPrimary,
+    fontSize: 14,
+    fontWeight: '600',
+    fontFamily: typography.monoFamily,
+    fontVariant: ['tabular-nums']
+  },
+  wavePill: {
+    position: 'absolute',
+    top: -42,
+    alignSelf: 'center',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    height: 34,
+    paddingHorizontal: 10,
+    borderRadius: 17,
+    backgroundColor: colors.bgPanel,
+    borderWidth: 1,
+    borderColor: colors.borderSubtle
+  },
+  waveBars: { flexDirection: 'row', alignItems: 'center', gap: 2, height: 24 },
+  waveBar: { width: 3, borderRadius: 1.5, backgroundColor: colors.statusRed }
+})

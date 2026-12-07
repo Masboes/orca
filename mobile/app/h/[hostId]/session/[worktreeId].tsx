@@ -223,6 +223,8 @@ import {
 import { MobileHtmlPreview } from '../../../../src/components/MobileHtmlPreview'
 import { MobileDictationSetupSheet } from '../../../../src/components/MobileDictationSetupSheet'
 import { useCloudDictation } from '../../../../src/dictation/cloud-dictation-settings'
+import { useDictationCuePlayer } from '../../../../src/dictation/dictation-cues'
+import { useDictationTalkTimeTracker } from '../../../../src/dictation/dictation-talk-time'
 import {
   fetchDictationSetup,
   isDictationSetupRequiredError
@@ -1173,6 +1175,11 @@ export default function SessionScreen() {
       showToast(err.message)
     }
   })
+  useDictationCuePlayer(dictation.isRecording)
+  useDictationTalkTimeTracker(
+    dictation.isRecording,
+    cloudDictation.enabled ? cloudDictation.provider : 'desktop'
+  )
 
   const {
     cancelDictation,
@@ -4328,6 +4335,7 @@ export default function SessionScreen() {
             : MOBILE_SESSION_STATUS_LABELS[connState]
       }
       warning={showConnectionRetry}
+      activeTab={visibleTabs.find((tab) => tab.id === activeSessionTabId) ?? null}
       onPress={() => setShowSessionSheet(true)}
     />
   )
@@ -4540,6 +4548,8 @@ export default function SessionScreen() {
                     onTerminalInput={handleTerminalInput}
                     onTerminalQueryReply={handleTerminalQueryReply}
                     onTerminalTap={handleTerminalTap}
+                    padTapZone={liveInputEnabled && canSend && !showNativeChat}
+                    onPadZoneTap={() => dictationPadBackRef.current()}
                     onFileTap={handleFileTap}
                     onOpenUrl={handleTerminalOpenUrl}
                   />
@@ -4589,6 +4599,7 @@ export default function SessionScreen() {
                       <Pressable
                         style={({ pressed }) => [
                           styles.accessoryKey,
+                          styles.rowButton,
                           pressed && styles.accessoryKeyPressed,
                           !canSend && styles.accessoryKeyDisabled
                         ]}
@@ -4607,7 +4618,7 @@ export default function SessionScreen() {
                         isAttaching={isAttaching}
                         dictation={dictation}
                         dictationMode={dictationMode}
-                        buttonStyle={styles.accessoryKey}
+                        buttonStyle={[styles.accessoryKey, styles.rowButton]}
                         activeButtonStyle={styles.accessoryKeyActive}
                         disabledButtonStyle={styles.accessoryKeyDisabled}
                         onAttachImage={() => void attachImage('library')}

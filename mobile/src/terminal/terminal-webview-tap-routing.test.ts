@@ -165,6 +165,38 @@ describe('terminal WebView tap routing', () => {
     ).toEqual(['terminal-input', 'terminal-tap'])
   })
 
+  it('a tap in the pad zone (top two-thirds, right half) only toggles the pad', async () => {
+    const { posted } = boot('interactive prompt', undefined, 'drag')
+    await settle()
+    const setZone = (enabled: boolean) =>
+      window.dispatchEvent(
+        new MessageEvent('message', { data: JSON.stringify({ type: 'set-pad-tap-zone', enabled }) })
+      )
+    const tap = (x: number, y: number) => {
+      fireTouch('touchstart', [{ x, y }])
+      fireTouch('touchend', [])
+    }
+    const types = () =>
+      posted
+        .map((message) => message.type)
+        .filter((type) => ['pad-zone-tap', 'terminal-input', 'terminal-tap'].includes(type))
+
+    setZone(true)
+    tap(150, 20)
+    expect(types()).toEqual(['pad-zone-tap'])
+
+    posted.length = 0
+    tap(20, 20) // left half
+    tap(150, 350) // bottom third
+    expect(types()).not.toContain('pad-zone-tap')
+    expect(types()).toContain('terminal-tap')
+
+    posted.length = 0
+    setZone(false)
+    tap(150, 20)
+    expect(types()).not.toContain('pad-zone-tap')
+  })
+
   it('reports a non-mouse touch tap without terminal mouse bytes', async () => {
     const { posted } = boot('plain prompt')
     await settle()

@@ -205,7 +205,14 @@ export const URL_TAP_WEBVIEW_JS = `
     } catch (e) { return 0; }
   }
 
+  // Set from React Native: taps in the top two-thirds, right half toggle the floating dictation pad.
+  var padTapZoneEnabled = false;
+
   function notifyTerminalSurfaceTap(originX, originY, focusKeyboard) {
+    if (padTapZoneEnabled && originX > window.innerWidth / 2 && originY < (window.innerHeight * 2) / 3) {
+      notify({ type: 'pad-zone-tap' });
+      return;
+    }
     var tappedOscLink = oscLinkAtViewportPoint(originX, originY);
     if (tappedOscLink && tappedOscLink.kind === 'file') {
       notify({

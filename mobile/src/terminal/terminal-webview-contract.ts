@@ -54,6 +54,8 @@ export type TerminalSelectionEvents = {
   onTerminalInput?: (bytes: string) => void
   onTerminalQueryReply?: (bytes: string) => void
   onTerminalTap?: () => void
+  // Tap in the floating pad's zone (top two-thirds, right half) while that zone is on; nothing else ran.
+  onPadZoneTap?: () => void
   // Tap landed on a detected file path; RN resolves + opens it.
   onFileTap?: (pathText: string, line: number | null, column: number | null) => void
   // WebView-detected URL tap; RN chooses the mobile routing destination.
@@ -69,6 +71,8 @@ export type TerminalWebViewProps = {
   // Why: baseline zoom multiplier applied on top of fit-to-width scale; raw
   // xterm fontSize alone cannot drive apparent size because fitting cancels it.
   textScale?: number
+  /** A tap in the top two-thirds, right half shows or hides the floating dictation pad instead. */
+  padTapZone?: boolean
   onWebReady?: () => void
   onEngineError?: (message: string) => void
 } & TerminalSelectionEvents

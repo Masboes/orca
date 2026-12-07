@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { ActivityIndicator, Animated, PanResponder, StyleSheet, Text, View } from 'react-native'
+import { ActivityIndicator, PanResponder, StyleSheet, View } from 'react-native'
 import { useFocusEffect } from 'expo-router'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Check, CornerDownLeft, Mic } from 'lucide-react-native'
@@ -7,7 +7,9 @@ import { colors } from '../../theme/mobile-theme'
 import { useResponsiveLayout } from '../../layout/responsive-layout'
 import { triggerError, triggerMediumImpact, triggerSelection } from '../../platform/haptics'
 import type { TerminalLiveAccessoryInput } from '../../terminal/terminal-live-accessory-input'
-import { useDictationLevelAnimation } from '../use-dictation-input-level'
+import { useVoiceLevelStream } from '../use-dictation-input-level'
+import { VoiceVisualizer } from './voice-visualizers'
+import { useVoiceLook } from './voice-look'
 import { usePadDeliveryFeedback } from './use-pad-delivery-feedback'
 import { usePadOpacity } from './pad-opacity'
 import { isLiveDictationDeliveryInFlight } from '../live-dictation-delivery'
@@ -38,11 +40,6 @@ type Props = {
 
 const LONG_PRESS_MS = 350
 
-function formatElapsed(ms: number): string {
-  const total = Math.max(0, Math.floor(ms / 1000))
-  return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`
-}
-
 /** A thumb pad on the Back gesture with two profiles: dictation (mic in the middle; Esc, Enter, Backspace,
  *  Hide around it) and arrows (Enter in the middle, a D-pad around it). Back cycles: open → arrows → closed. */
 export function FloatingDictationPad(props: Props) {
@@ -52,7 +49,8 @@ export function FloatingDictationPad(props: Props) {
   const insets = useSafeAreaInsets()
   const layout: PadLayoutKey = useResponsiveLayout().isWideLayout ? 'wide' : 'narrow'
   const [profile, setProfile] = useState<'dictation' | 'arrows'>('dictation')
-  const level = useDictationLevelAnimation(isRecording && profile === 'dictation')
+  const voiceLevel = useVoiceLevelStream(isRecording && profile === 'dictation')
+  const voiceLook = useVoiceLook()
   const [open, setOpen] = useState(false)
   const [pane, setPane] = useState({ width: 0, height: 0 })
   const [fraction, setFraction] = useState<{ layout: PadLayoutKey; position: PadPosition }>({
@@ -60,8 +58,6 @@ export function FloatingDictationPad(props: Props) {
     position: DEFAULT_PAD_POSITION
   })
   const [drag, setDrag] = useState<{ x: number; y: number } | null>(null)
-  const [recordStart, setRecordStart] = useState(0)
-  const [now, setNow] = useState(0)
   // One direct Enter at a time.
   const sendingEnterRef = useRef(false)
   const opacity = usePadOpacity()
@@ -77,19 +73,6 @@ export function FloatingDictationPad(props: Props) {
       stale = true
     }
   }, [layout])
-
-  useEffect(() => {
-    if (!isRecording) {
-      setRecordStart(0)
-      setNow(0)
-      return
-    }
-    const start = Date.now()
-    setRecordStart(start)
-    setNow(start)
-    const timer = setInterval(() => setNow(Date.now()), 250)
-    return () => clearInterval(timer)
-  }, [isRecording])
 
   // Hides without touching the dictation: ends a held key repeat and any drag.
   const hide = useCallback(() => {
@@ -322,25 +305,8 @@ export function FloatingDictationPad(props: Props) {
           ]}
         >
           {isRecording && profile === 'dictation' ? (
-            // Behind every button: a glow hugging the mic that follows the voice, frame by frame.
-            <Animated.View
-              pointerEvents="none"
-              style={[
-                styles.glow,
-                {
-                  opacity: level.interpolate({ inputRange: [0, 1], outputRange: [0.3, 0.75] }),
-                  transform: [
-                    { scale: level.interpolate({ inputRange: [0, 1], outputRange: [0.85, 1.12] }) }
-                  ]
-                }
-              ]}
-            />
-          ) : null}
-          {isRecording && profile === 'dictation' ? (
-            <View style={styles.timerPill} pointerEvents="none">
-              <View style={styles.recordDot} />
-              <Text style={styles.timerText}>{formatElapsed(now - recordStart)}</Text>
-            </View>
+            // Behind every button, in the look chosen in Settings → Voice.
+            <VoiceVisualizer look={voiceLook} stream={voiceLevel} />
           ) : null}
           {profile === 'dictation' ? (
             <DictationRing

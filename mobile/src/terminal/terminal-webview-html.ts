@@ -959,6 +959,8 @@ ${TERMINAL_WEBGL_RECOVERY_JS}
       applyFitScale('reset-zoom-msg');
     } else if (msg.type === 'set-theme') {
       applyTerminalTheme(msg.terminalTheme);
+    } else if (msg.type === 'set-pad-tap-zone') {
+      padTapZoneEnabled = !!msg.enabled;
     } else if (msg.type === 'cancel-select') {
       if (selMode === 'select') cancelSelect();
     } else if (msg.type === 'do-select-all') {

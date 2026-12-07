@@ -4,7 +4,7 @@ import { createStoredPreference } from '../../storage/stored-preference'
 export const PAD_OPACITY_CHOICES = [0.6, 0.8, 1] as const
 export type PadOpacity = (typeof PAD_OPACITY_CHOICES)[number]
 
-const padOpacity = createStoredPreference<PadOpacity>('orca:floating-pad-opacity', 0.8, (raw) =>
+const padOpacity = createStoredPreference<PadOpacity>('orca:floating-pad-opacity', 1, (raw) =>
   PAD_OPACITY_CHOICES.find((choice) => String(choice) === raw)
 )
 

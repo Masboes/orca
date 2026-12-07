@@ -1,12 +1,11 @@
 import { StyleSheet } from 'react-native'
-import { colors, typography } from '../../theme/mobile-theme'
+import { colors } from '../../theme/mobile-theme'
 
 // A controller-style cluster: the mic in the middle, four round buttons on the cardinal points.
 const MIC = 64
 const BUTTON = 48
 const REACH = 59
 const SIZE = 2 * REACH + BUTTON
-const GLOW = MIC + 18
 const CORNER = 36
 
 export const PAD = { size: SIZE }
@@ -65,16 +64,6 @@ export const padStyles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center'
   },
-  // Sits behind the buttons and peeks out around the mic as the voice gets louder.
-  glow: {
-    position: 'absolute',
-    left: SIZE / 2 - GLOW / 2,
-    top: SIZE / 2 - GLOW / 2,
-    width: GLOW,
-    height: GLOW,
-    borderRadius: GLOW / 2,
-    backgroundColor: colors.statusRed
-  },
   mic: {
     ...raised,
     backgroundColor: colors.bgRaised,
@@ -85,26 +74,5 @@ export const padStyles = StyleSheet.create({
     justifyContent: 'center'
   },
   micRecording: { borderColor: colors.statusRed, borderWidth: 2 },
-  micDragging: { transform: [{ scale: 1.08 }], borderColor: colors.textSecondary },
-  timerPill: {
-    position: 'absolute',
-    top: -30,
-    alignSelf: 'center',
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 10,
-    backgroundColor: colors.bgPanel,
-    borderWidth: 1,
-    borderColor: colors.borderSubtle
-  },
-  recordDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: colors.statusRed },
-  timerText: {
-    color: colors.textPrimary,
-    fontSize: typography.metaSize,
-    fontFamily: typography.monoFamily,
-    fontVariant: ['tabular-nums']
-  }
+  micDragging: { transform: [{ scale: 1.08 }], borderColor: colors.textSecondary }
 })

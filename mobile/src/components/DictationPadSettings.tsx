@@ -1,6 +1,14 @@
 import { Pressable, StyleSheet, Switch, Text, View } from 'react-native'
 import { colors, radii, spacing, typography } from '../theme/mobile-theme'
 import { setDictationAutoSend, useDictationAutoSend } from '../dictation/dictation-auto-send'
+import { setDictationCues, useDictationCues } from '../dictation/dictation-cues'
+import { useDictationTalkTime } from '../dictation/dictation-talk-time'
+import {
+  VOICE_LOOK_LABELS,
+  VOICE_LOOKS,
+  setVoiceLook,
+  useVoiceLook
+} from '../session/floating-dictation/voice-look'
 import {
   PAD_OPACITY_CHOICES,
   setPadOpacity,
@@ -11,6 +19,12 @@ import {
 export function DictationPadSettings() {
   const enabled = useDictationAutoSend()
   const opacity = usePadOpacity()
+  const voiceLook = useVoiceLook()
+  const cues = useDictationCues()
+  const talkTime = useDictationTalkTime()
+  const minutes = (seconds: number) => `${(seconds / 60).toFixed(1)} min`
+  // OpenAI GPT-Transcribe lists 0.0045 USD per minute; ElevenLabs depends on the plan, so no estimate.
+  const openAICost = (talkTime.seconds.openai / 60) * 0.0045
   return (
     <View style={styles.wrap}>
       <Text style={styles.groupHeading}>DICTATION PAD</Text>
@@ -39,6 +53,44 @@ export function DictationPadSettings() {
         <View style={styles.divider} />
         <View style={styles.row}>
           <View style={styles.rowContent}>
+            <Text style={styles.rowLabel}>Voice look</Text>
+            <Text style={styles.rowSublabel}>What the pad shows while you talk.</Text>
+          </View>
+          <View style={styles.segments}>
+            {VOICE_LOOKS.map((look) => (
+              <Pressable
+                key={look}
+                style={[styles.segment, voiceLook === look && styles.segmentOn]}
+                onPress={() => void setVoiceLook(look).catch(() => {})}
+                accessibilityRole="button"
+                accessibilityState={{ selected: voiceLook === look }}
+              >
+                <Text style={[styles.segmentText, voiceLook === look && styles.segmentTextOn]}>
+                  {VOICE_LOOK_LABELS[look]}
+                </Text>
+              </Pressable>
+            ))}
+          </View>
+        </View>
+        <View style={styles.divider} />
+        <View style={styles.row}>
+          <View style={styles.rowContent}>
+            <Text style={styles.rowLabel}>Click and buzz</Text>
+            <Text style={styles.rowSublabel}>
+              A short tone and vibration when the mic starts and stops.
+            </Text>
+          </View>
+          <Switch
+            value={cues}
+            onValueChange={(v) => void setDictationCues(v).catch(() => {})}
+            trackColor={{ false: colors.bgRaised, true: colors.textSecondary }}
+            thumbColor={colors.textPrimary}
+            accessibilityLabel="Click and buzz"
+          />
+        </View>
+        <View style={styles.divider} />
+        <View style={styles.row}>
+          <View style={styles.rowContent}>
             <Text style={styles.rowLabel}>Send after dictation</Text>
             <Text style={styles.rowSublabel}>
               With live terminal input: press Enter by itself once the text is in the terminal.
@@ -51,6 +103,18 @@ export function DictationPadSettings() {
             thumbColor={colors.textPrimary}
             accessibilityLabel="Send after dictation"
           />
+        </View>
+        <View style={styles.divider} />
+        <View style={styles.row}>
+          <View style={styles.rowContent}>
+            <Text style={styles.rowLabel}>Talk time this month</Text>
+            <Text style={styles.rowSublabel}>
+              ElevenLabs {minutes(talkTime.seconds.elevenlabs)} · OpenAI{' '}
+              {minutes(talkTime.seconds.openai)}
+              {openAICost > 0 ? ` (about ${openAICost.toFixed(2)} USD)` : ''} · Desktop{' '}
+              {minutes(talkTime.seconds.desktop)}
+            </Text>
+          </View>
         </View>
       </View>
     </View>

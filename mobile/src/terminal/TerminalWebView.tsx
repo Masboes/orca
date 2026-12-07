@@ -25,6 +25,7 @@ export const TerminalWebView = forwardRef<TerminalWebViewHandle, Props>(function
     style,
     terminalTheme,
     textScale = 1,
+    padTapZone = false,
     onWebReady,
     onEngineError,
     onSelectionMode,
@@ -36,6 +37,7 @@ export const TerminalWebView = forwardRef<TerminalWebViewHandle, Props>(function
     onTerminalInput,
     onTerminalQueryReply,
     onTerminalTap,
+    onPadZoneTap,
     onFileTap,
     onOpenUrl,
     onTextScaleChange
@@ -43,6 +45,8 @@ export const TerminalWebView = forwardRef<TerminalWebViewHandle, Props>(function
   ref
 ) {
   const webViewRef = useRef<WebView>(null)
+  // Read on web-ready, which a reload can fire without the prop changing.
+  const padTapZoneRef = useRef(padTapZone)
   const isWebReadyRef = useRef(false)
   const pendingMessages = useMemo(() => createTerminalWebViewPendingMessages(), [])
   const messageIdRef = useRef(0)
@@ -111,6 +115,7 @@ export const TerminalWebView = forwardRef<TerminalWebViewHandle, Props>(function
       // Why: reload clears queued commands, so readiness must always restore the
       // native-selected theme even when its value did not change in React.
       sendToWebView({ type: 'set-theme', terminalTheme })
+      sendToWebView({ type: 'set-pad-tap-zone', enabled: padTapZoneRef.current })
       flushPendingMessages()
     },
     [
@@ -169,6 +174,7 @@ export const TerminalWebView = forwardRef<TerminalWebViewHandle, Props>(function
           onHaptic,
           onTerminalInput,
           onTerminalTap,
+          onPadZoneTap,
           onFileTap,
           onOpenUrl,
           onTextScaleChange
@@ -187,6 +193,7 @@ export const TerminalWebView = forwardRef<TerminalWebViewHandle, Props>(function
       onTerminalInput,
       onTerminalQueryReply,
       onTerminalTap,
+      onPadZoneTap,
       onFileTap,
       onOpenUrl,
       onTextScaleChange
@@ -223,6 +230,11 @@ export const TerminalWebView = forwardRef<TerminalWebViewHandle, Props>(function
   useEffect(() => {
     postMessage({ type: 'set-theme', terminalTheme })
   }, [postMessage, terminalThemeKey, terminalTheme])
+
+  useEffect(() => {
+    padTapZoneRef.current = padTapZone
+    postMessage({ type: 'set-pad-tap-zone', enabled: padTapZone })
+  }, [postMessage, padTapZone])
 
   // Why: live-apply text-size changes to an already-mounted terminal (the pane
   // stays alive while the user visits Settings), so no terminal reload is needed.

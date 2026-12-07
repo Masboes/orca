@@ -30,7 +30,7 @@ type Props = {
   onClose: () => void
 }
 
-function TabIcon({ tab }: { tab: MobileSessionTab }) {
+export function TabIcon({ tab }: { tab: MobileSessionTab }) {
   if (tab.type === 'browser') {
     return <Globe size={13} color={colors.textSecondary} strokeWidth={2.1} />
   }
@@ -148,11 +148,14 @@ export function MobileSessionChip({
   title,
   summary,
   warning,
+  activeTab,
   onPress
 }: {
   title: string
   summary: string
   warning: boolean
+  /** Its symbol (Claude, Codex, terminal, browser…) leads the chip, so the active tab is clear at a glance. */
+  activeTab: MobileSessionTab | null
   onPress: () => void
 }) {
   return (
@@ -163,6 +166,7 @@ export function MobileSessionChip({
       accessibilityRole="button"
       accessibilityLabel={`${title}, ${summary}. Open tabs and session actions`}
     >
+      {activeTab ? <TabIcon tab={activeTab} /> : null}
       <Text style={styles.chipTitle} numberOfLines={1}>
         {title}
       </Text>

@@ -104,6 +104,8 @@ export const mobileSessionCommandInputStyles = StyleSheet.create({
     minWidth: 36,
     alignItems: 'center'
   },
+  // The keyboard and image buttons match the chip's height, so the row reads as one line.
+  rowButton: { minHeight: 30, justifyContent: 'center' },
   accessoryKeyPressed: {
     backgroundColor: colors.borderSubtle
   },
