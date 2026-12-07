@@ -973,7 +973,7 @@ ${TERMINAL_PROMPT_JUMP_JS}
     } else if (msg.type === 'set-pad-glass') {
       setPadGlass(msg.circles);
     } else if (msg.type === 'scroll-to-last-prompt') {
-      if (!scrollToLastPrompt()) notify({ type: 'haptic', kind: 'edge-bump' });
+      if (!jumpToLastPrompt()) notify({ type: 'haptic', kind: 'edge-bump' });
     } else if (msg.type === 'set-host-visible') {
       setHostVisible(msg.visible);
     } else if (msg.type === 'repaint') {

@@ -165,6 +165,19 @@ describe('terminal WebView tap routing', () => {
     ).toEqual(['terminal-input', 'terminal-tap'])
   })
 
+  it('"to my last message" clicks the top row when a fullscreen TUI tracks the mouse', async () => {
+    const { posted } = boot('interactive prompt', undefined, 'drag')
+    await settle()
+    const surface = document.getElementById('terminal-surface') as HTMLElement
+    surface.getBoundingClientRect = () =>
+      ({ left: 0, top: 0, width: 640, height: 360, right: 640, bottom: 360 }) as DOMRect
+    window.dispatchEvent(
+      new MessageEvent('message', { data: JSON.stringify({ type: 'scroll-to-last-prompt' }) })
+    )
+    const input = posted.find((message) => message.type === 'terminal-input')
+    expect(input).toBeDefined()
+  })
+
   it('draws a frosted circle under each pad key and clears them again', async () => {
     boot('plain prompt')
     await settle()
