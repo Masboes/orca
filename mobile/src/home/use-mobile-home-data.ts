@@ -13,7 +13,8 @@ import { totalHomeStats, type HomeStatsSummary } from '../stats/home-stats-total
 import type { TaskProvider } from '../tasks/mobile-task-providers'
 import {
   selectConnectableHostProfiles,
-  sortHostsByLastConnected
+  sortHostsByLastConnected,
+  sortHostsByName
 } from '../transport/host-catalog-selection'
 import { loadHostCatalog } from '../transport/host-store'
 import type { HostCatalogEntry, HostProfile } from '../transport/types'
@@ -131,7 +132,8 @@ export function useMobileHomeData() {
   )
 
   const sortedHosts = useMemo(() => sortHostsByLastConnected(hosts), [hosts])
-  const sortedHostCatalog = useMemo(() => sortHostsByLastConnected(hostCatalog), [hostCatalog])
+  // The list you pick from keeps a fixed order; recency only decides the resume card and primary host.
+  const sortedHostCatalog = useMemo(() => sortHostsByName(hostCatalog), [hostCatalog])
   const hostIds = useMemo(() => hosts.map((host) => host.id), [hosts])
   const stats = useMemo(() => totalHomeStats(statsByHost, hostIds), [statsByHost, hostIds])
   const resumeCard = useMemo(

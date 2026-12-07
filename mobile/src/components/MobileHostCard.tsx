@@ -1,5 +1,6 @@
 import { Monitor, MoreVertical } from 'lucide-react-native'
-import { Pressable, StyleSheet, Text, View } from 'react-native'
+import { useHostPicture } from '../home/host-pictures'
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native'
 import type { ConnectionVerdict } from '../transport/connection-health'
 import { verdictDisplayLabel } from '../transport/connection-health'
 import { mobileConnectionPathLabel } from '../transport/mobile-connection-path-label'
@@ -61,6 +62,7 @@ export function MobileHostCard(props: {
   ]
     .filter(Boolean)
     .join(', ')
+  const picture = useHostPicture(props.host.id)
   return (
     <View style={styles.card}>
       <Pressable
@@ -72,7 +74,11 @@ export function MobileHostCard(props: {
         delayLongPress={400}
       >
         <View style={styles.icon}>
-          <Monitor size={20} color={connected ? colors.textPrimary : colors.textSecondary} />
+          {picture ? (
+            <Image source={{ uri: picture }} style={styles.iconImage} />
+          ) : (
+            <Monitor size={20} color={connected ? colors.textPrimary : colors.textSecondary} />
+          )}
         </View>
         <View style={styles.main}>
           <Text
@@ -144,10 +150,12 @@ const styles = StyleSheet.create({
     paddingVertical: 12
   },
   cardPressed: { backgroundColor: colors.bgRaised },
+  iconImage: { width: 46, height: 46 },
   icon: {
     width: 46,
     height: 46,
     borderRadius: 13,
+    overflow: 'hidden',
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: colors.bgRaised,

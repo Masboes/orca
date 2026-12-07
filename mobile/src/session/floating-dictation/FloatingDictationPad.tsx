@@ -13,6 +13,7 @@ import {
 } from '../../platform/haptics'
 import type { TerminalLiveAccessoryInput } from '../../terminal/terminal-live-accessory-input'
 import { useDictationLevelAnimation } from '../use-dictation-input-level'
+import { isDictationAutoSendEnabled } from '../../dictation/dictation-auto-send'
 import {
   isLiveDictationDeliveryInFlight,
   onLiveDictationDelivered
@@ -128,6 +129,11 @@ export function FloatingDictationPad(props: Props) {
   useEffect(
     () =>
       onLiveDictationDelivered((sent) => {
+        // With "Send after dictation" the text already went out: the pad's job is done.
+        if (sent && live.current.open && isDictationAutoSendEnabled()) {
+          hide()
+          return
+        }
         if (sent && live.current.open) {
           triggerSuccess()
           setInserted(true)
@@ -137,7 +143,7 @@ export function FloatingDictationPad(props: Props) {
           insertedTimerRef.current = setTimeout(() => setInserted(false), 900)
         }
       }),
-    []
+    [hide]
   )
 
   useEffect(

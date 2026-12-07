@@ -11,6 +11,8 @@ const dependencies = vi.hoisted(() => ({
   updateHostNameAndEndpoint: vi.fn()
 }))
 
+vi.mock('./components/HostPictureField', () => ({ HostPictureField: () => null }))
+
 vi.mock('react-native', () => ({
   ActivityIndicator: 'ActivityIndicator',
   KeyboardAvoidingView: 'KeyboardAvoidingView',

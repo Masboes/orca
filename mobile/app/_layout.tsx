@@ -22,6 +22,8 @@ import { recoverMobileRelayPairing } from '../src/transport/mobile-relay-pairing
 import { loadFullscreenMode, useFullscreenMode } from '../src/layout/fullscreen-mode'
 import { loadElevenLabsDictation } from '../src/dictation/elevenlabs-dictation-settings'
 import { sweepLeftoverDictationClips } from '../src/dictation/elevenlabs-recording'
+import { loadHostPictures } from '../src/home/host-pictures'
+import { loadDictationAutoSend } from '../src/dictation/dictation-auto-send'
 
 // Why: keeps the native splash screen visible until the React tree is mounted
 // and ready to render. Without this the user sees a blank white/black frame
@@ -184,6 +186,8 @@ export default function RootLayout() {
     void loadFullscreenMode()
     void loadElevenLabsDictation()
     sweepLeftoverDictationClips()
+    void loadHostPictures()
+    void loadDictationAutoSend()
   }, [])
 
   // Why an effect and not the layout callback: onLayout fires once, so if the

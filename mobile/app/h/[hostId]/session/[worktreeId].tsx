@@ -1168,6 +1168,7 @@ export default function SessionScreen() {
           handle: routeContext?.handle ?? activeHandleRef.current,
           flushPendingInput: flushPendingLiveInputBeforeExternalSend,
           send: sendLiveTerminalInput,
+          sendEnter: (handle) => handleAccessoryKey({ bytes: '\r' }, handle),
           notify: (message, failed) => {
             if (failed) {
               triggerError()

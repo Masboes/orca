@@ -20,6 +20,7 @@ import { resolveHostEndpointEdit } from '../../../src/transport/host-endpoint-ed
 import { useForceReconnect, usePrimeHosts } from '../../../src/transport/client-context'
 import type { HostProfile } from '../../../src/transport/types'
 import { saveCloudflareAccessCredentials } from '../../../src/transport/cloudflare-access-credentials'
+import { HostPictureField } from '../../../src/components/HostPictureField'
 import {
   HostCloudflareAccessFields,
   useHostCloudflareAccessForm
@@ -281,6 +282,8 @@ export default function EditHostScreen() {
             ) : address.trim().length > 0 ? (
               <Text style={styles.previewError}>{endpointEdit.error}</Text>
             ) : null}
+
+            <HostPictureField hostId={host.id} labelStyle={styles.label} />
 
             <HostCloudflareAccessFields
               clientId={cf.clientId}

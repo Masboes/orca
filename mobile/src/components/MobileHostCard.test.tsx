@@ -10,6 +10,8 @@ import {
 } from '../worktree/home-worktree-info'
 import { MobileHostCard } from './MobileHostCard'
 
+vi.mock('../home/host-pictures', () => ({ useHostPicture: () => null }))
+
 vi.mock('react-native', () => ({
   Pressable: 'Pressable',
   StyleSheet: { create: <T,>(styles: T) => styles },

@@ -60,3 +60,13 @@ describe('selectConnectableHostProfiles', () => {
     }
   })
 })
+
+describe('sortHostsByName', () => {
+  it('keeps one order however recently each host was used', async () => {
+    const { sortHostsByName } = await import('./host-catalog-selection')
+    const trengo = { id: 'b', name: 'Trengo', lastConnected: 9 }
+    const personal = { id: 'a', name: 'personal', lastConnected: 1 }
+    expect(sortHostsByName([trengo, personal]).map((h) => h.name)).toEqual(['personal', 'Trengo'])
+    expect(sortHostsByName([personal, trengo]).map((h) => h.name)).toEqual(['personal', 'Trengo'])
+  })
+})

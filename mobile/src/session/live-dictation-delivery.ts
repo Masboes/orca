@@ -1,4 +1,5 @@
 import * as Clipboard from 'expo-clipboard'
+import { isDictationAutoSendEnabled } from '../dictation/dictation-auto-send'
 
 let deliveriesInFlight = 0
 const deliveredListeners = new Set<(sent: boolean) => void>()
@@ -20,6 +21,7 @@ type LiveDictationDelivery = {
   handle: string | null
   flushPendingInput: (handle: string) => Promise<boolean>
   send: (handle: string, text: string) => Promise<boolean>
+  sendEnter: (handle: string) => Promise<boolean>
   notify: (message: string, failed: boolean) => void
 }
 
@@ -32,15 +34,25 @@ export async function deliverLiveDictation(delivery: LiveDictationDelivery): Pro
       handle !== null &&
       (await delivery.flushPendingInput(handle)) &&
       (await delivery.send(handle, text))
+    let done = sent
     if (sent) {
-      delivery.notify('Dictation inserted', false)
+      // "Send after dictation": Enter follows this delivery's own text, to the same terminal.
+      if (isDictationAutoSendEnabled() && !(await delivery.sendEnter(handle))) {
+        done = false
+        delivery.notify('Text inserted, but Enter was not sent', true)
+      } else {
+        delivery.notify(
+          isDictationAutoSendEnabled() ? 'Dictation sent' : 'Dictation inserted',
+          false
+        )
+      }
     } else {
       await Clipboard.setStringAsync(text).catch(() => undefined)
       delivery.notify('Not sent: dictation copied to the clipboard', true)
     }
     for (const listener of deliveredListeners) {
       try {
-        listener(sent)
+        listener(done)
       } catch {
         // Feedback must never turn a delivered transcript into a failure.
       }
