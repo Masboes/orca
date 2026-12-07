@@ -1,6 +1,6 @@
 // "To my last message". Claude Code's fullscreen mode (alt screen, mouse on) keeps its own transcript and has no
-// key for this, but its top row is a dim header with the latest prompt scrolled out of view, and a click on it
-// jumps there: so the page sends a mouse click on that row. Without mouse tracking (classic scrollback) it scrolls
+// key for this, but once scrolled up from the bottom its top row is a header with the latest prompt, and a click on
+// it jumps there: so the page scrolls a tick if needed and clicks that row. Without mouse tracking (classic scrollback) it scrolls
 // the terminal to the last "❯ …" (older: "> …") line above the input box, fenced by horizontal rules.
 export const TERMINAL_PROMPT_JUMP_JS = String.raw`
   function promptJumpLineText(buffer, row) {
@@ -8,20 +8,55 @@ export const TERMINAL_PROMPT_JUMP_JS = String.raw`
     return line ? line.translateToString(true) : '';
   }
 
-  function clickClaudePromptHeader() {
-    if (!term || !surface || !isClickMouseTrackingMode(getMouseTrackingMode())) return false;
+  // The header row Claude's fullscreen mode shows at the top once the latest prompt has scrolled out of view.
+  function claudePromptHeaderShown() {
+    var buffer = term && term.buffer && term.buffer.active;
+    var line = buffer && buffer.getLine(buffer.viewportY);
+    // Only a "\u276F" prompt line counts: a click on other dim rows (tool output) could fold them open.
+    return !!line && /^\s*\u276F\s*\S/.test(line.translateToString(true));
+  }
+
+  function surfaceCellPoint(col, row) {
     var rect = surface.getBoundingClientRect();
-    if (!rect || !rect.height || !term.rows || !term.cols) return false;
-    var cellHeight = rect.height / term.rows;
-    var cellWidth = rect.width / term.cols;
-    var bytes = buildMouseClickInput(rect.left + cellWidth * 6.5, rect.top + cellHeight * 0.5);
-    if (!bytes) return false;
-    notify({ type: 'terminal-input', bytes: bytes });
+    if (!rect || !rect.height || !term.rows || !term.cols) return null;
+    return { x: rect.left + (rect.width / term.cols) * (col + 0.5), y: rect.top + (rect.height / term.rows) * (row + 0.5) };
+  }
+
+  function sendClaudeWheel(lines) {
+    var point = surfaceCellPoint(Math.floor(term.cols / 2), Math.floor(term.rows / 2));
+    var bytes = point ? buildMouseWheelSequence(lines, point.x, point.y) : '';
+    if (bytes) notify({ type: 'terminal-input', bytes: bytes });
+    return !!bytes;
+  }
+
+  function clickClaudePromptHeader() {
+    var point = surfaceCellPoint(6, 0);
+    var bytes = point ? buildMouseClickInput(point.x, point.y) : '';
+    if (bytes) notify({ type: 'terminal-input', bytes: bytes });
+    return !!bytes;
+  }
+
+  // Claude shows the header only after at least one tick up from the bottom. So: click it if it is there; else
+  // scroll one tick, let Claude redraw, and click it if it appeared. If it did not (the prompt is still in view),
+  // scroll that tick back so nothing moved, and bump.
+  var CLAUDE_REDRAW_WAIT_MS = 250;
+  function jumpToClaudePrompt() {
+    if (!term || !surface || !isClickMouseTrackingMode(getMouseTrackingMode())) return false;
+    if (claudePromptHeaderShown()) return clickClaudePromptHeader();
+    if (!sendClaudeWheel(-1)) return false;
+    setTimeout(function() {
+      if (claudePromptHeaderShown()) {
+        clickClaudePromptHeader();
+      } else {
+        sendClaudeWheel(1);
+        notify({ type: 'haptic', kind: 'edge-bump' });
+      }
+    }, CLAUDE_REDRAW_WAIT_MS);
     return true;
   }
 
   function jumpToLastPrompt() {
-    return clickClaudePromptHeader() || scrollToLastPrompt();
+    return jumpToClaudePrompt() || scrollToLastPrompt();
   }
 
   function scrollToLastPrompt() {
