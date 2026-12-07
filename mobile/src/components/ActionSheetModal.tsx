@@ -2,6 +2,7 @@ import { useRef, type ReactNode } from 'react'
 import { ActivityIndicator, View, Text, Pressable, StyleSheet } from 'react-native'
 import { Edit3, Trash2, type LucideIcon } from 'lucide-react-native'
 import { colors, spacing, typography } from '../theme/mobile-theme'
+import { paperCard } from '../theme/paper-surface'
 import { BottomDrawer } from './BottomDrawer'
 
 export type ActionSheetAction = {
@@ -158,11 +159,7 @@ const styles = StyleSheet.create({
     color: colors.textMuted,
     marginTop: 2
   },
-  actionGroup: {
-    backgroundColor: colors.bgPanel,
-    borderRadius: 12,
-    overflow: 'hidden'
-  },
+  actionGroup: paperCard,
   separator: {
     height: StyleSheet.hairlineWidth,
     backgroundColor: colors.borderSubtle,

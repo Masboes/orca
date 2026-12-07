@@ -57,7 +57,7 @@ const styles = StyleSheet.create({
   resumeCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: colors.bgPanel,
+    backgroundColor: colors.surfaceElevated,
     borderWidth: 1,
     borderColor: colors.borderSubtle,
     borderRadius: radii.card,
@@ -71,7 +71,7 @@ const styles = StyleSheet.create({
     width: 46,
     height: 46,
     borderRadius: 13,
-    backgroundColor: colors.bgRaised,
+    backgroundColor: colors.bgPanel,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 14

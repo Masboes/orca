@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Pressable, StyleSheet, Switch, Text, TextInput, View } from 'react-native'
 import { colors, radii, spacing, typography } from '../theme/mobile-theme'
+import { paperCard } from '../theme/paper-surface'
 import {
   CLOUD_DICTATION_PROVIDER_NAMES,
   CLOUD_DICTATION_PROVIDERS,
@@ -215,7 +216,7 @@ const styles = StyleSheet.create({
     marginBottom: spacing.xs,
     paddingHorizontal: spacing.xs
   },
-  section: { backgroundColor: colors.bgPanel, borderRadius: radii.card, overflow: 'hidden' },
+  section: paperCard,
   row: {
     flexDirection: 'row',
     alignItems: 'center',

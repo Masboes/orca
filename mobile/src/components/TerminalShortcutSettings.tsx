@@ -15,6 +15,7 @@ import type { AnimatedRef, SharedValue } from 'react-native-reanimated'
 import { CustomKeyModal, loadCustomKeys, saveCustomKeys, type CustomKey } from './CustomKeyModal'
 import { DragReorderList } from './DragReorderList'
 import { colors, radii, spacing, typography } from '../theme/mobile-theme'
+import { paperCard } from '../theme/paper-surface'
 import {
   TERMINAL_ACCESSORY_KEYS,
   type TerminalAccessoryKey
@@ -345,11 +346,7 @@ const styles = StyleSheet.create({
     lineHeight: 20,
     paddingHorizontal: spacing.xs
   },
-  section: {
-    backgroundColor: colors.bgPanel,
-    borderRadius: radii.card,
-    overflow: 'hidden'
-  },
+  section: paperCard,
   sectionTopGap: {
     marginTop: spacing.sm
   },

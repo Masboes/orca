@@ -43,6 +43,11 @@ export const darkColors = {
   // Text/icon color on a filled accent (accentBlue) button, where the muted
   // textPrimary would lack contrast against the saturated fill.
   onAccent: '#ffffff',
+  // The dictation pad's recording state: ring, icon and timer dot.
+  recordingAccent: '#ef4444',
+  recordingTint: 'rgba(239,68,68,0.14)',
+  // Dims the page under a sheet.
+  scrim: 'rgba(0,0,0,0.5)',
 
   statusGreen: '#22c55e',
   statusAmber: '#f59e0b',
@@ -80,50 +85,57 @@ export type ThemeName = 'light' | 'dark'
 // Surfaces invert so bgRaised stays the surface closest to the reader. Status
 // and syntax hues darken rather than carry over — the dark tints are picked for
 // #111111 and wash out on white. Syntax follows VS Code Light+.
+//
+// Editorial paper look: ivory page, parchment panels, oat for pressed/raised,
+// warm slate ink instead of black, and one clay accent kept for links,
+// selection and the recording state. Status hues are earth tones, not traffic lights.
 export const lightColors: ThemeColors = {
-  // Warm off-white rather than pure white: a paper tone is easier to read for
-  // long stretches and keeps the greys from going blue.
   bgBase: '#faf9f5',
-  bgPanel: '#f5f4ee',
-  bgRaised: '#ebe9e1',
-  borderSubtle: '#e0ded4',
-  editorSurface: '#fdfcfa',
+  bgPanel: '#f4f2ec',
+  bgRaised: '#ebe8df',
+  borderSubtle: '#e2ded3',
+  editorSurface: '#fdfcf9',
 
-  surfaceTranslucent: 'rgba(0,0,0,0.04)',
-  bubbleUser: '#efede5',
-  surfaceElevated: '#ffffff',
+  surfaceTranslucent: 'rgba(31,30,27,0.035)',
+  bubbleUser: '#efece4',
+  // Fresh paper: cards and beads sit one step lighter than the page.
+  surfaceElevated: '#fffefb',
   bgBaseFade: 'rgba(250,249,245,0)',
 
-  textPrimary: '#1a1a1a',
-  textSecondary: '#4a4a4a',
-  textMuted: '#5f5f5f',
+  textPrimary: '#1f1e1b',
+  textSecondary: '#4d4a44',
+  textMuted: '#66625a',
 
-  // The dark counterpart is a near-white fill on a dark screen; here the same
-  // "solid primary action" role needs a near-black fill instead.
-  surfaceBright: '#1a1a1a',
+  // Primary actions are warm slate ink, not a color.
+  surfaceBright: '#1f1e1b',
 
-  accentBlue: '#2563eb',
+  // Clay, despite the token name: the one accent in the light theme.
+  accentBlue: '#ad5434',
   onAccent: '#ffffff',
+  recordingAccent: '#c0613d',
+  recordingTint: 'rgba(192,97,61,0.1)',
+  // A warm veil rather than a black one: the page stays legible under a sheet.
+  scrim: 'rgba(31,30,27,0.3)',
 
-  statusGreen: '#15803d',
-  statusAmber: '#b45309',
-  statusRed: '#dc2626',
-  mergeGreen: '#15803d',
+  statusGreen: '#4d7a3e',
+  statusAmber: '#a3621a',
+  statusRed: '#b4412f',
+  mergeGreen: '#4d7a3e',
   onMergeGreen: '#ffffff',
-  statusPurple: '#7c3aed',
-  gitDecorationAdded: '#2e7d32',
-  gitDecorationDeleted: '#b3261e',
-  diffAddedBg: 'rgba(46, 125, 50, 0.12)',
-  diffDeletedBg: 'rgba(179, 38, 30, 0.12)',
+  statusPurple: '#7a5a8c',
+  gitDecorationAdded: '#4d7a3e',
+  gitDecorationDeleted: '#b4412f',
+  diffAddedBg: 'rgba(77, 122, 62, 0.11)',
+  diffDeletedBg: 'rgba(180, 65, 47, 0.1)',
 
-  syntaxComment: '#008000',
-  syntaxKeyword: '#0000ff',
-  syntaxString: '#a31515',
-  syntaxNumber: '#098658',
-  syntaxType: '#267f99',
-  syntaxFunction: '#795e26',
-  syntaxVariable: '#001080',
-  syntaxMeta: '#af00db',
+  syntaxComment: '#7a8a63',
+  syntaxKeyword: '#8a4a6e',
+  syntaxString: '#9a4f2f',
+  syntaxNumber: '#4d7a5e',
+  syntaxType: '#3f6f7a',
+  syntaxFunction: '#7a5a1f',
+  syntaxVariable: '#3d4f6e',
+  syntaxMeta: '#7a5a8c',
 
   // Matches the page rather than staying dark. In terminal mode the terminal is
   // the whole screen, so a dark pane under a light app reads as a bug, not as
@@ -175,11 +187,11 @@ export const typography = {
   bodySize: 14,
   metaSize: 12,
   monoFamily: 'monospace' as const,
-  // Agent prose only. UI chrome stays on the system sans — mixing a serif into
-  // buttons and tabs reads as costume rather than design. Registered in
+  // Lora: agent prose and display titles only. Buttons, rows and tabs stay on
+  // the system sans — a serif there reads as costume. Registered in
   // app/_layout.tsx; these names must match the useFonts keys.
-  serifFamily: 'TiemposText_Regular' as const,
-  serifItalicFamily: 'TiemposText_RegularItalic' as const,
-  serifSemiBoldFamily: 'TiemposText_Semibold' as const,
-  serifBoldFamily: 'TiemposText_Bold' as const
+  serifFamily: 'Lora_400Regular' as const,
+  serifItalicFamily: 'Lora_400Regular_Italic' as const,
+  serifSemiBoldFamily: 'Lora_600SemiBold' as const,
+  serifBoldFamily: 'Lora_700Bold' as const
 } as const

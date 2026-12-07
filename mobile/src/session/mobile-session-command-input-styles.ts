@@ -1,6 +1,7 @@
 import { StyleSheet } from 'react-native'
 
 import { colors, spacing, radii, typography } from '../theme/mobile-theme'
+import { paperBead } from '../theme/paper-surface'
 
 export const mobileSessionCommandInputStyles = StyleSheet.create({
   createWarningBanner: {
@@ -72,9 +73,10 @@ export const mobileSessionCommandInputStyles = StyleSheet.create({
   accessoryBar: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    gap: 6,
     paddingLeft: spacing.sm,
-    borderTopWidth: 1,
+    paddingVertical: 3,
+    borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: colors.borderSubtle,
     backgroundColor: colors.bgPanel
   },
@@ -94,27 +96,29 @@ export const mobileSessionCommandInputStyles = StyleSheet.create({
   accessoryContent: {
     paddingHorizontal: spacing.sm,
     paddingVertical: spacing.xs,
-    gap: spacing.xs
+    gap: 6
   },
+  // A paper bead: fresh paper on the parchment bar, a hairline edge, fully round ends.
   accessoryKey: {
-    backgroundColor: colors.bgRaised,
-    paddingHorizontal: spacing.sm + 2,
-    paddingVertical: spacing.xs,
-    borderRadius: radii.button,
-    minWidth: 36,
+    ...paperBead,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.xs + 1,
+    minWidth: 40,
     alignItems: 'center'
   },
   // The keyboard and image buttons match the chip's height, so the row reads as one line.
   rowButton: { minHeight: 30, justifyContent: 'center' },
   accessoryKeyPressed: {
-    backgroundColor: colors.borderSubtle
+    backgroundColor: colors.bgRaised
   },
   accessoryKeyActive: {
-    backgroundColor: colors.textPrimary
+    backgroundColor: colors.textPrimary,
+    borderColor: colors.textPrimary
   },
+  // Your own keys: a dashed edge, so they read as added rather than built in.
   customAccessoryKey: {
-    borderWidth: 1,
-    borderColor: colors.borderSubtle
+    borderStyle: 'dashed',
+    borderColor: colors.textMuted
   },
   accessoryKeyDisabled: {
     opacity: 0.35
@@ -122,7 +126,8 @@ export const mobileSessionCommandInputStyles = StyleSheet.create({
   accessoryKeyText: {
     color: colors.textSecondary,
     fontSize: 12,
-    fontFamily: typography.monoFamily
+    fontWeight: '500',
+    letterSpacing: 0.2
   },
   accessoryKeyTextActive: {
     color: colors.bgBase,
@@ -136,12 +141,11 @@ export const mobileSessionCommandInputStyles = StyleSheet.create({
     justifyContent: 'center',
     marginLeft: spacing.sm,
     marginVertical: spacing.xs,
-    backgroundColor: colors.bgRaised,
+    ...paperBead,
     paddingHorizontal: spacing.sm + 2,
     paddingVertical: 0,
-    borderRadius: radii.button,
-    minWidth: 36,
-    height: 28
+    minWidth: 40,
+    height: 30
   },
   keyboardDismissGlyph: {
     alignItems: 'center',

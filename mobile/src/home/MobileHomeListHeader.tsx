@@ -1,6 +1,7 @@
 import { StyleSheet, Text, View } from 'react-native'
 import type { HomeStatsSummary } from '../stats/home-stats-total'
 import { colors, spacing } from '../theme/mobile-theme'
+import { editorialText } from '../theme/editorial-type'
 
 function formatDuration(ms: number): string {
   const totalMinutes = Math.floor(ms / 60_000)
@@ -42,13 +43,8 @@ export function MobileHomeListHeader({ stats }: { stats: HomeStatsSummary | null
 }
 
 const styles = StyleSheet.create({
-  hero: { paddingTop: spacing.xs, paddingBottom: spacing.md },
-  heroTitle: {
-    color: colors.textPrimary,
-    fontSize: 24,
-    fontWeight: '800',
-    letterSpacing: -0.3
-  },
+  hero: { paddingTop: spacing.sm, paddingBottom: spacing.xl, paddingHorizontal: spacing.xs },
+  heroTitle: editorialText.display,
   statsRow: { flexDirection: 'row', gap: 10, marginBottom: spacing.lg },
   statCard: {
     flex: 1,
@@ -59,20 +55,7 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     paddingHorizontal: spacing.md
   },
-  statValue: {
-    color: colors.textPrimary,
-    fontSize: 18,
-    fontWeight: '700',
-    letterSpacing: -0.3
-  },
+  statValue: { ...editorialText.sectionTitle, marginBottom: 0, paddingHorizontal: 0 },
   statLabel: { color: colors.textMuted, fontSize: 11, fontWeight: '500', marginTop: 2 },
-  sectionHeading: {
-    fontSize: 11,
-    fontWeight: '600',
-    color: colors.textMuted,
-    textTransform: 'uppercase',
-    letterSpacing: 0.6,
-    marginBottom: spacing.sm,
-    paddingHorizontal: spacing.xs
-  }
+  sectionHeading: editorialText.sectionTitle
 })

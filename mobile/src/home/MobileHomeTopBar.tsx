@@ -2,6 +2,7 @@ import { Settings } from 'lucide-react-native'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 import { OrcaLogo } from '../components/OrcaLogo'
 import { colors, spacing } from '../theme/mobile-theme'
+import { editorialText } from '../theme/editorial-type'
 
 export function MobileHomeTopBar({ onOpenSettings }: { onOpenSettings: () => void }) {
   return (
@@ -33,11 +34,11 @@ const styles = StyleSheet.create({
   },
   brandLockup: { flexDirection: 'row', alignItems: 'center', minWidth: 0 },
   logoMark: { marginRight: spacing.sm },
-  brandName: { color: colors.textPrimary, fontSize: 17, fontWeight: '700' },
+  brandName: editorialText.barTitle,
   iconButton: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
     alignItems: 'center',
     justifyContent: 'center'
   },

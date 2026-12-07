@@ -209,7 +209,7 @@ const styles = StyleSheet.create({
     width: 3,
     height: BAR_LENGTH,
     borderRadius: 1.5,
-    backgroundColor: colors.statusRed,
+    backgroundColor: colors.recordingAccent,
     opacity: 0.85
   },
   glow: {
@@ -219,7 +219,7 @@ const styles = StyleSheet.create({
     width: MIC + 18,
     height: MIC + 18,
     borderRadius: (MIC + 18) / 2,
-    backgroundColor: colors.statusRed
+    backgroundColor: colors.recordingAccent
   },
   edge: {
     position: 'absolute',
@@ -229,7 +229,7 @@ const styles = StyleSheet.create({
     height: MIC + 8,
     borderRadius: (MIC + 8) / 2,
     borderWidth: 3,
-    borderColor: colors.statusRed
+    borderColor: colors.recordingAccent
   },
   ring: {
     position: 'absolute',
@@ -239,7 +239,7 @@ const styles = StyleSheet.create({
     height: MIC,
     borderRadius: MIC / 2,
     borderWidth: 2,
-    borderColor: colors.statusRed
+    borderColor: colors.recordingAccent
   },
   timerPill: {
     position: 'absolute',
@@ -255,7 +255,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.borderSubtle
   },
-  recordDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.statusRed },
+  recordDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.recordingAccent },
   timerText: {
     color: colors.textPrimary,
     fontSize: 14,

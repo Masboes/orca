@@ -143,7 +143,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     borderRadius: radii.card,
-    backgroundColor: colors.bgPanel,
+    backgroundColor: colors.surfaceElevated,
     borderWidth: 1,
     borderColor: colors.borderSubtle,
     overflow: 'hidden'
@@ -165,7 +165,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.bgRaised,
+    backgroundColor: colors.bgPanel,
     marginRight: 14
   },
   main: { flex: 1, minWidth: 0, marginRight: spacing.sm },

@@ -9,7 +9,9 @@ import {
   saveTerminalLinkOpenMode,
   type MobileTerminalLinkOpenMode
 } from '../src/storage/preferences'
-import { colors, radii, spacing, typography } from '../src/theme/mobile-theme'
+import { colors, spacing, typography } from '../src/theme/mobile-theme'
+import { paperCard } from '../src/theme/paper-surface'
+import { editorialText } from '../src/theme/editorial-type'
 
 const LINK_MODE_OPTIONS: PickerOption<MobileTerminalLinkOpenMode>[] = [
   {
@@ -107,11 +109,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginRight: spacing.sm
   },
-  heading: {
-    fontSize: 20,
-    fontWeight: '700',
-    color: colors.textPrimary
-  },
+  heading: editorialText.screenTitle,
   scrollContent: {
     paddingBottom: spacing.xl
   },
@@ -129,11 +127,7 @@ const styles = StyleSheet.create({
     lineHeight: 20,
     paddingHorizontal: spacing.xs
   },
-  section: {
-    backgroundColor: colors.bgPanel,
-    borderRadius: radii.card,
-    overflow: 'hidden'
-  },
+  section: paperCard,
   sectionTopGap: {
     marginTop: spacing.sm
   },

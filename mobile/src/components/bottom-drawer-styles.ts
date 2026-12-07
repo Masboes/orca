@@ -11,7 +11,7 @@ export const bottomDrawerStyles = StyleSheet.create({
   },
   backdrop: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(0,0,0,0.5)'
+    backgroundColor: colors.scrim
   },
   backdropPressable: {
     ...StyleSheet.absoluteFillObject
@@ -23,19 +23,23 @@ export const bottomDrawerStyles = StyleSheet.create({
   anchorWide: {
     alignItems: 'center'
   },
+  // A sheet of paper laid over the page: a hairline edge and a soft warm lift, no dark halo.
   drawer: {
     backgroundColor: colors.bgBase,
-    borderTopLeftRadius: 16,
-    borderTopRightRadius: 16,
+    borderTopLeftRadius: 22,
+    borderTopRightRadius: 22,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderBottomWidth: 0,
+    borderColor: colors.borderSubtle,
     paddingHorizontal: spacing.md,
     ...Platform.select({
       ios: {
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: -2 },
-        shadowOpacity: 0.2,
-        shadowRadius: 10
+        shadowColor: colors.textPrimary,
+        shadowOffset: { width: 0, height: -1 },
+        shadowOpacity: 0.06,
+        shadowRadius: 12
       },
-      android: { elevation: 8 }
+      android: { elevation: 0 }
     })
   },
   drawerFill: {
@@ -46,11 +50,11 @@ export const bottomDrawerStyles = StyleSheet.create({
   },
   handle: {
     alignSelf: 'center',
-    width: 36,
+    width: 32,
     height: 4,
     borderRadius: 2,
     backgroundColor: colors.textMuted,
-    opacity: 0.4
+    opacity: 0.3
   },
   handleHitArea: {
     alignItems: 'center',

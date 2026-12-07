@@ -1,5 +1,7 @@
 import { StyleSheet } from 'react-native'
-import { colors, radii, spacing, typography } from '../theme/mobile-theme'
+import { colors, spacing, typography } from '../theme/mobile-theme'
+import { paperCard } from '../theme/paper-surface'
+import { editorialText } from '../theme/editorial-type'
 
 export const terminalSettingsScreenStyles = StyleSheet.create({
   container: {
@@ -22,11 +24,7 @@ export const terminalSettingsScreenStyles = StyleSheet.create({
     justifyContent: 'center',
     marginRight: spacing.sm
   },
-  heading: {
-    fontSize: 20,
-    fontWeight: '700',
-    color: colors.textPrimary
-  },
+  heading: editorialText.screenTitle,
   scrollContent: {
     paddingBottom: spacing.xl
   },
@@ -44,11 +42,7 @@ export const terminalSettingsScreenStyles = StyleSheet.create({
     lineHeight: 20,
     paddingHorizontal: spacing.xs
   },
-  section: {
-    backgroundColor: colors.bgPanel,
-    borderRadius: radii.card,
-    overflow: 'hidden'
-  },
+  section: paperCard,
   sectionTopGap: {
     marginTop: spacing.sm
   },

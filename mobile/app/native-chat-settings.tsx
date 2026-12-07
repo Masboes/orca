@@ -2,7 +2,9 @@ import { View, Text, StyleSheet, Pressable, ScrollView, Switch } from 'react-nat
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useRouter } from 'expo-router'
 import { ChevronLeft } from 'lucide-react-native'
-import { colors, radii, spacing, typography } from '../src/theme/mobile-theme'
+import { colors, spacing, typography } from '../src/theme/mobile-theme'
+import { paperCard } from '../src/theme/paper-surface'
+import { editorialText } from '../src/theme/editorial-type'
 import { useMobileDefaultSessionViewPreference } from '../src/session/use-mobile-default-session-view-preference'
 
 export default function NativeChatSettingsScreen() {
@@ -76,11 +78,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginRight: spacing.sm
   },
-  heading: {
-    fontSize: 20,
-    fontWeight: '700',
-    color: colors.textPrimary
-  },
+  heading: editorialText.screenTitle,
   groupHeading: {
     fontSize: 11,
     fontWeight: '600',
@@ -95,11 +93,7 @@ const styles = StyleSheet.create({
     lineHeight: 20,
     paddingHorizontal: spacing.xs
   },
-  section: {
-    backgroundColor: colors.bgPanel,
-    borderRadius: radii.card,
-    overflow: 'hidden'
-  },
+  section: paperCard,
   sectionTopGap: {
     marginTop: spacing.sm
   },

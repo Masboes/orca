@@ -20,6 +20,7 @@ import {
   type SharedValue
 } from 'react-native-reanimated'
 import type { VoiceLevelStream } from '../use-dictation-input-level'
+import { colors } from '../../theme/mobile-theme'
 
 const SIZE = 60
 const C = SIZE / 2
@@ -42,11 +43,12 @@ type PaletteSpec = {
 
 const PALETTES: Record<FluidPalette, PaletteSpec> = {
   mist: {
-    gradient: ['#cfc8bc', '#968f83'],
-    backdrop: '120, 112, 100',
-    backdropAlpha: [0, 0.05],
-    // Red, like the idle-to-recording change in every other look: a silent recording must still be obvious.
-    icon: '#d62f2f',
+    // Kraft to clay, frosted: warm paper with ink moving under it.
+    gradient: ['#dccab8', '#b08468'],
+    backdrop: '176, 120, 90',
+    backdropAlpha: [0, 0.06],
+    // Clay, like the idle-to-recording change in every other look: a silent recording must still be obvious.
+    icon: colors.recordingAccent,
     blur: 14,
     edge: [1.6, 0],
     frost: 0.42

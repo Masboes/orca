@@ -28,13 +28,14 @@ const offset = (dx: number, dy: number) => ({
   top: SIZE / 2 + dy - BUTTON / 2
 })
 
-// The app's paper tones rather than pure white, so the pad reads as part of the warm theme.
+// Paper beads: fresh paper with a hairline edge and a faint lift off the terminal, not a dark halo.
+// Clipped so the finish gradient (PadKeyFill) stays inside the circle.
 const raised = {
-  backgroundColor: colors.bgPanel,
+  backgroundColor: colors.surfaceElevated,
   borderWidth: 1,
   borderColor: colors.borderSubtle,
-  shadowColor: '#000',
-  // A faint lift off the terminal, not a dark halo.
+  overflow: 'hidden',
+  shadowColor: colors.textPrimary,
   shadowOpacity: 0.06,
   shadowRadius: 4,
   shadowOffset: { width: 0, height: 1 },
@@ -71,8 +72,8 @@ export const padStyles = StyleSheet.create({
   down: offset(0, REACH),
   left: offset(-REACH, 0),
   right: offset(REACH, 0),
-  // A light tint marks Enter without making it the heaviest key; the mic stays the main action.
-  enter: { backgroundColor: colors.bgRaised, borderColor: colors.textMuted },
+  // A parchment tint and a darker edge mark Enter without making it the heaviest key.
+  enter: { backgroundColor: colors.bgPanel, borderColor: colors.textMuted },
   centre: {
     position: 'absolute',
     left: SIZE / 2 - MIC / 2,
@@ -84,13 +85,18 @@ export const padStyles = StyleSheet.create({
   },
   mic: {
     ...raised,
-    backgroundColor: colors.bgRaised,
+    backgroundColor: colors.bgPanel,
     width: MIC,
     height: MIC,
     borderRadius: MIC / 2,
     alignItems: 'center',
     justifyContent: 'center'
   },
-  micRecording: { borderColor: colors.statusRed, borderWidth: 2 },
+  // Restrained clay: an edge and a faint wash, never a red alarm.
+  micRecording: {
+    borderColor: colors.recordingAccent,
+    borderWidth: 2,
+    backgroundColor: colors.recordingTint
+  },
   micDragging: { transform: [{ scale: 1.08 }], borderColor: colors.textSecondary }
 })

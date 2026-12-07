@@ -1,5 +1,6 @@
 import { StyleSheet } from 'react-native'
 import { colors, radii, spacing, typography } from '../theme/mobile-theme'
+import { editorialText } from '../theme/editorial-type'
 
 export const hostScreenPrimaryStyles = StyleSheet.create({
   container: {
@@ -8,7 +9,7 @@ export const hostScreenPrimaryStyles = StyleSheet.create({
   },
   topChrome: {
     backgroundColor: colors.bgPanel,
-    borderBottomWidth: 1,
+    borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: colors.borderSubtle
   },
   statusBar: {
@@ -42,10 +43,8 @@ export const hostScreenPrimaryStyles = StyleSheet.create({
     marginRight: spacing.md
   },
   hostNameText: {
-    flex: 1,
-    fontSize: 15,
-    fontWeight: '600',
-    color: colors.textPrimary
+    ...editorialText.barTitle,
+    flex: 1
   },
   reconnectButton: {
     paddingVertical: 4,

@@ -1,5 +1,6 @@
 import { StyleSheet } from 'react-native'
 import { colors, spacing, typography, radii } from '../theme/mobile-theme'
+import { editorialText } from '../theme/editorial-type'
 
 export const styles = StyleSheet.create({
   container: {
@@ -31,11 +32,7 @@ export const styles = StyleSheet.create({
   titleWrap: {
     flex: 1
   },
-  heading: {
-    fontSize: 20,
-    fontWeight: '700',
-    color: colors.textPrimary
-  },
+  heading: editorialText.screenTitle,
   subheading: {
     fontSize: typography.metaSize,
     color: colors.textSecondary,

@@ -6,7 +6,9 @@ import { BottomDrawer } from '../components/BottomDrawer'
 import { ActionSheetContent, type ActionSheetAction } from '../components/ActionSheetModal'
 import { MobileAgentIcon } from '../components/MobileAgentIcon'
 import { triggerMediumImpact } from '../platform/haptics'
-import { colors, radii, spacing, typography } from '../theme/mobile-theme'
+import { colors, spacing, typography } from '../theme/mobile-theme'
+import { editorialText } from '../theme/editorial-type'
+import { paperBead } from '../theme/paper-surface'
 import {
   getMobileSessionTabTitle,
   resolveMobileTerminalTabAgentId
@@ -187,14 +189,13 @@ const styles = StyleSheet.create({
     minWidth: 56,
     maxWidth: 140,
     minHeight: 30,
-    paddingHorizontal: 8,
-    borderRadius: radii.button,
-    backgroundColor: colors.bgRaised
+    paddingHorizontal: 10,
+    ...paperBead
   },
   chipTitle: { flexShrink: 1, fontSize: 12, fontWeight: '600', color: colors.textPrimary },
   chipMeta: { fontSize: 11, color: colors.textSecondary },
-  header: { paddingHorizontal: spacing.xs, paddingBottom: spacing.sm },
-  title: { fontSize: 15, fontWeight: '600', color: colors.textPrimary },
+  header: { paddingHorizontal: spacing.xs, paddingBottom: spacing.md },
+  title: editorialText.barTitle,
   summary: { fontSize: typography.metaSize, color: colors.textSecondary, marginTop: 2 },
   retry: { color: colors.statusAmber },
   tabs: {
@@ -209,12 +210,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 6,
     maxWidth: 200,
-    minHeight: 32,
-    paddingHorizontal: 10,
-    borderRadius: radii.button,
-    backgroundColor: colors.bgRaised
+    minHeight: 34,
+    paddingHorizontal: 12,
+    borderRadius: 17,
+    borderWidth: 1,
+    borderColor: colors.borderSubtle,
+    backgroundColor: colors.surfaceElevated
   },
-  tabActive: { backgroundColor: colors.textPrimary },
+  tabActive: { backgroundColor: colors.textPrimary, borderColor: colors.textPrimary },
   tabPressed: { opacity: 0.7 },
   tabText: { fontSize: 13, color: colors.textSecondary },
   tabTextActive: { color: colors.bgBase, fontWeight: '600' },
