@@ -1,5 +1,21 @@
 import * as Clipboard from 'expo-clipboard'
 
+// The floating pad waits on this to send Enter only once a dictation's text is in the terminal.
+const deliveredListeners = new Set<(sent: boolean) => void>()
+
+export function onLiveDictationDelivered(listener: (sent: boolean) => void): () => void {
+  deliveredListeners.add(listener)
+  return () => {
+    deliveredListeners.delete(listener)
+  }
+}
+
+function announce(sent: boolean): void {
+  for (const listener of deliveredListeners) {
+    listener(sent)
+  }
+}
+
 type LiveDictationDelivery = {
   text: string
   handle: string | null
@@ -17,8 +33,10 @@ export async function deliverLiveDictation(delivery: LiveDictationDelivery): Pro
     (await delivery.send(handle, text))
   if (sent) {
     delivery.notify('Dictation inserted', false)
+    announce(true)
     return
   }
   await Clipboard.setStringAsync(text).catch(() => undefined)
   delivery.notify('Not sent: dictation copied to the clipboard', true)
+  announce(false)
 }

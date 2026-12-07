@@ -200,6 +200,11 @@ import { MobileTerminalLiveInputStatus } from '../../../../src/session/MobileTer
 import { MobileTerminalInputActions } from '../../../../src/session/MobileTerminalInputActions'
 import { MobileDictationMicPanel } from '../../../../src/session/MobileDictationMicPanel'
 import { deliverLiveDictation } from '../../../../src/session/live-dictation-delivery'
+import { FloatingDictationPad } from '../../../../src/session/floating-dictation/FloatingDictationPad'
+import {
+  useDictationControls,
+  type DictationRouteContext
+} from '../../../../src/session/use-dictation-controls'
 import { resolveMobileFileTabDoc } from '../../../../src/files/mobile-file-tab-doc'
 import { captureMobileFileMutationOwnership } from '../../../../src/files/mobile-file-mutation-ownership'
 import { useMobileFileTapHandlers } from '../../../../src/session/use-mobile-file-tap-handlers'
@@ -938,10 +943,7 @@ export default function SessionScreen() {
     typeof Keyboard.addListener
   > | null>(null)
   const sessionTabActionSheetRequestSeqRef = useRef(0)
-  const dictationRouteContextRef = useRef<{
-    readonly handle: string | null
-    readonly liveInputEnabled: boolean
-  } | null>(null)
+  const dictationRouteContextRef = useRef<DictationRouteContext>(null)
   const terminalUnsubsRef = useRef<Map<string, () => void>>(new Map())
   const subscribingHandlesRef = useRef<Set<string>>(new Set())
   // Why: a lease-only subscribe never renders, so the reconciler needs to tell it apart
@@ -1190,53 +1192,21 @@ export default function SessionScreen() {
     }
   })
 
-  const startDictation = useCallback(() => {
-    const routeContext = activeHandle
-      ? { handle: activeHandle, liveInputEnabled: liveInputTerminalHandles.has(activeHandle) }
-      : null
-    dictationRouteContextRef.current = routeContext
-    void dictation.start().catch((err) => {
-      if (dictationRouteContextRef.current === routeContext) {
-        dictationRouteContextRef.current = null
-      }
+  const {
+    cancelDictation,
+    handleDictationToggle,
+    handleDictationPressIn,
+    handleDictationPressOut
+  } = useDictationControls({
+    dictation,
+    activeHandle,
+    liveInputTerminalHandles,
+    routeContextRef: dictationRouteContextRef,
+    onStartError: (message) => {
       triggerError()
-      showToast(err instanceof Error ? err.message : String(err))
-    })
-  }, [activeHandle, dictation, liveInputTerminalHandles, triggerError, showToast])
-
-  const cancelDictation = useCallback(() => {
-    dictationRouteContextRef.current = null
-    void dictation.cancel()
-  }, [dictation])
-
-  // Toggle mode: one tap starts, the next stops; long-press cancels mid-record.
-  const handleDictationToggle = useCallback(() => {
-    if (dictation.isProcessing) {
-      cancelDictation()
-    } else if (dictation.isStarting) {
-      return
-    } else if (dictation.isRecording) {
-      void dictation.stop()
-    } else {
-      startDictation()
+      showToast(message)
     }
-  }, [cancelDictation, dictation, startDictation])
-
-  // Hold mode: press starts, release stops — like a walkie-talkie.
-  const handleDictationPressIn = useCallback(() => {
-    if (!dictation.isStarting && !dictation.isRecording && !dictation.isProcessing) {
-      startDictation()
-    }
-  }, [dictation, startDictation])
-
-  const handleDictationPressOut = useCallback(() => {
-    if (dictation.isRecording) {
-      void dictation.stop()
-    } else if (dictation.isStarting) {
-      // Released before recording began: cancel so we don't leave a live mic.
-      cancelDictation()
-    }
-  }, [cancelDictation, dictation])
+  })
 
   const refreshDictationMode = useCallback(async () => {
     if (!client) {
@@ -5138,6 +5108,15 @@ export default function SessionScreen() {
           )}
         </View>
       </View>
+
+      <FloatingDictationPad
+        enabled={liveInputEnabled && canDictate && !showNativeChat}
+        dictation={dictation}
+        onToggleDictation={handleDictationToggle}
+        sendKey={(input) => void handleAccessoryKey(input)}
+        startRepeat={startAccessoryRepeat}
+        stopRepeat={stopAccessoryRepeat}
+      />
 
       <MobileSessionHeaderMoreActionsSheet
         visible={showHeaderMoreActions}
