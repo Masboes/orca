@@ -1,7 +1,8 @@
 import { useRef, type ReactNode } from 'react'
 import { ActivityIndicator, View, Text, Pressable, StyleSheet } from 'react-native'
 import { Edit3, Trash2, type LucideIcon } from 'lucide-react-native'
-import { colors, radii, spacing, typography } from '../theme/mobile-theme'
+import { sheetCardRules } from '../theme/inset-grouped-styles'
+import { colors, spacing, typography } from '../theme/mobile-theme'
 import { BottomDrawer } from './BottomDrawer'
 
 export type ActionSheetAction = {
@@ -149,24 +150,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.xs,
     paddingBottom: spacing.sm
   },
-  title: {
-    fontSize: 13,
-    fontWeight: '500',
-    color: colors.textMuted
-  },
+  title: sheetCardRules.title,
   message: {
     fontSize: 12,
     color: colors.textMuted,
     marginTop: 2
   },
-  // A grouped card on the sheet, its radius nested inside the sheet's (sheet radius minus inset).
-  actionGroup: {
-    backgroundColor: colors.groupedCard,
-    borderRadius: radii.sheet - spacing.md,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.glassRim,
-    overflow: 'hidden'
-  },
+  actionGroup: sheetCardRules.card,
   // Inset past the icon, so the hairline starts under the label.
   separator: {
     height: StyleSheet.hairlineWidth,
@@ -184,9 +174,7 @@ const styles = StyleSheet.create({
   actionDisabled: {
     opacity: 0.58
   },
-  actionPressed: {
-    backgroundColor: colors.glassPressed
-  },
+  actionPressed: sheetCardRules.rowPressed,
   actionTextBlock: {
     flex: 1,
     minWidth: 0

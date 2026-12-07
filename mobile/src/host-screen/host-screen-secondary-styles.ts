@@ -1,4 +1,5 @@
 import { StyleSheet } from 'react-native'
+import { sheetCardRules } from '../theme/inset-grouped-styles'
 import { colors, spacing, typography } from '../theme/mobile-theme'
 
 export const hostScreenSecondaryStyles = StyleSheet.create({
@@ -61,38 +62,15 @@ export const hostScreenSecondaryStyles = StyleSheet.create({
     fontSize: 13,
     color: colors.textSecondary
   },
-  filterSectionLabel: {
-    fontSize: 11,
-    fontWeight: '600',
-    color: colors.textMuted,
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
-    marginBottom: spacing.xs,
-    paddingHorizontal: spacing.xs
-  },
-  filterGroup: {
-    backgroundColor: colors.bgPanel,
-    borderRadius: 12,
-    overflow: 'hidden',
-    marginBottom: spacing.md
-  },
-  filterRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingVertical: spacing.md,
-    paddingHorizontal: spacing.md + 2,
-    gap: spacing.sm
-  },
+  filterSectionLabel: { ...sheetCardRules.title, marginBottom: spacing.xs + 2 },
+  filterGroup: { ...sheetCardRules.card, marginBottom: spacing.md },
+  filterRow: { ...sheetCardRules.row, gap: spacing.sm },
   filterRowText: {
     flex: 1,
     fontSize: typography.bodySize,
     color: colors.textPrimary
   },
-  filterSeparator: {
-    height: StyleSheet.hairlineWidth,
-    backgroundColor: colors.borderSubtle,
-    marginHorizontal: spacing.md
-  },
+  filterSeparator: sheetCardRules.separator,
   filterRepoDot: {
     width: 8,
     height: 8,

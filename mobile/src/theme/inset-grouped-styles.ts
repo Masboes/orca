@@ -113,3 +113,37 @@ export const insetGroupedRules = {
     fontWeight: '600'
   }
 } as const
+
+// A card of rows inside a sheet (actions, pickers, filters): its radius nests inside the
+// sheet's, which is the sheet radius minus the sheet's side padding.
+export const sheetCardRules = {
+  card: {
+    backgroundColor: colors.groupedCard,
+    borderRadius: radii.sheet - spacing.md,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.glassRim,
+    overflow: 'hidden'
+  },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    minHeight: 50,
+    paddingVertical: spacing.md,
+    paddingHorizontal: spacing.lg
+  },
+  rowPressed: {
+    backgroundColor: colors.glassPressed
+  },
+  separator: {
+    height: StyleSheet.hairlineWidth,
+    backgroundColor: colors.borderSubtle,
+    marginLeft: spacing.lg
+  },
+  // The small label over the card, aligned with the rows' text.
+  title: {
+    fontSize: typography.footnoteSize,
+    fontWeight: '500',
+    color: colors.textMuted,
+    paddingHorizontal: spacing.xs
+  }
+} as const
