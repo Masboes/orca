@@ -12,7 +12,11 @@ import {
   type TerminalLiveAccessoryInput
 } from '../../terminal/terminal-live-accessory-input'
 import { useDictationInputLevel } from '../use-dictation-input-level'
-import { onLiveDictationDelivered } from '../live-dictation-delivery'
+import {
+  isLiveDictationDeliveryInFlight,
+  onLiveDictationDelivered,
+  requestDictationSubmit
+} from '../live-dictation-delivery'
 import {
   DEFAULT_PAD_POSITION,
   clampPadCentre,
@@ -38,8 +42,6 @@ type Props = {
 }
 
 const LONG_PRESS_MS = 350
-// A queued Enter gives up if no delivery for its terminal arrives in time (no speech, buffered route).
-const PENDING_ENTER_MS = 15_000
 const keyInput = (id: string) =>
   createTerminalLiveAccessoryInput(TERMINAL_ACCESSORY_KEY_DEFINITIONS.find((key) => key.id === id)!)
 
@@ -66,9 +68,8 @@ export function FloatingDictationPad(props: Props) {
   const [inserted, setInserted] = useState(false)
   const [recordStart, setRecordStart] = useState(0)
   const [now, setNow] = useState(0)
-  const pendingEnterRef = useRef<{ handle: string; timer: ReturnType<typeof setTimeout> } | null>(
-    null
-  )
+  // Set when ↵ asked the running dictation to submit: the pad hides once that delivery is done.
+  const closeOnDeliveryRef = useRef(false)
   const insertedTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const live = useRef({ props, open, busy, isStarting, isRecording, pane, insets, layout })
@@ -84,6 +85,8 @@ export function FloatingDictationPad(props: Props) {
 
   useEffect(() => {
     if (!isRecording) {
+      setRecordStart(0)
+      setNow(0)
       return
     }
     const start = Date.now()
@@ -93,44 +96,50 @@ export function FloatingDictationPad(props: Props) {
     return () => clearInterval(timer)
   }, [isRecording])
 
-  const clearPendingEnter = useCallback(() => {
-    if (pendingEnterRef.current) {
-      clearTimeout(pendingEnterRef.current.timer)
-      pendingEnterRef.current = null
-    }
-  }, [])
-
-  // A new recording is a new dictation: an Enter queued for the previous one must not fire on it.
+  // A dictation that ended without text (no speech, error) leaves nothing to submit: free ↵ again.
   useEffect(() => {
-    if (isRecording) {
-      clearPendingEnter()
+    if (busy || !closeOnDeliveryRef.current) {
+      return
     }
-  }, [clearPendingEnter, isRecording])
+    const timer = setTimeout(() => {
+      if (!isLiveDictationDeliveryInFlight()) {
+        closeOnDeliveryRef.current = false
+        requestDictationSubmit(false)
+      }
+    }, 3_000)
+    return () => clearTimeout(timer)
+  }, [busy])
+
+  // Hides without touching the dictation: ends a held Backspace and any drag.
+  const hide = useCallback(() => {
+    live.current.props.stopRepeat()
+    if (longPressTimerRef.current) {
+      clearTimeout(longPressTimerRef.current)
+    }
+    setDrag(null)
+    setOpen(false)
+  }, [])
 
   // Hiding never throws words away unless asked: a recording stops and its text is inserted.
   const close = useCallback(
     (discard = false) => {
       const current = live.current
-      current.props.stopRepeat()
-      if (longPressTimerRef.current) {
-        clearTimeout(longPressTimerRef.current)
-      }
-      setDrag(null)
+      // A queued ↵ belongs to the open pad: hiding it means the text is inserted but not sent.
+      requestDictationSubmit(false)
+      closeOnDeliveryRef.current = false
       if (current.isStarting || (discard && current.isRecording)) {
-        clearPendingEnter()
         current.props.onCancelDictation()
       } else if (current.isRecording) {
         current.props.onToggleDictation()
       }
-      setOpen(false)
+      hide()
     },
-    [clearPendingEnter]
+    [hide]
   )
 
-  // An Enter queued during a dictation is sent only for that terminal's delivery, and only once.
   useEffect(
     () =>
-      onLiveDictationDelivered((sent, handle) => {
+      onLiveDictationDelivered((sent) => {
         if (sent) {
           triggerSuccess()
           setInserted(true)
@@ -139,21 +148,17 @@ export function FloatingDictationPad(props: Props) {
           }
           insertedTimerRef.current = setTimeout(() => setInserted(false), 900)
         }
-        const pending = pendingEnterRef.current
-        if (pending && pending.handle === handle) {
-          clearPendingEnter()
-          if (sent) {
-            live.current.props.sendKey(keyInput('enter'), pending.handle)
-          }
-          setOpen(false)
+        if (closeOnDeliveryRef.current) {
+          closeOnDeliveryRef.current = false
+          hide()
         }
       }),
-    [clearPendingEnter]
+    [hide]
   )
 
   useEffect(
     () => () => {
-      clearPendingEnter()
+      requestDictationSubmit(false)
       live.current.props.stopRepeat()
       for (const timer of [insertedTimerRef.current, longPressTimerRef.current]) {
         if (timer) {
@@ -161,7 +166,7 @@ export function FloatingDictationPad(props: Props) {
         }
       }
     },
-    [clearPendingEnter]
+    []
   )
 
   // Losing eligibility or focus closes the pad the same safe way.
@@ -254,7 +259,8 @@ export function FloatingDictationPad(props: Props) {
           setFraction({ layout: current.layout, position })
           setDrag(null)
           savePadPosition(current.layout, position)
-        } else if (!moved) {
+        } else if (!moved && !current.props.dictation.isProcessing) {
+          // A tap while transcribing is ignored; cancelling there would silently drop the words.
           triggerSelection()
           current.props.onToggleDictation()
         }
@@ -269,24 +275,22 @@ export function FloatingDictationPad(props: Props) {
   }, [])
 
   const pressEnter = () => {
-    const handle = props.activeHandle
-    // While starting there is nothing to stop yet; a queued Enter ignores repeat taps.
-    if (isStarting || pendingEnterRef.current || !handle) {
+    // While starting there is nothing to stop yet; once queued, repeat taps change nothing.
+    if (isStarting || closeOnDeliveryRef.current) {
       return
     }
     triggerSelection()
-    if (isRecording || isProcessing) {
-      pendingEnterRef.current = {
-        handle,
-        timer: setTimeout(() => (pendingEnterRef.current = null), PENDING_ENTER_MS)
-      }
+    if (isRecording || isProcessing || isLiveDictationDeliveryInFlight()) {
+      // The delivery that types this dictation's text sends Enter after it, to the same terminal.
+      requestDictationSubmit(true)
+      closeOnDeliveryRef.current = true
       if (isRecording) {
         props.onToggleDictation()
       }
       return
     }
-    props.sendKey(keyInput('enter'), handle)
-    setOpen(false)
+    props.sendKey(keyInput('enter'), props.activeHandle ?? undefined)
+    hide()
   }
 
   return (

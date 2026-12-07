@@ -199,7 +199,10 @@ import { useTerminalLiveInputModePreference } from '../../../../src/session/use-
 import { MobileTerminalLiveInputStatus } from '../../../../src/session/MobileTerminalLiveInputStatus'
 import { MobileTerminalInputActions } from '../../../../src/session/MobileTerminalInputActions'
 import { MobileDictationMicPanel } from '../../../../src/session/MobileDictationMicPanel'
-import { deliverLiveDictation } from '../../../../src/session/live-dictation-delivery'
+import {
+  deliverLiveDictation,
+  requestDictationSubmit
+} from '../../../../src/session/live-dictation-delivery'
 import { FloatingDictationPad } from '../../../../src/session/floating-dictation/FloatingDictationPad'
 import {
   useDictationControls,
@@ -1150,6 +1153,7 @@ export default function SessionScreen() {
     onTranscript: (text) => {
       // Why: dictation belongs to the visible composer — native chat consumes it locally, terminal mode keeps live-input routing.
       if (showNativeChatRef.current) {
+        requestDictationSubmit(false)
         nativeChatController.setChatComposerText((current) =>
           appendBufferedDictation(current, text)
         )
@@ -1169,6 +1173,7 @@ export default function SessionScreen() {
           handle: routeContext?.handle ?? activeHandleRef.current,
           flushPendingInput: flushPendingLiveInputBeforeExternalSend,
           send: sendLiveTerminalInput,
+          sendEnter: (handle) => handleAccessoryKey({ bytes: '\r' }, handle),
           notify: (message, failed) => {
             if (failed) {
               triggerError()
@@ -1178,11 +1183,14 @@ export default function SessionScreen() {
         })
         return
       }
+      // A pad Enter belongs to a live terminal; text that went elsewhere must not submit later.
+      requestDictationSubmit(false)
       setInput((current) => appendBufferedDictation(current, route.text))
       showToast('Dictation inserted')
     },
     onError: (err) => {
       dictationRouteContextRef.current = null
+      requestDictationSubmit(false)
       // Dictation not set up on desktop → open the setup sheet instead of a dead-end toast.
       if (isDictationSetupRequiredError(err.message)) {
         setShowDictationSetup(true)
@@ -2151,16 +2159,18 @@ export default function SessionScreen() {
     setLeaveDrafts(dirtyDrafts)
   }, [getDirtyMarkdownDrafts, leaveSession])
 
-  useEffect(() => {
-    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
-      // The one Back handler: the dictation pad takes the gesture first when it can.
-      if (!dictationPadBackRef.current()) {
-        requestLeaveSession()
-      }
-      return true
-    })
-    return () => subscription.remove()
-  }, [requestLeaveSession])
+  // The one Back handler, only while this session is on top: the dictation pad takes the gesture first.
+  useFocusEffect(
+    useCallback(() => {
+      const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+        if (!dictationPadBackRef.current()) {
+          requestLeaveSession()
+        }
+        return true
+      })
+      return () => subscription.remove()
+    }, [requestLeaveSession])
+  )
 
   const discardMarkdownLocalContent = useCallback(
     (tab: Extract<MobileSessionTab, { type: 'markdown' }>) => {
