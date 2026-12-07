@@ -94,12 +94,12 @@ const styles = StyleSheet.create({
     backgroundColor: colors.textPrimary,
     paddingHorizontal: 28,
     paddingVertical: 14,
-    borderRadius: radii.card
+    borderRadius: radii.capsule
   },
   primaryButtonText: { color: colors.bgBase, fontSize: 15, fontWeight: '700' },
   stepsSection: { paddingHorizontal: spacing.xl },
   sectionHeading: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '600',
     color: colors.textMuted,
     textTransform: 'uppercase',
@@ -113,14 +113,12 @@ const styles = StyleSheet.create({
     gap: 14,
     paddingVertical: spacing.lg
   },
-  stepRowBorder: { borderTopWidth: 1, borderTopColor: colors.borderSubtle },
+  stepRowBorder: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.borderSubtle },
   stepNum: {
     width: 28,
     height: 28,
-    borderRadius: 8,
+    borderRadius: radii.capsule,
     backgroundColor: colors.surfaceTranslucent,
-    borderWidth: 1,
-    borderColor: colors.borderSubtle,
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: 1

@@ -198,5 +198,5 @@ export function MobileHomeScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.bgBase }
+  container: { flex: 1, backgroundColor: colors.groupedBg }
 })

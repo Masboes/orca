@@ -2,7 +2,7 @@ import { ChevronRight, ListTodo } from 'lucide-react-native'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 import { TaskProviderLogo } from '../components/TaskProviderLogo'
 import type { TaskProvider } from '../tasks/mobile-task-providers'
-import { colors, radii, spacing } from '../theme/mobile-theme'
+import { colors, radii, spacing, depth } from '../theme/mobile-theme'
 
 const TASK_PROVIDER_LABELS: Record<TaskProvider, string> = {
   github: 'GitHub',
@@ -72,17 +72,19 @@ const styles = StyleSheet.create({
   card: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: colors.bgPanel,
-    borderWidth: 1,
-    borderColor: colors.borderSubtle,
+    // Paper card: hairline rim and a tinted lift.
+    backgroundColor: colors.groupedCard,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.materialRim,
     borderRadius: radii.card,
+    boxShadow: depth.low,
     minHeight: 72,
     paddingLeft: spacing.md,
     paddingRight: spacing.md,
     paddingVertical: 12
   },
   cardDisabled: { opacity: 0.45 },
-  cardPressed: { backgroundColor: colors.bgRaised },
+  cardPressed: { backgroundColor: colors.surfaceTranslucent },
   icon: {
     width: 46,
     height: 46,

@@ -139,6 +139,6 @@ function CardGap() {
 }
 
 const styles = StyleSheet.create({
-  list: { paddingHorizontal: spacing.lg, paddingBottom: spacing.xl },
-  cardGap: { height: spacing.sm }
+  list: { paddingHorizontal: spacing.gutter, paddingBottom: spacing.xl },
+  cardGap: { height: spacing.md }
 })

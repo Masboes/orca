@@ -27,7 +27,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: spacing.lg,
+    paddingHorizontal: spacing.gutter,
     paddingTop: spacing.sm,
     paddingBottom: spacing.md
   },
@@ -41,5 +41,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center'
   },
-  iconButtonPressed: { backgroundColor: colors.bgRaised }
+  iconButtonPressed: { backgroundColor: colors.surfaceTranslucent }
 })

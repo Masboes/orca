@@ -8,7 +8,7 @@ import {
   type AccountsSnapshot,
   type ProviderKey
 } from '../components/AccountUsage'
-import { colors, radii, spacing } from '../theme/mobile-theme'
+import { colors, radii, spacing, depth } from '../theme/mobile-theme'
 import type { HostProfile } from '../transport/types'
 
 export function MobileHomeAccountUsageCards(props: {
@@ -101,16 +101,18 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.xs
   },
   card: {
-    backgroundColor: colors.bgPanel,
-    borderWidth: 1,
-    borderColor: colors.borderSubtle,
+    // Paper card: hairline rim and a tinted lift.
+    backgroundColor: colors.groupedCard,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.materialRim,
     borderRadius: radii.card,
+    boxShadow: depth.low,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm + 2,
     gap: spacing.sm,
     marginBottom: spacing.sm
   },
-  cardPressed: { backgroundColor: colors.bgRaised },
+  cardPressed: { backgroundColor: colors.surfaceTranslucent },
   hostLabel: {
     fontSize: 11,
     color: colors.textMuted,
