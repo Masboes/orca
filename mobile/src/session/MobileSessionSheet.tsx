@@ -179,6 +179,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
+    flexShrink: 1,
+    minWidth: 56,
     maxWidth: 140,
     minHeight: 30,
     paddingHorizontal: 8,

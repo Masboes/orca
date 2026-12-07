@@ -79,15 +79,17 @@ export const mobileSessionCommandInputStyles = StyleSheet.create({
     backgroundColor: colors.bgPanel
   },
   chipOnlyBar: { paddingVertical: 4 },
+  // The chip and the preview give way first, so the keys always keep room to scroll.
   liveInputPreview: {
-    maxWidth: 110,
+    flexShrink: 1,
+    maxWidth: 90,
     fontSize: 12,
     fontFamily: typography.monoFamily,
     color: colors.textPrimary
   },
   accessoryScroll: {
     flex: 1,
-    minWidth: 0
+    minWidth: 120
   },
   accessoryContent: {
     paddingHorizontal: spacing.sm,
