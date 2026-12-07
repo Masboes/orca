@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import {
+  I18nManager,
   Pressable,
   StyleSheet,
   type ColorValue,
@@ -32,14 +33,23 @@ const BORDER = 2
 const THUMB_OFF = 16
 const THUMB_ON = 24
 const THUMB_PRESSED = 28
-const DRAG_SLOP = 6
+// Above Android's ~8 dp touch slop, so a tap with a little drift still toggles.
+const DRAG_SLOP = 12
+// An origin older than this belongs to a gesture that was cancelled, not to the current one.
+const GESTURE_MAX_MS = 1500
+
+/** A drag past the touch slop sets the side it moved toward (in reading direction); anything less is a tap. */
+export function switchValueAfterPress(value: boolean, dx: number): boolean {
+  return Math.abs(dx) > DRAG_SLOP ? dx > 0 : !value
+}
 
 // The M3 switch: an outlined track with a small thumb when off, a filled primary
 // track with a larger thumb when on. The thumb grows under the finger.
 export function Switch({ value, onValueChange, disabled, accessibilityLabel, style }: Props) {
   const on = useSharedValue(value ? 1 : 0)
   const pressed = useSharedValue(0)
-  const pressStartX = useRef(0)
+  // One origin per gesture: a re-entry within the same touch must not move it.
+  const pressOrigin = useRef<{ x: number; at: number } | null>(null)
 
   useEffect(() => {
     on.value = withSpring(value ? 1 : 0, springs.spatialDefault)
@@ -71,16 +81,23 @@ export function Switch({ value, onValueChange, disabled, accessibilityLabel, sty
 
   return (
     <Pressable
-      // As with the native switch, a sideways drag sets the side it ends on; a tap toggles.
+      // As with the native switch, a sideways drag sets the side it moves toward; a tap toggles.
       onPress={(event) => {
-        const dx = event.nativeEvent.pageX - pressStartX.current
-        const next = Math.abs(dx) > DRAG_SLOP ? dx > 0 : !value
+        const origin = pressOrigin.current
+        pressOrigin.current = null
+        const x = event.nativeEvent?.pageX
+        const dx = origin && Number.isFinite(x) ? (x - origin.x) * (I18nManager.isRTL ? -1 : 1) : 0
+        const next = switchValueAfterPress(value, dx)
         if (next !== value) {
           onValueChange?.(next)
         }
       }}
       onPressIn={(event) => {
-        pressStartX.current = event.nativeEvent.pageX
+        const now = Date.now()
+        const origin = pressOrigin.current
+        if (!origin || now - origin.at > GESTURE_MAX_MS) {
+          pressOrigin.current = { x: event.nativeEvent.pageX, at: now }
+        }
         pressed.value = withSpring(1, springs.effectsFast)
       }}
       onPressOut={() => {
