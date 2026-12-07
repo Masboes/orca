@@ -223,6 +223,7 @@ import {
 } from '../../../../src/session/mobile-markdown-disk-fallback'
 import { MobileHtmlPreview } from '../../../../src/components/MobileHtmlPreview'
 import { MobileDictationSetupSheet } from '../../../../src/components/MobileDictationSetupSheet'
+import { useElevenLabsDictation } from '../../../../src/dictation/elevenlabs-dictation-settings'
 import {
   fetchDictationSetup,
   isDictationSetupRequiredError
@@ -1134,9 +1135,11 @@ export default function SessionScreen() {
   const { toggleTabChatView, showNativeChat, showNativeChatRef } = nativeChatController
   nativeChatSendError.bannerMountedRef.current = showNativeChat
 
+  const elevenLabsDictation = useElevenLabsDictation()
   const dictation = useMobileDictation({
     client,
-    enabled: canSend,
+    // ElevenLabs needs no desktop: an open terminal or chat tab is enough, so a reconnect does not cancel.
+    enabled: elevenLabsDictation.enabled && elevenLabsDictation.hasKey ? canCompose : canSend,
     onTranscript: (text) => {
       // Why: dictation belongs to the visible composer — native chat consumes it locally, terminal mode keeps live-input routing.
       if (showNativeChatRef.current) {

@@ -49,22 +49,19 @@ export function useMobileDictationMicrophoneRouting(
       const client = clientRef.current
       const dictationId = activeIdRef.current
       const local = localRecordingRef.current
-      // A phone-side recording survives a desktop disconnect; ElevenLabs does not need the host.
-      if (
-        !client ||
-        !dictationId ||
-        (!enabledRef.current && !local) ||
-        !acceptingChunksRef.current
-      ) {
+      if (!dictationId || !enabledRef.current || !acceptingChunksRef.current) {
         return
       }
+      // A phone-side recording needs no desktop client, so check it before the host.
       if (local) {
         if (!local.append(event.data)) {
           void stopRef.current()
         }
         return
       }
-      enqueueMobileDictationAudioChunk(client, dictationId, event, audioChunkQueue)
+      if (client) {
+        enqueueMobileDictationAudioChunk(client, dictationId, event, audioChunkQueue)
+      }
     })
     return () => sub.remove()
   }, [

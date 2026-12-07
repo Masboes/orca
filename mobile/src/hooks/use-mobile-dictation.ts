@@ -24,7 +24,6 @@ import {
 } from './mobile-dictation-desktop-start'
 import { resolveElevenLabsDictation } from '../dictation/elevenlabs-dictation-settings'
 import { ElevenLabsRecording } from '../dictation/elevenlabs-recording'
-import { isLocalDictation } from '../dictation/local-dictation-ids'
 import type {
   DictationStatus,
   UseMobileDictationOptions,
@@ -130,9 +129,19 @@ export function useMobileDictation(options: UseMobileDictationOptions): UseMobil
     setStatus('starting')
     // Decided only once the saved choice is known, so audio never goes to the wrong side.
     const elevenLabs = await resolveElevenLabsDictation().catch((err: unknown) => {
+      if (generationRef.current !== generation) {
+        return undefined
+      }
       setStatus('idle')
       throw err
     })
+    // A release or cancel while settings loaded must not reach the permission prompt.
+    if (elevenLabs === undefined || generationRef.current !== generation || !enabledRef.current) {
+      if (generationRef.current === generation) {
+        setStatus('idle')
+      }
+      return
+    }
     const permission = await requestMicrophonePermissionsAsync()
     if (generationRef.current !== generation || !enabledRef.current) {
       if (generationRef.current === generation) {
@@ -231,7 +240,7 @@ export function useMobileDictation(options: UseMobileDictationOptions): UseMobil
         isCurrentMobileDictationFinish(
           generationRef.current,
           generation,
-          enabledRef.current || local !== null,
+          enabledRef.current,
           activeIdRef.current,
           finishingIdRef.current,
           dictationId
@@ -246,17 +255,13 @@ export function useMobileDictation(options: UseMobileDictationOptions): UseMobil
       if (text === null || !isCurrent()) {
         return
       }
-      if (localRecordingRef.current === local) {
-        localRecordingRef.current = null
-      }
+      // Still this dictation's: a newer one cannot start while activeId is held.
+      localRecordingRef.current = null
       activeIdRef.current = null
       finishingIdRef.current = null
       pendingChunksRef.current.clear()
       pendingAudioBudgetRef.current.reset()
       setStatus('idle')
-      if (local?.full) {
-        onErrorRef.current?.(new Error('Recording stopped at the 5-minute limit.'))
-      }
       if (text) {
         onTranscriptRef.current(text)
       } else {
@@ -302,7 +307,7 @@ export function useMobileDictation(options: UseMobileDictationOptions): UseMobil
   }, [cancel])
 
   useEffect(() => {
-    if (!enabled && !isLocalDictation(activeIdRef.current)) {
+    if (!enabled) {
       void cancel()
     }
   }, [cancel, enabled])

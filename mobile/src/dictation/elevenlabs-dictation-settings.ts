@@ -59,13 +59,17 @@ function parseSettings(raw: string | null): Pick<ElevenLabsDictationState, 'enab
 
 export function loadElevenLabsDictation(): Promise<void> {
   loading ??= enqueue(async () => {
-    const [rawSettings, key] = await Promise.all([
-      AsyncStorage.getItem(SETTINGS_KEY),
-      readPairingKeychainItem(API_KEY_KEYCHAIN)
-    ])
+    const settings = parseSettings(await AsyncStorage.getItem(SETTINGS_KEY))
+    // The key matters only when ElevenLabs is chosen; a locked keychain must not block desktop dictation.
+    const key = await readPairingKeychainItem(API_KEY_KEYCHAIN).catch((err: unknown) => {
+      if (settings.enabled) {
+        throw err
+      }
+      return null
+    })
     apiKey = key || null
     loaded = true
-    publish({ ...parseSettings(rawSettings), hasKey: apiKey !== null })
+    publish({ ...settings, hasKey: apiKey !== null })
   }).catch(() => {
     // Unreadable storage leaves ElevenLabs off for now; the next dictation or Settings visit retries.
     loading = null
@@ -92,10 +96,25 @@ export async function resolveElevenLabsDictation(): Promise<{
   if (!loaded) {
     throw new Error('Could not read the voice settings on this phone. Try again.')
   }
+  if (state.enabled && !apiKey) {
+    // Fail closed: ElevenLabs was chosen, so audio must not silently go to the desktop instead.
+    throw new Error(
+      'ElevenLabs is on but its key could not be read. Enter it again in Settings → Voice.'
+    )
+  }
   return state.enabled && apiKey ? { apiKey, language: state.language } : null
 }
 
-export function saveElevenLabsApiKey(key: string | null): Promise<void> {
+// Saves build on the loaded settings; after a failed load they would overwrite the user's choices with defaults.
+async function requireLoaded(): Promise<void> {
+  await loadElevenLabsDictation()
+  if (!loaded) {
+    throw new Error('Could not read the voice settings on this phone. Try again.')
+  }
+}
+
+export async function saveElevenLabsApiKey(key: string | null): Promise<void> {
+  await requireLoaded()
   return enqueue(async () => {
     const trimmed = key?.trim() || null
     if (trimmed) {
@@ -103,16 +122,18 @@ export function saveElevenLabsApiKey(key: string | null): Promise<void> {
     } else {
       await deletePairingKeychainItem(API_KEY_KEYCHAIN)
     }
-    const next = { ...state, hasKey: trimmed !== null, enabled: trimmed !== null && state.enabled }
-    await persistSettings(next)
+    // Memory follows the keychain at once, so a failed preference write cannot keep a removed key in use.
     apiKey = trimmed
+    const next = { ...state, hasKey: trimmed !== null, enabled: trimmed !== null && state.enabled }
     publish(next)
+    await persistSettings(next)
   })
 }
 
-export function setElevenLabsDictationOptions(
+export async function setElevenLabsDictationOptions(
   options: Partial<Pick<ElevenLabsDictationState, 'enabled' | 'language'>>
 ): Promise<void> {
+  await requireLoaded()
   return enqueue(async () => {
     const next = { ...state, ...options }
     next.enabled = next.enabled && next.hasKey
