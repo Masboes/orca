@@ -38,16 +38,19 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v6
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v6
-        with:
-          node-version: 24
-
+      # pnpm first, so setup-node can cache its store between runs.
       - name: Setup pnpm
         uses: pnpm/action-setup@v6
         with:
           version: 10.24.0
           run_install: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: mobile/pnpm-lock.yaml
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -65,11 +68,18 @@ jobs:
           distribution: temurin
           java-version: 17
 
+      # Caches Gradle's dependencies and build cache between runs.
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
       - name: Expo prebuild
         run: npx expo prebuild --platform android --no-install
 
+      # Fork builds are sideloaded on one arm64 phone: one ABI instead of four cuts most of the native compile.
       - name: Build Android release APK
-        run: cd android && ./gradlew assembleRelease
+        run: >-
+          cd android && ./gradlew assembleRelease --build-cache --parallel
+          -PreactNativeArchitectures=arm64-v8a
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v7
