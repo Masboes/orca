@@ -64,12 +64,16 @@ export const mobileSessionCommandInputStyles = StyleSheet.create({
     fontSize: typography.bodySize,
     fontWeight: '600'
   },
+  // The same paper tone as the bars down to the screen edge, so the gesture area is not a lighter strip.
   commandDock: {
-    zIndex: 20
+    zIndex: 20,
+    backgroundColor: colors.bgPanel
   },
   accessoryBar: {
     flexDirection: 'row',
     alignItems: 'center',
+    gap: 4,
+    paddingLeft: spacing.sm,
     borderTopWidth: 1,
     borderTopColor: colors.borderSubtle,
     backgroundColor: colors.bgPanel

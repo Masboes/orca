@@ -116,7 +116,7 @@ export default function SettingsScreen() {
             <Switch
               value={fullscreen}
               onValueChange={setFullscreenMode}
-              accessibilityLabel="Full screen: hide the status bar"
+              accessibilityLabel="Full screen: hide the status bar and gesture line"
               trackColor={{ false: colors.bgRaised, true: colors.textSecondary }}
               thumbColor={colors.textPrimary}
             />

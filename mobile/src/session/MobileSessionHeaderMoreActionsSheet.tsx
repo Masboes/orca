@@ -54,7 +54,9 @@ export function MobileSessionHeaderMoreActionsSheet({
           : []),
         {
           label: fullscreen ? 'Exit full screen' : 'Full screen',
-          hint: fullscreen ? 'Show the status bar again' : 'Hide the status bar for more room',
+          hint: fullscreen
+            ? 'Show the status bar and gesture line again'
+            : 'Hide the status bar and gesture line for more room',
           icon: fullscreen ? Minimize2 : Maximize2,
           onPress: () => setFullscreenMode(!fullscreen)
         }

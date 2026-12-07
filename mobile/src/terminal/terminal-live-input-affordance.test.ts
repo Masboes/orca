@@ -5,14 +5,6 @@ const sessionRouteSource = readFileSync(
   new URL('../../app/h/[hostId]/session/[worktreeId].tsx', import.meta.url),
   'utf8'
 )
-const liveInputStatusSource = readFileSync(
-  new URL('../session/MobileTerminalLiveInputStatus.tsx', import.meta.url),
-  'utf8'
-)
-const commandInputStylesSource = readFileSync(
-  new URL('../session/mobile-session-command-input-styles.ts', import.meta.url),
-  'utf8'
-)
 const liveInputFocusSource = readFileSync(
   new URL('./use-terminal-live-input-focus.ts', import.meta.url),
   'utf8'
@@ -21,13 +13,19 @@ const liveInputFocusSource = readFileSync(
 function liveInputBarBlock(): string {
   const start = sessionRouteSource.indexOf('{liveInputEnabled ? (')
   expect(start).toBeGreaterThanOrEqual(0)
-  const end = sessionRouteSource.indexOf(') : (', start)
+  const end = sessionRouteSource.indexOf(') : null}', start)
   expect(end).toBeGreaterThan(start)
   return sessionRouteSource.slice(start, end)
 }
 
+function liveInputCaptureFieldSource(): string {
+  const start = sessionRouteSource.indexOf('const liveInputCaptureField = (')
+  expect(start).toBeGreaterThanOrEqual(0)
+  return sessionRouteSource.slice(start, sessionRouteSource.indexOf('\n  )\n', start))
+}
+
 describe('terminal live input affordance', () => {
-  it('keeps the live status row wired as the keyboard focus control', () => {
+  it('keeps the keyboard button in the bottom row wired as the focus control', () => {
     const block = liveInputBarBlock()
 
     expect(block).toContain('onPress={focusLiveInput}')
@@ -36,10 +34,9 @@ describe('terminal live input affordance', () => {
     expect(block).toContain(
       'accessibilityHint="Typed text is sent directly to the active terminal"'
     )
-    expect(block).toContain('pressed && styles.liveInputFocusTargetPressed')
-    expect(block).toContain('!canSend && styles.liveInputFocusTargetDisabled')
-    expect(block).toContain('showSoftInputOnFocus')
-    expect(block).toContain('liveInputText={liveInputCapture}')
+    expect(block).toContain('!canSend && styles.accessoryKeyDisabled')
+    expect(block).toContain('{liveInputCaptureField}')
+    expect(liveInputCaptureFieldSource()).toContain('showSoftInputOnFocus')
     expect(sessionRouteSource).toContain('useTerminalLiveInputFocus({')
     expect(sessionRouteSource).toContain('return resetLiveInputFocus')
     expect(liveInputFocusSource).toContain('focusTerminalLiveInputTarget(inputRef.current')
@@ -49,14 +46,5 @@ describe('terminal live input affordance', () => {
     expect(liveInputFocusSource).toContain(
       'scheduleTerminalLiveInputFocus(timerRef, focusLiveInput)'
     )
-  })
-
-  it('makes the live keyboard target visible instead of status-only chrome', () => {
-    expect(liveInputStatusSource).toContain("'Tap to show keyboard'")
-    expect(liveInputStatusSource).toContain("liveInputText || 'Tap to show keyboard'")
-    expect(liveInputStatusSource).toContain('ellipsizeMode="head"')
-    expect(commandInputStylesSource).toContain('backgroundColor: colors.bgRaised')
-    expect(commandInputStylesSource).toContain('borderWidth: 1')
-    expect(commandInputStylesSource).toContain('liveInputFocusTargetPressed')
   })
 })

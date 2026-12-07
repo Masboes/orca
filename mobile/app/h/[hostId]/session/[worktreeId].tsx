@@ -32,7 +32,6 @@ import {
   ChevronsRight,
   Copy,
   Folder,
-  File,
   FileText,
   GitBranch,
   Globe,
@@ -83,7 +82,6 @@ import {
 import { useMobilePrBranchContext } from '../../../../src/session/use-mobile-pr-branch-context'
 import { isFloatingWorkspaceWorktreeId } from '../../../../src/session/floating-workspace'
 import { SessionDockColumn } from '../../../../src/session/SessionDockColumn'
-import { MobileSessionHeaderIconButton } from '../../../../src/session/MobileSessionHeaderIconButton'
 import { MobileSessionHeaderMoreActionsSheet } from '../../../../src/session/MobileSessionHeaderMoreActionsSheet'
 import { QuickCommandsSheet } from '../../../../src/session/QuickCommandsSheet'
 import {
@@ -186,17 +184,12 @@ import {
   mobileSessionTabsEqual,
   terminalRecordsEqual
 } from '../../../../src/session/mobile-terminal-records'
-import {
-  getMobileSessionTabTitle,
-  resolveMobileTerminalTabAgentId
-} from '../../../../src/session/mobile-terminal-tab-agent'
 import type { MobileNewTabAgentOption } from '../../../../src/session/mobile-new-tab-agent-options'
 import { loadMobileNewTabAgentOptions } from '../../../../src/session/mobile-new-tab-agent-loader'
 import { useMobileSessionImageAttachments } from '../../../../src/session/use-mobile-session-image-attachments'
 import { useMobileAttachmentInputLeaseGate } from '../../../../src/session/use-mobile-attachment-input-lease-gate'
 import { useMobileTerminalPaste } from '../../../../src/session/use-mobile-terminal-paste'
 import { useTerminalLiveInputModePreference } from '../../../../src/session/use-terminal-live-input-mode-preference'
-import { MobileTerminalLiveInputStatus } from '../../../../src/session/MobileTerminalLiveInputStatus'
 import { MobileTerminalInputActions } from '../../../../src/session/MobileTerminalInputActions'
 import { deliverLiveDictation } from '../../../../src/session/live-dictation-delivery'
 import { FloatingDictationPad } from '../../../../src/session/floating-dictation/FloatingDictationPad'
@@ -280,7 +273,7 @@ import {
   TERMINAL_GESTURE_INPUT_REFILL_PER_SECOND,
   updateTerminalCwdFromStreamEvent
 } from '../../../../src/session/mobile-session-route-helpers'
-import { resolveTabStripScrollOffset } from '../../../../src/session/tab-strip-scroll'
+import { MobileSessionChip, MobileSessionSheet } from '../../../../src/session/MobileSessionSheet'
 import { activateOpenedSourceControlDiffTab } from '../../../../src/session/opened-mobile-session-tab'
 import {
   createMobileSessionCreateWarningState,
@@ -288,17 +281,7 @@ import {
   reconcileMobileSessionCreateWarningState
 } from '../../../../src/session/mobile-session-create-warning-state'
 import { colors } from '../../../../src/theme/mobile-theme'
-import { QuickCommandsTabButton } from '../../../../src/session/QuickCommandsTabButton'
-import { LinearGradient } from 'expo-linear-gradient'
 import { styles } from '../../../../src/session/mobile-session-styles'
-
-// Height of the tab-count line, which the transcript is allowed to run beneath.
-const HEADER_FADE_ZONE = 18
-
-// The ramp continues this far below the chrome. Without it the whole transition
-// has to happen inside HEADER_FADE_ZONE, which reads as an edge rather than a
-// dissolve, and leaves content fully solid right up against the tab-count line.
-const HEADER_FADE_TAIL = 36
 import type { DiffComment } from '../../../../../src/shared/diff-comment-types'
 import type { TerminalQuickCommand } from '../../../../../src/shared/terminal-quick-command-types'
 import type {
@@ -837,18 +820,13 @@ export default function SessionScreen() {
   const [activeSessionTabId, setActiveSessionTabId] = useState<string | null>(null)
   const activeSessionTabIdRef = useRef<string | null>(null)
   // Auto-scroll the tab strip so the desktop-synced active tab is revealed without a manual scroll.
-  const tabStripRef = useRef<ScrollView>(null)
   // Collapsed by default: the strip is permanent chrome for something most
   // sessions never change. The header's tab count opens it on demand.
-  const [tabStripOpen, setTabStripOpen] = useState(false)
+  const [showSessionSheet, setShowSessionSheet] = useState(false)
   // Chrome overlays the content so the transcript can run under its lower edge.
   // Measured rather than assumed: its height moves with the safe-area inset and
   // whether the tab strip is showing.
   const [chromeHeight, setChromeHeight] = useState(0)
-  const tabStripOffsetRef = useRef(0)
-  const tabStripViewportWidthRef = useRef(0)
-  const tabStripContentWidthRef = useRef(0)
-  const tabLayoutsRef = useRef<Map<string, { x: number; width: number }>>(new Map())
   const [markdownDocs, setMarkdownDocs] = useState<Map<string, MarkdownDocState>>(new Map())
   const markdownDocsRef = useRef<Map<string, MarkdownDocState>>(new Map())
   const [fileDocs, setFileDocs] = useState<Map<string, FileDocState>>(new Map())
@@ -2543,33 +2521,6 @@ export default function SessionScreen() {
     }
   }, [notifyKeyboardVisibility])
 
-  const scrollActiveTabIntoView = useCallback((tabId: string | null, animated: boolean) => {
-    if (!tabId) {
-      return
-    }
-    const layout = tabLayoutsRef.current.get(tabId)
-    if (!layout) {
-      return
-    }
-    const nextOffset = resolveTabStripScrollOffset({
-      tabX: layout.x,
-      tabWidth: layout.width,
-      viewportWidth: tabStripViewportWidthRef.current,
-      contentWidth: tabStripContentWidthRef.current,
-      currentOffset: tabStripOffsetRef.current
-    })
-    if (nextOffset !== tabStripOffsetRef.current) {
-      tabStripOffsetRef.current = nextOffset
-      tabStripRef.current?.scrollTo({ x: nextOffset, animated })
-    }
-  }, [])
-
-  // Reveal the active tab on change; defer one frame so freshly mounted tab layouts are recorded.
-  useEffect(() => {
-    const id = requestAnimationFrame(() => scrollActiveTabIntoView(activeSessionTabId, true))
-    return () => cancelAnimationFrame(id)
-  }, [activeSessionTabId, scrollActiveTabIntoView])
-
   useEffect(() => {
     if (hostId && worktreeId) {
       void AsyncStorage.setItem(
@@ -4216,18 +4167,6 @@ export default function SessionScreen() {
         ? `${verdictDisplayLabel(connectionVerdict)} — tap to retry`
         : MOBILE_SESSION_STATUS_LABELS[connState]
 
-  // The transcript runs under the chrome's last ~18px — the tab-count line — so
-  // that row shares its height with the content instead of spending its own.
-  // Open tabs cancel it: a ghosted tab strip would be neither readable nor
-  // reliably hittable.
-  const chromeFadeZone = tabStripOpen || chromeHeight === 0 ? 0 : HEADER_FADE_ZONE
-  const chromeContentInset = Math.max(0, chromeHeight - chromeFadeZone)
-  const chromeFadeTail = chromeFadeZone > 0 ? HEADER_FADE_TAIL : 0
-  const chromeFadeHeight = chromeHeight + chromeFadeTail
-  // Opaque down to the title's baseline, then a single ramp across the
-  // tab-count line and on into the transcript.
-  const chromeFadeStart = chromeFadeHeight > 0 ? chromeContentInset / chromeFadeHeight : 1
-
   // Why: iOS keyboard height includes the home-indicator inset; Android IME height does not.
   const keyboardLift =
     keyboardHeight > 0
@@ -4375,207 +4314,47 @@ export default function SessionScreen() {
   })
   const createTabBusy = creating || creatingBrowser || creatingMarkdown
 
+  // The hidden field that captures live typing; it sits in the bottom row, which is always mounted.
+  const liveInputCaptureField = (
+    <TextInput
+      ref={liveInputRef}
+      style={styles.liveInputCapture}
+      value={liveInputCapture}
+      // Why onChange, not onChangeText: only the raw native event carries the
+      // marked-text report that says whether this text is still preedit.
+      onChange={handleLiveInputChange}
+      onKeyPress={handleLiveInputKeyPress}
+      onSubmitEditing={handleLiveInputSubmit}
+      placeholder=""
+      showSoftInputOnFocus
+      autoCapitalize="none"
+      autoCorrect={false}
+      spellCheck={false}
+      smartInsertDelete={false}
+      // Why: iOS textContentType overrides autoComplete and can narrow the keyboard; keep IME switching available.
+      autoComplete="off"
+      keyboardType={getTerminalLiveInputKeyboardType(Platform.OS)}
+      returnKeyType="default"
+      blurOnSubmit={false}
+      editable={canSend}
+      importantForAutofill="no"
+    />
+  )
+
   return (
     <View ref={setMobileSessionRootRef} style={styles.container}>
       <View style={styles.kavInner}>
+        {/* The top is all terminal: name, tabs and actions live in the bottom row's chip and sheet. */}
         <SafeAreaView
           style={styles.sessionChrome}
           edges={['top']}
+          pointerEvents="none"
           onLayout={(e) => setChromeHeight(e.nativeEvent.layout.height)}
-        >
-          <LinearGradient
-            pointerEvents="none"
-            style={[styles.sessionChromeFade, { height: chromeFadeHeight }]}
-            colors={[colors.bgBase, colors.bgBase, colors.bgBaseFade]}
-            locations={[0, chromeFadeStart, 1]}
-          />
-          <View style={styles.sessionTopBar}>
-            <Pressable
-              style={({ pressed }) => [styles.backButton, pressed && styles.backButtonPressed]}
-              onPress={requestLeaveSession}
-              hitSlop={8}
-              accessibilityLabel="Back to worktrees"
-            >
-              <ChevronLeft size={22} color={colors.textSecondary} strokeWidth={2.2} />
-            </Pressable>
-
-            <View style={styles.sessionTitleCentered} pointerEvents="box-none">
-              <Text style={styles.sessionTitle} numberOfLines={1}>
-                {worktreeName || 'Terminal'}
-              </Text>
-              <Pressable
-                style={styles.sessionMetaRow}
-                disabled={!showConnectionRetry && visibleTabs.length === 0}
-                onPress={() => {
-                  if (showConnectionRetry) {
-                    if (hostId) {
-                      void forceReconnectHost(hostId)
-                    }
-                    return
-                  }
-                  setTabStripOpen((open) => !open)
-                }}
-                accessibilityRole="button"
-                accessibilityLabel={
-                  showConnectionRetry
-                    ? 'Reconnect to desktop'
-                    : tabStripOpen
-                      ? 'Hide tabs'
-                      : 'Show tabs'
-                }
-              >
-                <Text style={styles.sessionMetaText} numberOfLines={1}>
-                  {terminalSummary}
-                </Text>
-                {!showConnectionRetry && visibleTabs.length > 0 ? (
-                  <ChevronDown
-                    size={13}
-                    color={colors.textMuted}
-                    strokeWidth={2.2}
-                    style={tabStripOpen ? styles.tabDisclosureOpen : undefined}
-                  />
-                ) : null}
-              </Pressable>
-            </View>
-            <View style={styles.sessionTitleSpacer} />
-            {!isFloatingWorkspaceRoute && (
-              <MobileSessionHeaderIconButton
-                active={activePanel === 'files'}
-                accessibilityLabel="Open file explorer"
-                icon={Folder}
-                onPress={() => handlePanelTap('files')}
-              />
-            )}
-            {!isFolderWorkspaceRoute && !isFloatingWorkspaceRoute && (
-              <MobileSessionHeaderIconButton
-                active={activePanel === 'sourceControl'}
-                accessibilityLabel="Open source control"
-                icon={GitBranch}
-                onPress={() => handlePanelTap('sourceControl')}
-              />
-            )}
-            {/* Always shown: it also holds the full-screen toggle. */}
-            <MobileSessionHeaderIconButton
-              active={activePanel === 'pr'}
-              accessibilityLabel="More session actions"
-              icon={MoreHorizontal}
-              onPress={() => setShowHeaderMoreActions(true)}
-            />
-          </View>
-
-          {visibleTabs.length > 0 && tabStripOpen && (
-            <View style={styles.tabBar}>
-              {/* Why: tab taps must register on first press with the keyboard open instead of being eaten by dismissal (#5106). */}
-              <ScrollView
-                ref={tabStripRef}
-                horizontal
-                showsHorizontalScrollIndicator={false}
-                style={styles.tabScroll}
-                contentContainerStyle={styles.tabContent}
-                keyboardShouldPersistTaps="handled"
-                scrollEventThrottle={16}
-                onScroll={(e) => {
-                  tabStripOffsetRef.current = e.nativeEvent.contentOffset.x
-                }}
-                onLayout={(e) => {
-                  tabStripViewportWidthRef.current = e.nativeEvent.layout.width
-                  scrollActiveTabIntoView(activeSessionTabIdRef.current, false)
-                }}
-                onContentSizeChange={(width) => {
-                  tabStripContentWidthRef.current = width
-                  scrollActiveTabIntoView(activeSessionTabIdRef.current, false)
-                }}
-              >
-                {visibleTabs.map((t) => (
-                  <Pressable
-                    key={t.id}
-                    style={[styles.tab, t.id === activeSessionTabId && styles.tabActive]}
-                    onLayout={(e) => {
-                      const { x, width } = e.nativeEvent.layout
-                      tabLayoutsRef.current.set(t.id, { x, width })
-                      if (t.id === activeSessionTabIdRef.current) {
-                        scrollActiveTabIntoView(t.id, false)
-                      }
-                    }}
-                    onPress={() => switchSessionTab(t)}
-                    onLongPress={() => {
-                      triggerMediumImpact()
-                      openSessionTabActionSheetAfterKeyboardDismiss(t)
-                    }}
-                    delayLongPress={400}
-                  >
-                    <View style={styles.tabLabelRow}>
-                      {t.type === 'browser' && (
-                        <Globe size={13} color={colors.textSecondary} strokeWidth={2.1} />
-                      )}
-                      {t.type === 'markdown' && (
-                        <FileText size={13} color={colors.textSecondary} strokeWidth={2.1} />
-                      )}
-                      {t.type === 'file' && (
-                        <File size={13} color={colors.textSecondary} strokeWidth={2.1} />
-                      )}
-                      {t.type === 'terminal' &&
-                        (() => {
-                          const agentId = resolveMobileTerminalTabAgentId(t)
-                          return agentId ? <MobileAgentIcon agentId={agentId} size={13} /> : null
-                        })()}
-                      <Text
-                        style={[
-                          styles.tabText,
-                          t.id === activeSessionTabId && styles.tabTextActive
-                        ]}
-                        numberOfLines={1}
-                      >
-                        {getMobileSessionTabTitle(t)}
-                      </Text>
-                    </View>
-                  </Pressable>
-                ))}
-              </ScrollView>
-              {/* Why: pinned outside the scroll strip so the new-agent button stays reachable however far the tabs scroll. */}
-              <Pressable
-                style={({ pressed }) => [
-                  styles.newTerminalButton,
-                  pressed && styles.newTerminalButtonPressed,
-                  (creating || creatingBrowser || creatingMarkdown || connState !== 'connected') &&
-                    styles.newTerminalButtonDisabled
-                ]}
-                disabled={
-                  creating || creatingBrowser || creatingMarkdown || connState !== 'connected'
-                }
-                onPress={() => {
-                  setCreateError('')
-                  setShowCreateTabDrawer(true)
-                }}
-                accessibilityLabel="New tab"
-              >
-                <Plus size={16} color={colors.textSecondary} strokeWidth={2.2} />
-              </Pressable>
-              {/* Why: stable placement matters, while old hosts must stay gated because they strip agentPrompt. */}
-              <QuickCommandsTabButton
-                disabled={
-                  creating || creatingBrowser || creatingMarkdown || connState !== 'connected'
-                }
-                onPress={() => {
-                  if (quickCommandsSupported === true) {
-                    setShowQuickCommands(true)
-                    return
-                  }
-                  showToast(
-                    quickCommandsSupported === false
-                      ? 'Desktop update required for quick commands'
-                      : 'Checking desktop capabilities — try again in a moment',
-                    1600
-                  )
-                }}
-              />
-            </View>
-          )}
-        </SafeAreaView>
+        />
 
         {/* Content-row host (KTD2): on wide, content shares this row with the docked panel as the flex-1 left child. */}
         <View
-          style={[styles.sessionContentRow, { paddingTop: chromeContentInset }]}
+          style={[styles.sessionContentRow, { paddingTop: chromeHeight }]}
           onLayout={handleSessionContentRowLayout}
         >
           <View style={styles.sessionContentMain}>
@@ -4777,8 +4556,56 @@ export default function SessionScreen() {
                   { paddingBottom: insets.bottom, transform: [{ translateY: -keyboardLift }] }
                 ]}
               >
-                {/* Accessory keys */}
+                {/* One row: the session chip, then keyboard and image in live mode, then the keys. */}
                 <View style={styles.accessoryBar}>
+                  <MobileSessionChip
+                    title={worktreeName || 'Terminal'}
+                    summary={
+                      connState === 'connected'
+                        ? showLoadingState
+                          ? '…'
+                          : String(visibleTabs.length)
+                        : MOBILE_SESSION_STATUS_LABELS[connState]
+                    }
+                    warning={showConnectionRetry}
+                    onPress={() => setShowSessionSheet(true)}
+                  />
+                  {liveInputEnabled ? (
+                    <>
+                      <Pressable
+                        style={({ pressed }) => [
+                          styles.accessoryKey,
+                          pressed && styles.accessoryKeyPressed,
+                          !canSend && styles.accessoryKeyDisabled
+                        ]}
+                        disabled={!canSend}
+                        onPress={focusLiveInput}
+                        accessibilityRole="button"
+                        accessibilityLabel="Show keyboard for live terminal input"
+                        accessibilityHint="Typed text is sent directly to the active terminal"
+                      >
+                        <KeyboardIcon size={15} color={colors.textSecondary} strokeWidth={2} />
+                      </Pressable>
+                      <MobileTerminalInputActions
+                        showMic={false}
+                        canSend={canSend}
+                        canDictate={canDictate}
+                        isAttaching={isAttaching}
+                        dictation={dictation}
+                        dictationMode={dictationMode}
+                        buttonStyle={styles.accessoryKey}
+                        activeButtonStyle={styles.accessoryKeyActive}
+                        disabledButtonStyle={styles.accessoryKeyDisabled}
+                        onAttachImage={() => void attachImage('library')}
+                        onAttachFile={() => void attachImage('files')}
+                        onDictationToggle={handleDictationToggle}
+                        onDictationPressIn={handleDictationPressIn}
+                        onDictationPressOut={handleDictationPressOut}
+                        onDictationCancel={cancelDictation}
+                      />
+                      {liveInputCaptureField}
+                    </>
+                  ) : null}
                   {/* Why: fixed keyboard escape hatch; outside ScrollView + shortcut path so it can't scroll away or be hidden (#5106). */}
                   {keyboardLift > 0 && (
                     <Pressable
@@ -4970,70 +4797,7 @@ export default function SessionScreen() {
                 </View>
 
                 {/* Input bar */}
-                {liveInputEnabled ? (
-                  <View style={[styles.inputBar, styles.liveInputBar]}>
-                    <View style={styles.liveInputRect}>
-                      <Pressable
-                        style={({ pressed }) => [
-                          styles.liveInputFocusTarget,
-                          pressed && styles.liveInputFocusTargetPressed,
-                          !canSend && styles.liveInputFocusTargetDisabled
-                        ]}
-                        disabled={!canSend}
-                        onPress={focusLiveInput}
-                        accessibilityRole="button"
-                        accessibilityLabel="Show keyboard for live terminal input"
-                        accessibilityHint="Typed text is sent directly to the active terminal"
-                      >
-                        <KeyboardIcon size={16} color={colors.textSecondary} strokeWidth={2} />
-                        <MobileTerminalLiveInputStatus
-                          isAttaching={isAttaching}
-                          liveInputText={liveInputCapture}
-                        />
-                      </Pressable>
-                    </View>
-                    <MobileTerminalInputActions
-                      showMic={false}
-                      canSend={canSend}
-                      canDictate={canDictate}
-                      isAttaching={isAttaching}
-                      dictation={dictation}
-                      dictationMode={dictationMode}
-                      buttonStyle={styles.dictationButton}
-                      activeButtonStyle={styles.dictationButtonActive}
-                      disabledButtonStyle={styles.sendButtonDisabled}
-                      onAttachImage={() => void attachImage('library')}
-                      onAttachFile={() => void attachImage('files')}
-                      onDictationToggle={handleDictationToggle}
-                      onDictationPressIn={handleDictationPressIn}
-                      onDictationPressOut={handleDictationPressOut}
-                      onDictationCancel={cancelDictation}
-                    />
-                    <TextInput
-                      ref={liveInputRef}
-                      style={styles.liveInputCapture}
-                      value={liveInputCapture}
-                      // Why onChange, not onChangeText: only the raw native event carries the
-                      // marked-text report that says whether this text is still preedit.
-                      onChange={handleLiveInputChange}
-                      onKeyPress={handleLiveInputKeyPress}
-                      onSubmitEditing={handleLiveInputSubmit}
-                      placeholder=""
-                      showSoftInputOnFocus
-                      autoCapitalize="none"
-                      autoCorrect={false}
-                      spellCheck={false}
-                      smartInsertDelete={false}
-                      // Why: iOS textContentType overrides autoComplete and can narrow the keyboard; keep IME switching available.
-                      autoComplete="off"
-                      keyboardType={getTerminalLiveInputKeyboardType(Platform.OS)}
-                      returnKeyType="default"
-                      blurOnSubmit={false}
-                      editable={canSend}
-                      importantForAutofill="no"
-                    />
-                  </View>
-                ) : (
+                {liveInputEnabled ? null : (
                   <View style={styles.inputBar}>
                     <TextInput
                       ref={commandInputRef}
@@ -5120,6 +4884,61 @@ export default function SessionScreen() {
         sendKey={(input, handle) => handleAccessoryKey(input, handle)}
         startRepeat={startAccessoryRepeat}
         stopRepeat={stopAccessoryRepeat}
+      />
+
+      <MobileSessionSheet
+        visible={showSessionSheet}
+        title={worktreeName || 'Terminal'}
+        summary={terminalSummary}
+        onRetry={
+          showConnectionRetry && hostId
+            ? () => {
+                void forceReconnectHost(hostId)
+              }
+            : null
+        }
+        tabs={visibleTabs}
+        activeTabId={activeSessionTabId}
+        canCreate={!createTabBusy && connState === 'connected'}
+        onSelectTab={(tab) => void switchSessionTab(tab)}
+        onTabActions={openSessionTabActionSheetAfterKeyboardDismiss}
+        onNewTab={() => {
+          setCreateError('')
+          setShowCreateTabDrawer(true)
+        }}
+        onQuickCommands={() => {
+          if (quickCommandsSupported === true) {
+            setShowQuickCommands(true)
+            return
+          }
+          showToast(
+            quickCommandsSupported === false
+              ? 'Desktop update required for quick commands'
+              : 'Checking desktop capabilities — try again in a moment',
+            1600
+          )
+        }}
+        actions={[
+          ...(isFloatingWorkspaceRoute
+            ? []
+            : [{ label: 'Files', icon: Folder, onPress: () => handlePanelTap('files') }]),
+          ...(isFolderWorkspaceRoute || isFloatingWorkspaceRoute
+            ? []
+            : [
+                {
+                  label: 'Source control',
+                  icon: GitBranch,
+                  onPress: () => handlePanelTap('sourceControl')
+                }
+              ]),
+          {
+            label: 'More',
+            icon: MoreHorizontal,
+            onPress: () => setShowHeaderMoreActions(true)
+          },
+          { label: 'Back to orcas', icon: ChevronLeft, onPress: requestLeaveSession }
+        ]}
+        onClose={() => setShowSessionSheet(false)}
       />
 
       <MobileSessionHeaderMoreActionsSheet

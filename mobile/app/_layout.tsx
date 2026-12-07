@@ -20,6 +20,7 @@ import { loadHostCatalog } from '../src/transport/host-store'
 import { extractPairingCodeFromUrl } from '../src/transport/pairing'
 import { recoverMobileRelayPairing } from '../src/transport/mobile-relay-pairing-recovery'
 import { loadFullscreenMode, useFullscreenMode } from '../src/layout/fullscreen-mode'
+import { useFullscreenNavigationBar } from '../src/layout/use-fullscreen-navigation-bar'
 import { loadElevenLabsDictation } from '../src/dictation/elevenlabs-dictation-settings'
 import { sweepLeftoverDictationClips } from '../src/dictation/elevenlabs-recording'
 import { loadHostPictures } from '../src/home/host-pictures'
@@ -183,6 +184,7 @@ export default function RootLayout() {
   const onNavigatorLayout = useCallback(() => setNavigatorReady(true), [])
 
   const fullscreen = useFullscreenMode()
+  useFullscreenNavigationBar(fullscreen)
   useEffect(() => {
     void loadFullscreenMode()
     void loadElevenLabsDictation()
