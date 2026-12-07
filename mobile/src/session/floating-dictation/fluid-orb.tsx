@@ -36,16 +36,19 @@ type PaletteSpec = {
   /** Edge softness: more blur and a gentler alpha curve give a misty edge instead of a crisp liquid one. */
   blur: number
   edge: readonly [number, number]
+  /** Opacity of a paper-white film over the liquid: frosted glass, so only a moving silhouette shows. */
+  frost: number
 }
 
 const PALETTES: Record<FluidPalette, PaletteSpec> = {
   mist: {
-    gradient: ['#e7e2d9', '#bdb6aa'],
+    gradient: ['#cfc8bc', '#968f83'],
     backdrop: '120, 112, 100',
-    backdropAlpha: [0, 0.06],
+    backdropAlpha: [0, 0.05],
     icon: '#2b2925',
-    blur: 8,
-    edge: [3.2, -0.6]
+    blur: 14,
+    edge: [1.6, 0],
+    frost: 0.42
   },
   mono: {
     gradient: ['#a8a296', '#5f5a52'],
@@ -53,7 +56,8 @@ const PALETTES: Record<FluidPalette, PaletteSpec> = {
     backdropAlpha: [0.04, 0.1],
     icon: '#ffffff',
     blur: 7,
-    edge: [6, -1.8]
+    edge: [6, -1.8],
+    frost: 0
   },
   vivid: {
     gradient: null,
@@ -61,7 +65,8 @@ const PALETTES: Record<FluidPalette, PaletteSpec> = {
     backdropAlpha: [0.12, 0.3],
     icon: '#ffffff',
     blur: 5,
-    edge: [22, -9]
+    edge: [22, -9],
+    frost: 0
   }
 }
 
@@ -152,6 +157,7 @@ export function FluidOrb({ stream, palette }: { stream: VoiceLevelStream; palett
             </Fill>
           ) : null}
         </Group>
+        {spec.frost > 0 ? <Fill color={`rgba(250, 249, 245, ${spec.frost})`} /> : null}
       </Canvas>
     </View>
   )
