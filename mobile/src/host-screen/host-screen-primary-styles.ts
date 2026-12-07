@@ -163,12 +163,22 @@ export const hostScreenPrimaryStyles = StyleSheet.create({
     justifyContent: 'center',
     marginLeft: spacing.xs
   },
+  // The sidebar's icon actions share one capsule, the way a glass toolbar groups its items.
+  embeddedIconGroup: {
+    gap: 0,
+    height: 36,
+    padding: 2,
+    borderRadius: radii.capsule,
+    backgroundColor: colors.groupedCard,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.glassRim
+  },
   embeddedToolbarIconButton: {
     flex: 1,
-    height: 28,
+    height: 32,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: radii.button
+    borderRadius: radii.capsule
   },
   toolbarIconDisabled: {
     opacity: 0.6

@@ -395,7 +395,8 @@ export function MountedBottomDrawer({
                 // the dock in the keyboard’s footprint). Non-fill sheets keep
                 // the legacy translateY keyboard shift instead.
                 height: fillHeight,
-                marginBottom: fillAvailable ? keyboardInset : 0,
+                // Inset sheets float a margin above the screen's bottom edge, like the sides.
+                marginBottom: fillAvailable ? keyboardInset : spacing.sm,
                 paddingBottom:
                   fillAvailable && keyboardInset > 0
                     ? spacing.sm

@@ -221,7 +221,7 @@ const styles = StyleSheet.create({
   },
   // The worktree focused on the desktop: a soft selected fill inside the card, as in an iOS sidebar.
   worktreeRowActive: {
-    backgroundColor: colors.surfaceTranslucent
+    backgroundColor: colors.rowSelected
   },
   indicatorCol: {
     width: 20,

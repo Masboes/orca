@@ -931,7 +931,7 @@ export function HostScreen({
               </Pressable>
             </View>
 
-            <View style={styles.embeddedToolbarRow}>
+            <View style={[styles.embeddedToolbarRow, styles.embeddedIconGroup]}>
               <Pressable
                 style={[
                   styles.embeddedToolbarIconButton,

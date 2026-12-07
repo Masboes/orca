@@ -84,6 +84,7 @@ export const darkColors = {
   glassHighlight: 'rgba(255,255,255,0.08)',
   glassHighlightFade: 'rgba(255,255,255,0)',
   glassPressed: 'rgba(255,255,255,0.10)',
+  rowSelected: 'rgba(255,255,255,0.07)',
   // Shadow tint: depth reads as distance, never as a dark halo.
   glassShadow: 'rgba(0,0,0,0.35)',
   sheetBackdrop: 'rgba(0,0,0,0.45)',
@@ -172,6 +173,8 @@ export const lightColors: ThemeColors = {
   glassHighlight: 'rgba(255,255,255,0.95)',
   glassHighlightFade: 'rgba(255,255,255,0)',
   glassPressed: 'rgba(84,70,44,0.09)',
+  // The open workspace's row: a warm paper tint, lighter than a press.
+  rowSelected: 'rgba(120,96,52,0.075)',
   glassShadow: 'rgba(70,55,30,0.10)',
   sheetBackdrop: 'rgba(40,34,22,0.24)',
   selectionFill: '#ffffff',

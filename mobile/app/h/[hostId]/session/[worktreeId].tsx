@@ -293,7 +293,7 @@ import {
 } from '../../../../src/session/mobile-session-create-warning-state'
 import { colors } from '../../../../src/theme/mobile-theme'
 import { styles } from '../../../../src/session/mobile-session-styles'
-import { ToolbarEdgeFade } from '../../../../src/session/toolbar-edge-fade'
+import { ToolbarKeyScroll } from '../../../../src/session/toolbar-key-scroll'
 import type { DiffComment } from '../../../../../src/shared/diff-comment-types'
 import type { TerminalQuickCommand } from '../../../../../src/shared/terminal-quick-command-types'
 import type {
@@ -4705,14 +4705,10 @@ export default function SessionScreen() {
                       </View>
                     </Pressable>
                   )}
-                  {/* Why: default tap handling makes the first accessory-key tap dismiss the keyboard and get swallowed (#5106). */}
                   <View style={[styles.toolbarGroup, styles.toolbarKeysGroup]}>
-                    <ScrollView
+                    <ToolbarKeyScroll
                       style={styles.accessoryScroll}
-                      horizontal
-                      showsHorizontalScrollIndicator={false}
                       contentContainerStyle={styles.accessoryContent}
-                      keyboardShouldPersistTaps="always"
                     >
                       <Pressable
                         style={({ pressed }) => [
@@ -4869,8 +4865,7 @@ export default function SessionScreen() {
                       >
                         <Plus size={14} color={colors.textSecondary} strokeWidth={2.2} />
                       </Pressable>
-                    </ScrollView>
-                    <ToolbarEdgeFade />
+                    </ToolbarKeyScroll>
                   </View>
                 </View>
 
