@@ -10,6 +10,7 @@ import Animated, {
 import { useRouter } from 'expo-router'
 import { ChevronRight, Smartphone, Type } from 'lucide-react-native'
 import { colors, spacing, switchColors } from '../src/theme/mobile-theme'
+import { insetGroupedStyles } from '../src/theme/inset-grouped-styles'
 import { LargeTitleHeader } from '../src/components/LargeTitleHeader'
 import { loadHosts } from '../src/transport/host-store'
 import type { HostProfile } from '../src/transport/types'
@@ -261,7 +262,7 @@ export default function TerminalSettingsScreen() {
 
       <Animated.ScrollView
         ref={scrollRef}
-        contentContainerStyle={styles.scrollContent}
+        contentContainerStyle={[insetGroupedStyles.readable, styles.scrollContent]}
         showsVerticalScrollIndicator={false}
         onScroll={scrollHandler}
         scrollEventThrottle={16}

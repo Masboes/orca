@@ -198,7 +198,10 @@ export default function VoiceSettingsScreen(): React.JSX.Element {
       <LargeTitleHeader title="Voice" onBack={() => router.back()} />
 
       {/* One scroll for the whole screen, so no section falls off a short or landscape screen. */}
-      <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        contentContainerStyle={[insetGroupedStyles.readable, styles.scrollContent]}
+        showsVerticalScrollIndicator={false}
+      >
         <CloudDictationSection />
         <DictationPadSettings />
 

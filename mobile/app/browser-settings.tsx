@@ -51,7 +51,10 @@ export default function BrowserSettingsScreen(): React.JSX.Element {
     <View style={[styles.container, { paddingTop: insets.top + spacing.sm }]}>
       <LargeTitleHeader title="Browser" onBack={() => router.back()} />
 
-      <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        contentContainerStyle={[insetGroupedStyles.readable, styles.scrollContent]}
+        showsVerticalScrollIndicator={false}
+      >
         <Text style={styles.groupHeading}>Links</Text>
         <Text style={styles.groupDescription}>
           Choose where HTTP(S) links tapped in terminal output open.

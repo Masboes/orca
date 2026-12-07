@@ -16,7 +16,7 @@ export function LargeTitleHeader({
   trailing?: ReactNode
 }) {
   return (
-    <View>
+    <View style={insetGroupedStyles.readable}>
       <View style={insetGroupedStyles.navRow}>
         <GlassCircleButton onPress={onBack} accessibilityLabel="Back">
           <ChevronLeft size={22} color={colors.textPrimary} strokeWidth={2} />

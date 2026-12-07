@@ -12,6 +12,12 @@ export const insetGroupedStyles = StyleSheet.create({
     backgroundColor: colors.groupedBg,
     paddingHorizontal: spacing.lg
   },
+  // On the unfolded screen a settings page keeps a readable width, centred, the way iPad Settings does.
+  readable: {
+    width: '100%',
+    maxWidth: 680,
+    alignSelf: 'center'
+  },
   // The bar above the large title: a round back button and, at most, one trailing control.
   navRow: {
     flexDirection: 'row',
@@ -85,7 +91,7 @@ export const insetGroupedStyles = StyleSheet.create({
     padding: 2
   },
   segment: {
-    paddingHorizontal: spacing.md,
+    paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: SEGMENT_RADIUS
   },

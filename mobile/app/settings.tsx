@@ -112,7 +112,10 @@ export default function SettingsScreen() {
       <LargeTitleHeader title="Settings" onBack={() => router.back()} />
 
       <ScrollView
-        contentContainerStyle={{ paddingBottom: insets.bottom + spacing.lg }}
+        contentContainerStyle={[
+          insetGroupedStyles.readable,
+          { paddingBottom: insets.bottom + spacing.lg }
+        ]}
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.section}>

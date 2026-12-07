@@ -214,7 +214,7 @@ const styles = StyleSheet.create({
   },
   // The worktree focused on the desktop: a quiet selection fill, the way a sidebar marks the open item.
   worktreeRowActive: {
-    backgroundColor: colors.glassSelected
+    backgroundColor: colors.rowSelected
   },
   indicatorCol: {
     width: 20,

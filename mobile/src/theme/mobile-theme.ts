@@ -92,6 +92,7 @@ export const darkColors = {
   // A control inside glass: pressed, and selected (a toggled key, the active tab).
   glassPressed: 'rgba(255,255,255,0.08)',
   glassSelected: 'rgba(255,255,255,0.13)',
+  rowSelected: 'rgba(255,255,255,0.06)',
   sheetBackdrop: 'rgba(0,0,0,0.45)',
 
   // Recording, the Voice Memos way: a calm red fill and a white glyph, no ring.
@@ -177,15 +178,18 @@ export const lightColors: ThemeColors = {
   glassSpecular: 'rgba(255,255,255,1)',
   glassSpecularFade: 'rgba(255,255,255,0)',
   // Warm and wide, never a dark halo.
-  glassShadow: 'rgba(84,66,40,0.10)',
+  glassShadow: 'rgba(84,66,40,0.08)',
   glassPressed: 'rgba(72,60,40,0.07)',
   glassSelected: 'rgba(72,60,40,0.10)',
+  // A selected row in a list card: lighter than a selected control, so a one-row card is not greyed out.
+  rowSelected: 'rgba(72,60,40,0.045)',
   sheetBackdrop: 'rgba(48,40,28,0.2)',
 
   recordingFill: '#c4554c',
   onRecording: '#ffffff',
 
-  switchTrackOff: '#dedad0',
+  // Dark enough that the white thumb still reads on a white card.
+  switchTrackOff: '#cbc6ba',
   // Monochrome, not green: the on state reads by weight, the way the rest of the app keeps color for status.
   switchTrackOn: '#4a463f',
   switchThumb: '#ffffff'
@@ -255,7 +259,7 @@ export const glass = {
 export const depth = {
   // A small control lifted off its track (a chosen segment or tab).
   low: `0px 1px 3px ${colors.glassShadow}`,
-  float: `0px 4px 16px ${colors.glassShadow}`,
+  float: `0px 3px 14px ${colors.glassShadow}`,
   sheet: `0px -2px 24px ${colors.glassShadow}`
 } as const
 

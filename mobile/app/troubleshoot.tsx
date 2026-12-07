@@ -184,7 +184,7 @@ export default function TroubleshootScreen() {
 
       <ScrollView
         style={styles.scroll}
-        contentContainerStyle={styles.scrollContent}
+        contentContainerStyle={[insetGroupedStyles.readable, styles.scrollContent]}
         showsVerticalScrollIndicator={false}
       >
         <Pressable

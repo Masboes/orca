@@ -18,7 +18,10 @@ export default function NativeChatSettingsScreen() {
       <LargeTitleHeader title="Chat UI" onBack={() => router.back()} />
 
       <ScrollView
-        contentContainerStyle={{ paddingBottom: insets.bottom + spacing.lg }}
+        contentContainerStyle={[
+          insetGroupedStyles.readable,
+          { paddingBottom: insets.bottom + spacing.lg }
+        ]}
         showsVerticalScrollIndicator={false}
       >
         <Text style={styles.groupHeading}>Default view</Text>
