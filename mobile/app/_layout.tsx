@@ -28,6 +28,7 @@ import { loadDictationAutoSend } from '../src/dictation/dictation-auto-send'
 import { loadPadOpacity } from '../src/session/floating-dictation/pad-opacity'
 import { loadVoiceLook } from '../src/session/floating-dictation/voice-look'
 import { loadDictationCues } from '../src/dictation/dictation-cues'
+import { loadDictationMarker } from '../src/dictation/dictation-marker'
 import { loadDictationTalkTime } from '../src/dictation/dictation-talk-time'
 
 // Why: keeps the native splash screen visible until the React tree is mounted
@@ -197,6 +198,7 @@ export default function RootLayout() {
     void loadPadOpacity()
     void loadVoiceLook()
     void loadDictationCues()
+    void loadDictationMarker()
     void loadDictationTalkTime()
   }, [])
 

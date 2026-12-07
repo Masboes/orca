@@ -224,6 +224,7 @@ import { MobileHtmlPreview } from '../../../../src/components/MobileHtmlPreview'
 import { MobileDictationSetupSheet } from '../../../../src/components/MobileDictationSetupSheet'
 import { useCloudDictation } from '../../../../src/dictation/cloud-dictation-settings'
 import { useDictationCuePlayer } from '../../../../src/dictation/dictation-cues'
+import { markDictatedText } from '../../../../src/dictation/dictation-marker'
 import { useDictationTalkTimeTracker } from '../../../../src/dictation/dictation-talk-time'
 import {
   fetchDictationSetup,
@@ -1126,7 +1127,9 @@ export default function SessionScreen() {
   const dictation = useMobileDictation({
     client,
     enabled: canDictate,
-    onTranscript: (text) => {
+    onTranscript: (transcript) => {
+      // "[dictated]" in front (Settings → Voice) tells Claude that odd words may be mistranscribed.
+      const text = markDictatedText(transcript)
       // Why: dictation belongs to the visible composer — native chat consumes it locally, terminal mode keeps live-input routing.
       if (showNativeChatRef.current) {
         nativeChatController.setChatComposerText((current) =>

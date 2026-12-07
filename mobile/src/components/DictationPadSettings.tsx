@@ -2,6 +2,7 @@ import { Pressable, StyleSheet, Switch, Text, View } from 'react-native'
 import { colors, radii, spacing, typography } from '../theme/mobile-theme'
 import { setDictationAutoSend, useDictationAutoSend } from '../dictation/dictation-auto-send'
 import { setDictationCues, useDictationCues } from '../dictation/dictation-cues'
+import { setDictationMarker, useDictationMarker } from '../dictation/dictation-marker'
 import { useDictationTalkTime } from '../dictation/dictation-talk-time'
 import {
   VOICE_LOOK_LABELS,
@@ -21,6 +22,7 @@ export function DictationPadSettings() {
   const opacity = usePadOpacity()
   const voiceLook = useVoiceLook()
   const cues = useDictationCues()
+  const marker = useDictationMarker()
   const talkTime = useDictationTalkTime()
   const minutes = (seconds: number) => `${(seconds / 60).toFixed(1)} min`
   // OpenAI GPT-Transcribe lists 0.0045 USD per minute; ElevenLabs depends on the plan, so no estimate.
@@ -86,6 +88,23 @@ export function DictationPadSettings() {
             trackColor={{ false: colors.bgRaised, true: colors.textSecondary }}
             thumbColor={colors.textPrimary}
             accessibilityLabel="Click and buzz"
+          />
+        </View>
+        <View style={styles.divider} />
+        <View style={styles.row}>
+          <View style={styles.rowContent}>
+            <Text style={styles.rowLabel}>Mark dictated text</Text>
+            <Text style={styles.rowSublabel}>
+              Starts each dictation with [dictated], so Claude knows names and odd words may be
+              misheard.
+            </Text>
+          </View>
+          <Switch
+            value={marker}
+            onValueChange={(v) => void setDictationMarker(v).catch(() => {})}
+            trackColor={{ false: colors.bgRaised, true: colors.textSecondary }}
+            thumbColor={colors.textPrimary}
+            accessibilityLabel="Mark dictated text"
           />
         </View>
         <View style={styles.divider} />
