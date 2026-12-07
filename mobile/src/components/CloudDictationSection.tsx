@@ -50,6 +50,7 @@ export function CloudDictationSection() {
     setDrafts((current) => ({ ...current, [provider]: value }))
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const canSave = isPlausibleKey(draftKey.trim()) && !busy
 
   const run = async (task: () => Promise<void>) => {
     setBusy(true)
@@ -171,9 +172,10 @@ export function CloudDictationSection() {
             <Pressable
               style={({ pressed }) => [
                 styles.saveButton,
-                (!isPlausibleKey(draftKey.trim()) || busy || pressed) && styles.saveDisabled
+                pressed && styles.savePressed,
+                !canSave && styles.saveDisabled
               ]}
-              disabled={!isPlausibleKey(draftKey.trim()) || busy}
+              disabled={!canSave}
               onPress={() =>
                 void run(async () => {
                   const provider = settings.provider
@@ -184,7 +186,7 @@ export function CloudDictationSection() {
               }
               accessibilityRole="button"
             >
-              <Text style={styles.saveText}>Save key</Text>
+              <Text style={[styles.saveText, !canSave && styles.saveTextDisabled]}>Save key</Text>
             </Pressable>
             {settings.enabled ? (
               // The model is on but its key is gone or unreadable: dictation stops until a key or "off" is chosen.
@@ -245,12 +247,15 @@ const styles = StyleSheet.create({
   saveButton: {
     alignSelf: 'flex-start',
     backgroundColor: colors.surfaceBright,
-    borderRadius: radii.button,
-    paddingHorizontal: spacing.md,
+    borderRadius: 999,
+    paddingHorizontal: spacing.lg,
     paddingVertical: spacing.sm
   },
-  saveDisabled: { opacity: 0.4 },
+  savePressed: { opacity: 0.8 },
+  // Not yet usable: an oat blank rather than a faded ink one, which turns cold grey.
+  saveDisabled: { backgroundColor: colors.bgRaised },
   saveText: { color: colors.bgBase, fontWeight: '600', fontSize: typography.bodySize },
+  saveTextDisabled: { color: colors.textMuted },
   offButton: { alignSelf: 'flex-start', paddingVertical: spacing.xs },
   removeText: { color: colors.statusRed, fontSize: typography.bodySize, fontWeight: '500' },
   error: { color: colors.statusRed, fontSize: typography.metaSize, marginTop: spacing.sm }

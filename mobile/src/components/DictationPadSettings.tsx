@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet, Switch, Text, View } from 'react-native'
 import { colors, spacing, typography } from '../theme/mobile-theme'
 import { editorialText } from '../theme/editorial-type'
-import { paperCard, paperSwitch, paperSegments } from '../theme/paper-surface'
+import { paperCard, paperRule, paperSwitch, paperSegments } from '../theme/paper-surface'
 import { setDictationAutoSend, useDictationAutoSend } from '../dictation/dictation-auto-send'
 import { setDictationCues, useDictationCues } from '../dictation/dictation-cues'
 import { setDictationMarker, useDictationMarker } from '../dictation/dictation-marker'
@@ -190,7 +190,7 @@ const styles = StyleSheet.create({
   rowContent: { flex: 1 },
   rowLabel: { fontSize: typography.bodySize, fontWeight: '500', color: colors.textPrimary },
   rowSublabel: { fontSize: typography.bodySize - 2, color: colors.textSecondary, marginTop: 2 },
-  divider: { height: 1, backgroundColor: colors.borderSubtle, marginLeft: spacing.md + 2 },
+  divider: { ...paperRule, marginHorizontal: spacing.md + 2 },
   segmentsWrap: { flexWrap: 'wrap', alignSelf: 'flex-start', marginTop: spacing.sm },
   segments: paperSegments.track,
   segment: paperSegments.segment,
