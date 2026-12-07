@@ -14,14 +14,14 @@ const SECRET_QUERY = /([?&](?:token|credential|resumeToken|deviceToken)=)[^&#\s]
 const URL_USERINFO = /((?:wss?|https?):\/\/)[^\s/?#]*@/gi
 // Plain, quoted (JSON) and OkHttp's `name value: …` forms.
 const CLOUDFLARE_ACCESS_HEADER =
-  /(["']?)\b(CF-Access-Client-(?:Id|Secret))\1((?:\s+value)?\s*[:=]\s*)(?:(["'])(?:\\.|(?!\4)[^\\\r\n])*\4|[^\s;,}"']+)/gi
+  /(["']?)\b(CF-Access-Client-(?:Id|Secret))\1((?:\s+value)?\s*[:=]\s*)(?:(["'])(?:\\.|(?!\4)[^\\\r\n])*(?:\4|(?=\r?\n|$))|[^\s;,}"']+)/gi
 
 export function redactConnectionLogText(value: string): string {
   return value
     .replace(
       CLOUDFLARE_ACCESS_HEADER,
-      (_match, quote: string, name: string, separator: string, valueQuote?: string) =>
-        `${quote}${name}${quote}${separator}${valueQuote ?? ''}[redacted]${valueQuote ?? ''}`
+      (match: string, quote: string, name: string, separator: string, valueQuote?: string) =>
+        `${quote}${name}${quote}${separator}${valueQuote ?? ''}[redacted]${valueQuote && match.endsWith(valueQuote) ? valueQuote : ''}`
     )
     .replace(
       SECRET_JSON_ASSIGNMENT,

@@ -6,7 +6,8 @@ const cache = new Map<string, CloudflareAccessCredentials>()
 
 export function cloudflareAccessHostname(endpoint: string): string | null {
   try {
-    const hostname = new URL(endpoint).hostname.toLowerCase()
+    // A trailing dot names the same host; keep one key for both spellings.
+    const hostname = new URL(endpoint).hostname.toLowerCase().replace(/\.$/, '')
     // IP literals are refused: Access sits on a tunnel hostname, and a tailnet IP must never get the token.
     return /^[a-z0-9.-]+$/.test(hostname) && !/^[0-9.]+$/.test(hostname) ? hostname : null
   } catch {
@@ -30,9 +31,9 @@ export function getCachedCloudflareAccess(endpoint: string): CloudflareAccessCre
   return (hostname && cache.get(hostname)) || null
 }
 
-/** Header values must be visible ASCII; anything else would also surface verbatim in native errors. */
+/** Cloudflare's own token alphabet; it keeps values out of native errors and inside the log redaction. */
 export function isValidCloudflareAccessValue(value: string): boolean {
-  return /^[\x21-\x7e]{1,512}$/.test(value)
+  return /^[A-Za-z0-9._-]{1,512}$/.test(value)
 }
 
 /** Only TLS dials carry the token; a plain ws:// dial to the same hostname would expose it on the network. */

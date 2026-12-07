@@ -19,12 +19,19 @@ const SECRET_KEY_PREFIX = 'orca.cf-access.'
 const WEB_SECRET_KEY_PREFIX = 'orca:web-cf-access:'
 
 let loading: Promise<void> | null = null
-// Saves read-modify-write the hostname index; one at a time so none drops another's entry.
-let saving: Promise<void> = Promise.resolve()
+// Loads and saves share one queue: saves read-modify-write the index, and a load must not land a token
+// that a later save has already replaced.
+let queue: Promise<unknown> = Promise.resolve()
+
+function enqueue<T>(task: () => Promise<T>): Promise<T> {
+  const run = queue.then(task)
+  queue = run.catch(() => {})
+  return run
+}
 
 export function ensureCloudflareAccessLoaded(): Promise<void> {
   // Any failed read (index or one entry) is retried on the next host load; entries already loaded stay.
-  loading ??= loadAll().then(
+  loading ??= enqueue(loadAll).then(
     (complete) => {
       if (!complete) {
         loading = null
@@ -54,30 +61,34 @@ async function loadAll(): Promise<boolean> {
   return complete
 }
 
+/** Resolves to the token stored before this save (null for none), or undefined when it could not be read. */
 export function saveCloudflareAccessCredentials(
   endpoint: string,
   credentials: CloudflareAccessCredentials | null
-): Promise<void> {
-  const next = saving.then(() => writeCredentials(endpoint, credentials))
-  saving = next.catch(() => {})
-  return next
+): Promise<CloudflareAccessCredentials | null | undefined> {
+  return enqueue(() => writeCredentials(endpoint, credentials))
 }
 
 async function writeCredentials(
   endpoint: string,
   credentials: CloudflareAccessCredentials | null
-): Promise<void> {
+): Promise<CloudflareAccessCredentials | null | undefined> {
   const hostname = cloudflareAccessHostname(endpoint)
   if (!hostname) {
     if (credentials) {
       throw new Error('A Cloudflare token needs a hostname address, not an IP literal.')
     }
-    return
+    return null
   }
-  await ensureCloudflareAccessLoaded()
   // Throws when storage is unreadable, so a save never rewrites the index from a failed read.
   const index = new Set(await readIndex())
   const indexed = index.has(hostname)
+  const previous = indexed
+    ? await readSecret(hostname).then(
+        (raw) => (raw ? parseCredentials(raw) : null),
+        () => undefined
+      )
+    : null
   if (credentials) {
     await writeSecret(hostname, JSON.stringify(credentials))
     index.add(hostname)
@@ -93,6 +104,7 @@ async function writeCredentials(
   }
   // The dial cache changes only once the change is stored.
   setCachedCloudflareAccess(hostname, credentials)
+  return previous
 }
 
 function parseCredentials(raw: string): CloudflareAccessCredentials | null {
@@ -148,5 +160,5 @@ function deleteSecret(hostname: string): Promise<void> {
 export function resetCloudflareAccessForTests(): void {
   resetCloudflareAccessCacheForTests()
   loading = null
-  saving = Promise.resolve()
+  queue = Promise.resolve()
 }

@@ -219,6 +219,7 @@ describe('edit host handleSave', () => {
   })
 
   it('puts the old token back when the address save fails', async () => {
+    dependencies.saveCloudflareAccessCredentials.mockResolvedValueOnce(null)
     dependencies.updateHostNameAndEndpoint.mockRejectedValueOnce(new Error('disk full'))
     const renderer = await renderEditHostRoute()
     setFieldValue(renderer, 'Address', 'wss://desk.example.com')
@@ -234,6 +235,18 @@ describe('edit host handleSave', () => {
       null
     )
     expect(dependencies.back).not.toHaveBeenCalled()
+    act(() => renderer.unmount())
+  })
+
+  it('leaves the new token alone when the old one could not be read', async () => {
+    dependencies.saveCloudflareAccessCredentials.mockResolvedValueOnce(undefined)
+    dependencies.updateHostNameAndEndpoint.mockRejectedValueOnce(new Error('disk full'))
+    const renderer = await renderEditHostRoute()
+    setFieldValue(renderer, 'Address', 'wss://desk.example.com')
+    setFieldValue(renderer, 'Cloudflare Access client ID', 'id.access')
+    setFieldValue(renderer, 'Cloudflare Access client secret', 'secret')
+    await pressSave(renderer)
+    expect(dependencies.saveCloudflareAccessCredentials).toHaveBeenCalledTimes(1)
     act(() => renderer.unmount())
   })
 

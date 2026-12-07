@@ -125,9 +125,11 @@ export default function EditHostScreen() {
       // atomically — a mid-save failure can never persist one without the
       // other, and a host removed mid-edit throws instead of no-oping.
       const tokenTarget = cfChanged ? targetEndpoint : null
+      // undefined: the old token could not be read, so a rollback would only guess.
+      let previousToken: Awaited<ReturnType<typeof saveCloudflareAccessCredentials>> = undefined
       if (tokenTarget) {
         // Saved first: a later dial to the new address must already carry the token.
-        await saveCloudflareAccessCredentials(tokenTarget, cf.credentials)
+        previousToken = await saveCloudflareAccessCredentials(tokenTarget, cf.credentials)
       }
       if (willRename || nextEndpoint !== undefined) {
         await updateHostNameAndEndpoint(host.id, {
@@ -135,8 +137,8 @@ export default function EditHostScreen() {
           ...(nextEndpoint !== undefined ? { endpoint: nextEndpoint } : {})
         }).catch(async (err: unknown) => {
           // A failed save must not leave the token half-changed.
-          if (tokenTarget) {
-            await saveCloudflareAccessCredentials(tokenTarget, cf.previous).catch(() => {})
+          if (tokenTarget && previousToken !== undefined) {
+            await saveCloudflareAccessCredentials(tokenTarget, previousToken).catch(() => {})
           }
           throw err
         })

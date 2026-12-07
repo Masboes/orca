@@ -10,6 +10,14 @@ import {
 
 const EMPTY = { clientId: '', clientSecret: '' }
 
+function isTlsEndpoint(endpoint: string): boolean {
+  try {
+    return new URL(endpoint).protocol === 'wss:'
+  } catch {
+    return false
+  }
+}
+
 /** Form state for the token fields. They show the token of the address being edited, so a token never moves hosts. */
 export function useHostCloudflareAccessForm(targetEndpoint: string | null) {
   const [clientId, setClientId] = useState('')
@@ -30,7 +38,7 @@ export function useHostCloudflareAccessForm(targetEndpoint: string | null) {
   }, [hostname, shownHostname, targetEndpoint])
 
   // Tokens only travel on wss://, so a plain ws:// address cannot use one.
-  const editable = hostname !== null && targetEndpoint?.startsWith('wss://') === true
+  const editable = hostname !== null && targetEndpoint !== null && isTlsEndpoint(targetEndpoint)
   const id = clientId.trim()
   const secret = clientSecret.trim()
   const credentials: CloudflareAccessCredentials | null = id
@@ -43,8 +51,6 @@ export function useHostCloudflareAccessForm(targetEndpoint: string | null) {
     setClientSecret,
     editable,
     credentials,
-    // What was stored before this edit, to put back if the rest of the save fails.
-    previous: stored.clientId ? { ...stored } : null,
     changed:
       editable &&
       hostname === shownHostname &&

@@ -20,6 +20,7 @@ describe('Cloudflare Access headers', () => {
     expect(cloudflareAccessHostname('wss://Desk.Example.com:443')).toBe('desk.example.com')
     expect(cloudflareAccessHostname('not a url')).toBeNull()
     expect(cloudflareAccessHostname('wss://100.65.65.123:443')).toBeNull()
+    expect(cloudflareAccessHostname('wss://desk.example.com.')).toBe('desk.example.com')
     setCachedCloudflareAccess('desk.example.com', TOKEN)
     expect(cloudflareAccessHeaders('wss://desk.example.com:443')).toEqual({
       'CF-Access-Client-Id': 'id.access',
@@ -36,6 +37,7 @@ describe('Cloudflare Access headers', () => {
   it('accepts only visible ASCII token values', () => {
     expect(isValidCloudflareAccessValue('abc.access')).toBe(true)
     expect(isValidCloudflareAccessValue('has space')).toBe(false)
+    expect(isValidCloudflareAccessValue('abc;def')).toBe(false)
     expect(isValidCloudflareAccessValue('caf\u00e9')).toBe(false)
   })
 

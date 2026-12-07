@@ -119,6 +119,21 @@ describe('Cloudflare Access credential storage', () => {
     expect(getCachedCloudflareAccess('wss://a.example.com')).toEqual(B)
   })
 
+  it('returns the token a save replaced, or undefined when it was unreadable', async () => {
+    await expect(saveCloudflareAccessCredentials('wss://a.example.com', A)).resolves.toBeNull()
+    await expect(saveCloudflareAccessCredentials('wss://a.example.com', B)).resolves.toEqual(A)
+    store.failSecretRead.add('orca.cf-access.a.example.com')
+    await expect(saveCloudflareAccessCredentials('wss://a.example.com', A)).resolves.toBeUndefined()
+  })
+
+  it('never lets a load land a token that a later save replaced', async () => {
+    seed('a.example.com', A)
+    const load = ensureCloudflareAccessLoaded()
+    const clear = saveCloudflareAccessCredentials('wss://a.example.com', null)
+    await Promise.all([load, clear])
+    expect(getCachedCloudflareAccess('wss://a.example.com')).toBeNull()
+  })
+
   it('leaves the dial cache unchanged when the save fails', async () => {
     store.failIndexWrite = true
     await expect(saveCloudflareAccessCredentials('wss://a.example.com', A)).rejects.toThrow()
@@ -130,7 +145,7 @@ describe('Cloudflare Access credential storage', () => {
     await saveCloudflareAccessCredentials('wss://a.example.com', null)
     expect(getCachedCloudflareAccess('wss://a.example.com')).toBeNull()
     expect(store.keychain.size).toBe(0)
-    await expect(saveCloudflareAccessCredentials('wss://[::1]:443', null)).resolves.toBeUndefined()
+    await expect(saveCloudflareAccessCredentials('wss://[::1]:443', null)).resolves.toBeNull()
     await expect(saveCloudflareAccessCredentials('wss://[::1]:443', A)).rejects.toThrow()
   })
 })
