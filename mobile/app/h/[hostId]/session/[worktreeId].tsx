@@ -293,6 +293,7 @@ import {
 } from '../../../../src/session/mobile-session-create-warning-state'
 import { colors } from '../../../../src/theme/mobile-theme'
 import { styles } from '../../../../src/session/mobile-session-styles'
+import { ToolbarEdgeFade } from '../../../../src/session/toolbar-edge-fade'
 import type { DiffComment } from '../../../../../src/shared/diff-comment-types'
 import type { TerminalQuickCommand } from '../../../../../src/shared/terminal-quick-command-types'
 import type {
@@ -4869,6 +4870,7 @@ export default function SessionScreen() {
                         <Plus size={14} color={colors.textSecondary} strokeWidth={2.2} />
                       </Pressable>
                     </ScrollView>
+                    <ToolbarEdgeFade />
                   </View>
                 </View>
 

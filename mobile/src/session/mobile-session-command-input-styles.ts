@@ -116,9 +116,11 @@ export const mobileSessionCommandInputStyles = StyleSheet.create({
   accessoryScroll: {
     flex: 1
   },
+  // The trailing room lets the last key scroll clear of the edge fade.
   accessoryContent: {
     alignItems: 'center',
-    paddingHorizontal: TOOLBAR_INSET,
+    paddingLeft: TOOLBAR_INSET,
+    paddingRight: spacing.lg,
     gap: 2
   },
   accessoryKey: {

@@ -28,10 +28,10 @@ const offset = (dx: number, dy: number) => ({
   top: SIZE / 2 + dy - BUTTON / 2
 })
 
-// The control layer's glass: warm translucent white, a hairline rim, and a wide faint lift off the
-// terminal (boxShadow, not elevation, which draws a grey disc under a translucent fill).
+// Opaque paper keys: without a real blur, terminal text through a tinted key reads as noise (the
+// glass pad draws the real frosting). boxShadow, not elevation: a wide faint lift, no grey disc.
 const raised = {
-  backgroundColor: colors.glassFill,
+  backgroundColor: colors.groupedCard,
   borderWidth: StyleSheet.hairlineWidth,
   borderColor: colors.glassRim,
   boxShadow: depth.float
@@ -80,7 +80,6 @@ export const padStyles = StyleSheet.create({
   },
   mic: {
     ...raised,
-    backgroundColor: colors.groupedCard,
     width: MIC,
     height: MIC,
     borderRadius: MIC / 2,

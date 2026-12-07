@@ -68,12 +68,19 @@ export function DictationPadSettings() {
               {VOICE_LOOKS.map((look) => (
                 <Pressable
                   key={look}
-                  style={[styles.segment, voiceLook === look && styles.segmentOn]}
+                  style={[
+                    styles.segment,
+                    styles.segmentEven,
+                    voiceLook === look && styles.segmentOn
+                  ]}
                   onPress={() => void setVoiceLook(look).catch(() => {})}
                   accessibilityRole="button"
                   accessibilityState={{ selected: voiceLook === look }}
                 >
-                  <Text style={[styles.segmentText, voiceLook === look && styles.segmentTextOn]}>
+                  <Text
+                    style={[styles.segmentText, voiceLook === look && styles.segmentTextOn]}
+                    numberOfLines={1}
+                  >
                     {VOICE_LOOK_LABELS[look]}
                   </Text>
                 </Pressable>
@@ -189,7 +196,9 @@ const styles = StyleSheet.create({
   rowLabel: insetGroupedRules.rowLabel,
   rowSublabel: insetGroupedRules.rowSublabel,
   divider: insetGroupedRules.separator,
-  segmentsWrap: { flexWrap: 'wrap', alignSelf: 'flex-start', marginTop: spacing.sm },
+  // One full-width track of equal segments: six looks fit a folded phone without wrapping.
+  segmentsWrap: { alignSelf: 'stretch', marginTop: spacing.sm },
+  segmentEven: { flex: 1, alignItems: 'center', paddingHorizontal: 2 },
   segments: insetGroupedRules.segmented,
   segment: insetGroupedRules.segment,
   segmentOn: insetGroupedRules.segmentActive,

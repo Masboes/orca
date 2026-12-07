@@ -78,6 +78,7 @@ export const darkColors = {
   // material. No real blur outside the terminal WebView, so it is a translucent fill,
   // a hairline rim and a light top edge.
   glassFill: 'rgba(40,40,38,0.88)',
+  glassFillClear: 'rgba(40,40,38,0)',
   glassFillDense: 'rgba(30,30,29,0.97)',
   glassRim: 'rgba(255,255,255,0.10)',
   glassHighlight: 'rgba(255,255,255,0.08)',
@@ -163,6 +164,8 @@ export const lightColors: ThemeColors = {
 
   // Warm white, never blue-white; the rim is a brown-grey so it stays in the paper family.
   glassFill: 'rgba(255,254,251,0.86)',
+  // The fill at zero alpha: a fade into glass must not pass through grey.
+  glassFillClear: 'rgba(255,254,251,0)',
   // Sheets: a shade under the cards they hold, so white rows lift off it.
   glassFillDense: 'rgba(246,244,238,0.98)',
   glassRim: 'rgba(84,70,44,0.13)',
@@ -173,7 +176,7 @@ export const lightColors: ThemeColors = {
   sheetBackdrop: 'rgba(40,34,22,0.24)',
   selectionFill: '#ffffff',
 
-  switchTrackOff: '#dcd9cf',
+  switchTrackOff: '#ccc8bc',
   switchTrackOn: '#3b3934',
   switchThumb: '#ffffff',
 

@@ -46,7 +46,8 @@ export const hostScreenPrimaryStyles = StyleSheet.create({
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.sm,
+    // StatusDot carries its own 8 dp trailing margin.
+    gap: 2,
     minWidth: 0,
     marginRight: spacing.md
   },
@@ -82,7 +83,7 @@ export const hostScreenPrimaryStyles = StyleSheet.create({
     paddingTop: spacing.xs,
     paddingBottom: spacing.sm,
     paddingHorizontal: spacing.lg,
-    gap: spacing.sm
+    gap: 6
   },
   embeddedToolbar: {
     paddingTop: spacing.xs,
@@ -117,7 +118,7 @@ export const hostScreenPrimaryStyles = StyleSheet.create({
     alignItems: 'center',
     gap: 5,
     height: 32,
-    paddingHorizontal: spacing.md,
+    paddingHorizontal: 10,
     borderRadius: radii.capsule,
     backgroundColor: colors.groupedCard,
     borderWidth: StyleSheet.hairlineWidth,
@@ -140,7 +141,7 @@ export const hostScreenPrimaryStyles = StyleSheet.create({
     minWidth: 0,
     gap: 5,
     height: 32,
-    paddingHorizontal: spacing.md,
+    paddingHorizontal: 10,
     borderRadius: radii.capsule,
     backgroundColor: colors.groupedCard,
     borderWidth: StyleSheet.hairlineWidth,
