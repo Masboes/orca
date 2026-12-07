@@ -330,7 +330,7 @@ export default function AccountsScreen() {
     <SafeAreaView style={styles.container} edges={['top']}>
       <View style={styles.topRow}>
         <Pressable style={styles.backButton} onPress={() => router.back()}>
-          <ChevronLeft size={22} color={colors.textPrimary} />
+          <ChevronLeft size={24} color={colors.onSurface} />
         </Pressable>
         <View style={styles.titleWrap}>
           <Text style={styles.heading}>Accounts</Text>
@@ -348,7 +348,7 @@ export default function AccountsScreen() {
           {refreshing ? (
             <ActivityIndicator size="small" color={colors.textSecondary} />
           ) : (
-            <RefreshCw size={18} color={colors.textSecondary} />
+            <RefreshCw size={22} color={colors.onSurfaceVariant} />
           )}
         </Pressable>
       </View>

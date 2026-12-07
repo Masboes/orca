@@ -2,56 +2,21 @@ import { StyleSheet } from 'react-native'
 import { colors, radii, spacing, typography } from '../theme/mobile-theme'
 import { diffStyles } from './mobile-source-control-diff-styles'
 import { listStyles } from './mobile-source-control-list-styles'
+import { materialTopAppBarStyles as appBar } from '../theme/material-top-app-bar-styles'
 
 const baseStyles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors.bgBase
   },
-  header: {
-    backgroundColor: colors.bgPanel,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: colors.borderSubtle
-  },
-  topBar: {
-    minHeight: 58,
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: spacing.sm
-  },
-  backButton: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: spacing.xs
-  },
-  backButtonPressed: {
-    backgroundColor: colors.bgRaised
-  },
-  titleBlock: {
-    flex: 1,
-    minWidth: 0
-  },
-  title: {
-    color: colors.textPrimary,
-    fontSize: 16,
-    fontWeight: '700'
-  },
-  meta: {
-    color: colors.textSecondary,
-    fontSize: typography.metaSize,
-    marginTop: 2
-  },
-  refreshButton: {
-    width: 36,
-    height: 36,
-    borderRadius: radii.button,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginLeft: spacing.xs
-  },
+  header: appBar.header,
+  topBar: appBar.topBar,
+  backButton: appBar.backButton,
+  backButtonPressed: appBar.backButtonPressed,
+  titleBlock: appBar.titleBlock,
+  title: appBar.title,
+  meta: appBar.meta,
+  refreshButton: appBar.actionButton,
   refreshButtonPressed: {
     backgroundColor: colors.bgRaised
   },

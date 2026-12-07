@@ -1,47 +1,19 @@
 import { StyleSheet } from 'react-native'
 import { colors, radii, spacing, typography } from '../theme/mobile-theme'
+import { materialTopAppBarStyles as appBar } from '../theme/material-top-app-bar-styles'
 
 export const fileExplorerStyles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors.bgBase
   },
-  header: {
-    backgroundColor: colors.bgPanel,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: colors.borderSubtle
-  },
-  topBar: {
-    minHeight: 58,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-    paddingHorizontal: spacing.md
-  },
-  backButton: {
-    width: 36,
-    height: 36,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: radii.button
-  },
-  backButtonPressed: {
-    backgroundColor: colors.bgRaised
-  },
-  titleBlock: {
-    flex: 1,
-    minWidth: 0
-  },
-  title: {
-    color: colors.textPrimary,
-    fontSize: typography.titleSize,
-    fontWeight: '600'
-  },
-  meta: {
-    marginTop: 2,
-    color: colors.textSecondary,
-    fontSize: typography.metaSize
-  },
+  header: appBar.header,
+  topBar: appBar.topBar,
+  backButton: appBar.backButton,
+  backButtonPressed: appBar.backButtonPressed,
+  titleBlock: appBar.titleBlock,
+  title: appBar.title,
+  meta: appBar.meta,
   list: { flex: 1 },
   listContent: {
     paddingVertical: spacing.sm

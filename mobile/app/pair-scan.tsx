@@ -219,7 +219,7 @@ export default function PairScanScreen() {
     return (
       <View ref={setPairScanRootRef} style={[styles.container, containerPadding]}>
         <Pressable style={styles.backButton} onPress={() => router.back()}>
-          <ChevronLeft size={22} color={colors.textSecondary} />
+          <ChevronLeft size={24} color={colors.onSurface} />
         </Pressable>
         <View style={styles.centered}>
           <Text style={styles.title}>
@@ -262,7 +262,7 @@ export default function PairScanScreen() {
   return (
     <View ref={setPairScanRootRef} style={[styles.container, containerPadding]}>
       <Pressable style={styles.backButton} onPress={() => router.back()}>
-        <ChevronLeft size={22} color={colors.textSecondary} />
+        <ChevronLeft size={24} color={colors.onSurface} />
       </Pressable>
 
       <View style={styles.steps}>

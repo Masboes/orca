@@ -249,7 +249,7 @@ export function MobileAgentSessionHistoryPanel({
             hitSlop={8}
             accessibilityLabel="Back"
           >
-            <ChevronLeft size={22} color={colors.textSecondary} strokeWidth={2.2} />
+            <ChevronLeft size={24} color={colors.onSurface} />
           </Pressable>
           <View style={styles.titleBlock}>
             <Text style={styles.title} numberOfLines={1}>
@@ -265,7 +265,7 @@ export function MobileAgentSessionHistoryPanel({
             hitSlop={8}
             accessibilityLabel="Refresh agent sessions"
           >
-            <RefreshCw size={18} color={colors.textSecondary} strokeWidth={2.1} />
+            <RefreshCw size={22} color={colors.onSurfaceVariant} />
           </Pressable>
         </View>
       </SafeAreaView>

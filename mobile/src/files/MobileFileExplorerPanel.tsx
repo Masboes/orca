@@ -304,7 +304,7 @@ export function MobileFileExplorerPanel(props: {
           hitSlop={8}
           accessibilityLabel="Back to session"
         >
-          <ChevronLeft size={22} color={colors.textSecondary} strokeWidth={2.2} />
+          <ChevronLeft size={24} color={colors.onSurface} />
         </Pressable>
       )}
       <View style={styles.titleBlock}>
