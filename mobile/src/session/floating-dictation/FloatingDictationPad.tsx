@@ -1,13 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import {
-  ActivityIndicator,
-  BackHandler,
-  PanResponder,
-  Pressable,
-  Text,
-  View,
-  useWindowDimensions
-} from 'react-native'
+import { ActivityIndicator, PanResponder, Pressable, StyleSheet, Text, View } from 'react-native'
 import { useFocusEffect } from 'expo-router'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Check, CornerDownLeft, Delete, Hand, Mic, X } from 'lucide-react-native'
@@ -22,6 +14,7 @@ import {
 import { useDictationInputLevel } from '../use-dictation-input-level'
 import { onLiveDictationDelivered } from '../live-dictation-delivery'
 import {
+  DEFAULT_PAD_POSITION,
   clampPadCentre,
   loadPadPosition,
   savePadPosition,
@@ -30,23 +23,23 @@ import {
 } from './floating-dictation-pad-position'
 import { PAD, padStyles as styles } from './floating-dictation-pad-styles'
 
-type DictationState = {
-  readonly isStarting: boolean
-  readonly isRecording: boolean
-  readonly isProcessing: boolean
-}
-
 type Props = {
-  /** Live terminal input with dictation available; otherwise back behaves as usual and the pad stays shut. */
+  /** Live terminal input that can send; otherwise Back leaves the session as usual. */
   readonly enabled: boolean
-  readonly dictation: DictationState
+  readonly activeHandle: string | null
+  readonly dictation: { isStarting: boolean; isRecording: boolean; isProcessing: boolean }
   readonly onToggleDictation: () => void
-  readonly sendKey: (input: TerminalLiveAccessoryInput) => void
+  readonly onCancelDictation: () => void
+  readonly sendKey: (input: TerminalLiveAccessoryInput, handle?: string) => void
   readonly startRepeat: (input: TerminalLiveAccessoryInput) => void
   readonly stopRepeat: () => void
+  /** The session's one Back handler asks the pad first; true means the pad took the gesture. */
+  readonly backRef: { current: () => boolean }
 }
 
 const LONG_PRESS_MS = 350
+// A queued Enter gives up if no delivery for its terminal arrives in time (no speech, buffered route).
+const PENDING_ENTER_MS = 15_000
 const keyInput = (id: string) =>
   createTerminalLiveAccessoryInput(TERMINAL_ACCESSORY_KEY_DEFINITIONS.find((key) => key.id === id)!)
 
@@ -55,38 +48,39 @@ function formatElapsed(ms: number): string {
   return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`
 }
 
-/** A thumb pad summoned by the back gesture: mic in the middle; Esc, Enter, Backspace and Hide around it. */
+/** A thumb pad on the Back gesture: mic in the middle; Esc, Enter, Backspace and Hide around it. */
 export function FloatingDictationPad(props: Props) {
-  const { enabled, dictation, onToggleDictation, sendKey, startRepeat, stopRepeat } = props
+  const { enabled, dictation, backRef } = props
   const { isStarting, isRecording, isProcessing } = dictation
   const busy = isStarting || isRecording || isProcessing
-  const window = useWindowDimensions()
   const insets = useSafeAreaInsets()
   const layout: PadLayoutKey = useResponsiveLayout().isWideLayout ? 'wide' : 'narrow'
   const level = useDictationInputLevel(isRecording)
   const [open, setOpen] = useState(false)
-  const [fraction, setFraction] = useState<PadPosition | null>(null)
+  const [pane, setPane] = useState({ width: 0, height: 0 })
+  const [fraction, setFraction] = useState<{ layout: PadLayoutKey; position: PadPosition }>({
+    layout,
+    position: DEFAULT_PAD_POSITION
+  })
   const [drag, setDrag] = useState<{ x: number; y: number } | null>(null)
   const [inserted, setInserted] = useState(false)
   const [recordStart, setRecordStart] = useState(0)
   const [now, setNow] = useState(0)
-  const pendingEnterRef = useRef(false)
-  const stateRef = useRef({ open, busy, isRecording, enabled })
-  stateRef.current = { open, busy, isRecording, enabled }
+  const pendingEnterRef = useRef<{ handle: string; timer: ReturnType<typeof setTimeout> } | null>(
+    null
+  )
+  const insertedTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const live = useRef({ props, open, busy, isStarting, isRecording, pane, insets, layout })
+  live.current = { props, open, busy, isStarting, isRecording, pane, insets, layout }
 
   useEffect(() => {
     let stale = false
-    void loadPadPosition(layout).then((position) => !stale && setFraction(position))
+    void loadPadPosition(layout).then((position) => !stale && setFraction({ layout, position }))
     return () => {
       stale = true
     }
   }, [layout])
-
-  useEffect(() => {
-    if (!enabled) {
-      setOpen(false)
-    }
-  }, [enabled])
 
   useEffect(() => {
     if (!isRecording) {
@@ -99,83 +93,131 @@ export function FloatingDictationPad(props: Props) {
     return () => clearInterval(timer)
   }, [isRecording])
 
-  // ↵ during a dictation waits for its text to land, then sends; a dictation without text cancels the send.
+  const clearPendingEnter = useCallback(() => {
+    if (pendingEnterRef.current) {
+      clearTimeout(pendingEnterRef.current.timer)
+      pendingEnterRef.current = null
+    }
+  }, [])
+
+  // A new recording is a new dictation: an Enter queued for the previous one must not fire on it.
+  useEffect(() => {
+    if (isRecording) {
+      clearPendingEnter()
+    }
+  }, [clearPendingEnter, isRecording])
+
+  // Hiding never throws words away unless asked: a recording stops and its text is inserted.
+  const close = useCallback(
+    (discard = false) => {
+      const current = live.current
+      current.props.stopRepeat()
+      if (longPressTimerRef.current) {
+        clearTimeout(longPressTimerRef.current)
+      }
+      setDrag(null)
+      if (current.isStarting || (discard && current.isRecording)) {
+        clearPendingEnter()
+        current.props.onCancelDictation()
+      } else if (current.isRecording) {
+        current.props.onToggleDictation()
+      }
+      setOpen(false)
+    },
+    [clearPendingEnter]
+  )
+
+  // An Enter queued during a dictation is sent only for that terminal's delivery, and only once.
   useEffect(
     () =>
-      onLiveDictationDelivered((sent) => {
+      onLiveDictationDelivered((sent, handle) => {
         if (sent) {
           triggerSuccess()
           setInserted(true)
-          setTimeout(() => setInserted(false), 900)
+          if (insertedTimerRef.current) {
+            clearTimeout(insertedTimerRef.current)
+          }
+          insertedTimerRef.current = setTimeout(() => setInserted(false), 900)
         }
-        if (pendingEnterRef.current) {
-          pendingEnterRef.current = false
+        const pending = pendingEnterRef.current
+        if (pending && pending.handle === handle) {
+          clearPendingEnter()
           if (sent) {
-            sendKey(keyInput('enter'))
+            live.current.props.sendKey(keyInput('enter'), pending.handle)
           }
           setOpen(false)
         }
       }),
-    [sendKey]
+    [clearPendingEnter]
   )
-  useEffect(() => {
-    if (busy || !pendingEnterRef.current) {
-      return
-    }
-    const timer = setTimeout(() => (pendingEnterRef.current = false), 2_000)
-    return () => clearTimeout(timer)
-  }, [busy])
 
-  const close = useCallback(() => {
-    // Hiding never throws words away: a running recording stops and its text is inserted.
-    if (stateRef.current.isRecording) {
-      onToggleDictation()
-    }
-    setOpen(false)
-  }, [onToggleDictation])
-
-  useFocusEffect(
-    useCallback(() => {
-      if (!enabled) {
-        return undefined
-      }
-      const sub = BackHandler.addEventListener('hardwareBackPress', () => {
-        if (stateRef.current.open) {
-          close()
-        } else {
-          setOpen(true)
-          // Swipe and talk: opening starts listening straight away.
-          if (!stateRef.current.busy) {
-            onToggleDictation()
-          }
+  useEffect(
+    () => () => {
+      clearPendingEnter()
+      live.current.props.stopRepeat()
+      for (const timer of [insertedTimerRef.current, longPressTimerRef.current]) {
+        if (timer) {
+          clearTimeout(timer)
         }
-        return true
-      })
-      return () => sub.remove()
-    }, [close, enabled, onToggleDictation])
+      }
+    },
+    [clearPendingEnter]
   )
+
+  // Losing eligibility or focus closes the pad the same safe way.
+  useEffect(() => {
+    if (!enabled && live.current.open) {
+      close()
+    }
+  }, [close, enabled])
+  useFocusEffect(
+    useCallback(
+      () => () => {
+        if (live.current.open) {
+          close()
+        }
+      },
+      [close]
+    )
+  )
+
+  useEffect(() => {
+    backRef.current = () => {
+      const current = live.current
+      if (!current.props.enabled) {
+        return false
+      }
+      if (current.open) {
+        close()
+      } else {
+        setOpen(true)
+        // Swipe and talk: opening starts listening straight away.
+        if (!current.busy) {
+          current.props.onToggleDictation()
+        }
+      }
+      return true
+    }
+  })
 
   const centre = useMemo(() => {
-    const base = fraction ?? { x: 0.88, y: 0.28 }
+    const base = fraction.layout === layout ? fraction.position : DEFAULT_PAD_POSITION
     return clampPadCentre(
-      drag ?? { x: base.x * window.width, y: base.y * window.height },
-      window,
+      drag ?? { x: base.x * pane.width, y: base.y * pane.height },
+      pane,
       PAD.size,
       insets
     )
-  }, [drag, fraction, insets, window])
+  }, [drag, fraction, insets, layout, pane])
   const centreRef = useRef(centre)
   centreRef.current = centre
-  // The responder lives for the whole mount (a drag re-renders on every move); it reads current values here.
-  const liveRef = useRef({ window, insets, layout, onToggleDictation })
-  liveRef.current = { window, insets, layout, onToggleDictation }
 
   // The middle button: a tap toggles the mic; a long press while idle picks the pad up to move it.
   const micResponder = useMemo(() => {
-    let timer: ReturnType<typeof setTimeout> | null = null
     let dragging = false
     let moved = false
     let origin = { x: 0, y: 0 }
+    let last = origin
     return PanResponder.create({
       onStartShouldSetPanResponder: () => true,
       onPanResponderTerminationRequest: () => !dragging,
@@ -183,8 +225,9 @@ export function FloatingDictationPad(props: Props) {
         dragging = false
         moved = false
         origin = centreRef.current
-        timer = setTimeout(() => {
-          if (!stateRef.current.busy && !moved) {
+        last = origin
+        longPressTimerRef.current = setTimeout(() => {
+          if (!live.current.busy && !moved && live.current.open) {
             dragging = true
             triggerMediumImpact()
             setDrag(origin)
@@ -193,140 +236,165 @@ export function FloatingDictationPad(props: Props) {
       },
       onPanResponderMove: (_event, gesture) => {
         if (dragging) {
-          setDrag({ x: origin.x + gesture.dx, y: origin.y + gesture.dy })
+          last = { x: origin.x + gesture.dx, y: origin.y + gesture.dy }
+          setDrag(last)
         } else if (Math.abs(gesture.dx) + Math.abs(gesture.dy) > 10) {
           moved = true
         }
       },
       onPanResponderRelease: () => {
-        if (timer) {
-          clearTimeout(timer)
+        if (longPressTimerRef.current) {
+          clearTimeout(longPressTimerRef.current)
         }
-        const live = liveRef.current
+        const current = live.current
         if (dragging) {
-          const placed = clampPadCentre(centreRef.current, live.window, PAD.size, live.insets)
-          const next = { x: placed.x / live.window.width, y: placed.y / live.window.height }
-          setFraction(next)
+          // From the last move itself, not the last render, so the pad stays exactly where it was dropped.
+          const placed = clampPadCentre(last, current.pane, PAD.size, current.insets)
+          const position = { x: placed.x / current.pane.width, y: placed.y / current.pane.height }
+          setFraction({ layout: current.layout, position })
           setDrag(null)
-          savePadPosition(live.layout, next)
+          savePadPosition(current.layout, position)
         } else if (!moved) {
           triggerSelection()
-          live.onToggleDictation()
+          current.props.onToggleDictation()
         }
       },
       onPanResponderTerminate: () => {
-        if (timer) {
-          clearTimeout(timer)
+        if (longPressTimerRef.current) {
+          clearTimeout(longPressTimerRef.current)
         }
         setDrag(null)
       }
     })
   }, [])
 
-  if (!open || !enabled || fraction === null) {
-    return null
-  }
-
   const pressEnter = () => {
+    const handle = props.activeHandle
+    // While starting there is nothing to stop yet; a queued Enter ignores repeat taps.
+    if (isStarting || pendingEnterRef.current || !handle) {
+      return
+    }
     triggerSelection()
-    if (busy) {
-      pendingEnterRef.current = true
+    if (isRecording || isProcessing) {
+      pendingEnterRef.current = {
+        handle,
+        timer: setTimeout(() => (pendingEnterRef.current = null), PENDING_ENTER_MS)
+      }
       if (isRecording) {
-        onToggleDictation()
+        props.onToggleDictation()
       }
       return
     }
-    sendKey(keyInput('enter'))
+    props.sendKey(keyInput('enter'), handle)
     setOpen(false)
   }
 
   return (
     <View
+      style={StyleSheet.absoluteFill}
       pointerEvents="box-none"
-      style={[styles.pad, { left: centre.x - PAD.size / 2, top: centre.y - PAD.size / 2 }]}
+      onLayout={(event) => setPane(event.nativeEvent.layout)}
     >
-      {isRecording ? (
-        <View style={styles.timerPill} pointerEvents="none">
-          <View style={styles.recordDot} />
-          <Text style={styles.timerText}>{formatElapsed(now - recordStart)}</Text>
+      {open && enabled && pane.width > 0 ? (
+        <View
+          pointerEvents="box-none"
+          accessibilityViewIsModal={false}
+          style={[styles.pad, { left: centre.x - PAD.size / 2, top: centre.y - PAD.size / 2 }]}
+        >
+          {isRecording ? (
+            <View style={styles.timerPill} pointerEvents="none">
+              <View style={styles.recordDot} />
+              <Text style={styles.timerText}>{formatElapsed(now - recordStart)}</Text>
+            </View>
+          ) : null}
+          <Pressable
+            style={[styles.satellite, styles.up]}
+            onPress={() => {
+              triggerSelection()
+              props.sendKey(keyInput('escape'))
+            }}
+            accessibilityRole="button"
+            accessibilityLabel="Escape: interrupt"
+          >
+            <Hand size={20} color={colors.textSecondary} strokeWidth={2.2} />
+          </Pressable>
+          <Pressable
+            style={[styles.satellite, styles.left, styles.enter]}
+            onPress={pressEnter}
+            accessibilityRole="button"
+            accessibilityLabel="Enter: send and hide"
+          >
+            <CornerDownLeft size={22} color={colors.bgBase} strokeWidth={2.4} />
+          </Pressable>
+          <Pressable
+            style={[styles.satellite, styles.down]}
+            onPressIn={() => {
+              triggerSelection()
+              props.startRepeat(keyInput('backspace'))
+            }}
+            onPressOut={props.stopRepeat}
+            accessibilityRole="button"
+            accessibilityLabel="Backspace, hold to repeat"
+            accessibilityActions={[{ name: 'activate' }]}
+            onAccessibilityAction={() => props.sendKey(keyInput('backspace'))}
+          >
+            <Delete size={20} color={colors.textSecondary} strokeWidth={2.2} />
+          </Pressable>
+          <Pressable
+            style={[styles.satellite, styles.right]}
+            onPress={() => close()}
+            onLongPress={() => {
+              // An accidental swipe: throw the recording away instead of inserting it.
+              triggerMediumImpact()
+              close(true)
+            }}
+            accessibilityRole="button"
+            accessibilityLabel="Hide the pad"
+            accessibilityHint="Long press to discard the recording"
+          >
+            <X size={20} color={colors.textSecondary} strokeWidth={2.2} />
+          </Pressable>
+          <View style={styles.centre} pointerEvents="box-none">
+            {isRecording ? (
+              <View
+                pointerEvents="none"
+                style={[
+                  styles.pulse,
+                  { opacity: 0.25 + level * 0.45, transform: [{ scale: 1 + level * 0.5 }] }
+                ]}
+              />
+            ) : null}
+            <View
+              {...micResponder.panHandlers}
+              style={[styles.mic, isRecording && styles.micRecording, drag && styles.micDragging]}
+              accessible
+              accessibilityRole="button"
+              accessibilityLabel={
+                isRecording
+                  ? 'Stop dictation and insert the text'
+                  : isProcessing
+                    ? 'Transcribing'
+                    : 'Start dictation, long press to move the pad'
+              }
+              accessibilityState={{ busy: isStarting || isProcessing }}
+              accessibilityActions={[{ name: 'activate' }]}
+              onAccessibilityAction={() => props.onToggleDictation()}
+            >
+              {isProcessing || isStarting ? (
+                <ActivityIndicator color={colors.textSecondary} />
+              ) : inserted ? (
+                <Check size={26} color={colors.statusGreen} strokeWidth={2.6} />
+              ) : (
+                <Mic
+                  size={26}
+                  color={isRecording ? colors.statusRed : colors.textPrimary}
+                  strokeWidth={2.2}
+                />
+              )}
+            </View>
+          </View>
         </View>
       ) : null}
-      <Pressable
-        style={[styles.satellite, styles.up]}
-        onPress={() => {
-          triggerSelection()
-          sendKey(keyInput('escape'))
-        }}
-        accessibilityRole="button"
-        accessibilityLabel="Escape: interrupt"
-      >
-        <Hand size={20} color={colors.textSecondary} strokeWidth={2.2} />
-      </Pressable>
-      <Pressable
-        style={[styles.satellite, styles.left, styles.enter]}
-        onPress={pressEnter}
-        accessibilityRole="button"
-        accessibilityLabel="Enter: send and hide"
-      >
-        <CornerDownLeft size={22} color={colors.bgBase} strokeWidth={2.4} />
-      </Pressable>
-      <Pressable
-        style={[styles.satellite, styles.down]}
-        onPressIn={() => {
-          triggerSelection()
-          startRepeat(keyInput('backspace'))
-        }}
-        onPressOut={stopRepeat}
-        accessibilityRole="button"
-        accessibilityLabel="Backspace, hold to repeat"
-      >
-        <Delete size={20} color={colors.textSecondary} strokeWidth={2.2} />
-      </Pressable>
-      <Pressable
-        style={[styles.satellite, styles.right]}
-        onPress={close}
-        accessibilityRole="button"
-        accessibilityLabel="Hide dictation pad"
-      >
-        <X size={20} color={colors.textSecondary} strokeWidth={2.2} />
-      </Pressable>
-      <View style={styles.centre} pointerEvents="box-none">
-        {isRecording ? (
-          <View
-            pointerEvents="none"
-            style={[
-              styles.pulse,
-              { opacity: 0.25 + level * 0.45, transform: [{ scale: 1 + level * 0.5 }] }
-            ]}
-          />
-        ) : null}
-        <View
-          {...micResponder.panHandlers}
-          style={[styles.mic, isRecording && styles.micRecording, drag && styles.micDragging]}
-          accessible
-          accessibilityRole="button"
-          accessibilityLabel={
-            isRecording
-              ? 'Stop dictation and insert the text'
-              : isProcessing
-                ? 'Transcribing'
-                : 'Start dictation, long press to move the pad'
-          }
-          accessibilityState={{ busy: isStarting || isProcessing }}
-        >
-          {isProcessing || isStarting ? (
-            <ActivityIndicator color={colors.textSecondary} />
-          ) : inserted ? (
-            <Check size={26} color={colors.statusGreen} strokeWidth={2.6} />
-          ) : (
-            <Mic
-              size={26}
-              color={isRecording ? colors.statusRed : colors.textPrimary}
-              strokeWidth={2.2}
-            />
-          )}
-        </View>
-      </View>
     </View>
   )
 }

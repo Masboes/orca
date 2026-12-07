@@ -3,8 +3,8 @@ import { colors, typography } from '../../theme/mobile-theme'
 
 // A controller-style cluster: the mic in the middle, four round buttons on the cardinal points.
 const MIC = 64
-const BUTTON = 46
-const REACH = 58
+const BUTTON = 48
+const REACH = 59
 const SIZE = 2 * REACH + BUTTON
 
 export const PAD = { size: SIZE }

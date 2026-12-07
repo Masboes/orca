@@ -944,6 +944,7 @@ export default function SessionScreen() {
   > | null>(null)
   const sessionTabActionSheetRequestSeqRef = useRef(0)
   const dictationRouteContextRef = useRef<DictationRouteContext>(null)
+  const dictationPadBackRef = useRef<() => boolean>(() => false)
   const terminalUnsubsRef = useRef<Map<string, () => void>>(new Map())
   const subscribingHandlesRef = useRef<Set<string>>(new Set())
   // Why: a lease-only subscribe never renders, so the reconciler needs to tell it apart
@@ -2152,7 +2153,10 @@ export default function SessionScreen() {
 
   useEffect(() => {
     const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
-      requestLeaveSession()
+      // The one Back handler: the dictation pad takes the gesture first when it can.
+      if (!dictationPadBackRef.current()) {
+        requestLeaveSession()
+      }
       return true
     })
     return () => subscription.remove()
@@ -5110,10 +5114,13 @@ export default function SessionScreen() {
       </View>
 
       <FloatingDictationPad
-        enabled={liveInputEnabled && canDictate && !showNativeChat}
+        enabled={liveInputEnabled && canSend && !showNativeChat}
+        activeHandle={activeHandle}
         dictation={dictation}
         onToggleDictation={handleDictationToggle}
-        sendKey={(input) => void handleAccessoryKey(input)}
+        onCancelDictation={cancelDictation}
+        backRef={dictationPadBackRef}
+        sendKey={(input, handle) => void handleAccessoryKey(input, handle)}
         startRepeat={startAccessoryRepeat}
         stopRepeat={stopAccessoryRepeat}
       />

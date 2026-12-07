@@ -35,16 +35,26 @@ export function savePadPosition(layout: PadLayoutKey, position: PadPosition): vo
   void AsyncStorage.setItem(KEY_PREFIX + layout, JSON.stringify(position)).catch(() => {})
 }
 
-/** Keeps the whole pad on screen: its centre stays at least half the pad's size from every edge. */
+// Room for the timer above the pad, and a margin off the side edges where Android's back gesture starts.
+const TIMER_ROOM = 34
+const EDGE_GESTURE_MARGIN = 24
+
+/** Keeps the whole pad, timer included, inside its pane and clear of the system bars and edge gestures. */
 export function clampPadCentre(
   centre: { x: number; y: number },
-  window: { width: number; height: number },
+  pane: { width: number; height: number },
   padSize: number,
   insets: { top: number; bottom: number }
 ): { x: number; y: number } {
-  const half = padSize / 2 + 4
+  const half = padSize / 2
   return {
-    x: Math.min(window.width - half, Math.max(half, centre.x)),
-    y: Math.min(window.height - insets.bottom - half, Math.max(insets.top + half, centre.y))
+    x: Math.min(
+      pane.width - half - EDGE_GESTURE_MARGIN,
+      Math.max(half + EDGE_GESTURE_MARGIN, centre.x)
+    ),
+    y: Math.min(
+      pane.height - insets.bottom - half - 8,
+      Math.max(insets.top + TIMER_ROOM + half, centre.y)
+    )
   }
 }

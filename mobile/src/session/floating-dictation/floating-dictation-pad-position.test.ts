@@ -21,7 +21,7 @@ describe('floating dictation pad position', () => {
   it('keeps the whole pad on screen, clear of the system bars', () => {
     const window = { width: 800, height: 900 }
     const insets = { top: 30, bottom: 20 }
-    expect(clampPadCentre({ x: 790, y: 5 }, window, 162, insets)).toEqual({ x: 715, y: 115 })
+    expect(clampPadCentre({ x: 790, y: 5 }, window, 166, insets)).toEqual({ x: 693, y: 147 })
     expect(clampPadCentre({ x: 400, y: 450 }, window, 162, insets)).toEqual({ x: 400, y: 450 })
   })
 
