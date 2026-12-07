@@ -207,7 +207,7 @@ export const newWorktreeFormStyles = StyleSheet.create({
     color: colors.textPrimary
   },
   setupSwitch: {
-    transform: [{ scaleX: 0.7 }, { scaleY: 0.7 }]
+    // The M3 switch is drawn at its spec size; scaling it would shrink the touch target.
   },
   setupCommandBlock: {
     backgroundColor: colors.bgBase,

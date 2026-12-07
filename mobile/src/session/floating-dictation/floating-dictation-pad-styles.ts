@@ -105,5 +105,7 @@ export const padStyles = StyleSheet.create({
     borderWidth: 2,
     borderRadius: shape.largeIncreased
   },
+  // Glass keeps its see-through body while recording: only the edge turns terracotta.
+  micRecordingEdge: { borderColor: colors.recording, borderWidth: 2 },
   micDragging: { transform: [{ scale: 1.08 }], borderColor: colors.outline }
 })

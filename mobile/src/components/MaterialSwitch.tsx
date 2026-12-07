@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import {
   Pressable,
   StyleSheet,
@@ -32,12 +32,14 @@ const BORDER = 2
 const THUMB_OFF = 16
 const THUMB_ON = 24
 const THUMB_PRESSED = 28
+const DRAG_SLOP = 6
 
 // The M3 switch: an outlined track with a small thumb when off, a filled primary
 // track with a larger thumb when on. The thumb grows under the finger.
 export function Switch({ value, onValueChange, disabled, accessibilityLabel, style }: Props) {
   const on = useSharedValue(value ? 1 : 0)
   const pressed = useSharedValue(0)
+  const pressStartX = useRef(0)
 
   useEffect(() => {
     on.value = withSpring(value ? 1 : 0, springs.spatialDefault)
@@ -69,8 +71,16 @@ export function Switch({ value, onValueChange, disabled, accessibilityLabel, sty
 
   return (
     <Pressable
-      onPress={() => onValueChange?.(!value)}
-      onPressIn={() => {
+      // As with the native switch, a sideways drag sets the side it ends on; a tap toggles.
+      onPress={(event) => {
+        const dx = event.nativeEvent.pageX - pressStartX.current
+        const next = Math.abs(dx) > DRAG_SLOP ? dx > 0 : !value
+        if (next !== value) {
+          onValueChange?.(next)
+        }
+      }}
+      onPressIn={(event) => {
+        pressStartX.current = event.nativeEvent.pageX
         pressed.value = withSpring(1, springs.effectsFast)
       }}
       onPressOut={() => {

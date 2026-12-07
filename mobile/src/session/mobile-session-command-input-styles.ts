@@ -164,7 +164,7 @@ export const mobileSessionCommandInputStyles = StyleSheet.create({
     backgroundColor: colors.surfaceContainerLowest,
     paddingHorizontal: spacing.md,
     borderRadius: shape.medium,
-    minWidth: 44,
+    minWidth: KEY_HEIGHT,
     height: KEY_HEIGHT
   },
   keyboardDismissGlyph: {

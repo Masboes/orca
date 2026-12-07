@@ -188,7 +188,7 @@ const styles = StyleSheet.create({
     gap: 6,
     flexShrink: 1,
     minWidth: 56,
-    maxWidth: 150,
+    maxWidth: 140,
     height: 40,
     paddingLeft: 14,
     paddingRight: 10,
@@ -206,7 +206,7 @@ const styles = StyleSheet.create({
   header: { paddingHorizontal: spacing.xs, paddingBottom: spacing.lg },
   title: { ...typeScale.titleLarge, color: colors.onSurface },
   summary: { ...typeScale.bodyMedium, color: colors.onSurfaceVariant, marginTop: 2 },
-  retry: { color: colors.statusAmber },
+  retry: { color: colors.statusAmber, opacity: 1 },
   // M3 filter chips: outlined when idle, secondaryContainer when selected.
   tabs: {
     flexDirection: 'row',
@@ -222,7 +222,7 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     maxWidth: 200,
     minWidth: 40,
-    height: 36,
+    minHeight: 36,
     paddingHorizontal: spacing.md,
     borderRadius: shape.small,
     borderWidth: 1,

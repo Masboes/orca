@@ -30,7 +30,7 @@ export const hostScreenSecondaryStyles = StyleSheet.create({
   },
   sectionCount: {
     ...typeScale.labelMedium,
-    color: colors.outline,
+    color: colors.onSurfaceVariant,
     marginLeft: spacing.xs
   },
   // Navigation items sit 2 dp apart, with no divider line.

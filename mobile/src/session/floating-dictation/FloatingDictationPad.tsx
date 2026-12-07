@@ -61,6 +61,8 @@ export function FloatingDictationPad(props: Props) {
   const voiceLook = useVoiceLook()
   const glassKey = useGlassKey()
   const micShape = useMicShapeMorph(PAD.mic, isRecording)
+  // A glass mic has no primary fill under it, so its glyphs take the page's ink.
+  const micInk = glassKey ? colors.onSurface : colors.onPrimary
   const padRef = useRef<View>(null)
   const { onGlassGeometry } = props
   const fluidPalette = FLUID_LOOK_PALETTES[voiceLook]
@@ -358,7 +360,7 @@ export function FloatingDictationPad(props: Props) {
                 styles.mic,
                 glassKey,
                 // After the glass rim: a red edge while recording, in every look, so silence is still obvious.
-                isRecording && styles.micRecording,
+                isRecording && (glassKey ? styles.micRecordingEdge : styles.micRecording),
                 drag && styles.micDragging,
                 micShape
               ]}
@@ -385,9 +387,9 @@ export function FloatingDictationPad(props: Props) {
                 <FluidOrb stream={voiceLevel} palette={fluidPalette} />
               ) : null}
               {isProcessing || isStarting ? (
-                <ActivityIndicator color={colors.onPrimary} />
+                <ActivityIndicator color={micInk} />
               ) : inserted ? (
-                <Check size={26} color={colors.onPrimary} strokeWidth={2.6} />
+                <Check size={26} color={micInk} strokeWidth={2.6} />
               ) : (
                 <Mic
                   size={26}
@@ -396,7 +398,7 @@ export function FloatingDictationPad(props: Props) {
                       ? fluidIconColor(fluidPalette)
                       : isRecording
                         ? colors.recording
-                        : colors.onPrimary
+                        : micInk
                   }
                   strokeWidth={2.2}
                 />

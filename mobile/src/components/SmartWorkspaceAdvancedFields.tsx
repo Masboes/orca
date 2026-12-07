@@ -98,6 +98,6 @@ const styles = StyleSheet.create({
     color: colors.textSecondary
   },
   reuseSwitch: {
-    transform: [{ scaleX: 0.7 }, { scaleY: 0.7 }]
+    // The M3 switch is drawn at its spec size; scaling it would shrink the touch target.
   }
 })

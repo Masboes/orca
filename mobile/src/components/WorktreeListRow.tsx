@@ -259,7 +259,10 @@ const styles = StyleSheet.create({
     backgroundColor: colors.bgRaised,
     paddingHorizontal: 6,
     paddingVertical: 1,
-    borderRadius: shape.small
+    borderRadius: shape.small,
+    // A hairline keeps the badge distinct on the active row's tonal fill.
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.outlineVariant
   },
   prNumber: {
     fontSize: 10,
@@ -269,7 +272,9 @@ const styles = StyleSheet.create({
     backgroundColor: colors.bgRaised,
     paddingHorizontal: 6,
     paddingVertical: 1,
-    borderRadius: shape.small
+    borderRadius: shape.small,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.outlineVariant
   },
   folderBadgeText: {
     fontSize: 10,
@@ -299,7 +304,9 @@ const styles = StyleSheet.create({
     backgroundColor: colors.bgRaised,
     paddingHorizontal: 6,
     paddingVertical: 1,
-    borderRadius: shape.small
+    borderRadius: shape.small,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.outlineVariant
   },
   childBadgeText: {
     fontSize: 10,
