@@ -198,6 +198,7 @@ import { useMobileTerminalPaste } from '../../../../src/session/use-mobile-termi
 import { useTerminalLiveInputModePreference } from '../../../../src/session/use-terminal-live-input-mode-preference'
 import { MobileTerminalLiveInputStatus } from '../../../../src/session/MobileTerminalLiveInputStatus'
 import { MobileTerminalInputActions } from '../../../../src/session/MobileTerminalInputActions'
+import { MobileDictationMicPanel } from '../../../../src/session/MobileDictationMicPanel'
 import { resolveMobileFileTabDoc } from '../../../../src/files/mobile-file-tab-doc'
 import { captureMobileFileMutationOwnership } from '../../../../src/files/mobile-file-mutation-ownership'
 import { useMobileFileTapHandlers } from '../../../../src/session/use-mobile-file-tap-handlers'
@@ -4992,26 +4993,34 @@ export default function SessionScreen() {
                 {/* Input bar */}
                 {liveInputEnabled ? (
                   <View style={[styles.inputBar, styles.liveInputBar]}>
-                    <Pressable
-                      style={({ pressed }) => [
-                        styles.liveInputFocusTarget,
-                        pressed && styles.liveInputFocusTargetPressed,
-                        !canSend && styles.liveInputFocusTargetDisabled
-                      ]}
-                      disabled={!canSend}
-                      onPress={focusLiveInput}
-                      accessibilityRole="button"
-                      accessibilityLabel="Show keyboard for live terminal input"
-                      accessibilityHint="Typed text is sent directly to the active terminal"
-                    >
-                      <KeyboardIcon size={16} color={colors.textSecondary} strokeWidth={2} />
-                      <MobileTerminalLiveInputStatus
+                    <View style={styles.liveInputRect}>
+                      <Pressable
+                        style={({ pressed }) => [
+                          styles.liveInputFocusTarget,
+                          pressed && styles.liveInputFocusTargetPressed,
+                          !canSend && styles.liveInputFocusTargetDisabled
+                        ]}
+                        disabled={!canSend}
+                        onPress={focusLiveInput}
+                        accessibilityRole="button"
+                        accessibilityLabel="Show keyboard for live terminal input"
+                        accessibilityHint="Typed text is sent directly to the active terminal"
+                      >
+                        <KeyboardIcon size={16} color={colors.textSecondary} strokeWidth={2} />
+                        <MobileTerminalLiveInputStatus
+                          isAttaching={isAttaching}
+                          liveInputText={liveInputCapture}
+                        />
+                      </Pressable>
+                      <MobileDictationMicPanel
                         dictation={dictation}
-                        isAttaching={isAttaching}
-                        liveInputText={liveInputCapture}
+                        canDictate={canDictate}
+                        onToggle={handleDictationToggle}
+                        onCancel={cancelDictation}
                       />
-                    </Pressable>
+                    </View>
                     <MobileTerminalInputActions
+                      showMic={false}
                       canSend={canSend}
                       canDictate={canDictate}
                       isAttaching={isAttaching}

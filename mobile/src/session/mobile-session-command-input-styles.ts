@@ -165,16 +165,24 @@ export const mobileSessionCommandInputStyles = StyleSheet.create({
     gap: spacing.sm
   },
 
-  liveInputFocusTarget: {
+  // One rectangle: the keyboard area on the left 70%, the dictation panel on the right 30%.
+  liveInputRect: {
     flex: 1,
-    minHeight: 34,
+    minHeight: 40,
     flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
+    alignItems: 'stretch',
     backgroundColor: colors.bgRaised,
     borderWidth: 1,
     borderColor: colors.borderSubtle,
     borderRadius: radii.input,
+    overflow: 'hidden'
+  },
+
+  liveInputFocusTarget: {
+    flex: 7,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
     paddingHorizontal: spacing.sm + 2
   },
 

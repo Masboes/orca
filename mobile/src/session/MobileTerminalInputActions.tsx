@@ -12,6 +12,8 @@ type MobileTerminalInputActionsProps = {
   readonly canSend: boolean
   /** Mic availability; differs from canSend when dictation needs no desktop (ElevenLabs). */
   readonly canDictate?: boolean
+  /** False where the bar shows its own dictation panel instead of the round mic button. */
+  readonly showMic?: boolean
   readonly isAttaching: boolean
   readonly dictation: DictationState
   readonly dictationMode: 'toggle' | 'hold'
@@ -31,6 +33,7 @@ type MobileTerminalInputActionsProps = {
 export function MobileTerminalInputActions({
   canSend,
   canDictate = canSend,
+  showMic = true,
   isAttaching,
   dictation,
   dictationMode,
@@ -66,45 +69,47 @@ export function MobileTerminalInputActions({
           <ImagePlus size={17} color={colors.textSecondary} strokeWidth={2.4} />
         )}
       </Pressable>
-      <Pressable
-        style={[
-          buttonStyle,
-          dictationActive && activeButtonStyle,
-          !micEnabled && disabledButtonStyle
-        ]}
-        disabled={!micEnabled}
-        onPress={dictationMode === 'toggle' ? onDictationToggle : undefined}
-        onPressIn={dictationMode === 'hold' ? onDictationPressIn : undefined}
-        onPressOut={dictationMode === 'hold' ? onDictationPressOut : undefined}
-        onLongPress={
-          dictationMode === 'toggle'
-            ? () => {
-                if (dictation.isRecording || dictation.isProcessing) {
-                  onDictationCancel()
+      {showMic ? (
+        <Pressable
+          style={[
+            buttonStyle,
+            dictationActive && activeButtonStyle,
+            !micEnabled && disabledButtonStyle
+          ]}
+          disabled={!micEnabled}
+          onPress={dictationMode === 'toggle' ? onDictationToggle : undefined}
+          onPressIn={dictationMode === 'hold' ? onDictationPressIn : undefined}
+          onPressOut={dictationMode === 'hold' ? onDictationPressOut : undefined}
+          onLongPress={
+            dictationMode === 'toggle'
+              ? () => {
+                  if (dictation.isRecording || dictation.isProcessing) {
+                    onDictationCancel()
+                  }
                 }
-              }
-            : undefined
-        }
-        accessibilityLabel={
-          dictation.isRecording
-            ? 'Stop voice dictation'
-            : dictation.isProcessing
-              ? 'Cancel voice dictation'
-              : dictation.isStarting
-                ? 'Starting voice dictation'
-                : 'Start voice dictation'
-        }
-      >
-        {dictation.isProcessing ? (
-          <ActivityIndicator size="small" color={colors.textSecondary} />
-        ) : (
-          <Mic
-            size={17}
-            color={dictationActive ? colors.textPrimary : colors.textSecondary}
-            strokeWidth={2.4}
-          />
-        )}
-      </Pressable>
+              : undefined
+          }
+          accessibilityLabel={
+            dictation.isRecording
+              ? 'Stop voice dictation'
+              : dictation.isProcessing
+                ? 'Cancel voice dictation'
+                : dictation.isStarting
+                  ? 'Starting voice dictation'
+                  : 'Start voice dictation'
+          }
+        >
+          {dictation.isProcessing ? (
+            <ActivityIndicator size="small" color={colors.textSecondary} />
+          ) : (
+            <Mic
+              size={17}
+              color={dictationActive ? colors.textPrimary : colors.textSecondary}
+              strokeWidth={2.4}
+            />
+          )}
+        </Pressable>
+      ) : null}
     </>
   )
 }
