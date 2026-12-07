@@ -24,6 +24,7 @@ import { loadElevenLabsDictation } from '../src/dictation/elevenlabs-dictation-s
 import { sweepLeftoverDictationClips } from '../src/dictation/elevenlabs-recording'
 import { loadHostPictures } from '../src/home/host-pictures'
 import { loadDictationAutoSend } from '../src/dictation/dictation-auto-send'
+import { loadPadOpacity } from '../src/session/floating-dictation/pad-opacity'
 
 // Why: keeps the native splash screen visible until the React tree is mounted
 // and ready to render. Without this the user sees a blank white/black frame
@@ -188,6 +189,7 @@ export default function RootLayout() {
     sweepLeftoverDictationClips()
     void loadHostPictures()
     void loadDictationAutoSend()
+    void loadPadOpacity()
   }, [])
 
   // Why an effect and not the layout callback: onLayout fires once, so if the

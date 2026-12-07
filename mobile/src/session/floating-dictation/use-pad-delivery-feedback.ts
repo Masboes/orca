@@ -2,51 +2,31 @@ import { useCallback, useEffect, useRef, useState, type MutableRefObject } from 
 import { triggerSuccess } from '../../platform/haptics'
 import {
   discardLiveDictationsAfter,
-  isLiveDictationDeliveryInFlight,
   liveDictationDeliveriesStarted,
   onLiveDictationDelivered
 } from '../live-dictation-delivery'
 
-type PadState = { open: boolean; profile: 'dictation' | 'arrows'; busy: boolean }
-
 /**
- * After a delivery: a short checkmark, or with "Send after dictation" the pad closes. Only the delivery of a
- * recording made in the current opening may close it, so a late reply never hides a reopened pad.
+ * A short checkmark after each delivery while the pad is open, and the discard for the recording in progress:
+ * it drops only deliveries that started after this recording was started, never an older transcript.
  */
 export function usePadDeliveryFeedback(
-  live: MutableRefObject<PadState>,
-  openingRef: MutableRefObject<number>,
-  isRecording: boolean,
-  hide: () => void
+  openRef: MutableRefObject<{ open: boolean }>,
+  micActive: boolean
 ): { inserted: boolean; discardCurrentRecording: () => void } {
   const [inserted, setInserted] = useState(false)
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const recordingOpeningRef = useRef(-1)
-  // Deliveries that started before the last recording belong to an older one and never close the pad.
   const deliveriesBeforeRecordingRef = useRef(0)
   useEffect(() => {
-    if (isRecording) {
-      recordingOpeningRef.current = openingRef.current
+    if (micActive) {
       deliveriesBeforeRecordingRef.current = liveDictationDeliveriesStarted()
     }
-  }, [isRecording, openingRef])
+  }, [micActive])
 
   useEffect(
     () =>
-      onLiveDictationDelivered((sent, deliveryNumber, submitted) => {
-        const pad = live.current
-        if (!sent || !pad.open) {
-          return
-        }
-        if (
-          submitted &&
-          pad.profile === 'dictation' &&
-          openingRef.current === recordingOpeningRef.current &&
-          deliveryNumber > deliveriesBeforeRecordingRef.current &&
-          !pad.busy &&
-          !isLiveDictationDeliveryInFlight()
-        ) {
-          hide()
+      onLiveDictationDelivered((sent) => {
+        if (!sent || !openRef.current.open) {
           return
         }
         triggerSuccess()
@@ -56,7 +36,7 @@ export function usePadDeliveryFeedback(
         }
         timerRef.current = setTimeout(() => setInserted(false), 900)
       }),
-    [hide, live, openingRef]
+    [openRef]
   )
   useEffect(
     () => () => {

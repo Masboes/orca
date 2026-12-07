@@ -1166,7 +1166,11 @@ export default function SessionScreen() {
         void deliverLiveDictation({
           text: route.text,
           handle: routeContext?.handle ?? activeHandleRef.current,
-          flushPendingInput: flushPendingLiveInputBeforeExternalSend,
+          // A transcript for a terminal that is no longer shown must not flush or clear another's input.
+          flushPendingInput: (handle) =>
+            handle === activeHandleRef.current
+              ? flushPendingLiveInputBeforeExternalSend(handle)
+              : Promise.resolve(false),
           send: sendLiveTerminalInput,
           notify: (message, failed) => {
             if (failed) {

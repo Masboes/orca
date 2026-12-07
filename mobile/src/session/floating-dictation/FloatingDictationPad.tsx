@@ -9,6 +9,7 @@ import { triggerError, triggerMediumImpact, triggerSelection } from '../../platf
 import type { TerminalLiveAccessoryInput } from '../../terminal/terminal-live-accessory-input'
 import { useDictationLevelAnimation } from '../use-dictation-input-level'
 import { usePadDeliveryFeedback } from './use-pad-delivery-feedback'
+import { usePadOpacity } from './pad-opacity'
 import { isLiveDictationDeliveryInFlight } from '../live-dictation-delivery'
 import {
   DEFAULT_PAD_POSITION,
@@ -65,6 +66,7 @@ export function FloatingDictationPad(props: Props) {
   // One direct Enter at a time, and its result may only hide the same opening of the pad.
   const sendingEnterRef = useRef(false)
   const openingRef = useRef(0)
+  const opacity = usePadOpacity()
   const discardRef = useRef<() => void>(() => {})
   const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const live = useRef({ props, open, profile, busy, isStarting, isRecording, pane, insets, layout })
@@ -107,8 +109,12 @@ export function FloatingDictationPad(props: Props) {
   const close = useCallback(
     (discard = false) => {
       const current = live.current
-      // Discard also drops a transcription still on its way, so it can never be typed or sent.
-      if (discard) {
+      // Discard also drops a transcription still on its way, so it can never be typed or sent. While idle
+      // there is nothing of this recording to drop, and an older transcript must still arrive.
+      if (
+        discard &&
+        (current.isStarting || current.isRecording || current.props.dictation.isProcessing)
+      ) {
         discardRef.current()
       }
       if (
@@ -126,9 +132,7 @@ export function FloatingDictationPad(props: Props) {
 
   const { inserted, discardCurrentRecording } = usePadDeliveryFeedback(
     live,
-    openingRef,
-    isRecording,
-    hide
+    isStarting || isRecording
   )
   discardRef.current = discardCurrentRecording
 
@@ -265,24 +269,16 @@ export function FloatingDictationPad(props: Props) {
     })
   }, [])
 
-  // Sends Enter now, never ahead of a dictation's text. Hides only when it went out, nothing new started or
-  // is still being typed meanwhile, and the pad is in the same opening and profile.
+  // Sends Enter, never ahead of a dictation's text. The pad stays open: only ✕ and Back close it.
   const sendEnter = () => {
     if (sendingEnterRef.current || busy || isLiveDictationDeliveryInFlight()) {
       return
     }
     sendingEnterRef.current = true
-    const opening = openingRef.current
     void Promise.resolve(props.sendKey(keyInput('enter'), props.activeHandle ?? undefined))
       .then((ok) => {
         if (ok === false) {
           triggerError()
-        } else if (
-          openingRef.current === opening &&
-          !live.current.busy &&
-          !isLiveDictationDeliveryInFlight()
-        ) {
-          hide()
         }
       })
       .catch(() => triggerError())
@@ -322,7 +318,12 @@ export function FloatingDictationPad(props: Props) {
         <View
           pointerEvents="box-none"
           accessibilityViewIsModal={false}
-          style={[styles.pad, { left: centre.x - PAD.size / 2, top: centre.y - PAD.size / 2 }]}
+          style={[
+            styles.pad,
+            { left: centre.x - PAD.size / 2, top: centre.y - PAD.size / 2 },
+            // Solid while moved, so the drag target stays clear.
+            { opacity: drag ? 1 : opacity }
+          ]}
         >
           {isRecording && profile === 'dictation' ? (
             // Behind every button: a glow hugging the mic that follows the voice, frame by frame.

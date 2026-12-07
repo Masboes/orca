@@ -75,14 +75,27 @@ async function deliverInTurn(
     waiting.delete(deliveryNumber)
     sent =
       flushed && !wasDiscarded && (await delivery.send(handle, text, submit).catch(() => false))
+    let message: string
+    let failed = false
     if (wasDiscarded) {
-      delivery.notify('Dictation discarded', false)
+      message = 'Dictation discarded'
     } else if (sent) {
-      delivery.notify(submit ? 'Dictation sent' : 'Dictation inserted', false)
+      message = submit ? 'Dictation sent' : 'Dictation inserted'
     } else {
-      await Clipboard.setStringAsync(text).catch(() => undefined)
+      failed = true
+      const copied = await Clipboard.setStringAsync(text).then(
+        () => true,
+        () => false
+      )
       // The host may have typed the text before the reply was lost: check the prompt before pasting.
-      delivery.notify('Not confirmed: dictation copied to the clipboard', true)
+      message = copied
+        ? 'Not confirmed: dictation copied to the clipboard'
+        : 'Not confirmed, and the clipboard copy failed'
+    }
+    try {
+      delivery.notify(message, failed)
+    } catch {
+      // A failed toast must not skip the listeners below.
     }
   } finally {
     waiting.delete(deliveryNumber)

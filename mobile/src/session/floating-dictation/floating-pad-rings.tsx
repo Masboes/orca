@@ -89,7 +89,7 @@ export function DictationRing({
         style={[styles.satellite, styles.left, styles.enter]}
         onPress={onEnter}
         accessibilityRole="button"
-        accessibilityLabel="Enter: send and hide"
+        accessibilityLabel="Enter"
       >
         <CornerDownLeft size={22} color={colors.bgBase} strokeWidth={2.4} />
       </Pressable>
