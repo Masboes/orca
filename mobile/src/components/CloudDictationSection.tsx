@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Pressable, StyleSheet, Switch, Text, TextInput, View } from 'react-native'
 import { colors, radii, spacing, typography } from '../theme/mobile-theme'
+import { editorialText } from '../theme/editorial-type'
 import { paperCard } from '../theme/paper-surface'
 import {
   CLOUD_DICTATION_PROVIDER_NAMES,
@@ -208,14 +209,7 @@ export function CloudDictationSection() {
 // Mirrors app/voice-settings.tsx so this group reads as part of that screen.
 const styles = StyleSheet.create({
   wrap: { marginBottom: spacing.lg },
-  groupHeading: {
-    fontSize: 11,
-    fontWeight: '600',
-    color: colors.textMuted,
-    letterSpacing: 0.5,
-    marginBottom: spacing.xs,
-    paddingHorizontal: spacing.xs
-  },
+  groupHeading: { ...editorialText.groupLabel, marginBottom: spacing.xs },
   section: paperCard,
   row: {
     flexDirection: 'row',

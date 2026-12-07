@@ -337,14 +337,7 @@ const styles = StyleSheet.create({
     paddingBottom: spacing.xl
   },
   loading: { paddingVertical: spacing.xl, alignItems: 'center' },
-  groupHeading: {
-    fontSize: 11,
-    fontWeight: '600',
-    color: colors.textMuted,
-    letterSpacing: 0.5,
-    marginBottom: spacing.xs,
-    paddingHorizontal: spacing.xs
-  },
+  groupHeading: { ...editorialText.groupLabel, marginBottom: spacing.xs },
   section: paperCard,
   sectionTopGap: { marginTop: spacing.sm },
   inputGroupGap: { marginTop: spacing.xl },

@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, Switch, Text, View } from 'react-native'
 import { colors, radii, spacing, typography } from '../theme/mobile-theme'
+import { editorialText } from '../theme/editorial-type'
 import { paperCard } from '../theme/paper-surface'
 import { setDictationAutoSend, useDictationAutoSend } from '../dictation/dictation-auto-send'
 import { setDictationCues, useDictationCues } from '../dictation/dictation-cues'
@@ -182,14 +183,7 @@ export function DictationPadSettings() {
 // Mirrors app/voice-settings.tsx so this group reads as part of that screen.
 const styles = StyleSheet.create({
   wrap: { marginBottom: spacing.lg },
-  groupHeading: {
-    fontSize: 11,
-    fontWeight: '600',
-    color: colors.textMuted,
-    letterSpacing: 0.5,
-    marginBottom: spacing.xs,
-    paddingHorizontal: spacing.xs
-  },
+  groupHeading: { ...editorialText.groupLabel, marginBottom: spacing.xs },
   section: paperCard,
   row: {
     flexDirection: 'row',

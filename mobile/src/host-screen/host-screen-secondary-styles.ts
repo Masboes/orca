@@ -27,7 +27,7 @@ export const hostScreenSecondaryStyles = StyleSheet.create({
     fontWeight: '600',
     color: colors.textMuted,
     textTransform: 'uppercase',
-    letterSpacing: 0.5
+    letterSpacing: 1
   },
   sectionCount: {
     fontSize: 11,
@@ -35,7 +35,7 @@ export const hostScreenSecondaryStyles = StyleSheet.create({
     marginLeft: spacing.xs
   },
   separator: {
-    height: 1,
+    height: StyleSheet.hairlineWidth,
     backgroundColor: colors.borderSubtle,
     marginLeft: spacing.lg + 24,
     marginRight: spacing.lg
