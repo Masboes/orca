@@ -225,6 +225,7 @@ import { MobileDictationSetupSheet } from '../../../../src/components/MobileDict
 import { useCloudDictation } from '../../../../src/dictation/cloud-dictation-settings'
 import { useDictationCuePlayer } from '../../../../src/dictation/dictation-cues'
 import { PadGlassContext } from '../../../../src/session/floating-dictation/pad-glass'
+import { SessionKeyBar } from '../../../../src/session/session-key-bar'
 import type { PadGlassCircle } from '../../../../src/terminal/terminal-webview-contract'
 import { usePadGlass } from '../../../../src/session/floating-dictation/pad-opacity'
 import {
@@ -4613,7 +4614,7 @@ export default function SessionScreen() {
             {/* Files, notes, browser and chat have their own input: only the chip stays, so tabs and Back stay reachable. */}
             {(activeMarkdownTab || activeFileTab || activeBrowserTab || showNativeChat) && (
               <View style={[styles.commandDock, { paddingBottom: insets.bottom }]}>
-                <View style={[styles.accessoryBar, styles.chipOnlyBar]}>{sessionChip}</View>
+                <SessionKeyBar style={styles.chipOnlyBar}>{sessionChip}</SessionKeyBar>
               </View>
             )}
 
@@ -4626,7 +4627,7 @@ export default function SessionScreen() {
                 ]}
               >
                 {/* One row: the session chip, then keyboard and image in live mode, then the keys. */}
-                <View style={styles.accessoryBar}>
+                <SessionKeyBar>
                   {sessionChip}
                   {liveInputEnabled ? (
                     <>
@@ -4863,7 +4864,7 @@ export default function SessionScreen() {
                       <Plus size={14} color={colors.textSecondary} strokeWidth={2.2} />
                     </Pressable>
                   </ScrollView>
-                </View>
+                </SessionKeyBar>
 
                 {/* Input bar */}
                 {liveInputEnabled ? null : (

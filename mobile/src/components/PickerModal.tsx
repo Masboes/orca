@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { View, Text, Pressable, StyleSheet } from 'react-native'
 import { Check } from 'lucide-react-native'
 import { colors, spacing, typography } from '../theme/mobile-theme'
+import { insetGroupedRules } from '../theme/inset-grouped-styles'
 import { BottomDrawer } from './BottomDrawer'
 
 export type PickerOption<T extends string = string> = {
@@ -123,31 +124,30 @@ function PickerModalContent<T extends string = string>({
 const styles = StyleSheet.create({
   header: {
     paddingHorizontal: spacing.xs,
-    paddingBottom: spacing.sm
+    paddingBottom: spacing.md
   },
   title: {
-    fontSize: 13,
-    fontWeight: '500',
-    color: colors.textMuted
+    fontSize: typography.sectionSize,
+    fontWeight: '600',
+    color: colors.textSecondary
   },
   group: {
-    backgroundColor: colors.bgPanel,
-    borderRadius: 12,
-    overflow: 'hidden'
+    ...insetGroupedRules.section
   },
   separator: {
     height: StyleSheet.hairlineWidth,
     backgroundColor: colors.borderSubtle,
-    marginHorizontal: spacing.md
+    marginLeft: spacing.lg
   },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
+    minHeight: 50,
     paddingVertical: spacing.md,
-    paddingHorizontal: spacing.md + 2
+    paddingHorizontal: spacing.lg
   },
   rowPressed: {
-    backgroundColor: colors.bgRaised
+    backgroundColor: colors.surfaceTranslucent
   },
   rowDisabled: {
     opacity: 0.45
@@ -162,7 +162,7 @@ const styles = StyleSheet.create({
     marginRight: spacing.sm
   },
   rowLabel: {
-    fontSize: typography.bodySize,
+    fontSize: typography.rowSize,
     color: colors.textPrimary
   },
   rowLabelSelected: {

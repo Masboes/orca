@@ -1,5 +1,5 @@
-import { Platform, StyleSheet } from 'react-native'
-import { colors, spacing } from '../theme/mobile-theme'
+import { StyleSheet } from 'react-native'
+import { colors, depth, radii, spacing } from '../theme/mobile-theme'
 
 export const bottomDrawerStyles = StyleSheet.create({
   overlay: {
@@ -11,7 +11,8 @@ export const bottomDrawerStyles = StyleSheet.create({
   },
   backdrop: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(0,0,0,0.5)'
+    // A warm, light veil: the screen recedes without going dark.
+    backgroundColor: colors.sheetBackdrop
   },
   backdropPressable: {
     ...StyleSheet.absoluteFillObject
@@ -23,20 +24,17 @@ export const bottomDrawerStyles = StyleSheet.create({
   anchorWide: {
     alignItems: 'center'
   },
+  // A card lifted from the screen: a large round top, a hairline rim and a tinted lift. The page tone
+  // stays, so the many cards and rows drawn inside keep their contrast.
   drawer: {
     backgroundColor: colors.bgBase,
-    borderTopLeftRadius: 16,
-    borderTopRightRadius: 16,
-    paddingHorizontal: spacing.md,
-    ...Platform.select({
-      ios: {
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: -2 },
-        shadowOpacity: 0.2,
-        shadowRadius: 10
-      },
-      android: { elevation: 8 }
-    })
+    borderTopLeftRadius: radii.sheet,
+    borderTopRightRadius: radii.sheet,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderBottomWidth: 0,
+    borderColor: colors.materialRim,
+    paddingHorizontal: spacing.lg,
+    boxShadow: depth.float
   },
   drawerFill: {
     // Why: flex children (results + dock) need a column height budget; without
@@ -46,16 +44,16 @@ export const bottomDrawerStyles = StyleSheet.create({
   },
   handle: {
     alignSelf: 'center',
-    width: 36,
-    height: 4,
-    borderRadius: 2,
+    width: 38,
+    height: 5,
+    borderRadius: radii.capsule,
     backgroundColor: colors.textMuted,
-    opacity: 0.4
+    opacity: 0.3
   },
   handleHitArea: {
     alignItems: 'center',
     paddingTop: spacing.sm,
-    paddingBottom: spacing.md
+    paddingBottom: spacing.lg
   },
   staticContent: {
     minHeight: 0

@@ -1,7 +1,8 @@
 import { useRef, type ReactNode } from 'react'
 import { ActivityIndicator, View, Text, Pressable, StyleSheet } from 'react-native'
 import { Edit3, Trash2, type LucideIcon } from 'lucide-react-native'
-import { colors, spacing, typography } from '../theme/mobile-theme'
+import { colors, radii, spacing, typography } from '../theme/mobile-theme'
+import { insetGroupedRules } from '../theme/inset-grouped-styles'
 import { BottomDrawer } from './BottomDrawer'
 
 export type ActionSheetAction = {
@@ -79,7 +80,8 @@ export function ActionSheetContent({ title, message, actions, onClose }: Content
               >
                 {customIcon ?? (
                   <Icon
-                    size={16}
+                    size={18}
+                    strokeWidth={1.9}
                     color={action.destructive ? colors.statusRed : colors.textSecondary}
                   />
                 )}
@@ -146,48 +148,49 @@ export function ActionSheetModal({ visible, title, message, actions, onClose }: 
 const styles = StyleSheet.create({
   header: {
     paddingHorizontal: spacing.xs,
-    paddingBottom: spacing.sm
+    paddingBottom: spacing.md
   },
   title: {
-    fontSize: 13,
-    fontWeight: '500',
-    color: colors.textMuted
+    fontSize: typography.sectionSize,
+    fontWeight: '600',
+    color: colors.textSecondary
   },
   message: {
-    fontSize: 12,
+    fontSize: typography.metaSize + 1,
     color: colors.textMuted,
-    marginTop: 2
+    marginTop: 4,
+    lineHeight: 18
   },
   actionGroup: {
-    backgroundColor: colors.bgPanel,
-    borderRadius: 12,
-    overflow: 'hidden'
+    ...insetGroupedRules.section,
+    borderRadius: radii.group
   },
+  // Inset past the icon, so the hairline starts under the label.
   separator: {
     height: StyleSheet.hairlineWidth,
     backgroundColor: colors.borderSubtle,
-    marginHorizontal: spacing.md
+    marginLeft: spacing.lg + 18 + spacing.md
   },
   action: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.sm + 2,
+    gap: spacing.md,
+    minHeight: 52,
     paddingVertical: spacing.md,
-    paddingHorizontal: spacing.md + 2
+    paddingHorizontal: spacing.lg
   },
   actionDisabled: {
     opacity: 0.58
   },
   actionPressed: {
-    backgroundColor: colors.bgRaised
+    backgroundColor: colors.surfaceTranslucent
   },
   actionTextBlock: {
     flex: 1,
     minWidth: 0
   },
   actionText: {
-    fontSize: typography.bodySize,
-    fontWeight: '500',
+    fontSize: typography.rowSize,
     color: colors.textPrimary
   },
   actionTextDisabled: {

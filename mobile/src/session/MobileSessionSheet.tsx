@@ -6,7 +6,7 @@ import { BottomDrawer } from '../components/BottomDrawer'
 import { ActionSheetContent, type ActionSheetAction } from '../components/ActionSheetModal'
 import { MobileAgentIcon } from '../components/MobileAgentIcon'
 import { triggerMediumImpact } from '../platform/haptics'
-import { colors, radii, spacing, typography } from '../theme/mobile-theme'
+import { colors, depth, radii, spacing, typography } from '../theme/mobile-theme'
 import {
   getMobileSessionTabTitle,
   resolveMobileTerminalTabAgentId
@@ -179,44 +179,57 @@ export function MobileSessionChip({
 }
 
 const styles = StyleSheet.create({
+  // A raised paper capsule inside the glass bar: the one control that names where you are.
   chip: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    gap: 5,
     flexShrink: 1,
     minWidth: 56,
-    maxWidth: 140,
+    maxWidth: 148,
     minHeight: 30,
-    paddingHorizontal: 8,
-    borderRadius: radii.button,
-    backgroundColor: colors.bgRaised
+    paddingHorizontal: 10,
+    borderRadius: radii.capsule,
+    backgroundColor: colors.selectionFill,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.materialRim,
+    boxShadow: depth.low
   },
   chipTitle: { flexShrink: 1, fontSize: 12, fontWeight: '600', color: colors.textPrimary },
-  chipMeta: { fontSize: 11, color: colors.textSecondary },
-  header: { paddingHorizontal: spacing.xs, paddingBottom: spacing.sm },
-  title: { fontSize: 15, fontWeight: '600', color: colors.textPrimary },
-  summary: { fontSize: typography.metaSize, color: colors.textSecondary, marginTop: 2 },
+  chipMeta: { fontSize: 11, color: colors.textMuted },
+  header: { paddingHorizontal: spacing.xs, paddingBottom: spacing.lg },
+  title: {
+    fontSize: 26,
+    lineHeight: 32,
+    fontWeight: '700',
+    letterSpacing: -0.4,
+    color: colors.textPrimary
+  },
+  summary: { fontSize: typography.sectionSize, color: colors.textSecondary, marginTop: 2 },
   retry: { color: colors.statusAmber },
   tabs: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 6,
-    paddingHorizontal: spacing.xs,
-    paddingBottom: spacing.md
+    gap: spacing.sm,
+    paddingBottom: spacing.lg
   },
+  // Tiles: rounded paper cards, the same material as the action group below.
   tab: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-    maxWidth: 200,
-    minHeight: 32,
-    paddingHorizontal: 10,
-    borderRadius: radii.button,
-    backgroundColor: colors.bgRaised
+    gap: spacing.sm,
+    maxWidth: 220,
+    minHeight: 42,
+    paddingHorizontal: 14,
+    borderRadius: radii.control,
+    backgroundColor: colors.groupedCard,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.materialRim,
+    boxShadow: depth.low
   },
-  tabActive: { backgroundColor: colors.textPrimary },
-  tabPressed: { opacity: 0.7 },
-  tabText: { fontSize: 13, color: colors.textSecondary },
+  tabActive: { backgroundColor: colors.textPrimary, borderColor: colors.textPrimary },
+  tabPressed: { opacity: 0.7, transform: [{ scale: 0.97 }] },
+  tabText: { fontSize: typography.bodySize, color: colors.textSecondary },
   tabTextActive: { color: colors.bgBase, fontWeight: '600' },
   disabled: { opacity: 0.4 }
 })

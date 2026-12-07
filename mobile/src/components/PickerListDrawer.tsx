@@ -3,6 +3,7 @@ import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native'
 import { Check } from 'lucide-react-native'
 
 import { colors, spacing, typography } from '../theme/mobile-theme'
+import { insetGroupedRules } from '../theme/inset-grouped-styles'
 import { BottomDrawer } from './BottomDrawer'
 import { BOTTOM_DRAWER_HIDE_DURATION_MS } from './bottom-drawer-constants'
 
@@ -118,17 +119,15 @@ function PickerSeparator() {
 const styles = StyleSheet.create({
   header: {
     paddingHorizontal: spacing.xs,
-    paddingBottom: spacing.sm
+    paddingBottom: spacing.md
   },
   title: {
-    fontSize: 13,
-    fontWeight: '500',
-    color: colors.textMuted
+    fontSize: typography.sectionSize,
+    fontWeight: '600',
+    color: colors.textSecondary
   },
   group: {
-    backgroundColor: colors.bgPanel,
-    borderRadius: 12,
-    overflow: 'hidden',
+    ...insetGroupedRules.section,
     maxHeight: 420,
     flexGrow: 0
   },
@@ -138,20 +137,21 @@ const styles = StyleSheet.create({
   separator: {
     height: StyleSheet.hairlineWidth,
     backgroundColor: colors.borderSubtle,
-    marginHorizontal: spacing.md
+    marginLeft: spacing.lg
   },
   item: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
+    minHeight: 50,
     paddingVertical: spacing.md,
-    paddingHorizontal: spacing.md + 2
+    paddingHorizontal: spacing.lg
   },
   itemPressed: {
-    backgroundColor: colors.bgRaised
+    backgroundColor: colors.surfaceTranslucent
   },
   itemText: {
-    fontSize: typography.bodySize,
+    fontSize: typography.rowSize,
     color: colors.textPrimary
   },
   itemCopy: {

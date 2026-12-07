@@ -49,12 +49,12 @@ export const mobileSessionCommandInputStyles = StyleSheet.create({
     gap: spacing.sm
   },
   createButton: {
-    backgroundColor: colors.bgRaised,
-    borderWidth: 1,
-    borderColor: colors.borderSubtle,
+    backgroundColor: colors.groupedCard,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.materialRim,
     paddingHorizontal: spacing.xl,
-    paddingVertical: spacing.sm + 2,
-    borderRadius: radii.button
+    paddingVertical: spacing.sm + 4,
+    borderRadius: radii.capsule
   },
   createButtonDisabled: {
     opacity: 0.5
@@ -64,21 +64,23 @@ export const mobileSessionCommandInputStyles = StyleSheet.create({
     fontSize: typography.bodySize,
     fontWeight: '600'
   },
-  // The same paper tone as the bars down to the screen edge, so the gesture area is not a lighter strip.
+  // The terminal's own ground runs to the screen edge, and the bars float on it.
   commandDock: {
     zIndex: 20,
-    backgroundColor: colors.bgPanel
+    backgroundColor: colors.terminalBg,
+    paddingTop: 2,
+    paddingBottom: 4
   },
+  // A floating glass capsule. Clipped, so keys scroll under its rounded ends rather than past them.
   accessoryBar: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    paddingLeft: spacing.sm,
-    borderTopWidth: 1,
-    borderTopColor: colors.borderSubtle,
-    backgroundColor: colors.bgPanel
+    marginHorizontal: spacing.sm,
+    paddingLeft: 4,
+    overflow: 'hidden'
   },
-  chipOnlyBar: { paddingVertical: 4 },
+  chipOnlyBar: { paddingVertical: 4, alignSelf: 'flex-start', paddingRight: 4 },
   // The chip and the preview give way first, so the keys always keep room to scroll.
   liveInputPreview: {
     flexShrink: 1,
@@ -92,29 +94,32 @@ export const mobileSessionCommandInputStyles = StyleSheet.create({
     minWidth: 120
   },
   accessoryContent: {
-    paddingHorizontal: spacing.sm,
-    paddingVertical: spacing.xs,
-    gap: spacing.xs
+    paddingLeft: spacing.xs,
+    paddingRight: spacing.md,
+    paddingVertical: 4,
+    gap: 6
   },
+  // Soft capsules: a faint tint inside the glass, no outline.
   accessoryKey: {
-    backgroundColor: colors.bgRaised,
-    paddingHorizontal: spacing.sm + 2,
-    paddingVertical: spacing.xs,
-    borderRadius: radii.button,
-    minWidth: 36,
+    backgroundColor: colors.surfaceTranslucent,
+    paddingHorizontal: spacing.md,
+    paddingVertical: 5,
+    borderRadius: radii.capsule,
+    minWidth: 38,
     alignItems: 'center'
   },
   // The keyboard and image buttons match the chip's height, so the row reads as one line.
   rowButton: { minHeight: 30, justifyContent: 'center' },
   accessoryKeyPressed: {
-    backgroundColor: colors.borderSubtle
+    backgroundColor: colors.borderSubtle,
+    transform: [{ scale: 0.96 }]
   },
   accessoryKeyActive: {
     backgroundColor: colors.textPrimary
   },
   customAccessoryKey: {
-    borderWidth: 1,
-    borderColor: colors.borderSubtle
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.textMuted
   },
   accessoryKeyDisabled: {
     opacity: 0.35
@@ -136,12 +141,12 @@ export const mobileSessionCommandInputStyles = StyleSheet.create({
     justifyContent: 'center',
     marginLeft: spacing.sm,
     marginVertical: spacing.xs,
-    backgroundColor: colors.bgRaised,
+    backgroundColor: colors.surfaceTranslucent,
     paddingHorizontal: spacing.sm + 2,
     paddingVertical: 0,
-    borderRadius: radii.button,
-    minWidth: 36,
-    height: 28
+    borderRadius: radii.capsule,
+    minWidth: 38,
+    height: 30
   },
   keyboardDismissGlyph: {
     alignItems: 'center',
@@ -158,18 +163,17 @@ export const mobileSessionCommandInputStyles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     minHeight: 46,
-    paddingVertical: spacing.xs + 2,
-    paddingHorizontal: spacing.md,
-    borderTopWidth: 1,
-    borderTopColor: colors.borderSubtle,
-    backgroundColor: colors.bgPanel
+    paddingTop: spacing.xs + 2,
+    paddingHorizontal: spacing.md
   },
   textInput: {
     flex: 1,
-    height: 34,
-    backgroundColor: colors.bgRaised,
+    height: 36,
+    backgroundColor: colors.materialFill,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.materialRim,
     color: colors.textPrimary,
-    borderRadius: radii.input,
+    borderRadius: radii.capsule,
     paddingHorizontal: spacing.md,
     paddingVertical: 0,
     fontSize: 14,
@@ -186,10 +190,10 @@ export const mobileSessionCommandInputStyles = StyleSheet.create({
     minHeight: 40,
     flexDirection: 'row',
     alignItems: 'stretch',
-    backgroundColor: colors.bgRaised,
-    borderWidth: 1,
-    borderColor: colors.borderSubtle,
-    borderRadius: radii.input,
+    backgroundColor: colors.materialFill,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.materialRim,
+    borderRadius: radii.capsule,
     overflow: 'hidden'
   },
 
@@ -217,20 +221,22 @@ export const mobileSessionCommandInputStyles = StyleSheet.create({
     color: colors.textPrimary
   },
   sendButton: {
-    backgroundColor: colors.bgRaised,
-    width: 34,
-    height: 34,
-    borderRadius: 17,
+    backgroundColor: colors.materialFill,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.materialRim,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
     alignItems: 'center',
     justifyContent: 'center'
   },
   dictationButton: {
-    backgroundColor: colors.bgRaised,
-    width: 34,
-    height: 34,
-    borderRadius: 17,
-    borderWidth: 1,
-    borderColor: 'transparent',
+    backgroundColor: colors.materialFill,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.materialRim,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: spacing.sm
