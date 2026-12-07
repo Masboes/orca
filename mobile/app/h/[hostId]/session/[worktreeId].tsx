@@ -4314,6 +4314,24 @@ export default function SessionScreen() {
   })
   const createTabBusy = creating || creatingBrowser || creatingMarkdown
 
+  // Opens the session sheet: tabs, panels, more actions and Back. Shown on every tab type.
+  const sessionChip = (
+    <MobileSessionChip
+      title={worktreeName || 'Terminal'}
+      summary={
+        showConnectionRetry
+          ? 'retry'
+          : connState === 'connected'
+            ? showLoadingState
+              ? '…'
+              : String(visibleTabs.length)
+            : MOBILE_SESSION_STATUS_LABELS[connState]
+      }
+      warning={showConnectionRetry}
+      onPress={() => setShowSessionSheet(true)}
+    />
+  )
+
   // The hidden field that captures live typing; it sits in the bottom row, which is always mounted.
   const liveInputCaptureField = (
     <TextInput
@@ -4548,6 +4566,13 @@ export default function SessionScreen() {
               </View>
             )}
 
+            {/* Files, notes, browser and chat have their own input: only the chip stays, so tabs and Back stay reachable. */}
+            {(activeMarkdownTab || activeFileTab || activeBrowserTab || showNativeChat) && (
+              <View style={[styles.commandDock, { paddingBottom: insets.bottom }]}>
+                <View style={[styles.accessoryBar, styles.chipOnlyBar]}>{sessionChip}</View>
+              </View>
+            )}
+
             {/* Why: translate instead of resize so keyboard toggles don't trigger a server-side PTY viewport change. */}
             {!activeMarkdownTab && !activeFileTab && !activeBrowserTab && !showNativeChat && (
               <View
@@ -4558,18 +4583,7 @@ export default function SessionScreen() {
               >
                 {/* One row: the session chip, then keyboard and image in live mode, then the keys. */}
                 <View style={styles.accessoryBar}>
-                  <MobileSessionChip
-                    title={worktreeName || 'Terminal'}
-                    summary={
-                      connState === 'connected'
-                        ? showLoadingState
-                          ? '…'
-                          : String(visibleTabs.length)
-                        : MOBILE_SESSION_STATUS_LABELS[connState]
-                    }
-                    warning={showConnectionRetry}
-                    onPress={() => setShowSessionSheet(true)}
-                  />
+                  {sessionChip}
                   {liveInputEnabled ? (
                     <>
                       <Pressable
@@ -4604,6 +4618,16 @@ export default function SessionScreen() {
                         onDictationCancel={cancelDictation}
                       />
                       {liveInputCaptureField}
+                      {/* Text the keyboard is still composing (e.g. an IME preedit) before it reaches the terminal. */}
+                      {liveInputCapture ? (
+                        <Text
+                          style={styles.liveInputPreview}
+                          numberOfLines={1}
+                          ellipsizeMode="head"
+                        >
+                          {liveInputCapture}
+                        </Text>
+                      ) : null}
                     </>
                   ) : null}
                   {/* Why: fixed keyboard escape hatch; outside ScrollView + shortcut path so it can't scroll away or be hidden (#5106). */}

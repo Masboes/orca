@@ -78,6 +78,13 @@ export const mobileSessionCommandInputStyles = StyleSheet.create({
     borderTopColor: colors.borderSubtle,
     backgroundColor: colors.bgPanel
   },
+  chipOnlyBar: { paddingVertical: 4 },
+  liveInputPreview: {
+    maxWidth: 110,
+    fontSize: 12,
+    fontFamily: typography.monoFamily,
+    color: colors.textPrimary
+  },
   accessoryScroll: {
     flex: 1,
     minWidth: 0

@@ -3,8 +3,8 @@ import { AppState, Platform } from 'react-native'
 import * as NavigationBar from 'expo-navigation-bar'
 
 /**
- * Full screen also hides Android's gesture line. A swipe up from the bottom edge still works: the bar shows for
- * a moment and hides again. Android can show it after the app was in the background, so it is applied again then.
+ * Full screen also hides Android's gesture line; a swipe up from the bottom edge still works. Android can show the
+ * line again (after the app was in the background), so it is hidden again whenever the app becomes active.
  */
 export function useFullscreenNavigationBar(fullscreen: boolean): void {
   useEffect(() => {

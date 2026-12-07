@@ -185,7 +185,7 @@ describe('terminal WebView init surface replacement', () => {
     expect((surfaces[0] as HTMLElement).style.visibility).toBe('visible')
     expect(terminals.map((terminal) => terminal.disposed)).toEqual([true, true, false])
   })
-  it('finishes a swap that a clear stalled, so the terminal takes touches and output again', () => {
+  it('a clear before the first frame finishes the swap, so the terminal takes touches and output', () => {
     vi.useFakeTimers()
     try {
       dispatchInit(51, 'scrollback')
@@ -195,9 +195,7 @@ describe('terminal WebView init surface replacement', () => {
       window.dispatchEvent(
         new MessageEvent('message', { data: JSON.stringify({ type: 'write', data: 'live' }) })
       )
-      expect(writes).toEqual([])
-
-      vi.advanceTimersByTime(2000)
+      vi.advanceTimersByTime(50)
 
       const surfaces = document.querySelectorAll('#terminal-container > div')
       expect(surfaces).toHaveLength(1)
@@ -208,7 +206,7 @@ describe('terminal WebView init surface replacement', () => {
     }
   })
 
-  it('leaves a swap that finished normally alone', () => {
+  it('commits a normally finished swap once, with no recovery report', () => {
     vi.useFakeTimers()
     try {
       dispatchInit(51, 'scrollback')
@@ -236,5 +234,32 @@ describe('terminal WebView init surface replacement', () => {
     } finally {
       vi.useRealTimers()
     }
+  })
+  it('a clear during the replay finishes the swap once, without disposing anything twice', () => {
+    dispatchInit(120, 'desktop')
+    animationFrames.shift()?.()
+    while (writeCallbacks.length > 0) {
+      writeCallbacks.shift()?.()
+    }
+    dispatchInit(51, 'phone')
+    animationFrames.shift()?.()
+    const disposeCounts = terminals.map(() => 0)
+    terminals.forEach((terminal, index) => {
+      const dispose = terminal.dispose
+      terminal.dispose = () => {
+        disposeCounts[index] += 1
+        dispose()
+      }
+    })
+    // The replay write is still parsing when the clear arrives.
+    window.dispatchEvent(new MessageEvent('message', { data: JSON.stringify({ type: 'clear' }) }))
+    while (writeCallbacks.length > 0) {
+      writeCallbacks.shift()?.()
+    }
+
+    const surfaces = document.querySelectorAll('#terminal-container > div')
+    expect(surfaces).toHaveLength(1)
+    expect((surfaces[0] as HTMLElement).style.visibility).toBe('visible')
+    expect(disposeCounts).toEqual([1, 0])
   })
 })

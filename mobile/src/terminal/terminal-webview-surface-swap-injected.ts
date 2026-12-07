@@ -5,6 +5,7 @@ export const TERMINAL_SURFACE_SWAP_JS = String.raw`
   var committedSurface = surface;
   var pendingTerm = null;
   var pendingSurface = null;
+  var pendingSwap = null;
 
   function beginTerminalSurfaceSwap() {
     // Why: a superseded hidden replacement must not remain between the last
@@ -14,6 +15,7 @@ export const TERMINAL_SURFACE_SWAP_JS = String.raw`
       if (pendingTerm) try { pendingTerm.dispose(); } catch (e) {}
       pendingSurface = null;
       pendingTerm = null;
+      pendingSwap = null;
     }
     var swap = {
       oldTerm: committedTerm,
@@ -29,12 +31,15 @@ export const TERMINAL_SURFACE_SWAP_JS = String.raw`
     document.getElementById('terminal-container').appendChild(swap.nextSurface);
     surface = swap.nextSurface;
     pendingSurface = swap.nextSurface;
+    pendingSwap = swap;
     attachSurfaceEventHandlers(surface);
     swap.oldSurface.removeAttribute('id');
     return swap;
   }
 
   function commitTerminalSurfaceSwap(swap, nextTerm) {
+    // Single use: a swap that a clear already finished must not dispose the old terminal twice.
+    if (pendingSurface !== swap.nextSurface) return false;
     swap.nextSurface.style.visibility = 'visible';
     swap.nextSurface.style.position = '';
     swap.nextSurface.style.left = '';
@@ -45,17 +50,7 @@ export const TERMINAL_SURFACE_SWAP_JS = String.raw`
     committedSurface = swap.nextSurface;
     pendingTerm = null;
     pendingSurface = null;
-  }
-
-  // Why: a 'clear' between init() and its rAF, or a write callback that never
-  // returns, leaves the swap pending forever: touches go to the hidden surface
-  // and writes never pump, so the terminal looks frozen. Finish it after a wait.
-  var SURFACE_SWAP_RECOVERY_MS = 2000;
-  function scheduleSurfaceSwapRecovery(swap, nextTerm, onRecover) {
-    setTimeout(function() {
-      if (pendingSurface !== swap.nextSurface || term !== nextTerm) return;
-      commitTerminalSurfaceSwap(swap, nextTerm);
-      onRecover();
-    }, SURFACE_SWAP_RECOVERY_MS);
+    pendingSwap = null;
+    return true;
   }
 `

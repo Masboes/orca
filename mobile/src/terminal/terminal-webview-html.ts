@@ -737,14 +737,6 @@ ${TERMINAL_WEBGL_RECOVERY_JS}
     attachTermObservers();
     attachTerminalQueryReplyBridge(term, gen);
 
-    scheduleSurfaceSwapRecovery(surfaceSwap, nextTerm, function() {
-      ready = true;
-      everReady = true;
-      writesDraining = false;
-      pumpWrites(terminalGeneration);
-      notify({ type: 'ready', cols: term.cols, rows: term.rows });
-      notify({ type: 'error', message: 'terminal surface swap recovered after a stall', fatal: false });
-    });
     requestAnimationFrame(function() {
       if (gen !== terminalGeneration) return;
       ready = true;
@@ -931,6 +923,10 @@ ${TERMINAL_WEBGL_RECOVERY_JS}
     } else if (msg.type === 'write') {
       write(msg.data);
     } else if (msg.type === 'clear') {
+      // Why: a clear between init() and its first frame (the reconnect cache clear) drops the swap's
+      // callbacks, leaving the hidden replacement in front of every touch and writes unpumped. The clear
+      // discards the replay anyway, so finish the swap now: show the new surface and let writes run.
+      var clearedSwap = pendingSwap && term && pendingTerm === term ? pendingSwap : null;
       terminalGeneration++;
       resetWriteQueue(); resumeTerminalDataReplyAuthority(); // Why: clear drops the replay boundary.
       statusDotPendingSelector = false;
@@ -950,6 +946,12 @@ ${TERMINAL_WEBGL_RECOVERY_JS}
       if (selMode === 'select') {
         notify({ type: 'selection-evicted' });
         cancelSelect();
+      }
+      if (clearedSwap && commitTerminalSurfaceSwap(clearedSwap, term)) {
+        ready = true;
+        everReady = true;
+        applyFitScale('clear-swap');
+        notify({ type: 'ready', cols: term.cols, rows: term.rows });
       }
     } else if (msg.type === 'measure') {
       measureFitDimensions(msg.containerHeight);
