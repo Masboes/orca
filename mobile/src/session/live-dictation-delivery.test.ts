@@ -37,6 +37,16 @@ describe('live dictation delivery', () => {
     autoSend.on = false
   })
 
+  it('tells listeners after this delivery left the in-flight count', async () => {
+    const { onLiveDictationDelivered, isLiveDictationDeliveryInFlight } =
+      await import('./live-dictation-delivery')
+    const seen: boolean[] = []
+    const off = onLiveDictationDelivered(() => seen.push(isLiveDictationDeliveryInFlight()))
+    await delivery({}).run()
+    off()
+    expect(seen).toEqual([false])
+  })
+
   it('asks the host for text plus Enter as one action only when "Send after dictation" is on', async () => {
     const off = delivery({})
     await off.run()
@@ -64,6 +74,6 @@ describe('live dictation delivery', () => {
     const d = delivery(overrides)
     await d.run()
     expect(clipboard.text).toBe('draai de tests')
-    expect(d.notify).toHaveBeenCalledWith('Not sent: dictation copied to the clipboard', true)
+    expect(d.notify).toHaveBeenCalledWith('Not confirmed: dictation copied to the clipboard', true)
   })
 })

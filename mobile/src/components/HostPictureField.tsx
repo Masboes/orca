@@ -22,11 +22,19 @@ export function HostPictureField({
 }) {
   const picture = useHostPicture(hostId)
   const [error, setError] = useState<string | null>(null)
+  // A second tap while the picker opens would start a second picker and fail.
+  const [working, setWorking] = useState(false)
   const run = (task: () => Promise<unknown>) => {
+    if (working) {
+      return
+    }
     setError(null)
-    void task().catch((err: unknown) =>
-      setError(err instanceof Error ? err.message : 'Could not change the picture.')
-    )
+    setWorking(true)
+    void task()
+      .catch((err: unknown) =>
+        setError(err instanceof Error ? err.message : 'Could not change the picture.')
+      )
+      .finally(() => setWorking(false))
   }
 
   return (
@@ -43,6 +51,7 @@ export function HostPictureField({
         <Pressable
           style={({ pressed }) => [styles.button, pressed && styles.pressed]}
           onPress={() => run(() => pickHostPicture(hostId))}
+          disabled={working}
           accessibilityRole="button"
         >
           <Text style={styles.buttonText}>{picture ? 'Change picture' : 'Choose picture'}</Text>
@@ -51,6 +60,7 @@ export function HostPictureField({
           <Pressable
             style={({ pressed }) => [styles.button, pressed && styles.pressed]}
             onPress={() => run(() => removeHostPicture(hostId))}
+            disabled={working}
             accessibilityRole="button"
           >
             <Text style={[styles.buttonText, styles.remove]}>Remove</Text>

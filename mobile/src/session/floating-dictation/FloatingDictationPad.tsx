@@ -116,7 +116,11 @@ export function FloatingDictationPad(props: Props) {
   const close = useCallback(
     (discard = false) => {
       const current = live.current
-      if (current.isStarting || (discard && current.isRecording)) {
+      // Discard also drops a transcription still on its way, so it can never be typed or sent.
+      if (
+        current.isStarting ||
+        (discard && (current.isRecording || current.props.dictation.isProcessing))
+      ) {
         current.props.onCancelDictation()
       } else if (current.isRecording) {
         current.props.onToggleDictation()

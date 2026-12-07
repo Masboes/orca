@@ -42,7 +42,12 @@ function deleteQuietly(uri: string | undefined): void {
 
 async function readStored(): Promise<Record<string, string>> {
   const raw = await AsyncStorage.getItem(KEY)
-  const value: unknown = raw ? JSON.parse(raw) : {}
+  let value: unknown = {}
+  try {
+    value = raw ? JSON.parse(raw) : {}
+  } catch {
+    // A damaged map must not block every later edit; the next save replaces it.
+  }
   if (!value || typeof value !== 'object' || Array.isArray(value)) {
     return {}
   }
@@ -54,11 +59,14 @@ async function readStored(): Promise<Record<string, string>> {
 }
 
 export function loadHostPictures(): Promise<void> {
-  loaded ??= readStored()
+  // In the edit queue, so a slow first read can never publish over a newer edit.
+  loaded ??= queue
+    .then(readStored)
     .then(publish)
     .catch(() => {
       loaded = null
     })
+  queue = loaded
   return loaded
 }
 
@@ -66,6 +74,8 @@ export function useHostPicture(hostId: string): string | null {
   return useSyncExternalStore(
     (listener) => {
       listeners.add(listener)
+      // Retries a startup load that failed.
+      void loadHostPictures()
       return () => listeners.delete(listener)
     },
     () => pictures[hostId] ?? null
@@ -105,10 +115,16 @@ export async function pickHostPicture(hostId: string): Promise<boolean> {
     dir.create({ intermediates: true })
   }
   const target = new FsFile(dir, `${hostId.replace(/[^A-Za-z0-9_-]/g, '_')}-${Date.now()}.jpg`)
-  new FsFile(asset.uri).copy(target)
-  // The crop is the picker's own cache copy; ours is in the app folder now.
-  if (asset.uri.startsWith(Paths.cache.uri)) {
-    deleteQuietly(asset.uri)
+  try {
+    new FsFile(asset.uri).copy(target)
+  } catch (error) {
+    deleteQuietly(target.uri)
+    throw error
+  } finally {
+    // The crop is the picker's own cache copy; ours is in the app folder now.
+    if (asset.uri.startsWith(Paths.cache.uri)) {
+      deleteQuietly(asset.uri)
+    }
   }
   try {
     const { before } = await change((current) => ({ ...current, [hostId]: target.uri }))

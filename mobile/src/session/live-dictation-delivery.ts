@@ -31,8 +31,9 @@ export async function deliverLiveDictation(delivery: LiveDictationDelivery): Pro
   // Read once, so the action and the message always agree.
   const submit = isDictationAutoSendEnabled()
   deliveriesInFlight += 1
+  let sent = false
   try {
-    const sent =
+    sent =
       handle !== null &&
       (await delivery.flushPendingInput(handle)) &&
       (await delivery.send(handle, text, submit))
@@ -40,16 +41,18 @@ export async function deliverLiveDictation(delivery: LiveDictationDelivery): Pro
       delivery.notify(submit ? 'Dictation sent' : 'Dictation inserted', false)
     } else {
       await Clipboard.setStringAsync(text).catch(() => undefined)
-      delivery.notify('Not sent: dictation copied to the clipboard', true)
-    }
-    for (const listener of deliveredListeners) {
-      try {
-        listener(sent)
-      } catch {
-        // Feedback must never turn a delivered transcript into a failure.
-      }
+      // The host may have typed the text before the reply was lost: check the prompt before pasting.
+      delivery.notify('Not confirmed: dictation copied to the clipboard', true)
     }
   } finally {
+    // Off the count before listeners run, so they see whether any other delivery is still under way.
     deliveriesInFlight -= 1
+  }
+  for (const listener of deliveredListeners) {
+    try {
+      listener(sent)
+    } catch {
+      // Feedback must never turn a delivered transcript into a failure.
+    }
   }
 }
