@@ -4549,7 +4549,16 @@ export default function SessionScreen() {
                     onTerminalQueryReply={handleTerminalQueryReply}
                     onTerminalTap={handleTerminalTap}
                     padTapZone={liveInputEnabled && canSend && !showNativeChat}
-                    onPadZoneTap={() => dictationPadBackRef.current()}
+                    onPadZoneTap={() => {
+                      // A stray tap or short scroll must never stop (and maybe send) a recording.
+                      if (
+                        !dictation.isStarting &&
+                        !dictation.isRecording &&
+                        !dictation.isProcessing
+                      ) {
+                        dictationPadBackRef.current()
+                      }
+                    }}
                     onFileTap={handleFileTap}
                     onOpenUrl={handleTerminalOpenUrl}
                   />

@@ -51,6 +51,13 @@ export function FloatingDictationPad(props: Props) {
   const [profile, setProfile] = useState<'dictation' | 'arrows'>('dictation')
   const voiceLevel = useVoiceLevelStream(isRecording && profile === 'dictation')
   const voiceLook = useVoiceLook()
+  // Kept while the pad is closed too, so opening it mid-recording shows the true elapsed time.
+  const [recordingStartedAt, setRecordingStartedAt] = useState(0)
+  useEffect(() => {
+    if (isRecording) {
+      setRecordingStartedAt(Date.now())
+    }
+  }, [isRecording])
   const [open, setOpen] = useState(false)
   const [pane, setPane] = useState({ width: 0, height: 0 })
   const [fraction, setFraction] = useState<{ layout: PadLayoutKey; position: PadPosition }>({
@@ -306,7 +313,7 @@ export function FloatingDictationPad(props: Props) {
         >
           {isRecording && profile === 'dictation' ? (
             // Behind every button, in the look chosen in Settings → Voice.
-            <VoiceVisualizer look={voiceLook} stream={voiceLevel} />
+            <VoiceVisualizer look={voiceLook} stream={voiceLevel} startedAt={recordingStartedAt} />
           ) : null}
           {profile === 'dictation' ? (
             <DictationRing

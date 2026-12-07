@@ -13,15 +13,17 @@ const BAR_LENGTH = 16
 const WAVE_BARS = 26
 const RIPPLE_LIMIT = 5
 
+/** `startedAt`: when this recording began, so a pad opened mid-recording shows the true time. */
+type VisualizerProps = { stream: VoiceLevelStream; startedAt: number }
+
 function formatElapsed(ms: number): string {
   const total = Math.max(0, Math.floor(ms / 1000))
   return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`
 }
 
 /** How long this recording runs: a blinking red dot and a clear mono count. Mounted only while recording. */
-function TalkTimer({ inline = false }: { inline?: boolean }) {
-  const [start] = useState(() => Date.now())
-  const [now, setNow] = useState(start)
+function TalkTimer({ start, inline = false }: { start: number; inline?: boolean }) {
+  const [now, setNow] = useState(() => Date.now())
   const blink = useRef(new Animated.Value(1)).current
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 250)
@@ -46,7 +48,7 @@ function TalkTimer({ inline = false }: { inline?: boolean }) {
 }
 
 /** Bars around the mic, each with its own sway, that jump with every syllable. */
-function RadialEqualizer({ stream }: { stream: VoiceLevelStream }) {
+function RadialEqualizer({ stream, startedAt }: VisualizerProps) {
   const bars = useRef(Array.from({ length: BAR_COUNT }, () => new Animated.Value(0.2))).current
   useEffect(() => {
     const phases = bars.map((_, i) => i * 1.7)
@@ -82,13 +84,13 @@ function RadialEqualizer({ stream }: { stream: VoiceLevelStream }) {
           ]}
         />
       ))}
-      <TalkTimer />
+      <TalkTimer start={startedAt} />
     </>
   )
 }
 
-/** The last ~2 seconds as a scrolling waveform in a pill above the pad, with the timer in it. */
-function LiveWaveform({ stream }: { stream: VoiceLevelStream }) {
+/** The last ~1.7 seconds (26 readings at 15 Hz) as a scrolling waveform in a pill above the pad, with the timer in it. */
+function LiveWaveform({ stream, startedAt }: VisualizerProps) {
   const [history, setHistory] = useState<number[]>(() => Array<number>(WAVE_BARS).fill(0))
   useEffect(
     () => stream.subscribe((level) => setHistory((current) => [...current.slice(1), level])),
@@ -101,13 +103,13 @@ function LiveWaveform({ stream }: { stream: VoiceLevelStream }) {
           <View key={i} style={[styles.waveBar, { height: 3 + level * 19 }]} />
         ))}
       </View>
-      <TalkTimer inline />
+      <TalkTimer start={startedAt} inline />
     </View>
   )
 }
 
 /** A soft glow that follows the voice, and a ring that spreads out from the mic on each loud syllable. */
-function Ripples({ stream }: { stream: VoiceLevelStream }) {
+function Ripples({ stream, startedAt }: VisualizerProps) {
   const glow = useRef(new Animated.Value(0)).current
   const [rings, setRings] = useState<{ id: number; progress: Animated.Value }[]>([])
   useEffect(() => {
@@ -161,20 +163,20 @@ function Ripples({ stream }: { stream: VoiceLevelStream }) {
           ]}
         />
       ))}
-      <TalkTimer />
+      <TalkTimer start={startedAt} />
     </>
   )
 }
 
 /** The voice feedback behind the pad's buttons while recording, in the look chosen in Settings → Voice. */
-export function VoiceVisualizer({ look, stream }: { look: VoiceLook; stream: VoiceLevelStream }) {
+export function VoiceVisualizer({ look, ...props }: VisualizerProps & { look: VoiceLook }) {
   if (look === 'waveform') {
-    return <LiveWaveform stream={stream} />
+    return <LiveWaveform {...props} />
   }
   if (look === 'ripples') {
-    return <Ripples stream={stream} />
+    return <Ripples {...props} />
   }
-  return <RadialEqualizer stream={stream} />
+  return <RadialEqualizer {...props} />
 }
 
 const styles = StyleSheet.create({

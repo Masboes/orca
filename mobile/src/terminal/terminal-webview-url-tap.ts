@@ -209,10 +209,6 @@ export const URL_TAP_WEBVIEW_JS = `
   var padTapZoneEnabled = false;
 
   function notifyTerminalSurfaceTap(originX, originY, focusKeyboard) {
-    if (padTapZoneEnabled && originX > window.innerWidth / 2 && originY < (window.innerHeight * 2) / 3) {
-      notify({ type: 'pad-zone-tap' });
-      return;
-    }
     var tappedOscLink = oscLinkAtViewportPoint(originX, originY);
     if (tappedOscLink && tappedOscLink.kind === 'file') {
       notify({
@@ -247,6 +243,11 @@ export const URL_TAP_WEBVIEW_JS = `
         line: tappedPath.line,
         column: tappedPath.column
       });
+      return;
+    }
+    // Links and paths above keep working; the zone only takes over the click and the keyboard.
+    if (padTapZoneEnabled && originX > window.innerWidth / 2 && originY < (window.innerHeight * 2) / 3) {
+      notify({ type: 'pad-zone-tap' });
       return;
     }
     var clickInput = buildMouseClickInput(originX, originY);

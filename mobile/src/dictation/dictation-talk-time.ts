@@ -68,7 +68,7 @@ export function addDictationTalkTime(source: TalkTimeSource, seconds: number): P
 }
 
 export function useDictationTalkTime(): TalkTime {
-  return useSyncExternalStore(
+  const talkTime = useSyncExternalStore(
     (listener) => {
       listeners.add(listener)
       return () => {
@@ -77,16 +77,22 @@ export function useDictationTalkTime(): TalkTime {
     },
     () => state
   )
+  // An app left open into a new month shows zero until the first recording of that month.
+  const month = currentMonth()
+  return talkTime.month === month ? talkTime : empty(month)
 }
 
 /** Counts each recording's length, from the moment the mic records until it stops, under `source`. */
 export function useDictationTalkTimeTracker(isRecording: boolean, source: TalkTimeSource): void {
   const startedAt = useRef<number | null>(null)
+  // The destination is fixed when the recording starts; a settings change mid-recording does not move it.
   const sourceRef = useRef(source)
-  sourceRef.current = isRecording ? source : sourceRef.current
+  const latestSource = useRef(source)
+  latestSource.current = source
   useEffect(() => {
     if (isRecording) {
       startedAt.current = Date.now()
+      sourceRef.current = latestSource.current
       return
     }
     if (startedAt.current !== null) {
