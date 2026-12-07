@@ -68,7 +68,27 @@ export const darkColors = {
   syntaxMeta: '#c586c0',
 
   // Terminal WebView background (Tokyonight) — separate from app chrome
-  terminalBg: '#1a1b26'
+  terminalBg: '#1a1b26',
+
+  // Inset-grouped screens: the ground sits one step back, cards one step forward.
+  groupedBg: '#0e0e0e',
+  groupedCard: '#1c1c1b',
+
+  // Materials: translucent layers with a hairline rim and a soft top light, no blur.
+  materialFill: 'rgba(38,38,36,0.86)',
+  materialFillThin: 'rgba(255,255,255,0.06)',
+  materialRim: 'rgba(255,255,255,0.09)',
+  materialHighlight: 'rgba(255,255,255,0.07)',
+  materialHighlightFade: 'rgba(255,255,255,0)',
+  // Shadow tint for boxShadow: depth reads as distance, never as a dark halo.
+  materialShadow: 'rgba(0,0,0,0.28)',
+  sheetBackdrop: 'rgba(0,0,0,0.42)',
+  // Selected capsule in a segmented control or tab tile.
+  selectionFill: 'rgba(255,255,255,0.12)',
+
+  // The mic while recording: a calm red fill with a white glyph.
+  recordingFill: '#b9534b',
+  onRecording: '#ffffff'
 } as const
 
 // Every palette exposes exactly the dark palette's tokens, so a screen can read
@@ -128,7 +148,22 @@ export const lightColors: ThemeColors = {
   // Matches the page rather than staying dark. In terminal mode the terminal is
   // the whole screen, so a dark pane under a light app reads as a bug, not as
   // the convention it is when the terminal is one pane among several.
-  terminalBg: '#faf9f5'
+  terminalBg: '#faf9f5',
+
+  groupedBg: '#f2f0e9',
+  groupedCard: '#fdfcf9',
+
+  materialFill: 'rgba(253,252,249,0.82)',
+  materialFillThin: 'rgba(253,252,249,0.55)',
+  materialRim: 'rgba(70,58,36,0.09)',
+  materialHighlight: 'rgba(255,255,255,0.9)',
+  materialHighlightFade: 'rgba(255,255,255,0)',
+  materialShadow: 'rgba(84,66,36,0.10)',
+  sheetBackdrop: 'rgba(40,34,24,0.22)',
+  selectionFill: 'rgba(253,252,249,1)',
+
+  recordingFill: '#c9564d',
+  onRecording: '#ffffff'
 }
 
 const palettes: Record<ThemeName, ThemeColors> = {
@@ -172,23 +207,46 @@ export const spacing = {
   sm: 8,
   md: 12,
   lg: 16,
-  xl: 24
+  // The side margin of inset-grouped screens: cards float clear of the edge.
+  gutter: 20,
+  xl: 24,
+  xxl: 32
 } as const
 
+// Continuous, generous corners: capsules for controls, round cards for groups.
 export const radii = {
-  row: 8,
-  card: 16,
-  button: 8,
-  input: 8,
-  camera: 8,
+  row: 12,
+  card: 20,
+  button: 12,
+  input: 12,
+  camera: 12,
+  // Small controls (key chips, segmented items) sit inside a card or bar.
+  control: 14,
+  // Inset-grouped lists.
+  group: 18,
   // Large containers (the composer) — soft enough to read as a rounded card
   // rather than a boxed-in field.
-  surface: 22
+  surface: 22,
+  // Bottom sheets: the large rounded top of a card lifted from the screen.
+  sheet: 28,
+  capsule: 999
+} as const
+
+// boxShadow strings: faint, tinted lifts. Android draws them since the new architecture.
+export const depth = {
+  low: `0px 1px 3px ${colors.materialShadow}`,
+  float: `0px 6px 20px ${colors.materialShadow}`
 } as const
 
 export const typography = {
+  // Screen titles: large and bold, the way a page names itself.
+  largeTitleSize: 30,
   titleSize: 18,
+  // Rows in inset-grouped lists.
+  rowSize: 16,
   bodySize: 14,
+  // Section labels above a group.
+  sectionSize: 13,
   metaSize: 12,
   monoFamily: 'monospace' as const,
   // Agent prose only. UI chrome stays on the system sans — mixing a serif into

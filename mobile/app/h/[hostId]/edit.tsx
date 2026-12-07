@@ -313,7 +313,7 @@ export default function EditHostScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.bgBase
+    backgroundColor: colors.groupedBg
   },
   flex: {
     flex: 1
@@ -334,14 +334,15 @@ const styles = StyleSheet.create({
   heading: {
     flex: 1,
     color: colors.textPrimary,
-    fontSize: 20,
-    fontWeight: '700'
+    fontSize: 24,
+    fontWeight: '700',
+    letterSpacing: -0.3
   },
   saveButton: {
     minWidth: 64,
     height: 34,
-    paddingHorizontal: spacing.md,
-    borderRadius: radii.button,
+    paddingHorizontal: spacing.lg,
+    borderRadius: radii.capsule,
     backgroundColor: colors.surfaceBright,
     alignItems: 'center',
     justifyContent: 'center'
@@ -355,7 +356,7 @@ const styles = StyleSheet.create({
     fontWeight: '600'
   },
   form: {
-    paddingHorizontal: spacing.lg,
+    paddingHorizontal: spacing.gutter,
     gap: spacing.sm
   },
   help: {
@@ -373,10 +374,10 @@ const styles = StyleSheet.create({
     letterSpacing: 0.4
   },
   input: {
-    backgroundColor: colors.bgPanel,
-    borderWidth: 1,
-    borderColor: colors.borderSubtle,
-    borderRadius: radii.row,
+    backgroundColor: colors.groupedCard,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.materialRim,
+    borderRadius: radii.control,
     color: colors.textPrimary,
     fontSize: typography.bodySize,
     paddingHorizontal: spacing.md,

@@ -10,6 +10,7 @@ import {
   type CloudDictationProvider
 } from '../dictation/cloud-dictation-settings'
 import type { CloudDictationLanguage } from '../dictation/cloud-dictation-language'
+import { insetGroupedRules } from '../theme/inset-grouped-styles'
 
 const LANGUAGES: { value: CloudDictationLanguage; label: string }[] = [
   { value: 'auto', label: 'Auto' },
@@ -206,43 +207,9 @@ export function CloudDictationSection() {
 
 // Mirrors app/voice-settings.tsx so this group reads as part of that screen.
 const styles = StyleSheet.create({
+  ...insetGroupedRules,
   wrap: { marginBottom: spacing.lg },
-  groupHeading: {
-    fontSize: 11,
-    fontWeight: '600',
-    color: colors.textMuted,
-    letterSpacing: 0.5,
-    marginBottom: spacing.xs,
-    paddingHorizontal: spacing.xs
-  },
-  section: { backgroundColor: colors.bgPanel, borderRadius: radii.card, overflow: 'hidden' },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm + 2,
-    paddingVertical: spacing.md,
-    paddingHorizontal: spacing.md + 2
-  },
-  rowPressed: { backgroundColor: colors.bgRaised },
   rowContent: { flex: 1 },
-  rowLabel: { fontSize: typography.bodySize, fontWeight: '500', color: colors.textPrimary },
-  rowSublabel: { fontSize: typography.bodySize - 2, color: colors.textSecondary, marginTop: 2 },
-  separator: {
-    height: StyleSheet.hairlineWidth,
-    backgroundColor: colors.borderSubtle,
-    marginHorizontal: spacing.md
-  },
-  segmented: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: colors.bgBase,
-    borderRadius: radii.button,
-    padding: 2
-  },
-  segment: { paddingHorizontal: spacing.sm, paddingVertical: 6, borderRadius: radii.button - 1 },
-  segmentActive: { backgroundColor: colors.bgRaised },
-  segmentText: { fontSize: typography.metaSize, color: colors.textSecondary, fontWeight: '600' },
-  segmentTextActive: { color: colors.textPrimary },
   keyEntry: { padding: spacing.md + 2, gap: spacing.sm },
   input: {
     backgroundColor: colors.bgBase,

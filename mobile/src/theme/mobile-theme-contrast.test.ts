@@ -30,7 +30,13 @@ const palettes: ReadonlyArray<[string, ThemeColors]> = [
 
 describe.each(palettes)('mobile text contrast (%s)', (_name, palette) => {
   it('keeps muted text readable on every standard surface', () => {
-    for (const surface of [palette.bgBase, palette.bgPanel, palette.bgRaised]) {
+    for (const surface of [
+      palette.bgBase,
+      palette.bgPanel,
+      palette.bgRaised,
+      palette.groupedBg,
+      palette.groupedCard
+    ]) {
       expect(contrastRatio(palette.textMuted, surface)).toBeGreaterThanOrEqual(4.5)
     }
   })
@@ -54,6 +60,10 @@ describe.each(palettes)('mobile text contrast (%s)', (_name, palette) => {
   it('keeps on-accent text readable against its fill', () => {
     expect(contrastRatio(palette.onAccent, palette.accentBlue)).toBeGreaterThanOrEqual(3)
     expect(contrastRatio(palette.onMergeGreen, palette.mergeGreen)).toBeGreaterThanOrEqual(3)
+  })
+
+  it('keeps the recording glyph readable on its fill', () => {
+    expect(contrastRatio(palette.onRecording, palette.recordingFill)).toBeGreaterThanOrEqual(4)
   })
 
   it('keeps status colors distinguishable from the base surface', () => {

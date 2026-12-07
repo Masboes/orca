@@ -1,10 +1,11 @@
 import { StyleSheet } from 'react-native'
-import { colors, spacing, typography, radii } from '../theme/mobile-theme'
+import { colors, spacing, typography } from '../theme/mobile-theme'
+import { insetGroupedRules } from '../theme/inset-grouped-styles'
 
 export const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.bgBase
+    backgroundColor: colors.groupedBg
   },
   topRow: {
     flexDirection: 'row',
@@ -32,8 +33,9 @@ export const styles = StyleSheet.create({
     flex: 1
   },
   heading: {
-    fontSize: 20,
+    fontSize: 24,
     fontWeight: '700',
+    letterSpacing: -0.3,
     color: colors.textPrimary
   },
   subheading: {
@@ -42,7 +44,7 @@ export const styles = StyleSheet.create({
     marginTop: 1
   },
   scroll: {
-    paddingHorizontal: spacing.lg,
+    paddingHorizontal: spacing.gutter,
     paddingTop: spacing.sm
   },
   section: {
@@ -57,24 +59,19 @@ export const styles = StyleSheet.create({
   sectionHeading: {
     fontSize: typography.metaSize,
     fontWeight: '600',
-    color: colors.textSecondary,
+    color: colors.textMuted,
     textTransform: 'uppercase',
     letterSpacing: 0.5
   },
-  card: {
-    backgroundColor: colors.bgPanel,
-    borderRadius: radii.card,
-    overflow: 'hidden'
-  },
+  card: insetGroupedRules.section,
   row: {
     flexDirection: 'row',
     alignItems: 'center',
+    minHeight: 52,
     paddingVertical: spacing.md,
-    paddingHorizontal: spacing.md + 2
+    paddingHorizontal: spacing.lg
   },
-  rowPressed: {
-    backgroundColor: colors.bgRaised
-  },
+  rowPressed: insetGroupedRules.rowPressed,
   rowMain: {
     flex: 1,
     gap: 4
@@ -98,11 +95,7 @@ export const styles = StyleSheet.create({
     fontSize: typography.metaSize,
     color: colors.textSecondary
   },
-  separator: {
-    height: StyleSheet.hairlineWidth,
-    backgroundColor: colors.borderSubtle,
-    marginHorizontal: spacing.md
-  },
+  separator: insetGroupedRules.separator,
   usageRow: {
     flexDirection: 'row',
     gap: spacing.md,
