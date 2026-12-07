@@ -128,7 +128,7 @@ export function FloatingDictationPad(props: Props) {
   useEffect(
     () =>
       onLiveDictationDelivered((sent) => {
-        if (sent) {
+        if (sent && live.current.open) {
           triggerSuccess()
           setInserted(true)
           if (insertedTimerRef.current) {
@@ -188,6 +188,7 @@ export function FloatingDictationPad(props: Props) {
           current.props.onToggleDictation()
         }
         current.props.stopRepeat()
+        openingRef.current += 1
         setProfile('arrows')
       } else {
         close()
@@ -212,6 +213,8 @@ export function FloatingDictationPad(props: Props) {
   const micResponder = useMemo(() => {
     let dragging = false
     let moved = false
+    // The profile the press began in decides its action, so a Back swipe mid-press cannot turn it into Enter.
+    let pressProfile: 'dictation' | 'arrows' = 'dictation'
     let origin = { x: 0, y: 0 }
     let last = origin
     return PanResponder.create({
@@ -220,6 +223,7 @@ export function FloatingDictationPad(props: Props) {
       onPanResponderGrant: () => {
         dragging = false
         moved = false
+        pressProfile = live.current.profile
         origin = centreRef.current
         last = origin
         longPressTimerRef.current = setTimeout(() => {
@@ -250,7 +254,7 @@ export function FloatingDictationPad(props: Props) {
           setFraction({ layout: current.layout, position })
           setDrag(null)
           savePadPosition(current.layout, position)
-        } else if (moved) {
+        } else if (moved || pressProfile !== current.profile) {
           return
         } else if (current.profile === 'arrows') {
           // The arrows' middle is Enter: choose the option, then hide.
@@ -271,9 +275,10 @@ export function FloatingDictationPad(props: Props) {
     })
   }, [])
 
-  // Sends Enter now. Hides only when it went out, nothing new started meanwhile, and it is the same opening.
+  // Sends Enter now, never ahead of a dictation's text. Hides only when it went out, nothing new started or
+  // is still being typed meanwhile, and the pad is in the same opening and profile.
   const sendEnter = () => {
-    if (sendingEnterRef.current) {
+    if (sendingEnterRef.current || busy || isLiveDictationDeliveryInFlight()) {
       return
     }
     sendingEnterRef.current = true
@@ -282,7 +287,11 @@ export function FloatingDictationPad(props: Props) {
       .then((ok) => {
         if (ok === false) {
           triggerError()
-        } else if (openingRef.current === opening && !live.current.busy) {
+        } else if (
+          openingRef.current === opening &&
+          !live.current.busy &&
+          !isLiveDictationDeliveryInFlight()
+        ) {
           hide()
         }
       })

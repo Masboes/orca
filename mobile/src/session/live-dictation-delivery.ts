@@ -39,7 +39,11 @@ export async function deliverLiveDictation(delivery: LiveDictationDelivery): Pro
       delivery.notify('Not sent: dictation copied to the clipboard', true)
     }
     for (const listener of deliveredListeners) {
-      listener(sent)
+      try {
+        listener(sent)
+      } catch {
+        // Feedback must never turn a delivered transcript into a failure.
+      }
     }
   } finally {
     deliveriesInFlight -= 1
