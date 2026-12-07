@@ -149,7 +149,10 @@ export function FloatingDictationPad(props: Props) {
         }
         if (closeOnDeliveryRef.current) {
           closeOnDeliveryRef.current = false
-          hide()
+          // A failed text or Enter keeps the pad open, so ↵ can be pressed again.
+          if (sent) {
+            hide()
+          }
         }
       }),
     [hide]
@@ -196,8 +199,13 @@ export function FloatingDictationPad(props: Props) {
         setProfile('dictation')
         setOpen(true)
       } else if (current.profile === 'dictation') {
-        // A running recording stops and its text is inserted before the arrows take over.
-        if (current.isRecording) {
+        // The arrows take over: a running recording stops and is inserted, a starting mic is cancelled,
+        // and a queued ↵ is dropped (the arrows' own ↵ decides now).
+        requestDictationSubmit(false)
+        closeOnDeliveryRef.current = false
+        if (current.isStarting) {
+          current.props.onCancelDictation()
+        } else if (current.isRecording) {
           current.props.onToggleDictation()
         }
         current.props.stopRepeat()
@@ -267,6 +275,7 @@ export function FloatingDictationPad(props: Props) {
           return
         } else if (current.profile === 'arrows') {
           // The arrows' middle is Enter: choose the option, then hide.
+          requestDictationSubmit(false)
           triggerSelection()
           current.props.sendKey(keyInput('enter'), current.props.activeHandle ?? undefined)
           hideRef.current()
@@ -293,7 +302,7 @@ export function FloatingDictationPad(props: Props) {
     triggerSelection()
     if (isRecording || isProcessing || isLiveDictationDeliveryInFlight()) {
       // The delivery that types this dictation's text sends Enter after it, to the same terminal.
-      requestDictationSubmit(true)
+      requestDictationSubmit(isRecording || isProcessing ? 'next' : 'latest')
       closeOnDeliveryRef.current = true
       if (isRecording) {
         props.onToggleDictation()
@@ -371,9 +380,11 @@ export function FloatingDictationPad(props: Props) {
               accessibilityActions={[{ name: 'activate' }]}
               onAccessibilityAction={() => {
                 if (profile === 'arrows') {
+                  requestDictationSubmit(false)
                   props.sendKey(keyInput('enter'), props.activeHandle ?? undefined)
                   hide()
-                } else {
+                } else if (!isProcessing) {
+                  // Same guard as a tap: activating while transcribing must not drop the words.
                   props.onToggleDictation()
                 }
               }}

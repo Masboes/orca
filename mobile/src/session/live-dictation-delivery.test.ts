@@ -7,7 +7,11 @@ vi.mock('expo-clipboard', () => ({
   }
 }))
 
-import { deliverLiveDictation, requestDictationSubmit } from './live-dictation-delivery'
+import {
+  deliverLiveDictation,
+  onLiveDictationDelivered,
+  requestDictationSubmit
+} from './live-dictation-delivery'
 
 function delivery(overrides: { handle?: string | null; flushed?: boolean; sent?: boolean }) {
   const notify = vi.fn()
@@ -43,7 +47,7 @@ describe('live dictation delivery', () => {
   })
 
   it('sends Enter after the text, once, to the same terminal when the pad asked for it', async () => {
-    requestDictationSubmit(true)
+    requestDictationSubmit('next')
     const d = delivery({})
     await d.run()
     expect(d.sendEnter).toHaveBeenCalledWith('term-1')
@@ -55,8 +59,43 @@ describe('live dictation delivery', () => {
     expect(again.sendEnter).not.toHaveBeenCalled()
   })
 
+  it("keeps a newer dictation's Enter away from an older delivery still in flight", async () => {
+    let finishA: (ok: boolean) => void = () => {}
+    const sendA = vi.fn(() => new Promise<boolean>((resolve) => (finishA = resolve)))
+    const enterA = vi.fn(async () => true)
+    const deliveryA = deliverLiveDictation({
+      text: 'older',
+      handle: 'term-1',
+      flushPendingInput: async () => true,
+      send: sendA,
+      sendEnter: enterA,
+      notify: vi.fn()
+    })
+    await vi.waitFor(() => expect(sendA).toHaveBeenCalled())
+    // Dictation B is still recording when its Enter is pressed; A's text is still on its way.
+    requestDictationSubmit('next')
+    finishA(true)
+    await deliveryA
+    expect(enterA).not.toHaveBeenCalled()
+    const b = delivery({})
+    await b.run()
+    expect(b.sendEnter).toHaveBeenCalledTimes(1)
+  })
+
+  it('reports a failed Enter so the pad stays open', async () => {
+    requestDictationSubmit('next')
+    const outcomes: boolean[] = []
+    const stop = onLiveDictationDelivered((done) => outcomes.push(done))
+    const d = delivery({})
+    d.sendEnter.mockResolvedValueOnce(false)
+    await d.run()
+    stop()
+    expect(outcomes).toEqual([false])
+    expect(d.notify).toHaveBeenCalledWith('Text inserted, but Enter was not sent', true)
+  })
+
   it('never submits a transcript that could not be typed, and forgets the request', async () => {
-    requestDictationSubmit(true)
+    requestDictationSubmit('next')
     const failed = delivery({ sent: false })
     await failed.run()
     expect(failed.sendEnter).not.toHaveBeenCalled()
