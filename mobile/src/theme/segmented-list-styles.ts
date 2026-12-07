@@ -45,9 +45,8 @@ export const settingsChromeStyles = StyleSheet.create({
   topRow: {
     flexDirection: 'column',
     alignItems: 'flex-start',
-    gap: spacing.md,
-    marginTop: spacing.xs,
-    marginBottom: spacing.xl
+    gap: spacing.xs,
+    marginBottom: spacing.lg
   },
   backButton: {
     width: 48,

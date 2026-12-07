@@ -109,13 +109,14 @@ export const mobileSessionCommandInputStyles = StyleSheet.create({
   accessoryKey: {
     backgroundColor: colors.surfaceContainerHighest,
     height: KEY_HEIGHT,
-    paddingHorizontal: spacing.md,
+    paddingHorizontal: spacing.sm + 2,
     borderRadius: KEY_HEIGHT / 2,
     minWidth: 44,
     alignItems: 'center',
     justifyContent: 'center'
   },
-  rowButton: {},
+  // Icon-only keys stay a 48dp-wide pill: a full thumb target without crowding the scroller.
+  rowButton: { width: 48, paddingHorizontal: 0 },
   accessoryKeyPressed: {
     backgroundColor: colors.outlineVariant,
     borderRadius: shape.medium

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { View, StyleSheet, PanResponder, Pressable } from 'react-native'
 import { Stack, useGlobalSearchParams, usePathname } from 'expo-router'
-import { colors } from '../../src/theme/mobile-theme'
+import { colors, shape } from '../../src/theme/mobile-theme'
 import { useResponsiveLayout } from '../../src/layout/responsive-layout'
 import {
   HOST_SIDEBAR_DEFAULT_WIDTH,
@@ -230,7 +230,7 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: 'rgba(0,0,0,0.4)',
+    backgroundColor: colors.scrim,
     zIndex: 30,
     elevation: 30
   },
@@ -239,9 +239,11 @@ const styles = StyleSheet.create({
     top: 0,
     left: 0,
     bottom: 0,
+    // M3 modal drawer: rounded end corners over the scrim, no rule.
     backgroundColor: colors.bgBase,
-    borderRightWidth: 1,
-    borderRightColor: colors.borderSubtle,
+    borderTopRightRadius: shape.large,
+    borderBottomRightRadius: shape.large,
+    overflow: 'hidden',
     zIndex: 31,
     elevation: 31
   }

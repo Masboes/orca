@@ -11,7 +11,7 @@ import {
   Layers,
   ChevronDown,
   ChevronRight,
-  ChevronLeft,
+  ArrowLeft,
   Plus,
   Moon,
   Filter,
@@ -793,7 +793,7 @@ export function HostScreen({
             accessibilityLabel="Back to hosts"
             hitSlop={8}
           >
-            <ChevronLeft size={22} color={colors.textPrimary} />
+            <ArrowLeft size={24} color={colors.onSurface} />
           </Pressable>
           {(() => {
             const headerVerdict = classifyConnection({

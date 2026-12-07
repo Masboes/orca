@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native'
 import { MaterialSwitch } from './MaterialSwitch'
-import { colors, radii, spacing, typography } from '../theme/mobile-theme'
+import { colors, radii, spacing, typography, type } from '../theme/mobile-theme'
 import { settingsChromeStyles } from '../theme/segmented-list-styles'
 import {
   CLOUD_DICTATION_PROVIDER_NAMES,
@@ -65,7 +65,7 @@ export function CloudDictationSection() {
 
   return (
     <View style={styles.wrap}>
-      <Text style={styles.groupHeading}>CLOUD DICTATION</Text>
+      <Text style={styles.groupHeading}>Cloud dictation</Text>
       <View style={styles.section}>
         <View style={styles.row}>
           <Text style={[styles.rowLabel, styles.rowContent]}>Model</Text>
@@ -231,15 +231,17 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     paddingVertical: 10
   },
+  // M3 filled button: a 40dp pill in the primary role.
   saveButton: {
     alignSelf: 'flex-start',
-    backgroundColor: colors.surfaceBright,
-    borderRadius: radii.button,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm
+    backgroundColor: colors.primary,
+    borderRadius: 20,
+    height: 40,
+    justifyContent: 'center',
+    paddingHorizontal: spacing.xl
   },
-  saveDisabled: { opacity: 0.4 },
-  saveText: { color: colors.bgBase, fontWeight: '600', fontSize: typography.bodySize },
+  saveDisabled: { opacity: 0.38 },
+  saveText: { color: colors.onPrimary, ...type.labelLarge },
   offButton: { alignSelf: 'flex-start', paddingVertical: spacing.xs },
   removeText: { color: colors.statusRed, fontSize: typography.bodySize, fontWeight: '500' },
   error: { color: colors.statusRed, fontSize: typography.metaSize, marginTop: spacing.sm }
