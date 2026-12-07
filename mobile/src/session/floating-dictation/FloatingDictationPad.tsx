@@ -9,8 +9,8 @@ import { triggerError, triggerMediumImpact, triggerSelection } from '../../platf
 import type { TerminalLiveAccessoryInput } from '../../terminal/terminal-live-accessory-input'
 import { useVoiceLevelStream } from '../use-dictation-input-level'
 import { VoiceVisualizer } from './voice-visualizers'
-import { FluidOrb, fluidIconColor } from './fluid-orb'
-import { GlassFill, useGlassKey } from './pad-glass'
+import { FluidOrb } from './fluid-orb'
+import { GlassFill, RecordingSheen, useGlassKey } from './pad-glass'
 import { FLUID_LOOK_PALETTES, useVoiceLook } from './voice-look'
 import { usePadDeliveryFeedback } from './use-pad-delivery-feedback'
 import { usePadOpacity } from './pad-opacity'
@@ -66,7 +66,8 @@ export function FloatingDictationPad(props: Props) {
   const padRef = useRef<View>(null)
   const { onGlassGeometry } = props
   const fluidPalette = FLUID_LOOK_PALETTES[voiceLook]
-  const fluidActive = isRecording && profile === 'dictation' && fluidPalette !== undefined
+  const recordingMic = isRecording && profile === 'dictation'
+  const fluidActive = recordingMic && fluidPalette !== undefined
   // Set in the render where recording begins (so the timer's first frame is right) and kept while the pad is
   // closed, so opening it mid-recording shows the true elapsed time.
   const recordingStartRef = useRef({ recording: false, at: 0 })
@@ -387,8 +388,8 @@ export function FloatingDictationPad(props: Props) {
                 styles.mic,
                 glassKey,
                 profile === 'arrows' && styles.enter,
-                // After the glass rim: a red edge while recording, in every look, so silence is still obvious.
-                isRecording && profile === 'dictation' && styles.micRecording,
+                // After the glass rim: a red fill while recording, in every look, so silence is still obvious.
+                recordingMic && styles.micRecording,
                 drag && styles.micDragging
               ]}
               accessible
@@ -413,10 +414,11 @@ export function FloatingDictationPad(props: Props) {
                 }
               }}
             >
-              <GlassFill />
+              {recordingMic ? null : <GlassFill />}
               {fluidActive && fluidPalette ? (
                 <FluidOrb stream={voiceLevel} palette={fluidPalette} />
               ) : null}
+              {recordingMic ? <RecordingSheen /> : null}
               {profile === 'arrows' ? (
                 <CornerDownLeft size={28} color={colors.textPrimary} strokeWidth={2.4} />
               ) : isProcessing || isStarting ? (
@@ -426,13 +428,8 @@ export function FloatingDictationPad(props: Props) {
               ) : (
                 <Mic
                   size={26}
-                  color={
-                    fluidActive && fluidPalette
-                      ? fluidIconColor(fluidPalette)
-                      : isRecording
-                        ? colors.statusRed
-                        : colors.textPrimary
-                  }
+                  // White on the red recording fill in every look.
+                  color={recordingMic ? colors.onRecording : colors.textPrimary}
                   strokeWidth={2.2}
                 />
               )}

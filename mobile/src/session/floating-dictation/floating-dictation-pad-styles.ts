@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native'
-import { colors } from '../../theme/mobile-theme'
+import { colors, depth } from '../../theme/mobile-theme'
 
 // An even 3×3 grid: the mic in the middle, eight equal round keys around it at the same spacing.
 const MIC = 60
@@ -38,17 +38,12 @@ const offset = (dx: number, dy: number) => ({
   top: SIZE / 2 + dy - BUTTON / 2
 })
 
-// The app's paper tones rather than pure white, so the pad reads as part of the warm theme.
+// A paper bead: warm card tone, hairline rim, and a faint tinted lift off the terminal, never a dark halo.
 const raised = {
-  backgroundColor: colors.bgPanel,
-  borderWidth: 1,
-  borderColor: colors.borderSubtle,
-  shadowColor: '#000',
-  // A faint lift off the terminal, not a dark halo.
-  shadowOpacity: 0.06,
-  shadowRadius: 4,
-  shadowOffset: { width: 0, height: 1 },
-  elevation: 2
+  backgroundColor: colors.groupedCard,
+  borderWidth: StyleSheet.hairlineWidth,
+  borderColor: colors.materialRim,
+  boxShadow: depth.low
 } as const
 
 export const padStyles = StyleSheet.create({
@@ -101,6 +96,7 @@ export const padStyles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center'
   },
-  micRecording: { borderColor: colors.statusRed, borderWidth: 2 },
+  // A calm red bead while recording, its rim the same red, so silence is still obvious without a ring.
+  micRecording: { backgroundColor: colors.recordingFill, borderColor: colors.recordingFill },
   micDragging: { transform: [{ scale: 1.08 }], borderColor: colors.textSecondary }
 })

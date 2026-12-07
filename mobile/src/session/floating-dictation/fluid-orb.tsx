@@ -20,6 +20,7 @@ import {
   type SharedValue
 } from 'react-native-reanimated'
 import type { VoiceLevelStream } from '../use-dictation-input-level'
+import { colors } from '../../theme/mobile-theme'
 
 const SIZE = 60
 const C = SIZE / 2
@@ -32,12 +33,17 @@ type PaletteSpec = {
   /** rgba() with the alpha left out: the button tints this colour a little as the voice gets louder. */
   backdrop: string
   backdropAlpha: readonly [number, number]
-  icon: string
   /** Edge softness: more blur and a gentler alpha curve give a misty edge instead of a crisp liquid one. */
   blur: number
   edge: readonly [number, number]
-  /** Opacity of a paper-white film over the liquid: frosted glass, so only a moving silhouette shows. */
-  frost: number
+  /** A film over the liquid: frosted glass, so only a moving silhouette shows. Null for none. */
+  frost: string | null
+}
+
+// rgba() of a #rrggbb token, for films that tint the liquid.
+function withAlpha(hex: string, alpha: number): string {
+  const channel = (at: number) => Number.parseInt(hex.slice(at, at + 2), 16)
+  return `rgba(${channel(1)}, ${channel(3)}, ${channel(5)}, ${alpha})`
 }
 
 const PALETTES: Record<FluidPalette, PaletteSpec> = {
@@ -45,35 +51,27 @@ const PALETTES: Record<FluidPalette, PaletteSpec> = {
     gradient: ['#cfc8bc', '#968f83'],
     backdrop: '120, 112, 100',
     backdropAlpha: [0, 0.05],
-    // Red, like the idle-to-recording change in every other look: a silent recording must still be obvious.
-    icon: '#d62f2f',
     blur: 14,
     edge: [1.6, 0],
-    frost: 0.42
+    // A red frosted film: the button stays the calm recording red, the voice a soft darker drift inside.
+    frost: withAlpha(colors.recordingFill, 0.7)
   },
   mono: {
     gradient: ['#a8a296', '#5f5a52'],
     backdrop: '90, 84, 76',
     backdropAlpha: [0.04, 0.1],
-    icon: '#ffffff',
     blur: 7,
     edge: [6, -1.8],
-    frost: 0
+    frost: null
   },
   vivid: {
     gradient: null,
     backdrop: '229, 56, 59',
     backdropAlpha: [0.12, 0.3],
-    icon: '#ffffff',
     blur: 5,
     edge: [22, -9],
-    frost: 0
+    frost: null
   }
-}
-
-/** The mic icon colour that reads on top of this palette. */
-export function fluidIconColor(palette: FluidPalette): string {
-  return PALETTES[palette].icon
 }
 
 // Four blobs that drift on their own paths and merge like ink in water.
@@ -158,7 +156,7 @@ export function FluidOrb({ stream, palette }: { stream: VoiceLevelStream; palett
             </Fill>
           ) : null}
         </Group>
-        {spec.frost > 0 ? <Fill color={`rgba(250, 249, 245, ${spec.frost})`} /> : null}
+        {spec.frost ? <Fill color={spec.frost} /> : null}
       </Canvas>
     </View>
   )
