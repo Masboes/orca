@@ -1,7 +1,8 @@
 import { Pressable, StyleSheet } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Plus } from 'lucide-react-native'
-import { colors, spacing } from '../theme/mobile-theme'
+import { GlassSpecular } from '../theme/glass-surface'
+import { colors, depth, spacing } from '../theme/mobile-theme'
 
 // Diameter of the phone "new workspace" floating action button. Exported so the
 // worktree list can reserve matching bottom padding and keep the last row tappable.
@@ -30,7 +31,8 @@ export function NewWorkspaceFab({ onPress, disabled }: NewWorkspaceFabProps): Re
       accessibilityLabel="New workspace"
       hitSlop={8}
     >
-      <Plus size={24} color={colors.bgBase} strokeWidth={2.75} />
+      <Plus size={24} color={colors.bgBase} strokeWidth={2.2} />
+      <GlassSpecular radius={FAB_SIZE / 2} strength={0.35} />
     </Pressable>
   )
 }
@@ -44,18 +46,14 @@ const styles = StyleSheet.create({
     borderRadius: FAB_SIZE / 2,
     alignItems: 'center',
     justifyContent: 'center',
-    // Crisp near-white surface + dark icon: high contrast against the dark canvas
-    // reads as the primary action while staying monochrome (STYLEGUIDE: color is
-    // for state). Tight shadow avoids the muddy halo that made it look disabled.
+    // The one tinted glass control on the screen: a solid monochrome fill marks the primary action
+    // (STYLEGUIDE: color is for state), with the same wide warm lift as the rest of the glass.
     backgroundColor: colors.surfaceBright,
-    shadowColor: '#000',
-    shadowOpacity: 0.25,
-    shadowRadius: 4,
-    shadowOffset: { width: 0, height: 2 },
-    elevation: 4
+    boxShadow: depth.float
   },
+  // Glass lifts toward the finger.
   fabPressed: {
-    backgroundColor: colors.textPrimary
+    transform: [{ scale: 1.06 }]
   },
   fabDisabled: {
     opacity: 0.5

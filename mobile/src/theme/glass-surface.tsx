@@ -23,7 +23,8 @@ const FILLS: Record<GlassVariant, string> = {
 let gradientSeq = 0
 
 /** The light caught by the glass's top edge. Draws over the content, never takes touches. */
-export function GlassSpecular({ radius }: { radius: number }) {
+/** `strength` scales the light, so a dark tinted button gets a faint rim rather than a white ring. */
+export function GlassSpecular({ radius, strength = 1 }: { radius: number; strength?: number }) {
   const [size, setSize] = useState<{ w: number; h: number } | null>(null)
   const [id] = useState(() => `glass-specular-${++gradientSeq}`)
   const onLayout = (event: LayoutChangeEvent) => {
@@ -38,9 +39,9 @@ export function GlassSpecular({ radius }: { radius: number }) {
         <Svg width={size.w} height={size.h}>
           <Defs>
             <LinearGradient id={id} x1="0" y1="0" x2="0" y2="1">
-              <Stop offset="0" stopColor={colors.glassSpecular} stopOpacity={1} />
+              <Stop offset="0" stopColor={colors.glassSpecular} stopOpacity={strength} />
               <Stop offset="0.45" stopColor={colors.glassSpecular} stopOpacity={0} />
-              <Stop offset="1" stopColor={colors.glassSpecular} stopOpacity={0.35} />
+              <Stop offset="1" stopColor={colors.glassSpecular} stopOpacity={0.35 * strength} />
             </LinearGradient>
           </Defs>
           <Rect
