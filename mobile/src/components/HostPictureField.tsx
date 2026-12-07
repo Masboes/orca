@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import {
   Image,
   Pressable,
@@ -24,17 +24,22 @@ export function HostPictureField({
   const [error, setError] = useState<string | null>(null)
   // A second tap while the picker opens would start a second picker and fail.
   const [working, setWorking] = useState(false)
+  const workingRef = useRef(false)
   const run = (task: () => Promise<unknown>) => {
-    if (working) {
+    if (workingRef.current) {
       return
     }
+    workingRef.current = true
     setError(null)
     setWorking(true)
     void task()
       .catch((err: unknown) =>
         setError(err instanceof Error ? err.message : 'Could not change the picture.')
       )
-      .finally(() => setWorking(false))
+      .finally(() => {
+        workingRef.current = false
+        setWorking(false)
+      })
   }
 
   return (

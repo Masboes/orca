@@ -5,18 +5,13 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Check, CornerDownLeft, Mic } from 'lucide-react-native'
 import { colors } from '../../theme/mobile-theme'
 import { useResponsiveLayout } from '../../layout/responsive-layout'
-import {
-  triggerError,
-  triggerMediumImpact,
-  triggerSelection,
-  triggerSuccess
-} from '../../platform/haptics'
+import { triggerError, triggerMediumImpact, triggerSelection } from '../../platform/haptics'
 import type { TerminalLiveAccessoryInput } from '../../terminal/terminal-live-accessory-input'
 import { useDictationLevelAnimation } from '../use-dictation-input-level'
-import { isDictationAutoSendEnabled } from '../../dictation/dictation-auto-send'
+import { usePadDeliveryFeedback } from './use-pad-delivery-feedback'
 import {
-  isLiveDictationDeliveryInFlight,
-  onLiveDictationDelivered
+  discardPendingLiveDictations,
+  isLiveDictationDeliveryInFlight
 } from '../live-dictation-delivery'
 import {
   DEFAULT_PAD_POSITION,
@@ -67,14 +62,12 @@ export function FloatingDictationPad(props: Props) {
     position: DEFAULT_PAD_POSITION
   })
   const [drag, setDrag] = useState<{ x: number; y: number } | null>(null)
-  const [inserted, setInserted] = useState(false)
   const [recordStart, setRecordStart] = useState(0)
   const [now, setNow] = useState(0)
   // The delivery ↵ asked to submit: the pad hides once exactly that delivery is done.
   // One direct Enter at a time, and its result may only hide the same opening of the pad.
   const sendingEnterRef = useRef(false)
   const openingRef = useRef(0)
-  const insertedTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const live = useRef({ props, open, profile, busy, isStarting, isRecording, pane, insets, layout })
   live.current = { props, open, profile, busy, isStarting, isRecording, pane, insets, layout }
@@ -117,6 +110,9 @@ export function FloatingDictationPad(props: Props) {
     (discard = false) => {
       const current = live.current
       // Discard also drops a transcription still on its way, so it can never be typed or sent.
+      if (discard) {
+        discardPendingLiveDictations()
+      }
       if (
         current.isStarting ||
         (discard && (current.isRecording || current.props.dictation.isProcessing))
@@ -130,40 +126,13 @@ export function FloatingDictationPad(props: Props) {
     [hide]
   )
 
-  useEffect(
-    () =>
-      onLiveDictationDelivered((sent) => {
-        // With "Send after dictation" the text already went out: the pad's job is done, unless a new
-        // recording or another delivery is already under way.
-        if (
-          sent &&
-          live.current.open &&
-          isDictationAutoSendEnabled() &&
-          !live.current.busy &&
-          !isLiveDictationDeliveryInFlight()
-        ) {
-          hide()
-          return
-        }
-        if (sent && live.current.open) {
-          triggerSuccess()
-          setInserted(true)
-          if (insertedTimerRef.current) {
-            clearTimeout(insertedTimerRef.current)
-          }
-          insertedTimerRef.current = setTimeout(() => setInserted(false), 900)
-        }
-      }),
-    [hide]
-  )
+  const inserted = usePadDeliveryFeedback(live, openingRef, isRecording, hide)
 
   useEffect(
     () => () => {
       live.current.props.stopRepeat()
-      for (const timer of [insertedTimerRef.current, longPressTimerRef.current]) {
-        if (timer) {
-          clearTimeout(timer)
-        }
+      if (longPressTimerRef.current) {
+        clearTimeout(longPressTimerRef.current)
       }
     },
     []

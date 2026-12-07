@@ -17,14 +17,16 @@ import { deliverLiveDictation } from './live-dictation-delivery'
 function delivery(overrides: { handle?: string | null; flushed?: boolean; sent?: boolean }) {
   const notify = vi.fn()
   const send = vi.fn(async () => overrides.sent ?? true)
+  const flushPendingInput = vi.fn(async () => overrides.flushed ?? true)
   return {
     notify,
     send,
+    flushPendingInput,
     run: () =>
       deliverLiveDictation({
         text: 'draai de tests',
         handle: overrides.handle === undefined ? 'term-1' : overrides.handle,
-        flushPendingInput: async () => overrides.flushed ?? true,
+        flushPendingInput,
         send,
         notify
       })
@@ -35,6 +37,19 @@ describe('live dictation delivery', () => {
   beforeEach(() => {
     clipboard.text = null
     autoSend.on = false
+  })
+
+  it('drops a transcript discarded while earlier input was still flushing', async () => {
+    const { discardPendingLiveDictations } = await import('./live-dictation-delivery')
+    const d = delivery({})
+    d.flushPendingInput.mockImplementationOnce(async () => {
+      discardPendingLiveDictations()
+      return true
+    })
+    await d.run()
+    expect(d.send).not.toHaveBeenCalled()
+    expect(clipboard.text).toBeNull()
+    expect(d.notify).toHaveBeenCalledWith('Dictation discarded', false)
   })
 
   it('tells listeners after this delivery left the in-flight count', async () => {

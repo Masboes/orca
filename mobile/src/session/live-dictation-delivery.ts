@@ -2,11 +2,17 @@ import * as Clipboard from 'expo-clipboard'
 import { isDictationAutoSendEnabled } from '../dictation/dictation-auto-send'
 
 let deliveriesInFlight = 0
+let discardGeneration = 0
 const deliveredListeners = new Set<(sent: boolean) => void>()
 
 /** The text of a finished dictation may still be on its way to the terminal. */
 export function isLiveDictationDeliveryInFlight(): boolean {
   return deliveriesInFlight > 0
+}
+
+/** The user threw the dictation away: transcripts not yet sent are dropped, not typed. */
+export function discardPendingLiveDictations(): void {
+  discardGeneration += 1
 }
 
 export function onLiveDictationDelivered(listener: (sent: boolean) => void): () => void {
@@ -30,14 +36,17 @@ export async function deliverLiveDictation(delivery: LiveDictationDelivery): Pro
   const { text, handle } = delivery
   // Read once, so the action and the message always agree.
   const submit = isDictationAutoSendEnabled()
+  const generation = discardGeneration
   deliveriesInFlight += 1
   let sent = false
+  let discarded = false
   try {
-    sent =
-      handle !== null &&
-      (await delivery.flushPendingInput(handle)) &&
-      (await delivery.send(handle, text, submit))
-    if (sent) {
+    const flushed = handle !== null && (await delivery.flushPendingInput(handle))
+    discarded = generation !== discardGeneration
+    sent = flushed && !discarded && (await delivery.send(handle, text, submit))
+    if (discarded) {
+      delivery.notify('Dictation discarded', false)
+    } else if (sent) {
       delivery.notify(submit ? 'Dictation sent' : 'Dictation inserted', false)
     } else {
       await Clipboard.setStringAsync(text).catch(() => undefined)

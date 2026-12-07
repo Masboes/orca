@@ -59,15 +59,19 @@ async function readStored(): Promise<Record<string, string>> {
 }
 
 export function loadHostPictures(): Promise<void> {
+  if (loaded) {
+    return loaded
+  }
   // In the edit queue, so a slow first read can never publish over a newer edit.
-  loaded ??= queue
+  const load = queue
     .then(readStored)
     .then(publish)
     .catch(() => {
       loaded = null
     })
-  queue = loaded
-  return loaded
+  loaded = load
+  queue = load
+  return load
 }
 
 export function useHostPicture(hostId: string): string | null {
