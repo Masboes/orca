@@ -7,7 +7,8 @@ const cache = new Map<string, CloudflareAccessCredentials>()
 export function cloudflareAccessHostname(endpoint: string): string | null {
   try {
     const hostname = new URL(endpoint).hostname.toLowerCase()
-    return /^[a-z0-9.-]+$/.test(hostname) ? hostname : null
+    // IP literals are refused: Access sits on a tunnel hostname, and a tailnet IP must never get the token.
+    return /^[a-z0-9.-]+$/.test(hostname) && !/^[0-9.]+$/.test(hostname) ? hostname : null
   } catch {
     return null
   }

@@ -12,13 +12,16 @@ const SECRET_ASSIGNMENT =
   /\b(resumeToken|deviceToken|authorization|credential|token|publicKeyB64)(\s*[:=]\s*)(?:Bearer\s+)?([^\s;,}"']+)/gi
 const SECRET_QUERY = /([?&](?:token|credential|resumeToken|deviceToken)=)[^&#\s]+/gi
 const URL_USERINFO = /((?:wss?|https?):\/\/)[^\s/?#]*@/gi
-const CLOUDFLARE_ACCESS_HEADER = /\b(CF-Access-Client-(?:Id|Secret))(\s*[:=]\s*)[^\s;,}"']+/gi
+// Plain, quoted (JSON) and OkHttp's `name value: …` forms.
+const CLOUDFLARE_ACCESS_HEADER =
+  /(["']?)\b(CF-Access-Client-(?:Id|Secret))\1((?:\s+value)?\s*[:=]\s*)(?:(["'])(?:\\.|(?!\4)[^\\\r\n])*\4|[^\s;,}"']+)/gi
 
 export function redactConnectionLogText(value: string): string {
   return value
     .replace(
       CLOUDFLARE_ACCESS_HEADER,
-      (_match, name: string, separator: string) => `${name}${separator}[redacted]`
+      (_match, quote: string, name: string, separator: string, valueQuote?: string) =>
+        `${quote}${name}${quote}${separator}${valueQuote ?? ''}[redacted]${valueQuote ?? ''}`
     )
     .replace(
       SECRET_JSON_ASSIGNMENT,

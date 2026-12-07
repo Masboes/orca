@@ -23,14 +23,22 @@ let loading: Promise<void> | null = null
 let saving: Promise<void> = Promise.resolve()
 
 export function ensureCloudflareAccessLoaded(): Promise<void> {
-  loading ??= loadAll().catch(() => {
-    // An unreadable index dials without headers, which Access refuses visibly; the next host load retries.
-    loading = null
-  })
+  // Any failed read (index or one entry) is retried on the next host load; entries already loaded stay.
+  loading ??= loadAll().then(
+    (complete) => {
+      if (!complete) {
+        loading = null
+      }
+    },
+    () => {
+      loading = null
+    }
+  )
   return loading
 }
 
-async function loadAll(): Promise<void> {
+async function loadAll(): Promise<boolean> {
+  let complete = true
   for (const hostname of await readIndex()) {
     try {
       const raw = await readSecret(hostname)
@@ -40,8 +48,10 @@ async function loadAll(): Promise<void> {
       }
     } catch {
       // One unreadable entry must not keep the others from loading.
+      complete = false
     }
   }
+  return complete
 }
 
 export function saveCloudflareAccessCredentials(
@@ -67,13 +77,17 @@ async function writeCredentials(
   await ensureCloudflareAccessLoaded()
   // Throws when storage is unreadable, so a save never rewrites the index from a failed read.
   const index = new Set(await readIndex())
+  const indexed = index.has(hostname)
   if (credentials) {
     await writeSecret(hostname, JSON.stringify(credentials))
     index.add(hostname)
   } else {
     index.delete(hostname)
   }
-  await AsyncStorage.setItem(INDEX_KEY, JSON.stringify([...index]))
+  // A token rotation leaves the index as it is, so the secret write is the whole change.
+  if (indexed !== Boolean(credentials)) {
+    await AsyncStorage.setItem(INDEX_KEY, JSON.stringify([...index]))
+  }
   if (!credentials) {
     await deleteSecret(hostname).catch(() => {})
   }

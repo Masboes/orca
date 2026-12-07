@@ -19,6 +19,7 @@ describe('Cloudflare Access headers', () => {
   it('keys tokens by hostname, whatever the scheme or port', () => {
     expect(cloudflareAccessHostname('wss://Desk.Example.com:443')).toBe('desk.example.com')
     expect(cloudflareAccessHostname('not a url')).toBeNull()
+    expect(cloudflareAccessHostname('wss://100.65.65.123:443')).toBeNull()
     setCachedCloudflareAccess('desk.example.com', TOKEN)
     expect(cloudflareAccessHeaders('wss://desk.example.com:443')).toEqual({
       'CF-Access-Client-Id': 'id.access',

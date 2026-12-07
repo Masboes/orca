@@ -29,6 +29,8 @@ export function useHostCloudflareAccessForm(targetEndpoint: string | null) {
     setClientSecret(cached.clientSecret)
   }, [hostname, shownHostname, targetEndpoint])
 
+  // Tokens only travel on wss://, so a plain ws:// address cannot use one.
+  const editable = hostname !== null && targetEndpoint?.startsWith('wss://') === true
   const id = clientId.trim()
   const secret = clientSecret.trim()
   const credentials: CloudflareAccessCredentials | null = id
@@ -39,16 +41,20 @@ export function useHostCloudflareAccessForm(targetEndpoint: string | null) {
     clientSecret,
     setClientId,
     setClientSecret,
-    hostname,
+    editable,
     credentials,
+    // What was stored before this edit, to put back if the rest of the save fails.
+    previous: stored.clientId ? { ...stored } : null,
     changed:
-      hostname !== null &&
+      editable &&
       hostname === shownHostname &&
       (id !== stored.clientId || secret !== stored.clientSecret),
     // Both or neither, and only visible ASCII so a bad paste cannot reach native errors.
     incomplete:
-      id.length > 0 !== secret.length > 0 ||
-      (id.length > 0 && !(isValidCloudflareAccessValue(id) && isValidCloudflareAccessValue(secret)))
+      editable &&
+      (id.length > 0 !== secret.length > 0 ||
+        (id.length > 0 &&
+          !(isValidCloudflareAccessValue(id) && isValidCloudflareAccessValue(secret))))
   }
 }
 
@@ -61,7 +67,7 @@ type Props = {
   labelStyle: StyleProp<TextStyle>
   inputStyle: StyleProp<TextStyle>
   hintStyle: StyleProp<TextStyle>
-  /** False for an address without a hostname (an IP literal): tokens are kept per hostname. */
+  /** False unless the address is wss:// with a hostname: tokens are kept per hostname and sent only over TLS. */
   editable: boolean
 }
 

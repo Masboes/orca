@@ -124,14 +124,21 @@ export default function EditHostScreen() {
       // Why: a single mutateStoredHosts pass so name + endpoint commit
       // atomically — a mid-save failure can never persist one without the
       // other, and a host removed mid-edit throws instead of no-oping.
-      if (cfChanged && targetEndpoint) {
+      const tokenTarget = cfChanged ? targetEndpoint : null
+      if (tokenTarget) {
         // Saved first: a later dial to the new address must already carry the token.
-        await saveCloudflareAccessCredentials(targetEndpoint, cf.credentials)
+        await saveCloudflareAccessCredentials(tokenTarget, cf.credentials)
       }
       if (willRename || nextEndpoint !== undefined) {
         await updateHostNameAndEndpoint(host.id, {
           ...(willRename ? { name: nextName } : {}),
           ...(nextEndpoint !== undefined ? { endpoint: nextEndpoint } : {})
+        }).catch(async (err: unknown) => {
+          // A failed save must not leave the token half-changed.
+          if (tokenTarget) {
+            await saveCloudflareAccessCredentials(tokenTarget, cf.previous).catch(() => {})
+          }
+          throw err
         })
       }
     } catch (err) {
@@ -284,7 +291,7 @@ export default function EditHostScreen() {
               labelStyle={styles.label}
               inputStyle={styles.input}
               hintStyle={styles.hint}
-              editable={cf.hostname !== null}
+              editable={cf.editable}
             />
 
             {saveError ? <Text style={styles.errorText}>{saveError}</Text> : null}

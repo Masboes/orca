@@ -218,10 +218,32 @@ describe('edit host handleSave', () => {
     resetCloudflareAccessCacheForTests()
   })
 
+  it('puts the old token back when the address save fails', async () => {
+    dependencies.updateHostNameAndEndpoint.mockRejectedValueOnce(new Error('disk full'))
+    const renderer = await renderEditHostRoute()
+    setFieldValue(renderer, 'Address', 'wss://desk.example.com')
+    setFieldValue(renderer, 'Cloudflare Access client ID', 'id.access')
+    setFieldValue(renderer, 'Cloudflare Access client secret', 'secret')
+    await pressSave(renderer)
+    await act(async () => {
+      await Promise.resolve()
+    })
+    expect(dependencies.saveCloudflareAccessCredentials).toHaveBeenNthCalledWith(
+      2,
+      'wss://desk.example.com:443',
+      null
+    )
+    expect(dependencies.back).not.toHaveBeenCalled()
+    act(() => renderer.unmount())
+  })
+
   it('will not save half a Cloudflare token', async () => {
     const renderer = await renderEditHostRoute()
+    setFieldValue(renderer, 'Address', 'wss://desk.example.com')
     setFieldValue(renderer, 'Cloudflare Access client ID', 'id.access')
     expect(findSaveButton(renderer).props.disabled).toBe(true)
+    setFieldValue(renderer, 'Cloudflare Access client secret', 'secret')
+    expect(findSaveButton(renderer).props.disabled).toBe(false)
     act(() => renderer.unmount())
   })
 

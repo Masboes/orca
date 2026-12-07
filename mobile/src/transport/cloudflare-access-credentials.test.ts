@@ -102,6 +102,23 @@ describe('Cloudflare Access credential storage', () => {
     expect(getCachedCloudflareAccess('wss://b.example.com')).toEqual(B)
   })
 
+  it('retries an entry that failed to load on the next load', async () => {
+    seed('a.example.com', A)
+    store.failSecretRead.add('orca.cf-access.a.example.com')
+    await ensureCloudflareAccessLoaded()
+    expect(getCachedCloudflareAccess('wss://a.example.com')).toBeNull()
+    store.failSecretRead.clear()
+    await ensureCloudflareAccessLoaded()
+    expect(getCachedCloudflareAccess('wss://a.example.com')).toEqual(A)
+  })
+
+  it('rotates a token without rewriting the index', async () => {
+    await saveCloudflareAccessCredentials('wss://a.example.com', A)
+    store.failIndexWrite = true
+    await saveCloudflareAccessCredentials('wss://a.example.com', B)
+    expect(getCachedCloudflareAccess('wss://a.example.com')).toEqual(B)
+  })
+
   it('leaves the dial cache unchanged when the save fails', async () => {
     store.failIndexWrite = true
     await expect(saveCloudflareAccessCredentials('wss://a.example.com', A)).rejects.toThrow()
