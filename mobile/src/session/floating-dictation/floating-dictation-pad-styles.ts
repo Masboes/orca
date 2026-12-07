@@ -35,12 +35,9 @@ const raised = {
   backgroundColor: colors.secondaryContainer,
   borderWidth: StyleSheet.hairlineWidth,
   borderColor: colors.outlineVariant,
-  shadowColor: '#000',
-  // A faint lift off the terminal, not a dark halo.
-  shadowOpacity: 0.06,
-  shadowRadius: 3,
-  shadowOffset: { width: 0, height: 1 },
-  elevation: 1
+  // Tonal elevation only: Android draws even a low elevation as a grey halo
+  // over the paper terminal.
+  elevation: 0
 } as const
 
 export const padStyles = StyleSheet.create({

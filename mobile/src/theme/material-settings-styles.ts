@@ -90,7 +90,7 @@ export const materialSettingsStyles = StyleSheet.create({
   segment: {
     minHeight: 36,
     justifyContent: 'center',
-    paddingHorizontal: spacing.md + 2,
+    paddingHorizontal: spacing.md,
     borderRadius: shape.full,
     borderWidth: 1,
     borderColor: colors.outlineVariant

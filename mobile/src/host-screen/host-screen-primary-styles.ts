@@ -119,14 +119,19 @@ export const hostScreenPrimaryStyles = StyleSheet.create({
   filterChipTextActive: {
     color: colors.onSecondaryContainer
   },
+  // Sort and group pickers: outlined assist chips beside the Filter chip.
   modeButton: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
     flexShrink: 1,
     minWidth: 0,
-    gap: 4,
-    paddingHorizontal: spacing.sm,
-    paddingVertical: spacing.xs
+    gap: 6,
+    height: 32,
+    paddingHorizontal: spacing.md,
+    borderRadius: shape.small,
+    borderWidth: 1,
+    borderColor: colors.outlineVariant
   },
   sortLabel: {
     ...typeScale.labelLarge,

@@ -16,7 +16,7 @@ export function MobileHomeTopBar({ onOpenSettings }: { onOpenSettings: () => voi
         style={({ pressed }) => [styles.iconButton, pressed && styles.iconButtonPressed]}
         onPress={onOpenSettings}
       >
-        <Settings size={18} color={colors.textSecondary} />
+        <Settings size={22} color={colors.onSurfaceVariant} />
       </Pressable>
     </View>
   )
@@ -27,19 +27,21 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.sm,
-    paddingBottom: spacing.md
+    minHeight: 64,
+    paddingLeft: spacing.lg,
+    paddingRight: spacing.xs,
+    paddingBottom: spacing.sm
   },
   brandLockup: { flexDirection: 'row', alignItems: 'center', minWidth: 0 },
   logoMark: { marginRight: spacing.sm },
-  brandName: { color: colors.textPrimary, fontSize: 17, fontWeight: '700' },
+  brandName: { color: colors.onSurface, fontSize: 18, fontWeight: '600' },
+  // M3 icon button: 48 dp target, state layer on press.
   iconButton: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
+    width: 48,
+    height: 48,
+    borderRadius: 24,
     alignItems: 'center',
     justifyContent: 'center'
   },
-  iconButtonPressed: { backgroundColor: colors.bgRaised }
+  iconButtonPressed: { backgroundColor: colors.pressedLayer }
 })
