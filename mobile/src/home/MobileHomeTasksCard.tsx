@@ -72,9 +72,9 @@ const styles = StyleSheet.create({
   card: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: colors.bgPanel,
-    borderWidth: 1,
-    borderColor: colors.borderSubtle,
+    backgroundColor: colors.groupedCard,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.glassRim,
     borderRadius: radii.card,
     minHeight: 72,
     paddingLeft: spacing.md,
@@ -82,7 +82,7 @@ const styles = StyleSheet.create({
     paddingVertical: 12
   },
   cardDisabled: { opacity: 0.45 },
-  cardPressed: { backgroundColor: colors.bgRaised },
+  cardPressed: { backgroundColor: colors.glassPressed },
   icon: {
     width: 46,
     height: 46,

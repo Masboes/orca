@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native'
 import type { HomeStatsSummary } from '../stats/home-stats-total'
-import { colors, spacing } from '../theme/mobile-theme'
+import { colors, radii, spacing, typography } from '../theme/mobile-theme'
 
 function formatDuration(ms: number): string {
   const totalMinutes = Math.floor(ms / 60_000)
@@ -45,17 +45,18 @@ const styles = StyleSheet.create({
   hero: { paddingTop: spacing.xs, paddingBottom: spacing.md },
   heroTitle: {
     color: colors.textPrimary,
-    fontSize: 24,
-    fontWeight: '800',
-    letterSpacing: -0.3
+    fontSize: typography.largeTitleSize,
+    lineHeight: typography.largeTitleSize + 6,
+    fontWeight: '700',
+    letterSpacing: -0.5
   },
   statsRow: { flexDirection: 'row', gap: 10, marginBottom: spacing.lg },
   statCard: {
     flex: 1,
-    backgroundColor: colors.surfaceTranslucent,
-    borderWidth: 1,
-    borderColor: colors.borderSubtle,
-    borderRadius: 10,
+    backgroundColor: colors.groupedCard,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.glassRim,
+    borderRadius: radii.control + 2,
     paddingVertical: 8,
     paddingHorizontal: spacing.md
   },
@@ -67,11 +68,11 @@ const styles = StyleSheet.create({
   },
   statLabel: { color: colors.textMuted, fontSize: 11, fontWeight: '500', marginTop: 2 },
   sectionHeading: {
-    fontSize: 11,
-    fontWeight: '600',
+    fontSize: 12,
+    fontWeight: '500',
     color: colors.textMuted,
     textTransform: 'uppercase',
-    letterSpacing: 0.6,
+    letterSpacing: 0.3,
     marginBottom: spacing.sm,
     paddingHorizontal: spacing.xs
   }

@@ -132,10 +132,10 @@ const styles = StyleSheet.create({
     gap: spacing.sm + 2,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm + 2,
-    borderWidth: 1,
-    borderColor: colors.borderSubtle,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.glassRim,
     borderRadius: radii.card,
-    backgroundColor: colors.bgPanel
+    backgroundColor: colors.groupedCard
   },
   quickActionPressed: {
     backgroundColor: colors.bgRaised

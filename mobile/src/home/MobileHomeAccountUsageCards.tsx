@@ -91,26 +91,26 @@ export function MobileHomeAccountUsageCards(props: {
 
 const styles = StyleSheet.create({
   sectionHeading: {
-    fontSize: 11,
-    fontWeight: '600',
+    fontSize: 12,
+    fontWeight: '500',
     color: colors.textMuted,
     textTransform: 'uppercase',
-    letterSpacing: 0.6,
+    letterSpacing: 0.3,
     marginTop: spacing.xl,
     marginBottom: spacing.sm,
     paddingHorizontal: spacing.xs
   },
   card: {
-    backgroundColor: colors.bgPanel,
-    borderWidth: 1,
-    borderColor: colors.borderSubtle,
+    backgroundColor: colors.groupedCard,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.glassRim,
     borderRadius: radii.card,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm + 2,
     gap: spacing.sm,
     marginBottom: spacing.sm
   },
-  cardPressed: { backgroundColor: colors.bgRaised },
+  cardPressed: { backgroundColor: colors.glassPressed },
   hostLabel: {
     fontSize: 11,
     color: colors.textMuted,
