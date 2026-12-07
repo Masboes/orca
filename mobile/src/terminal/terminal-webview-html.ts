@@ -737,6 +737,7 @@ ${TERMINAL_PAD_GLASS_JS}
     resetEvictionCounter();
     cancelSelect();
     attachTermObservers();
+    bindRendererVisibility();
     attachTerminalQueryReplyBridge(term, gen);
 
     requestAnimationFrame(function() {
@@ -963,6 +964,8 @@ ${TERMINAL_PAD_GLASS_JS}
       applyTerminalTheme(msg.terminalTheme);
     } else if (msg.type === 'set-pad-glass') {
       setPadGlass(msg.circles);
+    } else if (msg.type === 'set-host-visible') {
+      setHostVisible(msg.visible);
     } else if (msg.type === 'repaint') {
       repaintTerminalSurfaceSoon();
     } else if (msg.type === 'set-pad-tap-zone') {

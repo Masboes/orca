@@ -18,6 +18,32 @@ export const TERMINAL_WEBGL_RECOVERY_JS = `
     }
   }
 
+  // Why: xterm pauses drawing whenever its IntersectionObserver reports the terminal off screen. In the Android
+  // WebView that signal goes stale (after a resume, and at random while open), leaving new output undrawn until a
+  // touch changes the layout. The app knows for sure which pane is visible, so it decides: the observer's
+  // callback is rerouted to report the app's verdict instead.
+  var hostVisible = true;
+
+  function bindRendererVisibility() {
+    var renderService = term && term._core && term._core._renderService;
+    if (!renderService || !renderService._handleIntersectionChange || renderService.orcaVisibilityBound) return;
+    var original = renderService._handleIntersectionChange.bind(renderService);
+    renderService._handleIntersectionChange = function() {
+      original({ isIntersecting: hostVisible, intersectionRatio: hostVisible ? 1 : 0 });
+    };
+    renderService.orcaVisibilityBound = true;
+    renderService._handleIntersectionChange();
+  }
+
+  function setHostVisible(visible) {
+    hostVisible = !!visible;
+    var renderService = term && term._core && term._core._renderService;
+    if (renderService && renderService._handleIntersectionChange) {
+      try { renderService._handleIntersectionChange(); } catch (e) {}
+    }
+    if (hostVisible) repaintTerminalSurfaceSoon();
+  }
+
   function repaintTerminalSurfaceSoon() {
     wakeTerminalRenderer();
     try { if (webglAddon && webglAddon.clearTextureAtlas) webglAddon.clearTextureAtlas(); } catch (e) {}

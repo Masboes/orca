@@ -127,3 +127,15 @@ describe('isLiveAgentTerminal', () => {
     )
   })
 })
+
+describe('isLiveAgentTerminal with an idle Claude', () => {
+  it('counts a "✳ <task>" title as an agent reading input', async () => {
+    const { isLiveAgentTerminal } = await import('./mobile-terminal-tab-agent')
+    expect(
+      isLiveAgentTerminal({
+        title: '✳ Boezer mobile app upstream sync',
+        agentStatus: { state: 'done', agentType: 'claude' } as never
+      })
+    ).toBe(true)
+  })
+})

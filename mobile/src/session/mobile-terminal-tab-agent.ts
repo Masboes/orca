@@ -1,5 +1,8 @@
 import { stripLeadingAgentTitleDecorationOrEmpty } from '../../../src/shared/agent-title-decoration'
-import { resolveExplicitTerminalTitleAgentType } from '../../../src/shared/terminal-title-agent-type'
+import {
+  resolveExplicitTerminalTitleAgentType,
+  resolveTerminalTitleAgentType
+} from '../../../src/shared/terminal-title-agent-type'
 import type { AgentStatusEntry } from '../../../src/shared/agent-status-types'
 import type { TuiAgent } from '../../../src/shared/tui-agent'
 import { isBlankBrowserUrl } from '../browser/browser-url'
@@ -41,7 +44,9 @@ export function isLiveAgentTerminal(tab: {
 }): boolean {
   const state = tab.agentStatus?.state
   return (
-    resolveExplicitTerminalTitleAgentType(tab.title) !== null ||
+    // The broad title check: Claude's "✳ <task>" title is no identity proof, but it is live evidence that the
+    // agent runs (the shell overwrites it on exit), which is the question here.
+    resolveTerminalTitleAgentType(tab.title) !== null ||
     state === 'working' ||
     state === 'blocked' ||
     state === 'waiting'

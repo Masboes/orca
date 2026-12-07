@@ -45,7 +45,8 @@ const PALETTES: Record<FluidPalette, PaletteSpec> = {
     gradient: ['#cfc8bc', '#968f83'],
     backdrop: '120, 112, 100',
     backdropAlpha: [0, 0.05],
-    icon: '#2b2925',
+    // Red, like the idle-to-recording change in every other look: a silent recording must still be obvious.
+    icon: '#d62f2f',
     blur: 14,
     edge: [1.6, 0],
     frost: 0.42

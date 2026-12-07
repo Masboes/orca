@@ -385,10 +385,11 @@ export function FloatingDictationPad(props: Props) {
               {...micResponder.panHandlers}
               style={[
                 styles.mic,
+                glassKey,
                 profile === 'arrows' && styles.enter,
-                isRecording && profile === 'dictation' && !fluidActive && styles.micRecording,
-                drag && styles.micDragging,
-                glassKey
+                // After the glass rim: a red edge while recording, in every look, so silence is still obvious.
+                isRecording && profile === 'dictation' && styles.micRecording,
+                drag && styles.micDragging
               ]}
               accessible
               accessibilityRole="button"

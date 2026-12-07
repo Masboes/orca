@@ -238,9 +238,10 @@ export const TerminalWebView = forwardRef<TerminalWebViewHandle, Props>(function
 
   // Android can bring the app back with a stale GPU surface; repaint on resume and when the pane shows again.
   const wasVisibleRef = useRef(visible)
+  // The app, not the page's IntersectionObserver, decides whether xterm draws (see bindRendererVisibility).
   useEffect(() => {
-    if (visible && !wasVisibleRef.current) {
-      postMessage({ type: 'repaint' })
+    if (visible !== wasVisibleRef.current) {
+      postMessage({ type: 'set-host-visible', visible })
     }
     wasVisibleRef.current = visible
   }, [postMessage, visible])

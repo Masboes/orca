@@ -132,7 +132,10 @@ const INVENTORY: readonly InventoryGroup[] = [
   {
     helper: 'resolveTerminalTitleAgentType',
     classification: 'identity-consumer',
-    paths: [['src/renderer/src/lib/notes-send-agent-targets.ts', 2]]
+    paths: [
+      ['mobile/src/session/mobile-terminal-tab-agent.ts', 2],
+      ['src/renderer/src/lib/notes-send-agent-targets.ts', 2]
+    ]
   },
   {
     helper: 'resolveTerminalTitleAgentType',
@@ -143,7 +146,7 @@ const INVENTORY: readonly InventoryGroup[] = [
     helper: 'resolveExplicitTerminalTitleAgentType',
     classification: 'identity-consumer',
     paths: [
-      ['mobile/src/session/mobile-terminal-tab-agent.ts', 3],
+      ['mobile/src/session/mobile-terminal-tab-agent.ts', 2],
       ['src/renderer/src/lib/open-tab-occupant-agent.ts', 2],
       ['src/renderer/src/lib/use-tab-agent.ts', 3]
     ]
