@@ -266,6 +266,8 @@ describe('terminal WebView tap routing', () => {
     window.dispatchEvent(
       new MessageEvent('message', { data: JSON.stringify({ type: 'reflow', cols: 100, rows: 24 }) })
     )
+    // Size changes run after xterm's write loop; tap once the reflow has applied.
+    await Promise.resolve()
     fireTouch('touchstart', [{ x: tapX, y: tapY }])
     fireTouch('touchend', [])
     expect(posted.find((m) => m.type === 'open-url')?.url).toBe('https://example.com/foo')

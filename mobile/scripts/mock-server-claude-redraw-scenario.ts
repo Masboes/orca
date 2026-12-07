@@ -67,6 +67,7 @@ export class ClaudeRedrawHost {
   private transcript: string[] = []
   private prevFrame: string[] | null = null
   private prevBlockHeight = 0
+  private printedTick = 0
   private dropChunks = 0
   private paused = false
   private timer: ReturnType<typeof setInterval> | null = null
@@ -129,7 +130,9 @@ export class ClaudeRedrawHost {
       return
     }
     // A busy program: output lands right before the size change, as it does while Claude streams.
-    this.redraw(false)
+    if (!this.paused) {
+      this.redraw(false)
+    }
     term.resize(cols, rows)
     console.log(`[claude-redraw] host PTY ${cols}x${rows}${silent ? ' (silent)' : ''}`)
     if (!silent) {
@@ -256,7 +259,9 @@ export class ClaudeRedrawHost {
       out += `${ESC}[2J${ESC}[3J${ESC}[H`
       out += this.transcript.map((line) => pad(line, cols).trimEnd()).join('\r\n') + '\r\n'
     }
-    if (!full && this.tick % 8 === 0) {
+    // Why: one transcript line per eighth tick, even when a tick redraws twice (the pre-resize frame).
+    if (!full && this.tick % 8 === 0 && this.printedTick !== this.tick) {
+      this.printedTick = this.tick
       out += this.transcript.at(-1) + '\r\n'
     }
     const block = [this.bar(cols), ...this.bottomBlock(cols).map((line) => line.trimEnd())]
