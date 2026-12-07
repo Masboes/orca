@@ -20,6 +20,7 @@ import {
   setTerminalAccessoryBuiltInVisible,
   type TerminalAccessoryLayout
 } from '../terminal/terminal-accessory-layout'
+import { materialSettingsStyles as settings } from '../theme/material-settings-styles'
 
 // Why: DragReorderList absolutely positions rows, so every row in a
 // reorderable section must share one fixed height.
@@ -215,7 +216,7 @@ export function TerminalShortcutSettings({
 
   return (
     <>
-      <Text style={[styles.groupHeading, styles.groupTopGap]}>SHORTCUT BAR</Text>
+      <Text style={[styles.groupHeading, styles.groupTopGap]}>Shortcut bar</Text>
       <Text style={styles.groupDescription}>
         Toggle keys to show or hide them, and hold the grip to drag a key into the order you want on
         the terminal shortcut bar.
@@ -251,7 +252,7 @@ export function TerminalShortcutSettings({
         </Pressable>
       </View>
 
-      <Text style={[styles.groupHeading, styles.groupTopGap]}>CUSTOM SHORTCUTS</Text>
+      <Text style={[styles.groupHeading, styles.groupTopGap]}>Custom shortcuts</Text>
       <View style={[styles.section, styles.sectionTopGap]}>
         {customKeys.length === 0 ? (
           <>
@@ -321,14 +322,7 @@ export function TerminalShortcutSettings({
 }
 
 const styles = StyleSheet.create({
-  groupHeading: {
-    fontSize: 11,
-    fontWeight: '600',
-    color: colors.textMuted,
-    letterSpacing: 0.5,
-    marginBottom: spacing.xs,
-    paddingHorizontal: spacing.xs
-  },
+  groupHeading: settings.groupHeading,
   groupTopGap: {
     marginTop: spacing.xl
   },
@@ -338,11 +332,7 @@ const styles = StyleSheet.create({
     lineHeight: 20,
     paddingHorizontal: spacing.xs
   },
-  section: {
-    backgroundColor: colors.bgPanel,
-    borderRadius: radii.card,
-    overflow: 'hidden'
-  },
+  section: settings.section,
   sectionTopGap: {
     marginTop: spacing.sm
   },
@@ -353,9 +343,7 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.md,
     paddingHorizontal: spacing.md + 2
   },
-  rowPressed: {
-    backgroundColor: colors.bgRaised
-  },
+  rowPressed: settings.rowPressed,
   // Why: rows inside DragReorderList get a fixed height and a trailing grip
   // handle from the list itself, so content only pads on the left.
   reorderRowContent: {
@@ -366,19 +354,9 @@ const styles = StyleSheet.create({
     gap: spacing.sm + 2,
     paddingLeft: spacing.md + 2
   },
-  rowContent: {
-    flex: 1
-  },
-  rowLabel: {
-    fontSize: typography.bodySize,
-    fontWeight: '500',
-    color: colors.textPrimary
-  },
-  rowSublabel: {
-    fontSize: typography.bodySize - 2,
-    color: colors.textSecondary,
-    marginTop: 2
-  },
+  rowContent: settings.rowContent,
+  rowLabel: settings.rowLabel,
+  rowSublabel: settings.rowSublabel,
   keycap: {
     minWidth: 62,
     alignItems: 'center',
@@ -392,11 +370,7 @@ const styles = StyleSheet.create({
     fontSize: typography.metaSize,
     fontFamily: typography.monoFamily
   },
-  separator: {
-    height: StyleSheet.hairlineWidth,
-    backgroundColor: colors.borderSubtle,
-    marginHorizontal: spacing.md
-  },
+  separator: settings.separator,
   emptyContainer: {
     padding: spacing.md,
     alignItems: 'center',

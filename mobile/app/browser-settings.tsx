@@ -56,7 +56,7 @@ export default function BrowserSettingsScreen(): React.JSX.Element {
       </View>
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-        <Text style={styles.groupHeading}>LINKS</Text>
+        <Text style={styles.groupHeading}>Links</Text>
         <Text style={styles.groupDescription}>
           Choose where HTTP(S) links tapped in terminal output open.
         </Text>

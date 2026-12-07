@@ -213,7 +213,7 @@ export default function VoiceSettingsScreen(): React.JSX.Element {
           </View>
         ) : (
           <>
-            <Text style={styles.groupHeading}>DICTATION</Text>
+            <Text style={styles.groupHeading}>Dictation</Text>
             <View style={[styles.section, styles.sectionTopGap]}>
               <View style={styles.row}>
                 <View style={styles.rowContent}>
@@ -261,7 +261,7 @@ export default function VoiceSettingsScreen(): React.JSX.Element {
               </View>
             </View>
 
-            <Text style={[styles.groupHeading, styles.inputGroupGap]}>SPEECH MODEL</Text>
+            <Text style={[styles.groupHeading, styles.inputGroupGap]}>Speech model</Text>
             <View style={[styles.section, styles.sectionTopGap]}>
               <Pressable
                 style={({ pressed }) => [

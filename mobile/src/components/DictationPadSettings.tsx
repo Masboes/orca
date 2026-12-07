@@ -37,7 +37,7 @@ export function DictationPadSettings() {
   const openAICost = (talkTime.seconds.openai / 60) * 0.0045
   return (
     <View style={styles.wrap}>
-      <Text style={styles.groupHeading}>DICTATION PAD</Text>
+      <Text style={styles.groupHeading}>Dictation pad</Text>
       <View style={styles.section}>
         <View style={styles.row}>
           <View style={styles.rowContent}>

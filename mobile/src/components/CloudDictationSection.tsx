@@ -65,7 +65,7 @@ export function CloudDictationSection() {
 
   return (
     <View style={styles.wrap}>
-      <Text style={styles.groupHeading}>CLOUD DICTATION</Text>
+      <Text style={styles.groupHeading}>Cloud dictation</Text>
       <View style={styles.section}>
         <View style={styles.row}>
           <Text style={[styles.rowLabel, styles.rowContent]}>Model</Text>

@@ -32,7 +32,7 @@ export default function NativeChatSettingsScreen() {
         contentContainerStyle={{ paddingBottom: insets.bottom + spacing.lg }}
         showsVerticalScrollIndicator={false}
       >
-        <Text style={styles.groupHeading}>DEFAULT VIEW</Text>
+        <Text style={styles.groupHeading}>Default view</Text>
         <Text style={styles.groupDescription}>
           Choose how supported agent sessions (Claude, Codex, and other chat-capable agents) open on
           this device. Terminal shows the raw CLI; Chat UI shows a chat interface like the desktop
