@@ -14,7 +14,7 @@ const SECRET_QUERY = /([?&](?:token|credential|resumeToken|deviceToken)=)[^&#\s]
 const URL_USERINFO = /((?:wss?|https?):\/\/)[^\s/?#]*@/gi
 // Plain, quoted (JSON) and OkHttp's `name value: …` forms.
 const CLOUDFLARE_ACCESS_HEADER =
-  /(["']?)\b(CF-Access-Client-(?:Id|Secret))\1((?:\s+value)?\s*[:=]\s*)(?:(["'])(?:\\.|(?!\4)[^\\\r\n])*(?:\4|(?=\r?\n|$))|[^\s;,}"']+)/gi
+  /(["']?)\b(CF-Access-Client-(?:Id|Secret))\1((?:\s+value)?\s*[:=]\s*)(?:(["'])(?:\\.|\\$|(?!\4)[^\\\r\n])*(?:\4|(?=[\r\n]|$))|[^\s;,}"']+)/gi
 
 export function redactConnectionLogText(value: string): string {
   return value

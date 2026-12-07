@@ -126,6 +126,12 @@ describe('Cloudflare Access credential storage', () => {
     await expect(saveCloudflareAccessCredentials('wss://a.example.com', A)).resolves.toBeUndefined()
   })
 
+  it('reports a corrupt stored token as unknown, not as none', async () => {
+    seed('a.example.com', A)
+    store.keychain.set('orca.cf-access.a.example.com', 'not json')
+    await expect(saveCloudflareAccessCredentials('wss://a.example.com', B)).resolves.toBeUndefined()
+  })
+
   it('never lets a load land a token that a later save replaced', async () => {
     seed('a.example.com', A)
     const load = ensureCloudflareAccessLoaded()

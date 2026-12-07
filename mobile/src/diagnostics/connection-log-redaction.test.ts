@@ -11,7 +11,9 @@ describe('Cloudflare Access header redaction', () => {
       'Unexpected char 0x0a in CF-Access-Client-Secret value: abc123',
       'Unexpected char 0x0a in CF-Access-Client-Secret value: [redacted]'
     ],
-    ['{"CF-Access-Client-Secret":"abc123', '{"CF-Access-Client-Secret":"[redacted]']
+    ['{"CF-Access-Client-Secret":"abc123', '{"CF-Access-Client-Secret":"[redacted]'],
+    ['"CF-Access-Client-Secret":"abc\rnext', '"CF-Access-Client-Secret":"[redacted]\rnext'],
+    ['"CF-Access-Client-Secret":"abc\\', '"CF-Access-Client-Secret":"[redacted]']
   ])('redacts %s', (input, expected) => {
     expect(redactConnectionLogText(input)).toBe(expected)
   })

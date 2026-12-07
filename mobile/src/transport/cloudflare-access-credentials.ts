@@ -83,9 +83,10 @@ async function writeCredentials(
   // Throws when storage is unreadable, so a save never rewrites the index from a failed read.
   const index = new Set(await readIndex())
   const indexed = index.has(hostname)
+  // Indexed but missing, corrupt or unreadable is unknown, never "none": a rollback must not delete on a guess.
   const previous = indexed
     ? await readSecret(hostname).then(
-        (raw) => (raw ? parseCredentials(raw) : null),
+        (raw) => (raw ? (parseCredentials(raw) ?? undefined) : undefined),
         () => undefined
       )
     : null
