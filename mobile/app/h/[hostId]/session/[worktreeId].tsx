@@ -224,6 +224,10 @@ import { MobileHtmlPreview } from '../../../../src/components/MobileHtmlPreview'
 import { MobileDictationSetupSheet } from '../../../../src/components/MobileDictationSetupSheet'
 import { useCloudDictation } from '../../../../src/dictation/cloud-dictation-settings'
 import { useDictationCuePlayer } from '../../../../src/dictation/dictation-cues'
+import {
+  isAnyAgentWorking,
+  useAgentWorkingKeepAwake
+} from '../../../../src/session/use-agent-working-keep-awake'
 import { markDictatedText } from '../../../../src/dictation/dictation-marker'
 import { resolveMobileTerminalTabAgentId } from '../../../../src/session/mobile-terminal-tab-agent'
 import { useDictationTalkTimeTracker } from '../../../../src/dictation/dictation-talk-time'
@@ -1185,6 +1189,7 @@ export default function SessionScreen() {
     }
   })
   useDictationCuePlayer(dictation.isRecording)
+  useAgentWorkingKeepAwake(connState === 'connected' && isAnyAgentWorking(sessionTabs))
   useDictationTalkTimeTracker(
     dictation.isRecording,
     cloudDictation.enabled ? cloudDictation.provider : 'desktop'

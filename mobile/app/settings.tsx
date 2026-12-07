@@ -24,10 +24,18 @@ import {
   Globe,
   MessageSquare,
   Terminal as TerminalIcon,
-  KeyRound
+  KeyRound,
+  Smartphone,
+  Sun
 } from 'lucide-react-native'
 import { colors, radii, spacing, typography } from '../src/theme/mobile-theme'
 import { setFullscreenMode, useFullscreenMode } from '../src/layout/fullscreen-mode'
+import {
+  setAwakeWhileAgentWorks,
+  setHideGestureLine,
+  useAwakeWhileAgentWorks,
+  useHideGestureLine
+} from '../src/layout/screen-preferences'
 import {
   loadPendingHostCredentialCleanup,
   subscribePendingHostCredentialCleanup
@@ -38,6 +46,8 @@ export default function SettingsScreen() {
   const router = useRouter()
   const insets = useSafeAreaInsets()
   const fullscreen = useFullscreenMode()
+  const hideGestureLine = useHideGestureLine()
+  const awakeWhileAgentWorks = useAwakeWhileAgentWorks()
   const [pendingCredentialIds, setPendingCredentialIds] = useState<string[]>([])
   const [credentialStorageUnreadable, setCredentialStorageUnreadable] = useState(false)
   const [retryingCredentialCleanup, setRetryingCredentialCleanup] = useState(false)
@@ -117,6 +127,31 @@ export default function SettingsScreen() {
               value={fullscreen}
               onValueChange={setFullscreenMode}
               accessibilityLabel="Full screen: hide the status bar and gesture line"
+              trackColor={{ false: colors.bgRaised, true: colors.textSecondary }}
+              thumbColor={colors.textPrimary}
+            />
+          </View>
+          <View style={styles.separator} />
+          <View style={styles.row}>
+            <Smartphone size={16} color={colors.textSecondary} />
+            <Text style={styles.rowLabel}>Hide gesture line</Text>
+            <Switch
+              value={fullscreen || hideGestureLine}
+              disabled={fullscreen}
+              onValueChange={(v) => void setHideGestureLine(v).catch(() => {})}
+              accessibilityLabel="Hide the gesture line and keep the status bar"
+              trackColor={{ false: colors.bgRaised, true: colors.textSecondary }}
+              thumbColor={colors.textPrimary}
+            />
+          </View>
+          <View style={styles.separator} />
+          <View style={styles.row}>
+            <Sun size={16} color={colors.textSecondary} />
+            <Text style={styles.rowLabel}>Screen on while an agent works</Text>
+            <Switch
+              value={awakeWhileAgentWorks}
+              onValueChange={(v) => void setAwakeWhileAgentWorks(v).catch(() => {})}
+              accessibilityLabel="Keep the screen on while an agent in the open orca works"
               trackColor={{ false: colors.bgRaised, true: colors.textSecondary }}
               thumbColor={colors.textPrimary}
             />

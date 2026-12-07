@@ -21,6 +21,11 @@ import { extractPairingCodeFromUrl } from '../src/transport/pairing'
 import { recoverMobileRelayPairing } from '../src/transport/mobile-relay-pairing-recovery'
 import { loadFullscreenMode, useFullscreenMode } from '../src/layout/fullscreen-mode'
 import { useFullscreenNavigationBar } from '../src/layout/use-fullscreen-navigation-bar'
+import {
+  loadAwakeWhileAgentWorks,
+  loadHideGestureLine,
+  useHideGestureLine
+} from '../src/layout/screen-preferences'
 import { loadCloudDictation } from '../src/dictation/cloud-dictation-settings'
 import { sweepLeftoverDictationClips } from '../src/dictation/cloud-dictation-recording'
 import { loadHostPictures } from '../src/home/host-pictures'
@@ -188,7 +193,8 @@ export default function RootLayout() {
   const onNavigatorLayout = useCallback(() => setNavigatorReady(true), [])
 
   const fullscreen = useFullscreenMode()
-  useFullscreenNavigationBar(fullscreen)
+  const hideGestureLine = useHideGestureLine()
+  useFullscreenNavigationBar(fullscreen || hideGestureLine)
   useEffect(() => {
     void loadFullscreenMode()
     void loadCloudDictation()
@@ -199,6 +205,8 @@ export default function RootLayout() {
     void loadVoiceLook()
     void loadTalkTimerShown()
     void loadDictationCues()
+    void loadHideGestureLine()
+    void loadAwakeWhileAgentWorks()
     void loadDictationMarker()
     void loadDictationTalkTime()
   }, [])
