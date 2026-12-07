@@ -47,8 +47,8 @@ export function ElevenLabsDictationSection() {
               <View style={styles.rowContent}>
                 <Text style={styles.rowLabel}>Dictate with ElevenLabs</Text>
                 <Text style={styles.rowSublabel}>
-                  Scribe transcribes on stop, without filler words. Used instead of the desktop
-                  model.
+                  Your recording (up to 5 minutes) is sent to ElevenLabs Scribe when you stop and
+                  comes back without filler words. Used instead of the desktop model.
                 </Text>
               </View>
               <Switch
@@ -69,6 +69,7 @@ export function ElevenLabsDictationSection() {
                   return (
                     <Pressable
                       key={option.value}
+                      disabled={busy}
                       style={[styles.segment, active && styles.segmentActive]}
                       onPress={() =>
                         void run(() => setElevenLabsDictationOptions({ language: option.value }))
@@ -96,8 +97,8 @@ export function ElevenLabsDictationSection() {
         ) : (
           <View style={styles.keyEntry}>
             <Text style={styles.rowSublabel}>
-              Paste an ElevenLabs API key with speech-to-text access. It stays in this phone’s
-              secure storage and goes only to ElevenLabs.
+              Paste an ElevenLabs API key with speech-to-text access. The key stays in this phone’s
+              secure storage; the key and your recordings go only to ElevenLabs.
             </Text>
             <TextInput
               style={styles.input}

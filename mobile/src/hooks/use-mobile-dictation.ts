@@ -7,7 +7,10 @@ import {
   toggleRecording
 } from '@orca/expo-two-way-audio'
 import { MobileDictationPendingAudioBudget } from './mobile-dictation-pending-audio-budget'
-import { enqueueMobileDictationAudioChunk } from './mobile-dictation-audio-chunk'
+import {
+  startMicrophone,
+  useMobileDictationMicrophoneRouting
+} from './use-mobile-dictation-microphone-routing'
 import { createMobileDictationKeepAwakeOwner } from './mobile-dictation-keep-awake'
 import { useMobileDictationForegroundKeepAwake } from './mobile-dictation-foreground-keep-awake'
 import {
@@ -15,11 +18,13 @@ import {
   isCurrentMobileDictationFinish
 } from './mobile-dictation-session-state'
 import {
-  finishMobileDictationDesktopSession,
+  cancelDesktopDictation,
+  finishMobileDictation,
   startMobileDictationDesktopSession
 } from './mobile-dictation-desktop-start'
-import { activeElevenLabsKey } from '../dictation/elevenlabs-dictation-settings'
+import { resolveElevenLabsDictation } from '../dictation/elevenlabs-dictation-settings'
 import { ElevenLabsRecording } from '../dictation/elevenlabs-recording'
+import { isLocalDictation } from '../dictation/local-dictation-ids'
 import type {
   DictationStatus,
   UseMobileDictationOptions,
@@ -45,6 +50,8 @@ export function useMobileDictation(options: UseMobileDictationOptions): UseMobil
   const finishingIdRef = useRef<string | null>(null)
   // Set while a dictation records for ElevenLabs: audio stays on the phone instead of streaming to the desktop.
   const localRecordingRef = useRef<ElevenLabsRecording | null>(null)
+  // The cap reached mid-recording stops through the same path as the user's Stop.
+  const stopRef = useRef<() => Promise<void>>(async () => {})
 
   useLayoutEffect(() => {
     // Native audio events can arrive before passive Effects flush, but refs
@@ -65,6 +72,8 @@ export function useMobileDictation(options: UseMobileDictationOptions): UseMobil
   const closeDictationAudio = useCallback(
     (dictationId?: string | null) => {
       acceptingChunksRef.current = false
+      // Cancel, failure and teardown also abort an ElevenLabs upload in flight.
+      localRecordingRef.current?.abort()
       localRecordingRef.current = null
       pendingChunksRef.current.clear()
       pendingAudioBudgetRef.current.reset()
@@ -88,38 +97,26 @@ export function useMobileDictation(options: UseMobileDictationOptions): UseMobil
       }
       activeIdRef.current = null
       closeDictationAudio(dictationId)
-      if (client && dictationId) {
-        void client.sendRequest('speech.dictation.cancel', { dictationId }).catch(() => undefined)
-      }
+      void cancelDesktopDictation(client, dictationId)
       reportError(err)
     },
     [closeDictationAudio, reportError]
   )
 
-  useEffect(() => {
-    // Microphone events are a hot path; reuse this wiring instead of allocating
-    // a queue object and release predicate for every audio chunk.
-    const audioChunkQueue = {
-      pendingChunks: pendingChunksRef.current,
-      pendingAudioBudget: pendingAudioBudgetRef.current,
-      shouldReleaseBudget: (id: string) =>
-        activeIdRef.current === id || finishingIdRef.current === id,
-      failActiveDictation
-    }
-    const sub = addExpoTwoWayAudioEventListener('onMicrophoneData', (event) => {
-      const client = clientRef.current
-      const dictationId = activeIdRef.current
-      if (!client || !dictationId || !enabledRef.current || !acceptingChunksRef.current) {
-        return
-      }
-      if (localRecordingRef.current) {
-        localRecordingRef.current.append(event.data)
-        return
-      }
-      enqueueMobileDictationAudioChunk(client, dictationId, event, audioChunkQueue)
-    })
-    return () => sub.remove()
-  }, [failActiveDictation, reportError])
+  useMobileDictationMicrophoneRouting(
+    {
+      clientRef,
+      activeIdRef,
+      enabledRef,
+      acceptingChunksRef,
+      finishingIdRef,
+      localRecordingRef,
+      stopRef,
+      pendingChunksRef,
+      pendingAudioBudgetRef
+    },
+    failActiveDictation
+  )
 
   const start = useCallback(async () => {
     const client = clientRef.current
@@ -131,6 +128,11 @@ export function useMobileDictation(options: UseMobileDictationOptions): UseMobil
     generationRef.current = generation
     setError(null)
     setStatus('starting')
+    // Decided only once the saved choice is known, so audio never goes to the wrong side.
+    const elevenLabs = await resolveElevenLabsDictation().catch((err: unknown) => {
+      setStatus('idle')
+      throw err
+    })
     const permission = await requestMicrophonePermissionsAsync()
     if (generationRef.current !== generation || !enabledRef.current) {
       if (generationRef.current === generation) {
@@ -159,13 +161,12 @@ export function useMobileDictation(options: UseMobileDictationOptions): UseMobil
     const dictationId = createMobileDictationId()
     activeIdRef.current = dictationId
 
-    const elevenLabs = activeElevenLabsKey()
     if (elevenLabs) {
       // No desktop session: record locally, transcribe with ElevenLabs on stop.
-      localRecordingRef.current = new ElevenLabsRecording(elevenLabs)
+      localRecordingRef.current = new ElevenLabsRecording(dictationId, elevenLabs)
       void keepAwakeOwner.acquire(dictationId).catch(() => undefined)
       acceptingChunksRef.current = true
-      if (!toggleRecording(true)) {
+      if (!startMicrophone()) {
         activeIdRef.current = null
         closeDictationAudio(dictationId)
         setStatus('idle')
@@ -211,7 +212,9 @@ export function useMobileDictation(options: UseMobileDictationOptions): UseMobil
   const stop = useCallback(async () => {
     const client = clientRef.current
     const dictationId = activeIdRef.current
-    if (!client || !dictationId) {
+    const local = localRecordingRef.current
+    // A second Stop while this one is finishing must not start another finish.
+    if (!dictationId || finishingIdRef.current === dictationId || (!client && !local)) {
       return
     }
 
@@ -224,33 +227,36 @@ export function useMobileDictation(options: UseMobileDictationOptions): UseMobil
       // Inside the try so a throwing native shutdown still runs the finally
       // release and error cleanup.
       toggleRecording(false)
-      const local = localRecordingRef.current
-      localRecordingRef.current = null
       const isCurrent = () =>
         isCurrentMobileDictationFinish(
           generationRef.current,
           generation,
-          enabledRef.current,
+          enabledRef.current || local !== null,
           activeIdRef.current,
           finishingIdRef.current,
           dictationId
         )
-      const text = local
-        ? await local.transcribe()
-        : await finishMobileDictationDesktopSession(
-            client,
-            dictationId,
-            Array.from(pendingChunksRef.current),
-            isCurrent
-          )
+      const text = await finishMobileDictation({
+        local,
+        client,
+        dictationId,
+        pendingChunks: Array.from(pendingChunksRef.current),
+        isCurrent
+      })
       if (text === null || !isCurrent()) {
         return
+      }
+      if (localRecordingRef.current === local) {
+        localRecordingRef.current = null
       }
       activeIdRef.current = null
       finishingIdRef.current = null
       pendingChunksRef.current.clear()
       pendingAudioBudgetRef.current.reset()
       setStatus('idle')
+      if (local?.full) {
+        onErrorRef.current?.(new Error('Recording stopped at the 5-minute limit.'))
+      }
       if (text) {
         onTranscriptRef.current(text)
       } else {
@@ -268,6 +274,10 @@ export function useMobileDictation(options: UseMobileDictationOptions): UseMobil
     }
   }, [failActiveDictation, keepAwakeOwner])
 
+  useLayoutEffect(() => {
+    stopRef.current = stop
+  }, [stop])
+
   const cancel = useCallback(async () => {
     const client = clientRef.current
     const dictationId = activeIdRef.current
@@ -275,9 +285,7 @@ export function useMobileDictation(options: UseMobileDictationOptions): UseMobil
     activeIdRef.current = null
     finishingIdRef.current = null
     closeDictationAudio(dictationId)
-    if (client && dictationId) {
-      await client.sendRequest('speech.dictation.cancel', { dictationId }).catch(() => undefined)
-    }
+    await cancelDesktopDictation(client, dictationId)
     setStatus('idle')
     setError(null)
   }, [closeDictationAudio])
@@ -294,7 +302,7 @@ export function useMobileDictation(options: UseMobileDictationOptions): UseMobil
   }, [cancel])
 
   useEffect(() => {
-    if (!enabled) {
+    if (!enabled && !isLocalDictation(activeIdRef.current)) {
       void cancel()
     }
   }, [cancel, enabled])
@@ -307,11 +315,7 @@ export function useMobileDictation(options: UseMobileDictationOptions): UseMobil
       finishingIdRef.current = null
       closeDictationAudio(dictationId)
       void tearDown()
-      if (clientRef.current && dictationId) {
-        void clientRef.current
-          .sendRequest('speech.dictation.cancel', { dictationId })
-          .catch(() => undefined)
-      }
+      void cancelDesktopDictation(clientRef.current, dictationId)
     }
   }, [closeDictationAudio])
 

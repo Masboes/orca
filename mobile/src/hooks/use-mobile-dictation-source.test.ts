@@ -18,6 +18,10 @@ const sessionStateSource = readFileSync(
   new URL('./mobile-dictation-session-state.ts', import.meta.url),
   'utf8'
 )
+const microphoneRoutingSource = readFileSync(
+  new URL('./use-mobile-dictation-microphone-routing.ts', import.meta.url),
+  'utf8'
+)
 const foregroundKeepAwakeSource = readFileSync(
   new URL('./mobile-dictation-foreground-keep-awake.ts', import.meta.url),
   'utf8'
@@ -69,16 +73,20 @@ describe('useMobileDictation source invariants', () => {
     expect(reserveIndex).toBeLessThan(encodeIndex)
     expect(microphoneEffect).toContain('MOBILE_DICTATION_CONNECTION_SLOW_ERROR_MESSAGE')
     expect(microphoneEffect).toContain('queue.pendingAudioBudget.release(byteLength)')
-    expect(source).toContain('enqueueMobileDictationAudioChunk(client, dictationId, event')
+    expect(microphoneRoutingSource).toContain(
+      'enqueueMobileDictationAudioChunk(client, dictationId, event'
+    )
   })
 
   it('reuses audio chunk queue wiring across microphone events', () => {
-    const queueIndex = source.indexOf('const audioChunkQueue =')
-    const listenerIndex = source.indexOf("addExpoTwoWayAudioEventListener('onMicrophoneData'")
+    const queueIndex = microphoneRoutingSource.indexOf('const audioChunkQueue =')
+    const listenerIndex = microphoneRoutingSource.indexOf(
+      "addExpoTwoWayAudioEventListener('onMicrophoneData'"
+    )
 
     expect(queueIndex).toBeGreaterThanOrEqual(0)
     expect(queueIndex).toBeLessThan(listenerIndex)
-    expect(source).toContain(
+    expect(microphoneRoutingSource).toContain(
       'enqueueMobileDictationAudioChunk(client, dictationId, event, audioChunkQueue)'
     )
   })
@@ -201,9 +209,8 @@ describe('useMobileDictation source invariants', () => {
     }
 
     const stopBody = sliceBetween('const stop = useCallback(async () => {', 'const cancel =')
-    const finishCall = stopBody.indexOf('await finishMobileDictationDesktopSession(')
-    const transcribeCall = stopBody.indexOf('await local.transcribe()')
-    expect(stopBody.indexOf('toggleRecording(false)')).toBeLessThan(transcribeCall)
+    const finishCall = stopBody.indexOf('await finishMobileDictation({')
+    expect(finishCall).toBeGreaterThanOrEqual(0)
     expect(stopBody.indexOf('toggleRecording(false)')).toBeLessThan(finishCall)
     // The desktop finish drains sent chunks before asking for the transcript.
     const finishBody = sliceDesktopStartBetween(
@@ -216,7 +223,7 @@ describe('useMobileDictation source invariants', () => {
     // The wake tag must be held through chunk drain and the finish RPC (or the
     // ElevenLabs upload) so a screen lock cannot suspend the app first.
     expect(finishCall).toBeLessThan(stopBody.indexOf('void keepAwakeOwner.release'))
-    expect(transcribeCall).toBeLessThan(stopBody.indexOf('void keepAwakeOwner.release'))
+    expect(desktopStartSource).toContain('return local.transcribe()')
     expect(stopBody.indexOf('} finally {')).toBeLessThan(
       stopBody.indexOf('void keepAwakeOwner.release')
     )
@@ -272,7 +279,7 @@ describe('useMobileDictation source invariants', () => {
       'return () => sub.remove()'
     )
     const disabledEffect = sliceBetween(
-      'useEffect(() => {\n    if (!enabled) {',
+      'useEffect(() => {\n    if (!enabled',
       '  }, [cancel, enabled])'
     )
 

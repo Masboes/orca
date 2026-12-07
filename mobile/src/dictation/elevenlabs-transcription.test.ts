@@ -72,6 +72,27 @@ describe('ElevenLabs transcription', () => {
     expect((error as Error).message).not.toContain('test-key')
   })
 
+  it('returns nothing, without an error, when the user cancels the upload', async () => {
+    const aborter = new AbortController()
+    const fetchImpl = vi.fn(
+      (_url: string, init: RequestInit) =>
+        new Promise<Response>((_resolve, reject) => {
+          init.signal?.addEventListener('abort', () => reject(new Error('aborted')))
+        })
+    )
+    const pending = transcribeWithElevenLabs({
+      apiKey: 'test-key',
+      language: 'auto',
+      audio: AUDIO,
+      signal: aborter.signal,
+      // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the fake implements append, the only FormData member used.
+      createForm: () => new FakeForm() as unknown as FormData,
+      fetchImpl
+    })
+    aborter.abort()
+    await expect(pending).resolves.toBe('')
+  })
+
   it('names quota and other failures by status only', async () => {
     await expect(run({ status: 429 }).result).rejects.toThrow('rate limit')
     await expect(run({ status: 500 }).result).rejects.toThrow('HTTP 500')

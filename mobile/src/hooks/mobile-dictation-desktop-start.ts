@@ -5,6 +5,8 @@ import {
 } from './mobile-dictation-session-state'
 import type { MobileDictationKeepAwakeOwner } from './mobile-dictation-keep-awake'
 import type { RpcClient } from '../transport/rpc-client'
+import { isLocalDictation } from '../dictation/local-dictation-ids'
+import type { ElevenLabsRecording } from '../dictation/elevenlabs-recording'
 
 type StartMobileDictationDesktopSessionOptions = {
   client: RpcClient
@@ -166,4 +168,32 @@ export async function finishMobileDictationDesktopSession(
   }
   const result = response.result as { text?: unknown }
   return typeof result.text === 'string' ? result.text.trim() : ''
+}
+
+/** The transcript from wherever this dictation went: ElevenLabs for a phone recording, else the desktop. */
+export function finishMobileDictation(options: {
+  local: ElevenLabsRecording | null
+  client: RpcClient | null
+  dictationId: string
+  pendingChunks: Promise<void>[]
+  isCurrent: () => boolean
+}): Promise<string | null> {
+  const { local, client, dictationId, pendingChunks, isCurrent } = options
+  if (local) {
+    return local.transcribe()
+  }
+  return client
+    ? finishMobileDictationDesktopSession(client, dictationId, pendingChunks, isCurrent)
+    : Promise.resolve(null)
+}
+
+/** Ends the desktop's half of a dictation; a phone-only recording has none, so nothing is sent. */
+export function cancelDesktopDictation(
+  client: RpcClient | null,
+  dictationId: string | null
+): Promise<unknown> {
+  if (!client || !dictationId || isLocalDictation(dictationId)) {
+    return Promise.resolve()
+  }
+  return client.sendRequest('speech.dictation.cancel', { dictationId }).catch(() => undefined)
 }

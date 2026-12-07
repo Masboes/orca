@@ -2,7 +2,9 @@
 // node tests can drive it with fakes.
 export const ELEVENLABS_STT_URL = 'https://api.elevenlabs.io/v1/speech-to-text'
 export const ELEVENLABS_STT_MODEL = 'scribe_v3'
-const TRANSCRIBE_TIMEOUT_MS = 60_000
+// Base deadline plus upload time on a slow link (~1 Mbit/s), so a long clip is not cut off mid-upload.
+const TRANSCRIBE_BASE_TIMEOUT_MS = 30_000
+const TRANSCRIBE_MS_PER_MB = 10_000
 
 export type ElevenLabsDictationLanguage = 'auto' | 'nl+en' | 'en+nl'
 
@@ -14,6 +16,9 @@ type TranscribeOptions = {
   language: ElevenLabsDictationLanguage
   // 16-bit little-endian mono PCM at 16 kHz, the app's recording format, uploaded as a file.
   audio: UploadFilePart
+  audioBytes?: number
+  /** Cancel, interruption or teardown aborts the upload. */
+  signal?: AbortSignal
   fetchImpl?: (url: string, init: RequestInit) => Promise<Response>
   createForm?: () => FormData
 }
@@ -42,24 +47,52 @@ export async function transcribeWithElevenLabs(options: TranscribeOptions): Prom
   form.append('file', options.audio as unknown as Blob)
 
   const controller = new AbortController()
-  const timer = setTimeout(() => controller.abort(), TRANSCRIBE_TIMEOUT_MS)
+  let timedOut = false
+  const deadlineMs =
+    TRANSCRIBE_BASE_TIMEOUT_MS + ((options.audioBytes ?? 0) / 1_000_000) * TRANSCRIBE_MS_PER_MB
+  const timer = setTimeout(() => {
+    timedOut = true
+    controller.abort()
+  }, deadlineMs)
+  const onOuterAbort = () => controller.abort()
+  options.signal?.addEventListener('abort', onOuterAbort, { once: true })
   const doFetch = options.fetchImpl ?? ((url: string, init: RequestInit) => fetch(url, init))
+  try {
+    return await request(doFetch, options.apiKey, form, controller.signal)
+  } catch (err) {
+    if (options.signal?.aborted) {
+      return ''
+    }
+    if (timedOut) {
+      throw new Error('ElevenLabs took too long to answer.')
+    }
+    throw err
+  } finally {
+    // The deadline covers the body too, so a stalled response cannot hold the mic in processing.
+    clearTimeout(timer)
+    options.signal?.removeEventListener('abort', onOuterAbort)
+  }
+}
+
+async function request(
+  doFetch: (url: string, init: RequestInit) => Promise<Response>,
+  apiKey: string,
+  form: FormData,
+  signal: AbortSignal
+): Promise<string> {
   let response: Response
   try {
     response = await doFetch(ELEVENLABS_STT_URL, {
       method: 'POST',
-      headers: { 'xi-api-key': options.apiKey },
+      headers: { 'xi-api-key': apiKey },
       body: form,
-      signal: controller.signal
+      signal
     })
-  } catch {
-    throw new Error(
-      controller.signal.aborted
-        ? 'ElevenLabs took too long to answer.'
-        : 'Could not reach ElevenLabs. Check the connection.'
-    )
-  } finally {
-    clearTimeout(timer)
+  } catch (err) {
+    if (signal.aborted) {
+      throw err
+    }
+    throw new Error('Could not reach ElevenLabs. Check the connection.')
   }
   // Messages never include the key or the response body, which can echo request details.
   if (response.status === 401 || response.status === 403) {
@@ -71,7 +104,12 @@ export async function transcribeWithElevenLabs(options: TranscribeOptions): Prom
   if (!response.ok) {
     throw new Error(`ElevenLabs transcription failed (HTTP ${response.status}).`)
   }
-  const body: unknown = await response.json().catch(() => null)
+  const body: unknown = await response.json().catch((err: unknown) => {
+    if (signal.aborted) {
+      throw err
+    }
+    return null
+  })
   const text =
     body && typeof body === 'object' && 'text' in body && typeof body.text === 'string'
       ? body.text
