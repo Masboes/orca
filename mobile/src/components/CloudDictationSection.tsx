@@ -38,7 +38,14 @@ const PROVIDER_TEXT: Record<CloudDictationProvider, { about: string; keyHelp: st
 export function CloudDictationSection() {
   const settings = useCloudDictation()
   const name = CLOUD_DICTATION_PROVIDER_NAMES[settings.provider]
-  const [draftKey, setDraftKey] = useState('')
+  // One draft per model: a key belongs to the field it was typed in, even while a model switch is saving.
+  const [drafts, setDrafts] = useState<Record<CloudDictationProvider, string>>({
+    elevenlabs: '',
+    openai: ''
+  })
+  const draftKey = drafts[settings.provider]
+  const setDraftKey = (provider: CloudDictationProvider, value: string) =>
+    setDrafts((current) => ({ ...current, [provider]: value }))
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -72,8 +79,6 @@ export function CloudDictationSection() {
                     if (active) {
                       return
                     }
-                    // A typed key belongs to the model it was typed for, never the next one.
-                    setDraftKey('')
                     void run(() => setCloudDictationOptions({ provider }))
                   }}
                   accessibilityRole="button"
@@ -149,8 +154,9 @@ export function CloudDictationSection() {
             <TextInput
               style={styles.input}
               value={draftKey}
+              editable={!busy}
               onChangeText={(value) => {
-                setDraftKey(value)
+                setDraftKey(settings.provider, value)
                 setError(null)
               }}
               placeholder="API key"
@@ -169,9 +175,10 @@ export function CloudDictationSection() {
               disabled={!isPlausibleKey(draftKey.trim()) || busy}
               onPress={() =>
                 void run(async () => {
-                  await saveCloudDictationApiKey(settings.provider, draftKey)
+                  const provider = settings.provider
+                  await saveCloudDictationApiKey(provider, drafts[provider])
                   await setCloudDictationOptions({ enabled: true })
-                  setDraftKey('')
+                  setDraftKey(provider, '')
                 })
               }
               accessibilityRole="button"

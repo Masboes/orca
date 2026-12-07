@@ -1118,8 +1118,9 @@ export default function SessionScreen() {
   nativeChatSendError.bannerMountedRef.current = showNativeChat
 
   const cloudDictation = useCloudDictation()
-  // ElevenLabs needs no desktop: an open terminal or chat tab is enough, so a reconnect does not cancel.
-  const canDictate = cloudDictation.enabled && cloudDictation.hasKey ? canCompose : canSend
+  // Cloud dictation needs no desktop: an open terminal or chat tab is enough, so a reconnect does not cancel.
+  // Without a usable key the mic still starts, so the key error (and a retry of an unreadable key) is reachable.
+  const canDictate = cloudDictation.enabled ? canCompose : canSend
   const dictation = useMobileDictation({
     client,
     enabled: canDictate,
