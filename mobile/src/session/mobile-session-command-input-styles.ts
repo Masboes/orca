@@ -1,6 +1,9 @@
 import { StyleSheet } from 'react-native'
 
-import { colors, spacing, radii, typography } from '../theme/mobile-theme'
+import { colors, depth, spacing, radii, typography } from '../theme/mobile-theme'
+
+// Half the bar's height (30pt keys + 4pt padding each side): a true capsule.
+export const KEY_BAR_RADIUS = 19
 
 export const mobileSessionCommandInputStyles = StyleSheet.create({
   createWarningBanner: {
@@ -71,14 +74,14 @@ export const mobileSessionCommandInputStyles = StyleSheet.create({
     paddingTop: 2,
     paddingBottom: 4
   },
-  // A floating glass capsule. Clipped, so keys scroll under its rounded ends rather than past them.
+  // A floating glass capsule with a tinted lift (SessionKeyBar draws the rim and top light).
   accessoryBar: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
     marginHorizontal: spacing.sm,
     paddingLeft: 4,
-    overflow: 'hidden'
+    boxShadow: depth.float
   },
   chipOnlyBar: { paddingVertical: 4, alignSelf: 'flex-start', paddingRight: 4 },
   // The chip and the preview give way first, so the keys always keep room to scroll.
@@ -89,9 +92,13 @@ export const mobileSessionCommandInputStyles = StyleSheet.create({
     fontFamily: typography.monoFamily,
     color: colors.textPrimary
   },
+  // Clipped to the capsule's round end, so keys scroll under it rather than past it.
   accessoryScroll: {
     flex: 1,
-    minWidth: 120
+    minWidth: 120,
+    borderTopRightRadius: KEY_BAR_RADIUS,
+    borderBottomRightRadius: KEY_BAR_RADIUS,
+    overflow: 'hidden'
   },
   accessoryContent: {
     paddingLeft: spacing.xs,

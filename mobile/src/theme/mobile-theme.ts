@@ -155,9 +155,9 @@ export const lightColors: ThemeColors = {
   groupedBgFade: 'rgba(242,240,233,0)',
   groupedCard: '#fdfcf9',
 
-  materialFill: 'rgba(253,252,249,0.82)',
+  materialFill: 'rgba(255,254,251,0.78)',
   materialFillThin: 'rgba(253,252,249,0.55)',
-  materialRim: 'rgba(70,58,36,0.09)',
+  materialRim: 'rgba(70,58,36,0.12)',
   materialHighlight: 'rgba(255,255,255,0.9)',
   materialHighlightFade: 'rgba(255,255,255,0)',
   materialShadow: 'rgba(84,66,36,0.10)',

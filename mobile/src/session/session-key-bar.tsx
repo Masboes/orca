@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import type { StyleProp, ViewStyle } from 'react-native'
 import { MaterialSurface } from '../theme/material-surface'
-import { radii } from '../theme/mobile-theme'
+import { KEY_BAR_RADIUS } from './mobile-session-command-input-styles'
 import { styles } from './mobile-session-styles'
 
 /** The bottom row as a floating glass capsule: session chip, keyboard, image and the key scroller. */
@@ -13,7 +13,7 @@ export function SessionKeyBar({
   children: ReactNode
 }) {
   return (
-    <MaterialSurface radius={radii.capsule} style={[styles.accessoryBar, style]}>
+    <MaterialSurface radius={KEY_BAR_RADIUS} style={[styles.accessoryBar, style]}>
       {children}
     </MaterialSurface>
   )
