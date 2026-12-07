@@ -44,8 +44,9 @@ describe('terminal WebView reflow', () => {
   })
 
   it('is dispatched by the reflow WebView message and exposed on the handle', () => {
-    expect(htmlSource).toContain("} else if (msg.type === 'reflow') {")
-    expect(htmlSource).toContain('reflow(msg.cols, msg.rows);')
+    // Queued behind earlier output, so the bytes before it are drawn at the size they were written for.
+    expect(htmlSource).toContain("} else if (msg.type === 'resize' || msg.type === 'reflow') {")
+    expect(htmlSource).toContain('else reflow(sizeCols, sizeRows);')
     expect(handleSource).toContain("postMessage({ type: 'reflow', cols, rows })")
   })
 
@@ -72,8 +73,8 @@ describe('terminal WebView reflow', () => {
     })
 
     it('still routes the reflow message to the injected routine', () => {
-      expect(XTERM_HTML).toContain("} else if (msg.type === 'reflow') {")
-      expect(XTERM_HTML).toContain('reflow(msg.cols, msg.rows);')
+      expect(XTERM_HTML).toContain("} else if (msg.type === 'resize' || msg.type === 'reflow') {")
+      expect(XTERM_HTML).toContain('else reflow(sizeCols, sizeRows);')
     })
 
     it('still wires the message listener after the reflow routine and tap dispatcher', () => {

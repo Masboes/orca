@@ -262,4 +262,22 @@ describe('terminal WebView init surface replacement', () => {
     expect((surfaces[0] as HTMLElement).style.visibility).toBe('visible')
     expect(disposeCounts).toEqual([1, 0])
   })
+  it('applies a resize only after the output queued before it has been parsed', () => {
+    dispatchInit(80, 'scrollback')
+    animationFrames.shift()?.()
+    while (writeCallbacks.length > 0) {
+      writeCallbacks.shift()?.()
+    }
+    const live = terminals[terminals.length - 1]!
+    const resize = vi.spyOn(live, 'resize')
+    const send = (data: unknown) =>
+      window.dispatchEvent(new MessageEvent('message', { data: JSON.stringify(data) }))
+    send({ type: 'write', data: 'output written for 80x40' })
+    send({ type: 'resize', cols: 80, rows: 30 })
+    expect(resize).not.toHaveBeenCalled()
+    while (writeCallbacks.length > 0) {
+      writeCallbacks.shift()?.()
+    }
+    expect(resize).toHaveBeenCalledWith(80, 30)
+  })
 })

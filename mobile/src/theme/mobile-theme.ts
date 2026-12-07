@@ -140,26 +140,10 @@ export function paletteFor(theme: ThemeName): ThemeColors {
   return palettes[theme]
 }
 
-// Resolved here, not in a bootstrap module, because the 97 module-scope
-// StyleSheet.create calls that read `colors` capture it on first require — this
-// is the only placement guaranteed to run first. Required lazily so the
-// node-environment tests (vitest.config.ts, no react-native mock) still load.
-function detectColorScheme(): ThemeName {
-  try {
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const reactNative = require('react-native') as {
-      Appearance?: { getColorScheme?: () => string | null | undefined }
-    }
-    return reactNative.Appearance?.getColorScheme?.() === 'light' ? 'light' : 'dark'
-  } catch {
-    return 'dark'
-  }
-}
-
-// The theme resolved for this JS session. Because the module-scope stylesheets
-// described above capture their colors on first require, an OS theme change
-// mid-session is only picked up on the next cold start.
-export const activeTheme: ThemeName = detectColorScheme()
+// Always light: Mathijs wants the warm paper look whatever the phone's system theme is (Dec 2026). The dark
+// palette stays complete for a later choice. Resolved at module scope because the module-scope stylesheets
+// capture `colors` on first require.
+export const activeTheme: ThemeName = 'light'
 
 export const colors: ThemeColors = paletteFor(activeTheme)
 

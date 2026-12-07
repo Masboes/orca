@@ -922,9 +922,15 @@ ${TERMINAL_PROMPT_JUMP_JS}
         panY = 0;
         applyTextScale(msg.fontScale);
       }
-    } else if (msg.type === 'resize') {
-      resize(msg.cols, msg.rows);
-    } else if (msg.type === 'reflow') { reflow(msg.cols, msg.rows);
+    } else if (msg.type === 'resize' || msg.type === 'reflow') {
+      // Why: a size change applied ahead of queued output makes xterm draw those bytes at the new size, while
+      // the program wrote them (relative cursor moves) for the old one: text lands in the wrong rows and mixes.
+      // Queue it behind the output that came before it, like any other write.
+      var sizeCols = msg.cols, sizeRows = msg.rows, sizeKind = msg.type;
+      enqueueWriteBoundary(function() {
+        if (sizeKind === 'resize') resize(sizeCols, sizeRows); else reflow(sizeCols, sizeRows);
+      });
+      pumpWrites(terminalGeneration);
     } else if (msg.type === 'write') {
       write(msg.data);
     } else if (msg.type === 'clear') {
