@@ -108,6 +108,8 @@ import {
 import type { RepoSummary } from '../../../src/worktree/host-worktree-rpc-types'
 import type { WorkspaceStatusDefinition } from '../../../../src/shared/worktree/types'
 import { DEFAULT_MOBILE_WORKSPACE_STATUSES } from '../../../src/worktree/mobile-workspace-statuses'
+import { MaterialFade } from '../../../src/theme/material-surface'
+import { InsetRowCard, InsetRowCardSeparator } from '../../../src/theme/inset-row-card'
 
 function isErrorVerdict(v: ConnectionVerdict): boolean {
   return v.kind === 'warning' || v.kind === 'unreachable' || v.kind === 'auth-failed'
@@ -806,7 +808,10 @@ export function HostScreen({
               <>
                 <View style={styles.hostIdentity}>
                   <StatusDot state={connState} verdict={headerVerdict} />
-                  <Text style={styles.hostNameText} numberOfLines={1}>
+                  <Text
+                    style={[styles.hostNameText, embedded && styles.hostNameTextCompact]}
+                    numberOfLines={1}
+                  >
                     {hostName || 'Host'}
                   </Text>
                 </View>
@@ -1077,6 +1082,13 @@ export function HostScreen({
             </Pressable>
           </View>
         )}
+        {/* The header ends in a soft fade over the list, not a hard line. */}
+        <MaterialFade
+          from={colors.groupedBg}
+          to={colors.groupedBgFade}
+          height={18}
+          style={styles.topChromeFade}
+        />
       </View>
 
       {/* Auth failed: a latched relay rejection must reach the same re-pair affordance. */}
@@ -1162,7 +1174,10 @@ export function HostScreen({
               groupMode === 'repo' ? uniqueRepoColors.get(section.title) : null
             const repoSectionIcon = groupMode === 'repo' ? repoIconsByName.get(section.title) : null
             return (
-              <Pressable style={styles.sectionHeader} onPress={() => toggleCollapsed(section.key)}>
+              <Pressable
+                style={[styles.sectionHeader, embedded && styles.sectionHeaderCompact]}
+                onPress={() => toggleCollapsed(section.key)}
+              >
                 {isCollapsed ? (
                   <ChevronRight size={12} color={colors.textMuted} style={styles.sectionIcon} />
                 ) : (
@@ -1185,7 +1200,7 @@ export function HostScreen({
               </Pressable>
             )
           }}
-          ItemSeparatorComponent={ListSeparator}
+          ItemSeparatorComponent={embedded ? CompactRowCardSeparator : RowCardSeparator}
           // Why (#8498): manual pull-to-refresh forces a fresh snapshot after a stale-cache reconnect.
           refreshControl={
             <RefreshControl
@@ -1195,19 +1210,27 @@ export function HostScreen({
               colors={[colors.textSecondary]}
             />
           }
-          renderItem={({ item }) => (
-            <WorktreeListRow
-              item={item}
-              isReadOnly={isReadOnly}
-              now={now}
-              status={getWorktreeStatus(item)}
-              repoColor={uniqueRepoColors.get(item.repo) ?? repoColor(item.repo)}
-              repoIcon={repoIconsByName.get(item.repo) ?? null}
-              hideRepo={groupMode === 'repo'}
-              onPress={openWorktreeSession}
-              onLongPress={item.workspaceKind === 'folder-workspace' ? undefined : setActionTarget}
-              onToggleLineage={toggleWorktreeLineage}
-            />
+          renderItem={({ item, index, section }) => (
+            <InsetRowCard
+              first={index === 0}
+              last={index === section.data.length - 1}
+              compact={embedded}
+            >
+              <WorktreeListRow
+                item={item}
+                isReadOnly={isReadOnly}
+                now={now}
+                status={getWorktreeStatus(item)}
+                repoColor={uniqueRepoColors.get(item.repo) ?? repoColor(item.repo)}
+                repoIcon={repoIconsByName.get(item.repo) ?? null}
+                hideRepo={groupMode === 'repo'}
+                onPress={openWorktreeSession}
+                onLongPress={
+                  item.workspaceKind === 'folder-workspace' ? undefined : setActionTarget
+                }
+                onToggleLineage={toggleWorktreeLineage}
+              />
+            </InsetRowCard>
           )}
         />
       )}
@@ -1417,6 +1440,10 @@ export default function HostWorktreeRoute() {
   return <HostScreen />
 }
 
-function ListSeparator() {
-  return <View style={styles.separator} />
+function RowCardSeparator() {
+  return <InsetRowCardSeparator compact={false} />
+}
+
+function CompactRowCardSeparator() {
+  return <InsetRowCardSeparator compact />
 }

@@ -204,23 +204,23 @@ const styles = StyleSheet.create({
   worktreeRow: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    paddingVertical: spacing.sm + 2,
-    paddingLeft: spacing.lg,
+    paddingVertical: spacing.md,
+    paddingLeft: spacing.md,
     paddingRight: spacing.lg,
     // Reserve the active accent bar width so active/inactive rows align.
     borderLeftWidth: 2,
     borderLeftColor: 'transparent'
   },
   worktreeRowPressed: {
-    backgroundColor: colors.bgRaised
+    backgroundColor: colors.surfaceTranslucent
   },
   // Highlight the worktree currently focused on the desktop, mirroring the
   // desktop sidebar's selected-card treatment (raised fill + left accent).
   worktreeRowActive: {
-    backgroundColor: colors.bgPanel,
+    backgroundColor: colors.surfaceTranslucent,
     // Neutral grey accent, matching the desktop's active-tab indicator rather
     // than a blue line.
-    borderLeftColor: colors.textSecondary
+    borderLeftColor: colors.textMuted
   },
   indicatorCol: {
     width: 20,
@@ -242,7 +242,7 @@ const styles = StyleSheet.create({
     gap: spacing.sm
   },
   worktreeName: {
-    fontSize: 14,
+    fontSize: 15,
     fontWeight: '600',
     color: colors.textPrimary,
     flexShrink: 1
@@ -258,9 +258,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 3,
     backgroundColor: colors.bgRaised,
-    paddingHorizontal: 5,
+    paddingHorizontal: 6,
     paddingVertical: 1,
-    borderRadius: 4
+    borderRadius: radii.capsule
   },
   prNumber: {
     fontSize: 10,
@@ -268,9 +268,9 @@ const styles = StyleSheet.create({
   },
   folderBadge: {
     backgroundColor: colors.bgRaised,
-    paddingHorizontal: 5,
+    paddingHorizontal: 6,
     paddingVertical: 1,
-    borderRadius: 4
+    borderRadius: radii.capsule
   },
   folderBadgeText: {
     fontSize: 10,
@@ -298,9 +298,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 3,
     backgroundColor: colors.bgRaised,
-    paddingHorizontal: 5,
+    paddingHorizontal: 6,
     paddingVertical: 1,
-    borderRadius: 4
+    borderRadius: radii.capsule
   },
   childBadgeText: {
     fontSize: 10,

@@ -1,23 +1,26 @@
 import { StyleSheet } from 'react-native'
-import { colors, radii, spacing, typography } from '../theme/mobile-theme'
+import { colors, depth, radii, spacing, typography } from '../theme/mobile-theme'
 
 export const hostScreenPrimaryStyles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.bgBase
+    backgroundColor: colors.groupedBg
   },
+  // The page's own tone up under the status bar; a fade below it instead of a border.
   topChrome: {
-    backgroundColor: colors.bgPanel,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.borderSubtle
+    backgroundColor: colors.groupedBg,
+    zIndex: 2
+  },
+  topChromeFade: {
+    top: '100%'
   },
   statusBar: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    minHeight: 34,
+    minHeight: 44,
     paddingTop: spacing.xs,
-    paddingHorizontal: spacing.lg
+    paddingHorizontal: spacing.md
   },
   backButton: {
     width: 32,
@@ -41,19 +44,27 @@ export const hostScreenPrimaryStyles = StyleSheet.create({
     minWidth: 0,
     marginRight: spacing.md
   },
+  // The host name is the screen's large title.
   hostNameText: {
     flex: 1,
-    fontSize: 15,
-    fontWeight: '600',
+    fontSize: 26,
+    lineHeight: 32,
+    fontWeight: '700',
+    letterSpacing: -0.4,
     color: colors.textPrimary
   },
+  hostNameTextCompact: {
+    fontSize: 18,
+    lineHeight: 24,
+    letterSpacing: -0.2
+  },
   reconnectButton: {
-    paddingVertical: 4,
-    paddingHorizontal: spacing.sm,
-    borderRadius: radii.button,
-    backgroundColor: colors.bgPanel,
-    borderWidth: 1,
-    borderColor: colors.borderSubtle
+    paddingVertical: 5,
+    paddingHorizontal: spacing.md,
+    borderRadius: radii.capsule,
+    backgroundColor: colors.groupedCard,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.materialRim
   },
   reconnectButtonText: {
     color: colors.textPrimary,
@@ -64,17 +75,13 @@ export const hostScreenPrimaryStyles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     paddingVertical: spacing.xs + 2,
-    paddingHorizontal: spacing.md,
-    gap: spacing.sm,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.borderSubtle
+    paddingHorizontal: spacing.lg,
+    gap: spacing.sm
   },
   embeddedToolbar: {
     paddingVertical: spacing.xs + 2,
     paddingHorizontal: spacing.sm,
-    gap: spacing.xs,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.borderSubtle
+    gap: spacing.xs + 2
   },
   embeddedToolbarRow: {
     flexDirection: 'row',
@@ -97,19 +104,22 @@ export const hostScreenPrimaryStyles = StyleSheet.create({
     paddingHorizontal: spacing.xs,
     paddingVertical: 0
   },
+  // Soft capsules on the page: a faint tint, a raised paper thumb when active.
   filterChip: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    paddingHorizontal: spacing.sm + 2,
-    paddingVertical: spacing.xs,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: colors.borderSubtle
+    paddingHorizontal: spacing.md,
+    paddingVertical: 5,
+    borderRadius: radii.capsule,
+    backgroundColor: colors.surfaceTranslucent,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: 'transparent'
   },
   filterChipActive: {
-    borderColor: colors.textSecondary,
-    backgroundColor: colors.bgRaised
+    borderColor: colors.materialRim,
+    backgroundColor: colors.selectionFill,
+    boxShadow: depth.low
   },
   filterChipText: {
     fontSize: 12,
@@ -124,8 +134,10 @@ export const hostScreenPrimaryStyles = StyleSheet.create({
     flexShrink: 1,
     minWidth: 0,
     gap: 4,
-    paddingHorizontal: spacing.sm,
-    paddingVertical: spacing.xs
+    paddingHorizontal: spacing.md,
+    paddingVertical: 5,
+    borderRadius: radii.capsule,
+    backgroundColor: colors.surfaceTranslucent
   },
   sortLabel: {
     flexShrink: 1,
@@ -145,23 +157,21 @@ export const hostScreenPrimaryStyles = StyleSheet.create({
   },
   embeddedToolbarIconButton: {
     flex: 1,
-    height: 28,
+    height: 30,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: radii.button
+    borderRadius: radii.capsule
   },
   toolbarIconDisabled: {
     opacity: 0.6
   },
   searchToggle: {
-    padding: spacing.xs
+    padding: spacing.xs + 2,
+    borderRadius: radii.capsule
   },
   searchBar: {
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: colors.borderSubtle,
-    backgroundColor: colors.bgPanel
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.sm
   },
   centered: {
     flex: 1,

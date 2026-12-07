@@ -72,6 +72,7 @@ export const darkColors = {
 
   // Inset-grouped screens: the ground sits one step back, cards one step forward.
   groupedBg: '#0e0e0e',
+  groupedBgFade: 'rgba(14,14,14,0)',
   groupedCard: '#1c1c1b',
 
   // Materials: translucent layers with a hairline rim and a soft top light, no blur.
@@ -151,6 +152,7 @@ export const lightColors: ThemeColors = {
   terminalBg: '#faf9f5',
 
   groupedBg: '#f2f0e9',
+  groupedBgFade: 'rgba(242,240,233,0)',
   groupedCard: '#fdfcf9',
 
   materialFill: 'rgba(253,252,249,0.82)',

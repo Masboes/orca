@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Plus } from 'lucide-react-native'
-import { colors, spacing } from '../theme/mobile-theme'
+import { colors, spacing, depth } from '../theme/mobile-theme'
 
 // Diameter of the phone "new workspace" floating action button. Exported so the
 // worktree list can reserve matching bottom padding and keep the last row tappable.
@@ -44,18 +44,13 @@ const styles = StyleSheet.create({
     borderRadius: FAB_SIZE / 2,
     alignItems: 'center',
     justifyContent: 'center',
-    // Crisp near-white surface + dark icon: high contrast against the dark canvas
-    // reads as the primary action while staying monochrome (STYLEGUIDE: color is
-    // for state). Tight shadow avoids the muddy halo that made it look disabled.
+    // The one solid control on the screen: monochrome, with a tinted lift rather than a dark halo.
     backgroundColor: colors.surfaceBright,
-    shadowColor: '#000',
-    shadowOpacity: 0.25,
-    shadowRadius: 4,
-    shadowOffset: { width: 0, height: 2 },
-    elevation: 4
+    boxShadow: depth.float
   },
   fabPressed: {
-    backgroundColor: colors.textPrimary
+    backgroundColor: colors.textPrimary,
+    transform: [{ scale: 0.95 }]
   },
   fabDisabled: {
     opacity: 0.5

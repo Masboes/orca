@@ -1,5 +1,6 @@
 import { StyleSheet } from 'react-native'
-import { colors, spacing, typography } from '../theme/mobile-theme'
+import { colors, radii, spacing, typography } from '../theme/mobile-theme'
+import { insetGroupedRules } from '../theme/inset-grouped-styles'
 
 export const hostScreenSecondaryStyles = StyleSheet.create({
   errorText: {
@@ -9,12 +10,16 @@ export const hostScreenSecondaryStyles = StyleSheet.create({
   list: {
     paddingBottom: spacing.lg
   },
+  // Aligned with the inset card's content below it.
   sectionHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.md,
-    paddingBottom: spacing.xs
+    paddingHorizontal: spacing.lg + spacing.md,
+    paddingTop: spacing.lg,
+    paddingBottom: spacing.sm
+  },
+  sectionHeaderCompact: {
+    paddingHorizontal: spacing.md
   },
   sectionIcon: {
     marginRight: spacing.xs
@@ -23,22 +28,16 @@ export const hostScreenSecondaryStyles = StyleSheet.create({
     marginRight: spacing.xs
   },
   sectionTitle: {
-    fontSize: 11,
+    fontSize: typography.metaSize,
     fontWeight: '600',
     color: colors.textMuted,
     textTransform: 'uppercase',
-    letterSpacing: 0.5
+    letterSpacing: 0.6
   },
   sectionCount: {
-    fontSize: 11,
+    fontSize: typography.metaSize,
     color: colors.textMuted,
     marginLeft: spacing.xs
-  },
-  separator: {
-    height: 1,
-    backgroundColor: colors.borderSubtle,
-    marginLeft: spacing.lg + 24,
-    marginRight: spacing.lg
   },
   filterModalHeader: {
     flexDirection: 'row',
@@ -48,8 +47,9 @@ export const hostScreenSecondaryStyles = StyleSheet.create({
     marginBottom: spacing.md
   },
   filterModalTitle: {
-    fontSize: 15,
-    fontWeight: '600',
+    fontSize: 22,
+    fontWeight: '700',
+    letterSpacing: -0.3,
     color: colors.textPrimary
   },
   clearFiltersText: {
@@ -66,28 +66,23 @@ export const hostScreenSecondaryStyles = StyleSheet.create({
     paddingHorizontal: spacing.xs
   },
   filterGroup: {
-    backgroundColor: colors.bgPanel,
-    borderRadius: 12,
-    overflow: 'hidden',
-    marginBottom: spacing.md
+    ...insetGroupedRules.section,
+    marginBottom: spacing.lg
   },
   filterRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    minHeight: 50,
     paddingVertical: spacing.md,
-    paddingHorizontal: spacing.md + 2,
+    paddingHorizontal: spacing.lg,
     gap: spacing.sm
   },
   filterRowText: {
     flex: 1,
-    fontSize: typography.bodySize,
+    fontSize: typography.rowSize,
     color: colors.textPrimary
   },
-  filterSeparator: {
-    height: StyleSheet.hairlineWidth,
-    backgroundColor: colors.borderSubtle,
-    marginHorizontal: spacing.md
-  },
+  filterSeparator: insetGroupedRules.separator,
   filterRepoDot: {
     width: 8,
     height: 8,
@@ -113,12 +108,12 @@ export const hostScreenSecondaryStyles = StyleSheet.create({
   },
   confirmBtn: {
     flex: 1,
-    paddingVertical: spacing.sm + 2,
-    borderRadius: 10,
+    paddingVertical: spacing.md,
+    borderRadius: radii.capsule,
     alignItems: 'center'
   },
   confirmBtnCancel: {
-    backgroundColor: colors.bgPanel
+    ...insetGroupedRules.section
   },
   confirmBtnDestructive: {
     backgroundColor: colors.statusRed

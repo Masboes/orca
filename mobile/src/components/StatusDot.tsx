@@ -39,10 +39,12 @@ export function StatusDot({
 }
 
 const styles = StyleSheet.create({
+  // Small and a touch soft: state at a glance without pulling the eye.
   dot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    marginRight: 8
+    width: 7,
+    height: 7,
+    borderRadius: 3.5,
+    marginRight: 8,
+    opacity: 0.85
   }
 })
