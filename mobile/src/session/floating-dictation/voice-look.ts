@@ -2,20 +2,11 @@ import { createStoredPreference } from '../../storage/stored-preference'
 import type { FluidPalette } from './fluid-orb'
 
 /** How the pad shows your voice while recording. */
-export const VOICE_LOOKS = [
-  'mist',
-  'mono',
-  'ink',
-  'fluid',
-  'subtle',
-  'equalizer',
-  'ripples'
-] as const
+export const VOICE_LOOKS = ['mist', 'mono', 'fluid', 'subtle', 'equalizer', 'ripples'] as const
 export type VoiceLook = (typeof VOICE_LOOKS)[number]
 export const VOICE_LOOK_LABELS: Record<VoiceLook, string> = {
   mist: 'Mist',
   mono: 'Mono',
-  ink: 'Ink',
   fluid: 'Fluid',
   subtle: 'Subtle',
   equalizer: 'Bars',
@@ -30,7 +21,6 @@ const voiceLook = createStoredPreference<VoiceLook>('orca:dictation-voice-look',
 export const FLUID_LOOK_PALETTES: Partial<Record<VoiceLook, FluidPalette>> = {
   mist: 'mist',
   mono: 'mono',
-  ink: 'ink',
   fluid: 'vivid'
 }
 

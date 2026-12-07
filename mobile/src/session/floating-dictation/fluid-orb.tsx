@@ -24,7 +24,7 @@ import type { VoiceLevelStream } from '../use-dictation-input-level'
 const SIZE = 64
 const C = SIZE / 2
 
-export type FluidPalette = 'mist' | 'mono' | 'ink' | 'vivid'
+export type FluidPalette = 'mist' | 'mono' | 'vivid'
 
 type PaletteSpec = {
   /** Top-to-bottom gradient over the liquid; null keeps each blob's own colour. */
@@ -33,6 +33,9 @@ type PaletteSpec = {
   backdrop: string
   backdropAlpha: readonly [number, number]
   icon: string
+  /** Edge softness: more blur and a gentler alpha curve give a misty edge instead of a crisp liquid one. */
+  blur: number
+  edge: readonly [number, number]
 }
 
 const PALETTES: Record<FluidPalette, PaletteSpec> = {
@@ -40,25 +43,25 @@ const PALETTES: Record<FluidPalette, PaletteSpec> = {
     gradient: ['#e7e2d9', '#bdb6aa'],
     backdrop: '120, 112, 100',
     backdropAlpha: [0, 0.06],
-    icon: '#2b2925'
+    icon: '#2b2925',
+    blur: 8,
+    edge: [3.2, -0.6]
   },
   mono: {
     gradient: ['#a8a296', '#5f5a52'],
     backdrop: '90, 84, 76',
     backdropAlpha: [0.04, 0.1],
-    icon: '#ffffff'
-  },
-  ink: {
-    gradient: ['#5a5650', '#1f1d1a'],
-    backdrop: '40, 38, 34',
-    backdropAlpha: [0.06, 0.14],
-    icon: '#ffffff'
+    icon: '#ffffff',
+    blur: 7,
+    edge: [6, -1.8]
   },
   vivid: {
     gradient: null,
     backdrop: '229, 56, 59',
     backdropAlpha: [0.12, 0.3],
-    icon: '#ffffff'
+    icon: '#ffffff',
+    blur: 5,
+    edge: [22, -9]
   }
 }
 
@@ -75,8 +78,11 @@ const BLOBS = [
   { color: '#c9184a', radius: 12, orbit: 8, speed: -0.7, phase: 1.3 }
 ] as const
 
-// Blur then a steep alpha curve: overlapping blobs fuse into one smooth, sharp-edged liquid shape ("goo").
-const GOO = [1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 22, -9]
+// Blur then an alpha curve: overlapping blobs fuse into one liquid shape ("goo"); a steep curve gives a crisp
+// edge, a gentle one a soft, misty edge.
+function gooMatrix([gain, offset]: readonly [number, number]): number[] {
+  return [1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, gain, offset]
+}
 
 function Blob({
   index,
@@ -131,8 +137,8 @@ export function FluidOrb({ stream, palette }: { stream: VoiceLevelStream; palett
         <Group
           layer={
             <Paint>
-              <Blur blur={5} />
-              <ColorMatrix matrix={GOO} />
+              <Blur blur={spec.blur} />
+              <ColorMatrix matrix={gooMatrix(spec.edge)} />
             </Paint>
           }
         >
