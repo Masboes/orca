@@ -12,7 +12,7 @@ export const bottomDrawerStyles = StyleSheet.create({
   // A warm, light scrim: the page dims like paper in shade, not like a modal going dark.
   backdrop: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(38,33,26,0.28)'
+    backgroundColor: 'rgba(38,33,26,0.2)'
   },
   backdropPressable: {
     ...StyleSheet.absoluteFillObject

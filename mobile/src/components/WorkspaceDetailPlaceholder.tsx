@@ -1,6 +1,7 @@
 import { View, Text, StyleSheet } from 'react-native'
 import { SquareTerminal } from 'lucide-react-native'
 import { colors, spacing } from '../theme/mobile-theme'
+import { typeStyles } from '../theme/mobile-type-styles'
 
 // Empty detail pane shown beside the worktree-list sidebar on wide
 // tablet/foldable layouts until the user opens a workspace.
@@ -31,17 +32,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: colors.bgPanel,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.borderSubtle,
     marginBottom: spacing.lg
   },
-  title: {
-    color: colors.textPrimary,
-    fontSize: 16,
-    fontWeight: '600',
-    marginBottom: spacing.xs
-  },
+  title: { ...typeStyles.sheetTitle, marginBottom: spacing.xs },
   body: {
     color: colors.textSecondary,
     fontSize: 13,
+    lineHeight: 19,
     textAlign: 'center',
     maxWidth: 320
   }
