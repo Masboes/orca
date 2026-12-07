@@ -136,6 +136,7 @@ export function ElevenLabsDictationSection() {
               // ElevenLabs is on but its key is gone or unreadable: dictation stops until a key or "off" is chosen.
               <Pressable
                 style={({ pressed }) => [styles.offButton, pressed && styles.rowPressed]}
+                disabled={busy}
                 onPress={() => void run(() => setElevenLabsDictationOptions({ enabled: false }))}
                 accessibilityRole="button"
               >

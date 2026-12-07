@@ -13,8 +13,12 @@ type DictationState = {
 type Props = {
   readonly dictation: DictationState
   readonly canDictate: boolean
+  /** Toggle: tap starts and the next tap stops. Hold: press and hold to record, release to stop. */
+  readonly mode: 'toggle' | 'hold'
   /** Start, stop, or (while transcribing) cancel. */
   readonly onToggle: () => void
+  readonly onPressIn: () => void
+  readonly onPressOut: () => void
   readonly onCancel: () => void
 }
 
@@ -27,7 +31,15 @@ function formatElapsed(ms: number): string {
 }
 
 /** The right-hand part of the live input bar: one tap starts dictation, the next stops and inserts the text. */
-export function MobileDictationMicPanel({ dictation, canDictate, onToggle, onCancel }: Props) {
+export function MobileDictationMicPanel({
+  dictation,
+  canDictate,
+  mode,
+  onToggle,
+  onPressIn,
+  onPressOut,
+  onCancel
+}: Props) {
   const { isStarting, isRecording, isProcessing } = dictation
   const level = useDictationInputLevel(isRecording)
   const [startedAt, setStartedAt] = useState<number | null>(null)
@@ -38,7 +50,10 @@ export function MobileDictationMicPanel({ dictation, canDictate, onToggle, onCan
       setStartedAt(null)
       return
     }
-    setStartedAt(Date.now())
+    // Both clocks start together, so the first frame reads 0:00 instead of a negative time.
+    const start = Date.now()
+    setStartedAt(start)
+    setNow(start)
     const timer = setInterval(() => setNow(Date.now()), 250)
     return () => clearInterval(timer)
   }, [isRecording])
@@ -51,7 +66,9 @@ export function MobileDictationMicPanel({ dictation, canDictate, onToggle, onCan
       ? 'Transcribing'
       : isStarting
         ? 'Starting'
-        : 'Dictate'
+        : mode === 'hold'
+          ? 'Hold to dictate'
+          : 'Dictate'
 
   return (
     <Pressable
@@ -62,16 +79,21 @@ export function MobileDictationMicPanel({ dictation, canDictate, onToggle, onCan
         !enabled && styles.panelDisabled
       ]}
       disabled={!enabled}
-      onPress={onToggle}
-      onLongPress={active ? onCancel : undefined}
+      onPress={mode === 'toggle' ? onToggle : undefined}
+      onPressIn={mode === 'hold' ? onPressIn : undefined}
+      onPressOut={mode === 'hold' ? onPressOut : undefined}
+      onLongPress={mode === 'toggle' && active ? onCancel : undefined}
       accessibilityRole="button"
       accessibilityLabel={
         isRecording
           ? 'Stop dictation and insert the text'
           : isProcessing
             ? 'Transcribing, tap to cancel'
-            : 'Start dictation'
+            : isStarting
+              ? 'Starting dictation'
+              : 'Start dictation'
       }
+      accessibilityState={{ busy: isStarting || isProcessing, disabled: !enabled }}
       accessibilityHint={active ? 'Long press to cancel' : undefined}
     >
       <View style={styles.top}>
@@ -79,7 +101,7 @@ export function MobileDictationMicPanel({ dictation, canDictate, onToggle, onCan
           <>
             <View style={styles.recordDot} />
             <Text style={styles.timer}>
-              {formatElapsed(startedAt === null ? 0 : now - startedAt)}
+              {formatElapsed(startedAt === null ? 0 : Math.max(0, now - startedAt))}
             </Text>
             <View style={styles.meter}>
               {BAR_SHAPE.map((shape, index) => (

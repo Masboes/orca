@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage'
-import { useSyncExternalStore } from 'react'
+import { useEffect, useSyncExternalStore } from 'react'
 import {
   deletePairingKeychainItem,
   readPairingKeychainItem,
@@ -82,6 +82,10 @@ export function loadElevenLabsDictation(): Promise<void> {
 }
 
 export function useElevenLabsDictation(): ElevenLabsDictationState {
+  // Each screen that shows the choice retries a load that failed (e.g. a key the keychain could not read).
+  useEffect(() => {
+    void loadElevenLabsDictation()
+  }, [])
   return useSyncExternalStore(
     (listener) => {
       listeners.add(listener)

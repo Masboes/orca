@@ -199,6 +199,7 @@ import { useTerminalLiveInputModePreference } from '../../../../src/session/use-
 import { MobileTerminalLiveInputStatus } from '../../../../src/session/MobileTerminalLiveInputStatus'
 import { MobileTerminalInputActions } from '../../../../src/session/MobileTerminalInputActions'
 import { MobileDictationMicPanel } from '../../../../src/session/MobileDictationMicPanel'
+import { deliverLiveDictation } from '../../../../src/session/live-dictation-delivery'
 import { resolveMobileFileTabDoc } from '../../../../src/files/mobile-file-tab-doc'
 import { captureMobileFileMutationOwnership } from '../../../../src/files/mobile-file-mutation-ownership'
 import { useMobileFileTapHandlers } from '../../../../src/session/use-mobile-file-tap-handlers'
@@ -1160,20 +1161,18 @@ export default function SessionScreen() {
         routeContext?.liveInputEnabled ?? liveInputEnabled
       )
       if (route.kind === 'live-insert') {
-        const insertHandle = routeContext?.handle ?? activeHandleRef.current
-        if (!insertHandle) {
-          return
-        }
-        void (async () => {
-          const flushedPendingInput = await flushPendingLiveInputBeforeExternalSend(insertHandle)
-          if (!flushedPendingInput) {
-            return
+        void deliverLiveDictation({
+          text: route.text,
+          handle: routeContext?.handle ?? activeHandleRef.current,
+          flushPendingInput: flushPendingLiveInputBeforeExternalSend,
+          send: sendLiveTerminalInput,
+          notify: (message, failed) => {
+            if (failed) {
+              triggerError()
+            }
+            showToast(message)
           }
-          const sent = await sendLiveTerminalInput(insertHandle, route.text)
-          if (sent) {
-            showToast('Dictation inserted')
-          }
-        })()
+        })
         return
       }
       setInput((current) => appendBufferedDictation(current, route.text))
@@ -5015,7 +5014,10 @@ export default function SessionScreen() {
                       <MobileDictationMicPanel
                         dictation={dictation}
                         canDictate={canDictate}
+                        mode={dictationMode}
                         onToggle={handleDictationToggle}
+                        onPressIn={handleDictationPressIn}
+                        onPressOut={handleDictationPressOut}
                         onCancel={cancelDictation}
                       />
                     </View>
