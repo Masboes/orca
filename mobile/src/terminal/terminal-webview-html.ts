@@ -632,7 +632,7 @@ ${TERMINAL_WEBVIEW_THEME_JS}
     if (!ready || !term || writesDraining || gen !== terminalGeneration) return;
     var next = nextQueuedWrite();
     if (typeof next !== 'string') {
-      if (typeof next === 'function') return next(), pumpWrites(gen);
+      if (typeof next === 'function') return next.resizesTerminal ? runSizeChange(next, gen) : (next(), pumpWrites(gen));
       var callbacks = afterDrainCallbacks;
       afterDrainCallbacks = [];
       for (var i = 0; i < callbacks.length; i++) callbacks[i]();
@@ -645,6 +645,20 @@ ${TERMINAL_WEBVIEW_THEME_JS}
       if (gen !== terminalGeneration) return;
       writesDraining = false;
       pumpWrites(gen);
+    });
+  }
+
+  // Why: xterm runs a write callback before it moves past that chunk, and term.resize() flushes its write
+  // buffer: inside the callback that parses the chunk again and drains the rest of our queue at the old size
+  // before the resize lands. Run size changes after xterm's write loop; later writes wait (writesDraining).
+  function runSizeChange(change, gen) {
+    writesDraining = true;
+    queueMicrotask(function() {
+      if (gen !== terminalGeneration) return;
+      try { change(); } finally {
+        writesDraining = false;
+        pumpWrites(gen);
+      }
     });
   }
 
@@ -928,9 +942,11 @@ ${TERMINAL_PROMPT_JUMP_JS}
       // the program wrote them (relative cursor moves) for the old one: text lands in the wrong rows and mixes.
       // Queue it behind the output that came before it, like any other write.
       var sizeCols = msg.cols, sizeRows = msg.rows, sizeKind = msg.type;
-      enqueueWriteBoundary(function() {
+      var sizeChange = function() {
         if (sizeKind === 'resize') resize(sizeCols, sizeRows); else reflow(sizeCols, sizeRows);
-      });
+      };
+      sizeChange.resizesTerminal = true;
+      enqueueWriteBoundary(sizeChange);
       pumpWrites(terminalGeneration);
     } else if (msg.type === 'write') {
       write(msg.data);

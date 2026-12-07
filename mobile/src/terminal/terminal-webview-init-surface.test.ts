@@ -262,7 +262,7 @@ describe('terminal WebView init surface replacement', () => {
     expect((surfaces[0] as HTMLElement).style.visibility).toBe('visible')
     expect(disposeCounts).toEqual([1, 0])
   })
-  it('applies a resize only after the output queued before it has been parsed', () => {
+  it('applies a resize only after the output queued before it has been parsed', async () => {
     dispatchInit(80, 'scrollback')
     animationFrames.shift()?.()
     while (writeCallbacks.length > 0) {
@@ -278,7 +278,50 @@ describe('terminal WebView init surface replacement', () => {
     while (writeCallbacks.length > 0) {
       writeCallbacks.shift()?.()
     }
+    await Promise.resolve()
     expect(resize).toHaveBeenCalledWith(80, 30)
+  })
+
+  it('never resizes inside an xterm write callback, where a resize re-parses the chunk', async () => {
+    dispatchInit(80, 'scrollback')
+    animationFrames.shift()?.()
+    while (writeCallbacks.length > 0) {
+      writeCallbacks.shift()?.()
+    }
+    const live = terminals[terminals.length - 1]!
+    // xterm calls a write callback before it moves past the chunk; term.resize() then flushes the chunk again.
+    let insideWriteCallback = false
+    const resizedInsideCallback: boolean[] = []
+    const writesBeforeResize: number[] = []
+    const write = live.write
+    live.write = (data, callback) =>
+      write(data, () => {
+        insideWriteCallback = true
+        try {
+          callback?.()
+        } finally {
+          insideWriteCallback = false
+        }
+      })
+    vi.spyOn(live, 'resize').mockImplementation((cols, rows) => {
+      resizedInsideCallback.push(insideWriteCallback)
+      writesBeforeResize.push(writes.length)
+      live.cols = cols
+      live.rows = rows
+    })
+    const send = (data: unknown) =>
+      window.dispatchEvent(new MessageEvent('message', { data: JSON.stringify(data) }))
+    const writesAtStart = writes.length
+    send({ type: 'write', data: 'frame for 54x40' })
+    send({ type: 'resize', cols: 54, rows: 54 })
+    send({ type: 'write', data: 'frame for 54x54' })
+    writeCallbacks.shift()?.()
+    // The frame written after the resize must not reach xterm before the resize does.
+    expect(writes.slice(writesAtStart)).toEqual(['frame for 54x40'])
+    await Promise.resolve()
+    expect(resizedInsideCallback).toEqual([false])
+    expect(writesBeforeResize).toEqual([writesAtStart + 1])
+    expect(writes.slice(writesAtStart)).toEqual(['frame for 54x40', 'frame for 54x54'])
   })
   it('reports a stalled frame clock after output, so the app can nudge the view', () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
