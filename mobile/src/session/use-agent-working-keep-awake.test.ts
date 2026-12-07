@@ -6,16 +6,21 @@ vi.mock('expo-keep-awake', () => ({
 }))
 vi.mock('../layout/screen-preferences', () => ({ useAwakeWhileAgentWorks: () => true }))
 
-import { isAnyAgentWorking } from './use-agent-working-keep-awake'
+import { agentWorkingUntil } from './use-agent-working-keep-awake'
 import type { MobileSessionTab } from './mobile-session-route-types'
 
 const tab = (agentStatus: unknown) =>
   ({ type: 'terminal', id: 't', agentStatus }) as unknown as MobileSessionTab
 
-describe('isAnyAgentWorking', () => {
-  it('is true only while an agent works on a turn', () => {
-    expect(isAnyAgentWorking([tab({ state: 'working' })])).toBe(true)
-    expect(isAnyAgentWorking([tab({ state: 'working', workingMode: 'monitoring' })])).toBe(false)
-    expect(isAnyAgentWorking([tab({ state: 'done' }), tab(null)])).toBe(false)
+describe('agentWorkingUntil', () => {
+  it('holds the screen for 30 minutes after the newest working report', () => {
+    expect(agentWorkingUntil([tab({ state: 'working', updatedAt: 1_000 })])).toBe(1_000 + 1_800_000)
+  })
+
+  it('ignores monitoring, finished and missing statuses', () => {
+    expect(
+      agentWorkingUntil([tab({ state: 'working', workingMode: 'monitoring', updatedAt: 5 })])
+    ).toBe(0)
+    expect(agentWorkingUntil([tab({ state: 'done', updatedAt: 5 }), tab(null)])).toBe(0)
   })
 })

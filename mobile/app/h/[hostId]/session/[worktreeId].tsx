@@ -225,7 +225,7 @@ import { MobileDictationSetupSheet } from '../../../../src/components/MobileDict
 import { useCloudDictation } from '../../../../src/dictation/cloud-dictation-settings'
 import { useDictationCuePlayer } from '../../../../src/dictation/dictation-cues'
 import {
-  isAnyAgentWorking,
+  agentWorkingUntil,
   useAgentWorkingKeepAwake
 } from '../../../../src/session/use-agent-working-keep-awake'
 import { markDictatedText } from '../../../../src/dictation/dictation-marker'
@@ -1151,9 +1151,11 @@ export default function SessionScreen() {
       )
       // Marked only for a terminal where an agent reads input now, judged on the terminal the text goes to.
       const targetHandle = routeContext?.handle ?? activeHandleRef.current
-      const targetTab = sessionTabsRef.current.find(
-        (tab) => tab.type === 'terminal' && tab.terminal === targetHandle
-      )
+      const targetTab = targetHandle
+        ? sessionTabsRef.current.find(
+            (tab) => tab.type === 'terminal' && tab.terminal === targetHandle
+          )
+        : undefined
       const toAgent = targetTab?.type === 'terminal' && isLiveAgentTerminal(targetTab)
       if (route.kind === 'live-insert') {
         void deliverLiveDictation({
@@ -1175,7 +1177,8 @@ export default function SessionScreen() {
         })
         return
       }
-      setInput((current) => appendBufferedDictation(current, markDictatedText(route.text, toAgent)))
+      // Unmarked: the shared command field sends to whichever tab is active at Send, which may be a shell.
+      setInput((current) => appendBufferedDictation(current, route.text))
       showToast('Dictation inserted')
     },
     onError: (err) => {
@@ -1190,7 +1193,7 @@ export default function SessionScreen() {
     }
   })
   useDictationCuePlayer(dictation.isRecording)
-  useAgentWorkingKeepAwake(connState === 'connected' && isAnyAgentWorking(sessionTabs))
+  useAgentWorkingKeepAwake(connState === 'connected' ? agentWorkingUntil(sessionTabs) : 0)
   useDictationTalkTimeTracker(
     dictation.isRecording,
     cloudDictation.enabled ? cloudDictation.provider : 'desktop'

@@ -1,31 +1,49 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake'
 import { useAwakeWhileAgentWorks } from '../layout/screen-preferences'
 import type { MobileSessionTab } from './mobile-session-route-types'
 
-// Its own tag, so dictation's keep-awake and this one never release each other.
-const TAG = 'orca-agent-working'
+// A "working" report older than this is taken for a crashed agent, so it cannot keep the screen on forever.
+const STALE_WORKING_MS = 30 * 60 * 1000
+let nextTagId = 0
 
-/** True while a terminal tab's agent is working on a turn (not just monitoring in the background). */
-export function isAnyAgentWorking(tabs: readonly MobileSessionTab[]): boolean {
-  return tabs.some(
-    (tab) =>
-      tab.type === 'terminal' &&
-      tab.agentStatus?.state === 'working' &&
-      tab.agentStatus.workingMode !== 'monitoring'
-  )
+/**
+ * Until when the screen should stay on: the newest report of an agent working on a turn (not just monitoring)
+ * plus the stale limit, or 0 when no agent works.
+ */
+export function agentWorkingUntil(tabs: readonly MobileSessionTab[]): number {
+  let latest = 0
+  for (const tab of tabs) {
+    const status = tab.type === 'terminal' ? tab.agentStatus : null
+    if (status?.state === 'working' && status.workingMode !== 'monitoring') {
+      latest = Math.max(latest, status.updatedAt || Date.now())
+    }
+  }
+  return latest ? latest + STALE_WORKING_MS : 0
 }
 
-/** Keeps the screen on while an agent in this orca works and the host is connected; lets it sleep after. */
-export function useAgentWorkingKeepAwake(working: boolean): void {
+/** Keeps the screen on until `until` (ms) while the host is connected; lets it sleep after. */
+export function useAgentWorkingKeepAwake(until: number): void {
   const enabled = useAwakeWhileAgentWorks()
+  // Each session screen has its own tag, so two mounted screens never release each other's.
+  const tag = useRef(`orca-agent-working-${nextTagId++}`).current
   useEffect(() => {
-    if (!enabled || !working) {
+    const remaining = until - Date.now()
+    if (!enabled || remaining <= 0) {
       return
     }
-    void activateKeepAwakeAsync(TAG).catch(() => undefined)
-    return () => {
-      void Promise.resolve(deactivateKeepAwake(TAG)).catch(() => undefined)
+    let held = true
+    void activateKeepAwakeAsync(tag).catch(() => undefined)
+    const release = () => {
+      if (held) {
+        held = false
+        void Promise.resolve(deactivateKeepAwake(tag)).catch(() => undefined)
+      }
     }
-  }, [enabled, working])
+    const timer = setTimeout(release, remaining)
+    return () => {
+      clearTimeout(timer)
+      release()
+    }
+  }, [enabled, tag, until])
 }
