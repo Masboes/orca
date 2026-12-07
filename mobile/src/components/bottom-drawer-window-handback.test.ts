@@ -23,6 +23,8 @@ vi.mock('react-native', () => ({
   View: 'View',
   useWindowDimensions: () => ({ width: 440, height: 956 })
 }))
+// The sheet's specular rim draws with react-native-svg, which needs the real native modules.
+vi.mock('../theme/glass-surface', () => ({ GlassSpecular: () => null }))
 vi.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ top: 62, bottom: 34, left: 0, right: 0 })
 }))

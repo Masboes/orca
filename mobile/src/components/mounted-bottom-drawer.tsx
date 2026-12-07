@@ -21,7 +21,8 @@ import Animated, {
   interpolate,
   Extrapolation
 } from 'react-native-reanimated'
-import { spacing } from '../theme/mobile-theme'
+import { glass, radii, spacing } from '../theme/mobile-theme'
+import { GlassSpecular } from '../theme/glass-surface'
 import { resolveBottomDrawerFillHeight } from './bottom-drawer-fill-height'
 import { resolveBottomDrawerKeyboardInset } from './bottom-drawer-keyboard-inset'
 import { BOTTOM_DRAWER_HIDE_DURATION_MS } from './bottom-drawer-constants'
@@ -378,7 +379,10 @@ export function MountedBottomDrawer({
           {interactive ? <Pressable style={styles.backdropPressable} onPress={dismiss} /> : null}
         </Animated.View>
 
-        <View style={[styles.anchor, isWideLayout && styles.anchorWide]} pointerEvents="box-none">
+        <View
+          style={[styles.anchor, styles.anchorInset, isWideLayout && styles.anchorWide]}
+          pointerEvents="box-none"
+        >
           <Animated.View
             // Why: remount per window hand-back — see the windowEpoch effect.
             key={windowEpoch}
@@ -394,15 +398,18 @@ export function MountedBottomDrawer({
                 // the dock in the keyboard’s footprint). Non-fill sheets keep
                 // the legacy translateY keyboard shift instead.
                 height: fillHeight,
-                marginBottom: fillAvailable ? keyboardInset : 0,
+                marginBottom: (fillAvailable ? keyboardInset : 0) + glass.sheetMargin,
+                // The sheet floats over the gesture area, so its content clears that inset itself.
                 paddingBottom:
-                  fillAvailable && keyboardInset > 0 ? spacing.sm : insets.bottom + spacing.lg
+                  fillAvailable && keyboardInset > 0
+                    ? spacing.sm
+                    : Math.max(insets.bottom - glass.sheetMargin, 0) + spacing.lg
               },
               drawerStyle
             ]}
           >
             {body}
-            <View style={styles.bottomExtension} />
+            <GlassSpecular radius={radii.sheet} />
           </Animated.View>
         </View>
       </GestureHandlerRootView>

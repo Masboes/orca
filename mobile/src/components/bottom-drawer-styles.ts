@@ -1,5 +1,5 @@
-import { Platform, StyleSheet } from 'react-native'
-import { colors, spacing } from '../theme/mobile-theme'
+import { StyleSheet } from 'react-native'
+import { colors, depth, glass, radii, spacing } from '../theme/mobile-theme'
 
 export const bottomDrawerStyles = StyleSheet.create({
   overlay: {
@@ -11,7 +11,7 @@ export const bottomDrawerStyles = StyleSheet.create({
   },
   backdrop: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(0,0,0,0.5)'
+    backgroundColor: colors.sheetBackdrop
   },
   backdropPressable: {
     ...StyleSheet.absoluteFillObject
@@ -23,20 +23,19 @@ export const bottomDrawerStyles = StyleSheet.create({
   anchorWide: {
     alignItems: 'center'
   },
+  // A floating glass sheet: inset from the screen edges, every corner round, a hairline edge and a soft lift.
   drawer: {
-    backgroundColor: colors.bgBase,
-    borderTopLeftRadius: 16,
-    borderTopRightRadius: 16,
+    backgroundColor: colors.glassFillSheet,
+    borderRadius: radii.sheet,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.glassEdge,
     paddingHorizontal: spacing.md,
-    ...Platform.select({
-      ios: {
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: -2 },
-        shadowOpacity: 0.2,
-        shadowRadius: 10
-      },
-      android: { elevation: 8 }
-    })
+    marginBottom: glass.sheetMargin,
+    boxShadow: depth.sheet
+  },
+  // Keeps the sheet off the screen edges; on wide screens the max width centres it anyway.
+  anchorInset: {
+    paddingHorizontal: glass.sheetMargin
   },
   drawerFill: {
     // Why: flex children (results + dock) need a column height budget; without
@@ -47,10 +46,10 @@ export const bottomDrawerStyles = StyleSheet.create({
   handle: {
     alignSelf: 'center',
     width: 36,
-    height: 4,
-    borderRadius: 2,
+    height: 5,
+    borderRadius: 2.5,
     backgroundColor: colors.textMuted,
-    opacity: 0.4
+    opacity: 0.3
   },
   handleHitArea: {
     alignItems: 'center',
@@ -62,13 +61,5 @@ export const bottomDrawerStyles = StyleSheet.create({
   },
   staticContentFill: {
     flex: 1
-  },
-  bottomExtension: {
-    position: 'absolute',
-    bottom: -500,
-    left: 0,
-    right: 0,
-    height: 500,
-    backgroundColor: colors.bgBase
   }
 })

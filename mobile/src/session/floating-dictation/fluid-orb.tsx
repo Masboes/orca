@@ -41,15 +41,15 @@ type PaletteSpec = {
 }
 
 const PALETTES: Record<FluidPalette, PaletteSpec> = {
+  // Light moving inside the red recording fill: the mic stays calm red, the voice shows as a soft white mist.
   mist: {
-    gradient: ['#cfc8bc', '#968f83'],
-    backdrop: '120, 112, 100',
-    backdropAlpha: [0, 0.05],
-    // Red, like the idle-to-recording change in every other look: a silent recording must still be obvious.
-    icon: '#d62f2f',
+    gradient: ['rgba(255,255,255,0.5)', 'rgba(255,255,255,0.14)'],
+    backdrop: '255, 255, 255',
+    backdropAlpha: [0, 0.06],
+    icon: '#ffffff',
     blur: 14,
     edge: [1.6, 0],
-    frost: 0.42
+    frost: 0
   },
   mono: {
     gradient: ['#a8a296', '#5f5a52'],

@@ -1,6 +1,10 @@
 import { StyleSheet } from 'react-native'
 
-import { colors, spacing, radii, typography } from '../theme/mobile-theme'
+import { colors, glass, spacing, radii, typography } from '../theme/mobile-theme'
+
+// A key is a capsule concentric with the toolbar: inset evenly, its radius the bar's less the inset.
+export const KEY_HEIGHT = glass.barHeight - 2 * glass.barInset
+const KEY_RADIUS = KEY_HEIGHT / 2
 
 export const mobileSessionCommandInputStyles = StyleSheet.create({
   createWarningBanner: {
@@ -64,21 +68,34 @@ export const mobileSessionCommandInputStyles = StyleSheet.create({
     fontSize: typography.bodySize,
     fontWeight: '600'
   },
-  // The same paper tone as the bars down to the screen edge, so the gesture area is not a lighter strip.
+  // The terminal's paper runs to the screen edge and the toolbar floats on it, clear of the sides.
   commandDock: {
     zIndex: 20,
-    backgroundColor: colors.bgPanel
+    backgroundColor: colors.terminalBg,
+    paddingTop: spacing.xs + 2,
+    paddingBottom: 2
   },
+  // Two glass capsules side by side, the way iOS groups toolbar items: the session, then the keys.
   accessoryBar: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    paddingLeft: spacing.sm,
-    borderTopWidth: 1,
-    borderTopColor: colors.borderSubtle,
-    backgroundColor: colors.bgPanel
+    gap: spacing.sm,
+    marginHorizontal: glass.barMargin
   },
-  chipOnlyBar: { paddingVertical: 4 },
+  chipOnlyBar: { alignSelf: 'flex-start' },
+  sessionCapsule: {
+    flexShrink: 1,
+    maxWidth: 156,
+    height: glass.barHeight
+  },
+  keysCapsule: {
+    flex: 1,
+    minWidth: 160,
+    height: glass.barHeight,
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingLeft: glass.barInset
+  },
   // The chip and the preview give way first, so the keys always keep room to scroll.
   liveInputPreview: {
     flexShrink: 1,
@@ -87,46 +104,52 @@ export const mobileSessionCommandInputStyles = StyleSheet.create({
     fontFamily: typography.monoFamily,
     color: colors.textPrimary
   },
+  // Clipped to the capsule's round end, so keys slide under the curve instead of past it.
   accessoryScroll: {
     flex: 1,
-    minWidth: 120
+    minWidth: 120,
+    alignSelf: 'stretch',
+    borderTopRightRadius: KEY_RADIUS + glass.barInset,
+    borderBottomRightRadius: KEY_RADIUS + glass.barInset,
+    overflow: 'hidden'
   },
   accessoryContent: {
-    paddingHorizontal: spacing.sm,
-    paddingVertical: spacing.xs,
-    gap: spacing.xs
+    alignItems: 'center',
+    paddingRight: glass.barInset + 6,
+    gap: 2
   },
+  // Keys are bare glyphs in the glass; a concentric capsule of light appears only under a press.
   accessoryKey: {
-    backgroundColor: colors.bgRaised,
-    paddingHorizontal: spacing.sm + 2,
-    paddingVertical: spacing.xs,
-    borderRadius: radii.button,
-    minWidth: 36,
-    alignItems: 'center'
+    height: KEY_HEIGHT,
+    borderRadius: KEY_RADIUS,
+    paddingHorizontal: 11,
+    minWidth: 40,
+    alignItems: 'center',
+    justifyContent: 'center'
   },
-  // The keyboard and image buttons match the chip's height, so the row reads as one line.
-  rowButton: { minHeight: 30, justifyContent: 'center' },
+  rowButton: {},
   accessoryKeyPressed: {
-    backgroundColor: colors.borderSubtle
+    backgroundColor: colors.glassPressed
   },
   accessoryKeyActive: {
-    backgroundColor: colors.textPrimary
+    backgroundColor: colors.glassSelected
   },
+  // A user's own key: a faint hairline sets it apart from the built-in ones.
   customAccessoryKey: {
-    borderWidth: 1,
-    borderColor: colors.borderSubtle
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.glassEdge
   },
   accessoryKeyDisabled: {
     opacity: 0.35
   },
   accessoryKeyText: {
-    color: colors.textSecondary,
-    fontSize: 12,
-    fontFamily: typography.monoFamily
+    color: colors.textPrimary,
+    fontSize: typography.subheadSize,
+    fontWeight: '500'
   },
   accessoryKeyTextActive: {
-    color: colors.bgBase,
-    fontWeight: '700'
+    color: colors.textPrimary,
+    fontWeight: '600'
   },
   accessoryKeyTextDisabled: {
     color: colors.textMuted
@@ -134,14 +157,10 @@ export const mobileSessionCommandInputStyles = StyleSheet.create({
   keyboardDismissKey: {
     alignItems: 'center',
     justifyContent: 'center',
-    marginLeft: spacing.sm,
-    marginVertical: spacing.xs,
-    backgroundColor: colors.bgRaised,
-    paddingHorizontal: spacing.sm + 2,
-    paddingVertical: 0,
-    borderRadius: radii.button,
-    minWidth: 36,
-    height: 28
+    height: KEY_HEIGHT,
+    borderRadius: KEY_RADIUS,
+    paddingHorizontal: 11,
+    minWidth: 40
   },
   keyboardDismissGlyph: {
     alignItems: 'center',

@@ -1,6 +1,7 @@
 import { createContext, useContext } from 'react'
 import { StyleSheet } from 'react-native'
 import { LinearGradient } from 'expo-linear-gradient'
+import { GlassSpecular } from '../../theme/glass-surface'
 
 /**
  * True while the glass pad is on. The frosting itself is drawn by the terminal page under each key
@@ -8,10 +9,10 @@ import { LinearGradient } from 'expo-linear-gradient'
  */
 export const PadGlassContext = createContext(false)
 
-/** A glass key's highlight: brighter at the top, like light on a curved glass bead. Nothing when glass is off. */
+/** A key's highlight: a specular rim on a paper bead, or with the glass pad on, light on a curved glass bead. */
 export function GlassFill() {
   if (!useContext(PadGlassContext)) {
-    return null
+    return <GlassSpecular radius={999} />
   }
   // A glass bead: bright light on the top curve, clear middle, a faint dark edge underneath.
   return (

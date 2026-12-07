@@ -6,7 +6,7 @@ import { BottomDrawer } from '../components/BottomDrawer'
 import { ActionSheetContent, type ActionSheetAction } from '../components/ActionSheetModal'
 import { MobileAgentIcon } from '../components/MobileAgentIcon'
 import { triggerMediumImpact } from '../platform/haptics'
-import { colors, radii, spacing, typography } from '../theme/mobile-theme'
+import { colors, depth, glass, spacing, typography } from '../theme/mobile-theme'
 import {
   getMobileSessionTabTitle,
   resolveMobileTerminalTabAgentId
@@ -32,16 +32,16 @@ type Props = {
 
 export function TabIcon({ tab }: { tab: MobileSessionTab }) {
   if (tab.type === 'browser') {
-    return <Globe size={13} color={colors.textSecondary} strokeWidth={2.1} />
+    return <Globe size={15} color={colors.textSecondary} strokeWidth={1.9} />
   }
   if (tab.type === 'markdown') {
-    return <FileText size={13} color={colors.textSecondary} strokeWidth={2.1} />
+    return <FileText size={15} color={colors.textSecondary} strokeWidth={1.9} />
   }
   if (tab.type === 'file') {
-    return <File size={13} color={colors.textSecondary} strokeWidth={2.1} />
+    return <File size={15} color={colors.textSecondary} strokeWidth={1.9} />
   }
   const agentId = resolveMobileTerminalTabAgentId(tab)
-  return agentId ? <MobileAgentIcon agentId={agentId} size={13} /> : null
+  return agentId ? <MobileAgentIcon agentId={agentId} size={15} /> : null
 }
 
 /**
@@ -115,6 +115,7 @@ export function MobileSessionSheet(props: Props) {
         <Pressable
           style={({ pressed }) => [
             styles.tab,
+            styles.tabIconOnly,
             pressed && styles.tabPressed,
             !props.canCreate && styles.disabled
           ]}
@@ -122,11 +123,12 @@ export function MobileSessionSheet(props: Props) {
           onPress={after(props.onNewTab)}
           accessibilityLabel="New tab"
         >
-          <Plus size={14} color={colors.textSecondary} strokeWidth={2.2} />
+          <Plus size={16} color={colors.textSecondary} strokeWidth={2} />
         </Pressable>
         <Pressable
           style={({ pressed }) => [
             styles.tab,
+            styles.tabIconOnly,
             pressed && styles.tabPressed,
             !props.canCreate && styles.disabled
           ]}
@@ -134,7 +136,7 @@ export function MobileSessionSheet(props: Props) {
           onPress={after(props.onQuickCommands)}
           accessibilityLabel="Quick commands"
         >
-          <Zap size={14} color={colors.textSecondary} strokeWidth={2.2} />
+          <Zap size={15} color={colors.textSecondary} strokeWidth={2} />
         </Pressable>
       </View>
 
@@ -160,7 +162,7 @@ export function MobileSessionChip({
 }) {
   return (
     <Pressable
-      style={({ pressed }) => [styles.chip, pressed && styles.tabPressed]}
+      style={({ pressed }) => [styles.chip, pressed && styles.chipPressed]}
       onPress={onPress}
       hitSlop={4}
       accessibilityRole="button"
@@ -173,50 +175,68 @@ export function MobileSessionChip({
       <Text style={[styles.chipMeta, warning && styles.retry]} numberOfLines={1}>
         {summary}
       </Text>
-      <ChevronUp size={12} color={colors.textMuted} strokeWidth={2.4} />
+      <ChevronUp size={13} color={colors.textMuted} strokeWidth={2.2} />
     </Pressable>
   )
 }
 
 const styles = StyleSheet.create({
+  // Fills its glass capsule in the toolbar; the press light is concentric with it.
   chip: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    gap: 6,
     flexShrink: 1,
     minWidth: 56,
-    maxWidth: 140,
-    minHeight: 30,
-    paddingHorizontal: 8,
-    borderRadius: radii.button,
-    backgroundColor: colors.bgRaised
+    height: glass.barHeight,
+    paddingLeft: 14,
+    paddingRight: 12,
+    borderRadius: glass.barHeight / 2
   },
-  chipTitle: { flexShrink: 1, fontSize: 12, fontWeight: '600', color: colors.textPrimary },
-  chipMeta: { fontSize: 11, color: colors.textSecondary },
-  header: { paddingHorizontal: spacing.xs, paddingBottom: spacing.sm },
-  title: { fontSize: 15, fontWeight: '600', color: colors.textPrimary },
-  summary: { fontSize: typography.metaSize, color: colors.textSecondary, marginTop: 2 },
+  chipPressed: { backgroundColor: colors.glassPressed },
+  chipTitle: {
+    flexShrink: 1,
+    fontSize: typography.footnoteSize,
+    fontWeight: '600',
+    color: colors.textPrimary
+  },
+  chipMeta: { fontSize: typography.captionSize, color: colors.textMuted },
+  header: { paddingHorizontal: spacing.xs, paddingTop: spacing.xs, paddingBottom: spacing.md },
+  title: {
+    fontSize: typography.title2Size,
+    fontWeight: '700',
+    letterSpacing: -0.3,
+    color: colors.textPrimary
+  },
+  summary: { fontSize: typography.footnoteSize, color: colors.textMuted, marginTop: 2 },
   retry: { color: colors.statusAmber },
   tabs: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 6,
+    gap: spacing.sm,
     paddingHorizontal: spacing.xs,
-    paddingBottom: spacing.md
+    paddingBottom: spacing.lg
   },
+  // Tabs are calm paper pills; the open one is a white pill with an edge, the way a segment is selected.
   tab: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
     maxWidth: 200,
-    minHeight: 32,
-    paddingHorizontal: 10,
-    borderRadius: radii.button,
-    backgroundColor: colors.bgRaised
+    height: 36,
+    paddingHorizontal: 14,
+    borderRadius: 18,
+    backgroundColor: colors.glassPressed
   },
-  tabActive: { backgroundColor: colors.textPrimary },
-  tabPressed: { opacity: 0.7 },
-  tabText: { fontSize: 13, color: colors.textSecondary },
-  tabTextActive: { color: colors.bgBase, fontWeight: '600' },
+  tabActive: {
+    backgroundColor: colors.groupedCard,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.glassEdge,
+    boxShadow: depth.float
+  },
+  tabIconOnly: { width: 36, paddingHorizontal: 0, justifyContent: 'center' },
+  tabPressed: { opacity: 0.6 },
+  tabText: { fontSize: typography.subheadSize, color: colors.textSecondary },
+  tabTextActive: { color: colors.textPrimary, fontWeight: '600' },
   disabled: { opacity: 0.4 }
 })

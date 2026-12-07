@@ -68,7 +68,30 @@ export const darkColors = {
   syntaxMeta: '#c586c0',
 
   // Terminal WebView background (Tokyonight) — separate from app chrome
-  terminalBg: '#1a1b26'
+  terminalBg: '#1a1b26',
+
+  // Inset-grouped screens: the ground sits one step back, the cards one step forward.
+  groupedBg: '#0f0f0f',
+  groupedCard: '#1c1c1b',
+  // Hairline between rows and around cards; alpha so it reads on every ground.
+  separator: 'rgba(255,255,255,0.09)',
+
+  // Glass for the control layer (toolbar, sheets, pad). No blur outside the terminal WebView, so the
+  // material is a translucent fill, a hairline edge, a specular light along the top and a soft lift.
+  glassFill: 'rgba(40,40,38,0.88)',
+  glassFillSheet: 'rgba(30,30,29,0.97)',
+  glassEdge: 'rgba(255,255,255,0.10)',
+  glassSpecular: 'rgba(255,255,255,0.16)',
+  glassSpecularFade: 'rgba(255,255,255,0)',
+  glassShadow: 'rgba(0,0,0,0.32)',
+  // A control inside glass: pressed, and selected (a toggled key, the active tab).
+  glassPressed: 'rgba(255,255,255,0.08)',
+  glassSelected: 'rgba(255,255,255,0.13)',
+  sheetBackdrop: 'rgba(0,0,0,0.45)',
+
+  // Recording, the Voice Memos way: a calm red fill and a white glyph, no ring.
+  recordingFill: '#b9534b',
+  onRecording: '#ffffff'
 } as const
 
 // Every palette exposes exactly the dark palette's tokens, so a screen can read
@@ -94,13 +117,14 @@ export const lightColors: ThemeColors = {
   surfaceElevated: '#ffffff',
   bgBaseFade: 'rgba(250,249,245,0)',
 
-  textPrimary: '#1a1a1a',
-  textSecondary: '#4a4a4a',
-  textMuted: '#5f5f5f',
+  // Warm near-black with clear steps down, the way label / secondaryLabel / tertiaryLabel step.
+  textPrimary: '#1c1b18',
+  textSecondary: '#55524b',
+  textMuted: '#6b675f',
 
   // The dark counterpart is a near-white fill on a dark screen; here the same
   // "solid primary action" role needs a near-black fill instead.
-  surfaceBright: '#1a1a1a',
+  surfaceBright: '#1c1b18',
 
   accentBlue: '#2563eb',
   onAccent: '#ffffff',
@@ -128,7 +152,26 @@ export const lightColors: ThemeColors = {
   // Matches the page rather than staying dark. In terminal mode the terminal is
   // the whole screen, so a dark pane under a light app reads as a bug, not as
   // the convention it is when the terminal is one pane among several.
-  terminalBg: '#faf9f5'
+  terminalBg: '#faf9f5',
+
+  groupedBg: '#f2f0e9',
+  groupedCard: '#fdfcf9',
+  separator: 'rgba(72,60,40,0.13)',
+
+  // Warm white glass: on the paper terminal it reads by its edge, its top light and its lift.
+  glassFill: 'rgba(253,252,249,0.86)',
+  glassFillSheet: 'rgba(252,251,247,0.97)',
+  glassEdge: 'rgba(72,60,40,0.12)',
+  glassSpecular: 'rgba(255,255,255,1)',
+  glassSpecularFade: 'rgba(255,255,255,0)',
+  // Warm and wide, never a dark halo.
+  glassShadow: 'rgba(84,66,40,0.10)',
+  glassPressed: 'rgba(72,60,40,0.07)',
+  glassSelected: 'rgba(72,60,40,0.10)',
+  sheetBackdrop: 'rgba(48,40,28,0.2)',
+
+  recordingFill: '#c4554c',
+  onRecording: '#ffffff'
 }
 
 const palettes: Record<ThemeName, ThemeColors> = {
@@ -156,7 +199,8 @@ export const spacing = {
   sm: 8,
   md: 12,
   lg: 16,
-  xl: 24
+  xl: 24,
+  xxl: 32
 } as const
 
 export const radii = {
@@ -167,10 +211,38 @@ export const radii = {
   camera: 8,
   // Large containers (the composer) — soft enough to read as a rounded card
   // rather than a boxed-in field.
-  surface: 22
+  surface: 22,
+  // Floating sheets. Concentric: the phone's display corner less the sheet's inset from the edge.
+  sheet: 24,
+  // Inset-grouped cards (settings, host list, home): soft, but not iOS 26's 26pt.
+  group: 18
 } as const
 
+// Glass geometry. The toolbar is one capsule; controls inside it are concentric capsules, inset evenly.
+export const glass = {
+  barHeight: 44,
+  barInset: 4,
+  // From the screen edges, so the bar floats rather than docks.
+  barMargin: 8,
+  sheetMargin: 8
+} as const
+
+// boxShadow strings: one wide, faint, warm lift for floating glass. Android draws boxShadow on the new
+// architecture.
+export const depth = {
+  float: `0px 4px 16px ${colors.glassShadow}`,
+  sheet: `0px -2px 24px ${colors.glassShadow}`
+} as const
+
+// An SF-like ladder on the system sans: large title, title, headline, body, subheadline, footnote, caption.
 export const typography = {
+  largeTitleSize: 30,
+  title2Size: 22,
+  headlineSize: 16,
+  rowSize: 16,
+  subheadSize: 14,
+  footnoteSize: 13,
+  captionSize: 12,
   titleSize: 18,
   bodySize: 14,
   metaSize: 12,
