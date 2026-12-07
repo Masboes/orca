@@ -9,6 +9,7 @@ import { triggerError, triggerMediumImpact, triggerSelection } from '../../platf
 import type { TerminalLiveAccessoryInput } from '../../terminal/terminal-live-accessory-input'
 import { useVoiceLevelStream } from '../use-dictation-input-level'
 import { VoiceVisualizer } from './voice-visualizers'
+import { FluidOrb } from './fluid-orb'
 import { useVoiceLook } from './voice-look'
 import { usePadDeliveryFeedback } from './use-pad-delivery-feedback'
 import { usePadOpacity } from './pad-opacity'
@@ -57,6 +58,7 @@ export function FloatingDictationPad(props: Props) {
   const [profile, setProfile] = useState<'dictation' | 'arrows'>('dictation')
   const voiceLevel = useVoiceLevelStream(isRecording && profile === 'dictation')
   const voiceLook = useVoiceLook()
+  const fluidActive = isRecording && profile === 'dictation' && voiceLook === 'fluid'
   // Set in the render where recording begins (so the timer's first frame is right) and kept while the pad is
   // closed, so opening it mid-recording shows the true elapsed time.
   const recordingStartRef = useRef({ recording: false, at: 0 })
@@ -342,7 +344,7 @@ export function FloatingDictationPad(props: Props) {
               style={[
                 styles.mic,
                 profile === 'arrows' && styles.enter,
-                isRecording && profile === 'dictation' && styles.micRecording,
+                isRecording && profile === 'dictation' && !fluidActive && styles.micRecording,
                 drag && styles.micDragging
               ]}
               accessible
@@ -367,6 +369,7 @@ export function FloatingDictationPad(props: Props) {
                 }
               }}
             >
+              {fluidActive ? <FluidOrb stream={voiceLevel} /> : null}
               {profile === 'arrows' ? (
                 <CornerDownLeft size={28} color={colors.bgBase} strokeWidth={2.4} />
               ) : isProcessing || isStarting ? (
@@ -376,7 +379,9 @@ export function FloatingDictationPad(props: Props) {
               ) : (
                 <Mic
                   size={26}
-                  color={isRecording ? colors.statusRed : colors.textPrimary}
+                  color={
+                    fluidActive ? '#ffffff' : isRecording ? colors.statusRed : colors.textPrimary
+                  }
                   strokeWidth={2.2}
                 />
               )}

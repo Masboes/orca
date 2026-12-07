@@ -1,15 +1,16 @@
 import { createStoredPreference } from '../../storage/stored-preference'
 
 /** How the pad shows your voice while recording. */
-export const VOICE_LOOKS = ['subtle', 'equalizer', 'ripples'] as const
+export const VOICE_LOOKS = ['fluid', 'subtle', 'equalizer', 'ripples'] as const
 export type VoiceLook = (typeof VOICE_LOOKS)[number]
 export const VOICE_LOOK_LABELS: Record<VoiceLook, string> = {
+  fluid: 'Fluid',
   subtle: 'Subtle',
   equalizer: 'Bars',
   ripples: 'Ripples'
 }
 
-const voiceLook = createStoredPreference<VoiceLook>('orca:dictation-voice-look', 'subtle', (raw) =>
+const voiceLook = createStoredPreference<VoiceLook>('orca:dictation-voice-look', 'fluid', (raw) =>
   VOICE_LOOKS.find((look) => look === raw)
 )
 

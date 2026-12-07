@@ -188,6 +188,10 @@ function Ripples({ stream, startedAt }: VisualizerProps) {
 
 /** The voice feedback behind the pad's buttons while recording, in the look chosen in Settings → Voice. */
 export function VoiceVisualizer({ look, ...props }: VisualizerProps & { look: VoiceLook }) {
+  if (look === 'fluid') {
+    // The orb itself lives inside the mic button; only the optional timer sits behind the pad.
+    return <TalkTimer start={props.startedAt} />
+  }
   if (look === 'equalizer') {
     return <RadialEqualizer {...props} />
   }
