@@ -131,7 +131,7 @@ export function SwapCorner({
   const Icon = profile === 'dictation' ? Move : Mic
   return (
     <Pressable
-      style={styles.corner}
+      style={[styles.corner, styles.cornerTopRight]}
       onPress={() => {
         triggerSelection()
         onSwap()
@@ -142,6 +142,37 @@ export function SwapCorner({
     >
       <Icon size={16} color={colors.textSecondary} strokeWidth={2.3} />
     </Pressable>
+  )
+}
+
+/** Dictation profile: ↑ top-left and ↓ bottom-left around Enter, for picking an option without swapping. */
+export function DictationCornerArrows({ actions }: { actions: KeyActions }) {
+  return (
+    <>
+      {(
+        [
+          ['arrowUp', styles.cornerTopLeft, ChevronUp, 'Up'],
+          ['arrowDown', styles.cornerBottomLeft, ChevronDown, 'Down']
+        ] as const
+      ).map(([keyId, position, Icon, label]) => (
+        <Pressable
+          key={keyId}
+          style={[styles.corner, position]}
+          onPressIn={() => {
+            triggerSelection()
+            actions.startRepeat(keyInput(keyId))
+          }}
+          onPressOut={actions.stopRepeat}
+          hitSlop={4}
+          accessibilityRole="button"
+          accessibilityLabel={`${label}, hold to repeat`}
+          accessibilityActions={[{ name: 'activate' }]}
+          onAccessibilityAction={() => actions.sendKey(keyInput(keyId))}
+        >
+          <Icon size={18} color={colors.textSecondary} strokeWidth={2.4} />
+        </Pressable>
+      ))}
+    </>
   )
 }
 

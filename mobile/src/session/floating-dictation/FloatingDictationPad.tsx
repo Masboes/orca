@@ -22,7 +22,13 @@ import {
   type PadPosition
 } from './floating-dictation-pad-position'
 import { PAD, padStyles as styles } from './floating-dictation-pad-styles'
-import { ArrowRing, DictationRing, keyInput, SwapCorner } from './floating-pad-rings'
+import {
+  ArrowRing,
+  DictationCornerArrows,
+  DictationRing,
+  keyInput,
+  SwapCorner
+} from './floating-pad-rings'
 
 type Props = {
   /** Live terminal input that can send; otherwise Back leaves the session as usual. */
@@ -317,12 +323,15 @@ export function FloatingDictationPad(props: Props) {
             <VoiceVisualizer look={voiceLook} stream={voiceLevel} startedAt={recordingStartedAt} />
           ) : null}
           {profile === 'dictation' ? (
-            <DictationRing
-              actions={keyActions}
-              onEnter={pressEnter}
-              onHide={() => close()}
-              onDiscard={() => close(true)}
-            />
+            <>
+              <DictationRing
+                actions={keyActions}
+                onEnter={pressEnter}
+                onHide={() => close()}
+                onDiscard={() => close(true)}
+              />
+              <DictationCornerArrows actions={keyActions} />
+            </>
           ) : (
             <ArrowRing actions={keyActions} />
           )}

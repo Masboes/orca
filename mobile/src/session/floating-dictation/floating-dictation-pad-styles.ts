@@ -38,18 +38,19 @@ export const padStyles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center'
   },
-  // Smaller than the ring keys, in the free top-right corner of the cross.
+  // Smaller than the ring keys, in the free corners of the cross, so the thumb tells them apart.
   corner: {
     ...raised,
     position: 'absolute',
     width: CORNER,
     height: CORNER,
     borderRadius: CORNER / 2,
-    left: SIZE - CORNER,
-    top: 0,
     alignItems: 'center',
     justifyContent: 'center'
   },
+  cornerTopRight: { left: SIZE - CORNER, top: 0 },
+  cornerTopLeft: { left: 0, top: 0 },
+  cornerBottomLeft: { left: 0, top: SIZE - CORNER },
   up: offset(0, -REACH),
   down: offset(0, REACH),
   left: offset(-REACH, 0),
