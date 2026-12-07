@@ -111,3 +111,19 @@ describe('getMobileSessionTabTitle', () => {
     expect(getMobileSessionTabTitle(blankBrowserTab)).toBe('New Browser')
   })
 })
+
+describe('isLiveAgentTerminal', () => {
+  it('needs live evidence: an agent title now, or an active agent turn', async () => {
+    const { isLiveAgentTerminal } = await import('./mobile-terminal-tab-agent')
+    expect(isLiveAgentTerminal({ title: 'zsh' })).toBe(false)
+    expect(
+      isLiveAgentTerminal({
+        title: 'zsh',
+        agentStatus: { state: 'done', agentType: 'claude' } as never
+      })
+    ).toBe(false)
+    expect(isLiveAgentTerminal({ title: 'zsh', agentStatus: { state: 'waiting' } as never })).toBe(
+      true
+    )
+  })
+})

@@ -30,6 +30,24 @@ export function resolveMobileTerminalTabAgentId(tab: {
   return resolveExplicitTerminalTitleAgentType(tab.title)
 }
 
+/**
+ * Whether an agent is reading this terminal's input right now: its title is an agent's (the agent sets it, and a
+ * shell overwrites it on exit) or the agent reports an active turn. Launch identity and stale hook rows are not
+ * live evidence, so a plain shell never counts.
+ */
+export function isLiveAgentTerminal(tab: {
+  title: string
+  agentStatus?: AgentStatusEntry | null
+}): boolean {
+  const state = tab.agentStatus?.state
+  return (
+    resolveExplicitTerminalTitleAgentType(tab.title) !== null ||
+    state === 'working' ||
+    state === 'blocked' ||
+    state === 'waiting'
+  )
+}
+
 export function getMobileSessionTabTitle(tab: MobileSessionTab): string {
   if (tab.type === 'browser') {
     const title = tab.title.trim()

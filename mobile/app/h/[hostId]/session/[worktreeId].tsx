@@ -229,7 +229,7 @@ import {
   useAgentWorkingKeepAwake
 } from '../../../../src/session/use-agent-working-keep-awake'
 import { markDictatedText } from '../../../../src/dictation/dictation-marker'
-import { resolveMobileTerminalTabAgentId } from '../../../../src/session/mobile-terminal-tab-agent'
+import { isLiveAgentTerminal } from '../../../../src/session/mobile-terminal-tab-agent'
 import { useDictationTalkTimeTracker } from '../../../../src/dictation/dictation-talk-time'
 import {
   fetchDictationSetup,
@@ -1132,18 +1132,12 @@ export default function SessionScreen() {
   const dictation = useMobileDictation({
     client,
     enabled: canDictate,
-    onTranscript: (transcript) => {
-      // "[dictated]" in front (Settings → Voice) tells an agent that odd words may be mistranscribed; a plain
-      // shell gets the words unchanged.
-      const activeTab = visibleTabs.find((tab) => tab.id === activeSessionTabIdRef.current)
-      const toAgent =
-        showNativeChatRef.current ||
-        (activeTab?.type === 'terminal' && Boolean(resolveMobileTerminalTabAgentId(activeTab)))
-      const text = markDictatedText(transcript, toAgent)
+    onTranscript: (text) => {
       // Why: dictation belongs to the visible composer — native chat consumes it locally, terminal mode keeps live-input routing.
       if (showNativeChatRef.current) {
+        // The chat is always an agent: "[dictated]" (Settings → Voice) says odd words may be misheard.
         nativeChatController.setChatComposerText((current) =>
-          appendBufferedDictation(current, text)
+          appendBufferedDictation(current, markDictatedText(text, true))
         )
         showToast('Dictation inserted')
         return
@@ -1155,10 +1149,17 @@ export default function SessionScreen() {
         text,
         routeContext?.liveInputEnabled ?? liveInputEnabled
       )
+      // Marked only for a terminal where an agent reads input now, judged on the terminal the text goes to.
+      const targetHandle = routeContext?.handle ?? activeHandleRef.current
+      const targetTab = sessionTabsRef.current.find(
+        (tab) => tab.type === 'terminal' && tab.terminal === targetHandle
+      )
+      const toAgent = targetTab?.type === 'terminal' && isLiveAgentTerminal(targetTab)
       if (route.kind === 'live-insert') {
         void deliverLiveDictation({
-          text: route.text,
-          handle: routeContext?.handle ?? activeHandleRef.current,
+          text: markDictatedText(route.text, toAgent),
+          clipboardText: route.text,
+          handle: targetHandle,
           // A transcript for a terminal that is no longer shown must not flush or clear another's input.
           flushPendingInput: (handle) =>
             handle === activeHandleRef.current
@@ -1174,7 +1175,7 @@ export default function SessionScreen() {
         })
         return
       }
-      setInput((current) => appendBufferedDictation(current, route.text))
+      setInput((current) => appendBufferedDictation(current, markDictatedText(route.text, toAgent)))
       showToast('Dictation inserted')
     },
     onError: (err) => {

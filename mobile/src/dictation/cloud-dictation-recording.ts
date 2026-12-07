@@ -61,7 +61,7 @@ export class CloudDictationRecording {
     const file = new FsFile(Paths.cache, `${CLIP_PREFIX}${Date.now()}.${wav ? 'wav' : 'pcm'}`)
     file.create({ overwrite: true })
     try {
-      // Written in ~1 MB blocks, each chunk released as it is copied, so a 30-minute clip never sits in memory
+      // Written in ~1 MB blocks (copied out, so no typed-array view crosses to native), each chunk released as it is copied, so a 30-minute clip never sits in memory
       // twice (and the native side is not called once per 32 ms chunk).
       const chunks = this.chunks.splice(0)
       const block = new Uint8Array(WRITE_BLOCK_BYTES)
@@ -74,7 +74,7 @@ export class CloudDictationRecording {
           const chunk = chunks[i]!
           chunks[i] = EMPTY
           if (used + chunk.byteLength > block.byteLength) {
-            handle.writeBytes(block.subarray(0, used))
+            handle.writeBytes(block.slice(0, used))
             used = 0
           }
           if (chunk.byteLength > block.byteLength) {
@@ -85,7 +85,7 @@ export class CloudDictationRecording {
           }
           offset += chunk.byteLength
         }
-        handle.writeBytes(block.subarray(0, used))
+        handle.writeBytes(block.slice(0, used))
       } finally {
         handle.close()
       }

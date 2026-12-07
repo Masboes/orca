@@ -38,6 +38,8 @@ export function onLiveDictationDelivered(listener: DeliveredListener): () => voi
 
 type LiveDictationDelivery = {
   text: string
+  /** What goes on the clipboard if the terminal cannot take it: the transcript without any marker. */
+  clipboardText?: string
   handle: string | null
   flushPendingInput: (handle: string) => Promise<boolean>
   /** `enter` asks the host to press Enter after the text as one ordered action, once the text is ingested. */
@@ -87,7 +89,7 @@ async function deliverInTurn(
       message = submit ? 'Dictation sent' : 'Dictation inserted'
     } else {
       failed = true
-      const copied = await Clipboard.setStringAsync(text).then(
+      const copied = await Clipboard.setStringAsync(delivery.clipboardText ?? text).then(
         () => true,
         () => false
       )
