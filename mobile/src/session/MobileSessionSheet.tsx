@@ -232,7 +232,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.groupedCard,
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: colors.glassEdge,
-    boxShadow: depth.float
+    boxShadow: depth.low
   },
   tabIconOnly: { width: 36, paddingHorizontal: 0, justifyContent: 'center' },
   tabPressed: { opacity: 0.6 },

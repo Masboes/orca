@@ -14,7 +14,8 @@ import type Animated from 'react-native-reanimated'
 import type { AnimatedRef, SharedValue } from 'react-native-reanimated'
 import { CustomKeyModal, loadCustomKeys, saveCustomKeys, type CustomKey } from './CustomKeyModal'
 import { DragReorderList } from './DragReorderList'
-import { colors, radii, spacing, typography } from '../theme/mobile-theme'
+import { colors, radii, spacing, typography, switchColors } from '../theme/mobile-theme'
+import { insetGroupedStyles } from '../theme/inset-grouped-styles'
 import {
   TERMINAL_ACCESSORY_KEYS,
   type TerminalAccessoryKey
@@ -49,12 +50,7 @@ function ShortcutBarRow({
       <View style={styles.rowContent}>
         <Text style={styles.rowLabel}>{shortcutKey.accessibilityLabel ?? shortcutKey.label}</Text>
       </View>
-      <Switch
-        value={visible}
-        onValueChange={onToggle}
-        trackColor={{ false: colors.borderSubtle, true: colors.textSecondary }}
-        thumbColor={colors.textPrimary}
-      />
+      <Switch value={visible} onValueChange={onToggle} {...switchColors} />
     </View>
   )
 }
@@ -222,7 +218,7 @@ export function TerminalShortcutSettings({
 
   return (
     <>
-      <Text style={[styles.groupHeading, styles.groupTopGap]}>SHORTCUT BAR</Text>
+      <Text style={[styles.groupHeading, styles.groupTopGap]}>Shortcut bar</Text>
       <Text style={styles.groupDescription}>
         Toggle keys to show or hide them, and hold the grip to drag a key into the order you want on
         the terminal shortcut bar.
@@ -258,7 +254,7 @@ export function TerminalShortcutSettings({
         </Pressable>
       </View>
 
-      <Text style={[styles.groupHeading, styles.groupTopGap]}>CUSTOM SHORTCUTS</Text>
+      <Text style={[styles.groupHeading, styles.groupTopGap]}>Custom shortcuts</Text>
       <View style={[styles.section, styles.sectionTopGap]}>
         {customKeys.length === 0 ? (
           <>
@@ -329,12 +325,8 @@ export function TerminalShortcutSettings({
 
 const styles = StyleSheet.create({
   groupHeading: {
-    fontSize: 11,
-    fontWeight: '600',
-    color: colors.textMuted,
-    letterSpacing: 0.5,
-    marginBottom: spacing.xs,
-    paddingHorizontal: spacing.xs
+    ...insetGroupedStyles.sectionHeader,
+    marginTop: 0
   },
   groupTopGap: {
     marginTop: spacing.xl
@@ -346,22 +338,16 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.xs
   },
   section: {
-    backgroundColor: colors.bgPanel,
-    borderRadius: radii.card,
-    overflow: 'hidden'
+    ...insetGroupedStyles.card
   },
   sectionTopGap: {
     marginTop: spacing.sm
   },
   row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm + 2,
-    paddingVertical: spacing.md,
-    paddingHorizontal: spacing.md + 2
+    ...insetGroupedStyles.row
   },
   rowPressed: {
-    backgroundColor: colors.bgRaised
+    ...insetGroupedStyles.rowPressed
   },
   // Why: rows inside DragReorderList get a fixed height and a trailing grip
   // handle from the list itself, so content only pads on the left.
@@ -377,13 +363,11 @@ const styles = StyleSheet.create({
     flex: 1
   },
   rowLabel: {
-    fontSize: typography.bodySize,
-    fontWeight: '500',
+    fontSize: typography.rowSize,
     color: colors.textPrimary
   },
   rowSublabel: {
-    fontSize: typography.bodySize - 2,
-    color: colors.textSecondary,
+    ...insetGroupedStyles.rowHint,
     marginTop: 2
   },
   keycap: {
@@ -400,9 +384,7 @@ const styles = StyleSheet.create({
     fontFamily: typography.monoFamily
   },
   separator: {
-    height: StyleSheet.hairlineWidth,
-    backgroundColor: colors.borderSubtle,
-    marginHorizontal: spacing.md
+    ...insetGroupedStyles.separator
   },
   emptyContainer: {
     padding: spacing.md,

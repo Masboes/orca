@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Pressable, StyleSheet, Switch, Text, TextInput, View } from 'react-native'
-import { colors, radii, spacing, typography } from '../theme/mobile-theme'
+import { colors, radii, spacing, typography, switchColors } from '../theme/mobile-theme'
+import { insetGroupedStyles } from '../theme/inset-grouped-styles'
 import {
   CLOUD_DICTATION_PROVIDER_NAMES,
   CLOUD_DICTATION_PROVIDERS,
@@ -63,7 +64,7 @@ export function CloudDictationSection() {
 
   return (
     <View style={styles.wrap}>
-      <Text style={styles.groupHeading}>CLOUD DICTATION</Text>
+      <Text style={styles.groupHeading}>Cloud dictation</Text>
       <View style={styles.section}>
         <View style={styles.row}>
           <Text style={[styles.rowLabel, styles.rowContent]}>Model</Text>
@@ -106,8 +107,7 @@ export function CloudDictationSection() {
                 value={settings.enabled}
                 disabled={busy}
                 onValueChange={(v) => void run(() => setCloudDictationOptions({ enabled: v }))}
-                trackColor={{ false: colors.bgRaised, true: colors.textSecondary }}
-                thumbColor={colors.textPrimary}
+                {...switchColors}
                 accessibilityLabel={`Dictate with ${name}`}
               />
             </View>
@@ -208,41 +208,45 @@ export function CloudDictationSection() {
 const styles = StyleSheet.create({
   wrap: { marginBottom: spacing.lg },
   groupHeading: {
-    fontSize: 11,
-    fontWeight: '600',
-    color: colors.textMuted,
-    letterSpacing: 0.5,
-    marginBottom: spacing.xs,
-    paddingHorizontal: spacing.xs
+    ...insetGroupedStyles.sectionHeader,
+    marginTop: 0
   },
-  section: { backgroundColor: colors.bgPanel, borderRadius: radii.card, overflow: 'hidden' },
+  section: {
+    ...insetGroupedStyles.card
+  },
   row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm + 2,
-    paddingVertical: spacing.md,
-    paddingHorizontal: spacing.md + 2
+    ...insetGroupedStyles.row
   },
-  rowPressed: { backgroundColor: colors.bgRaised },
+  rowPressed: {
+    ...insetGroupedStyles.rowPressed
+  },
   rowContent: { flex: 1 },
-  rowLabel: { fontSize: typography.bodySize, fontWeight: '500', color: colors.textPrimary },
-  rowSublabel: { fontSize: typography.bodySize - 2, color: colors.textSecondary, marginTop: 2 },
+  rowLabel: {
+    fontSize: typography.rowSize,
+    color: colors.textPrimary
+  },
+  rowSublabel: {
+    ...insetGroupedStyles.rowHint,
+    marginTop: 2
+  },
   separator: {
-    height: StyleSheet.hairlineWidth,
-    backgroundColor: colors.borderSubtle,
-    marginHorizontal: spacing.md
+    ...insetGroupedStyles.separator
   },
   segmented: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: colors.bgBase,
-    borderRadius: radii.button,
-    padding: 2
+    ...insetGroupedStyles.segmented
   },
-  segment: { paddingHorizontal: spacing.sm, paddingVertical: 6, borderRadius: radii.button - 1 },
-  segmentActive: { backgroundColor: colors.bgRaised },
-  segmentText: { fontSize: typography.metaSize, color: colors.textSecondary, fontWeight: '600' },
-  segmentTextActive: { color: colors.textPrimary },
+  segment: {
+    ...insetGroupedStyles.segment
+  },
+  segmentActive: {
+    ...insetGroupedStyles.segmentActive
+  },
+  segmentText: {
+    ...insetGroupedStyles.segmentText
+  },
+  segmentTextActive: {
+    ...insetGroupedStyles.segmentTextActive
+  },
   keyEntry: { padding: spacing.md + 2, gap: spacing.sm },
   input: {
     backgroundColor: colors.bgBase,

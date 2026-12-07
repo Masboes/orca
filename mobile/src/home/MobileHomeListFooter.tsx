@@ -2,7 +2,7 @@ import { StyleSheet, Text, View } from 'react-native'
 import type { AccountsSnapshot } from '../components/AccountUsage'
 import { MobileHomeQuickActions } from '../components/MobileHomeQuickActions'
 import type { TaskProvider } from '../tasks/mobile-task-providers'
-import { colors, spacing } from '../theme/mobile-theme'
+import { colors, spacing, typography } from '../theme/mobile-theme'
 import type { HostProfile } from '../transport/types'
 import type { HomeResumeCard } from '../worktree/home-resume-card'
 import { MobileHomeAccountUsageCards } from './MobileHomeAccountUsageCards'
@@ -47,13 +47,11 @@ export function MobileHomeListFooter(props: {
 
 const styles = StyleSheet.create({
   sectionHeading: {
-    fontSize: 11,
+    fontSize: typography.subheadSize,
     fontWeight: '600',
-    color: colors.textMuted,
-    textTransform: 'uppercase',
-    letterSpacing: 0.6,
+    color: colors.textSecondary,
     marginTop: spacing.lg,
     marginBottom: spacing.sm,
-    paddingHorizontal: spacing.xs
+    paddingHorizontal: spacing.md
   }
 })

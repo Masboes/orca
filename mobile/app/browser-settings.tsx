@@ -2,14 +2,16 @@ import { useCallback, useEffect, useState } from 'react'
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useRouter } from 'expo-router'
-import { ChevronLeft, ChevronRight, Globe } from 'lucide-react-native'
+import { ChevronRight, Globe } from 'lucide-react-native'
 import { PickerModal, type PickerOption } from '../src/components/PickerModal'
 import {
   loadTerminalLinkOpenMode,
   saveTerminalLinkOpenMode,
   type MobileTerminalLinkOpenMode
 } from '../src/storage/preferences'
-import { colors, radii, spacing, typography } from '../src/theme/mobile-theme'
+import { colors, spacing, typography } from '../src/theme/mobile-theme'
+import { insetGroupedStyles } from '../src/theme/inset-grouped-styles'
+import { LargeTitleHeader } from '../src/components/LargeTitleHeader'
 
 const LINK_MODE_OPTIONS: PickerOption<MobileTerminalLinkOpenMode>[] = [
   {
@@ -47,15 +49,10 @@ export default function BrowserSettingsScreen(): React.JSX.Element {
 
   return (
     <View style={[styles.container, { paddingTop: insets.top + spacing.sm }]}>
-      <View style={styles.topRow}>
-        <Pressable style={styles.backButton} onPress={() => router.back()}>
-          <ChevronLeft size={22} color={colors.textSecondary} />
-        </Pressable>
-        <Text style={styles.heading}>Browser</Text>
-      </View>
+      <LargeTitleHeader title="Browser" onBack={() => router.back()} />
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-        <Text style={styles.groupHeading}>LINKS</Text>
+        <Text style={styles.groupHeading}>Links</Text>
         <Text style={styles.groupDescription}>
           Choose where HTTP(S) links tapped in terminal output open.
         </Text>
@@ -89,39 +86,16 @@ export default function BrowserSettingsScreen(): React.JSX.Element {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.bgBase,
+    backgroundColor: colors.groupedBg,
     paddingHorizontal: spacing.lg,
     paddingTop: 0
-  },
-  topRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginTop: spacing.sm,
-    marginBottom: spacing.lg
-  },
-  backButton: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: spacing.sm
-  },
-  heading: {
-    fontSize: 20,
-    fontWeight: '700',
-    color: colors.textPrimary
   },
   scrollContent: {
     paddingBottom: spacing.xl
   },
   groupHeading: {
-    fontSize: 11,
-    fontWeight: '600',
-    color: colors.textMuted,
-    letterSpacing: 0.5,
-    marginBottom: spacing.xs,
-    paddingHorizontal: spacing.xs
+    ...insetGroupedStyles.sectionHeader,
+    marginTop: 0
   },
   groupDescription: {
     fontSize: typography.bodySize - 1,
@@ -130,34 +104,26 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.xs
   },
   section: {
-    backgroundColor: colors.bgPanel,
-    borderRadius: radii.card,
-    overflow: 'hidden'
+    ...insetGroupedStyles.card
   },
   sectionTopGap: {
     marginTop: spacing.sm
   },
   row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm + 2,
-    paddingVertical: spacing.md,
-    paddingHorizontal: spacing.md + 2
+    ...insetGroupedStyles.row
   },
   rowPressed: {
-    backgroundColor: colors.bgRaised
+    ...insetGroupedStyles.rowPressed
   },
   rowContent: {
     flex: 1
   },
   rowLabel: {
-    fontSize: typography.bodySize,
-    fontWeight: '500',
+    fontSize: typography.rowSize,
     color: colors.textPrimary
   },
   rowSublabel: {
-    fontSize: typography.bodySize - 2,
-    color: colors.textSecondary,
+    ...insetGroupedStyles.rowHint,
     marginTop: 2
   }
 })

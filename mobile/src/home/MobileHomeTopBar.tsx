@@ -1,7 +1,8 @@
 import { Settings } from 'lucide-react-native'
-import { Pressable, StyleSheet, Text, View } from 'react-native'
+import { StyleSheet, Text, View } from 'react-native'
+import { GlassCircleButton } from '../theme/glass-circle-button'
 import { OrcaLogo } from '../components/OrcaLogo'
-import { colors, spacing } from '../theme/mobile-theme'
+import { colors, spacing, typography } from '../theme/mobile-theme'
 
 export function MobileHomeTopBar({ onOpenSettings }: { onOpenSettings: () => void }) {
   return (
@@ -12,12 +13,9 @@ export function MobileHomeTopBar({ onOpenSettings }: { onOpenSettings: () => voi
         </View>
         <Text style={styles.brandName}>Boezer AI Dev</Text>
       </View>
-      <Pressable
-        style={({ pressed }) => [styles.iconButton, pressed && styles.iconButtonPressed]}
-        onPress={onOpenSettings}
-      >
-        <Settings size={18} color={colors.textSecondary} />
-      </Pressable>
+      <GlassCircleButton onPress={onOpenSettings} accessibilityLabel="Settings">
+        <Settings size={19} color={colors.textPrimary} strokeWidth={1.8} />
+      </GlassCircleButton>
     </View>
   )
 }
@@ -33,13 +31,5 @@ const styles = StyleSheet.create({
   },
   brandLockup: { flexDirection: 'row', alignItems: 'center', minWidth: 0 },
   logoMark: { marginRight: spacing.sm },
-  brandName: { color: colors.textPrimary, fontSize: 17, fontWeight: '700' },
-  iconButton: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    alignItems: 'center',
-    justifyContent: 'center'
-  },
-  iconButtonPressed: { backgroundColor: colors.bgRaised }
+  brandName: { color: colors.textPrimary, fontSize: typography.headlineSize, fontWeight: '600' }
 })

@@ -91,7 +91,12 @@ export const darkColors = {
 
   // Recording, the Voice Memos way: a calm red fill and a white glyph, no ring.
   recordingFill: '#b9534b',
-  onRecording: '#ffffff'
+  onRecording: '#ffffff',
+
+  // Switches: a round light thumb on a track that is quiet when off and solid when on.
+  switchTrackOff: '#3a3a38',
+  switchTrackOn: '#c9c6bd',
+  switchThumb: '#f5f5f5'
 } as const
 
 // Every palette exposes exactly the dark palette's tokens, so a screen can read
@@ -171,7 +176,12 @@ export const lightColors: ThemeColors = {
   sheetBackdrop: 'rgba(48,40,28,0.2)',
 
   recordingFill: '#c4554c',
-  onRecording: '#ffffff'
+  onRecording: '#ffffff',
+
+  switchTrackOff: '#dedad0',
+  // Monochrome, not green: the on state reads by weight, the way the rest of the app keeps color for status.
+  switchTrackOn: '#4a463f',
+  switchThumb: '#ffffff'
 }
 
 const palettes: Record<ThemeName, ThemeColors> = {
@@ -193,6 +203,12 @@ export const colors: ThemeColors = paletteFor(activeTheme)
 // expo-status-bar's `style` names the *content* color, so a light UI needs the
 // dark glyphs and vice versa.
 export const statusBarStyle: 'light' | 'dark' = activeTheme === 'light' ? 'dark' : 'light'
+
+export const switchColors = {
+  trackColor: { false: colors.switchTrackOff, true: colors.switchTrackOn },
+  thumbColor: colors.switchThumb,
+  ios_backgroundColor: colors.switchTrackOff
+} as const
 
 export const spacing = {
   xs: 4,
@@ -230,6 +246,8 @@ export const glass = {
 // boxShadow strings: one wide, faint, warm lift for floating glass. Android draws boxShadow on the new
 // architecture.
 export const depth = {
+  // A small control lifted off its track (a chosen segment or tab).
+  low: `0px 1px 3px ${colors.glassShadow}`,
   float: `0px 4px 16px ${colors.glassShadow}`,
   sheet: `0px -2px 24px ${colors.glassShadow}`
 } as const

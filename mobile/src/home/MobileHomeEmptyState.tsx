@@ -1,6 +1,6 @@
 import { QrCode } from 'lucide-react-native'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
-import { colors, radii, spacing } from '../theme/mobile-theme'
+import { colors, radii, spacing, typography } from '../theme/mobile-theme'
 
 const ONBOARDING_STEPS = [
   {
@@ -99,13 +99,11 @@ const styles = StyleSheet.create({
   primaryButtonText: { color: colors.bgBase, fontSize: 15, fontWeight: '700' },
   stepsSection: { paddingHorizontal: spacing.xl },
   sectionHeading: {
-    fontSize: 11,
+    fontSize: typography.subheadSize,
     fontWeight: '600',
-    color: colors.textMuted,
-    textTransform: 'uppercase',
-    letterSpacing: 0.6,
+    color: colors.textSecondary,
     marginBottom: spacing.sm,
-    paddingHorizontal: spacing.xs
+    paddingHorizontal: spacing.md
   },
   stepRow: {
     flexDirection: 'row',

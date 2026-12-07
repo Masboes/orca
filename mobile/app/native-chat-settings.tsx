@@ -1,8 +1,9 @@
-import { View, Text, StyleSheet, Pressable, ScrollView, Switch } from 'react-native'
+import { View, Text, StyleSheet, ScrollView, Switch } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useRouter } from 'expo-router'
-import { ChevronLeft } from 'lucide-react-native'
-import { colors, radii, spacing, typography } from '../src/theme/mobile-theme'
+import { colors, spacing, typography, switchColors } from '../src/theme/mobile-theme'
+import { insetGroupedStyles } from '../src/theme/inset-grouped-styles'
+import { LargeTitleHeader } from '../src/components/LargeTitleHeader'
 import { useMobileDefaultSessionViewPreference } from '../src/session/use-mobile-default-session-view-preference'
 
 export default function NativeChatSettingsScreen() {
@@ -14,23 +15,13 @@ export default function NativeChatSettingsScreen() {
 
   return (
     <View style={[styles.container, { paddingTop: insets.top + spacing.sm }]}>
-      <View style={styles.topRow}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Back"
-          style={styles.backButton}
-          onPress={() => router.back()}
-        >
-          <ChevronLeft size={22} color={colors.textSecondary} />
-        </Pressable>
-        <Text style={styles.heading}>Chat UI</Text>
-      </View>
+      <LargeTitleHeader title="Chat UI" onBack={() => router.back()} />
 
       <ScrollView
         contentContainerStyle={{ paddingBottom: insets.bottom + spacing.lg }}
         showsVerticalScrollIndicator={false}
       >
-        <Text style={styles.groupHeading}>DEFAULT VIEW</Text>
+        <Text style={styles.groupHeading}>Default view</Text>
         <Text style={styles.groupDescription}>
           Choose how supported agent sessions (Claude, Codex, and other chat-capable agents) open on
           this device. Terminal shows the raw CLI; Chat UI shows a chat interface like the desktop
@@ -46,8 +37,7 @@ export default function NativeChatSettingsScreen() {
               accessibilityLabel="Open sessions in Chat UI"
               value={chatDefault}
               onValueChange={(next) => setDefaultView(next ? 'chat' : 'terminal')}
-              trackColor={{ false: colors.bgRaised, true: colors.textSecondary }}
-              thumbColor={colors.textPrimary}
+              {...switchColors}
             />
           </View>
         </View>
@@ -59,35 +49,12 @@ export default function NativeChatSettingsScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.bgBase,
+    backgroundColor: colors.groupedBg,
     paddingHorizontal: spacing.lg
   },
-  topRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginTop: spacing.sm,
-    marginBottom: spacing.lg
-  },
-  backButton: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: spacing.sm
-  },
-  heading: {
-    fontSize: 20,
-    fontWeight: '700',
-    color: colors.textPrimary
-  },
   groupHeading: {
-    fontSize: 11,
-    fontWeight: '600',
-    color: colors.textMuted,
-    letterSpacing: 0.5,
-    marginBottom: spacing.xs,
-    paddingHorizontal: spacing.xs
+    ...insetGroupedStyles.sectionHeader,
+    marginTop: 0
   },
   groupDescription: {
     fontSize: typography.bodySize - 1,
@@ -96,31 +63,23 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.xs
   },
   section: {
-    backgroundColor: colors.bgPanel,
-    borderRadius: radii.card,
-    overflow: 'hidden'
+    ...insetGroupedStyles.card
   },
   sectionTopGap: {
     marginTop: spacing.sm
   },
   row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm + 2,
-    paddingVertical: spacing.md,
-    paddingHorizontal: spacing.md + 2
+    ...insetGroupedStyles.row
   },
   rowContent: {
     flex: 1
   },
   rowLabel: {
-    fontSize: typography.bodySize,
-    fontWeight: '500',
+    fontSize: typography.rowSize,
     color: colors.textPrimary
   },
   rowSublabel: {
-    fontSize: typography.bodySize - 2,
-    color: colors.textSecondary,
+    ...insetGroupedStyles.rowHint,
     marginTop: 2
   }
 })

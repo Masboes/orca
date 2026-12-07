@@ -142,10 +142,8 @@ const styles = StyleSheet.create({
   card: {
     flexDirection: 'row',
     alignItems: 'center',
-    borderRadius: radii.card,
-    backgroundColor: colors.bgPanel,
-    borderWidth: 1,
-    borderColor: colors.borderSubtle,
+    borderRadius: radii.group,
+    backgroundColor: colors.groupedCard,
     overflow: 'hidden'
   },
   cardMain: {
@@ -156,7 +154,7 @@ const styles = StyleSheet.create({
     paddingLeft: spacing.md,
     paddingVertical: 12
   },
-  cardPressed: { backgroundColor: colors.bgRaised },
+  cardPressed: { backgroundColor: colors.glassPressed },
   iconImage: { width: 46, height: 46 },
   icon: {
     width: 46,

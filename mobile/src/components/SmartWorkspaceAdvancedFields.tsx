@@ -1,6 +1,6 @@
 import { Platform, StyleSheet, Switch, Text, TextInput, View } from 'react-native'
 import type { MobileComposerSource } from '../tasks/use-mobile-composer-source'
-import { colors, radii, spacing, typography } from '../theme/mobile-theme'
+import { colors, radii, spacing, typography, switchColors } from '../theme/mobile-theme'
 
 type Props = {
   composer: MobileComposerSource
@@ -54,8 +54,7 @@ export function SmartWorkspaceAdvancedFields({ composer, selectedRepoIsGit }: Pr
             <Switch
               value={composer.reuseSelectedBranch}
               onValueChange={composer.setReuseSelectedBranch}
-              trackColor={{ false: colors.borderSubtle, true: colors.textSecondary }}
-              thumbColor={colors.textPrimary}
+              {...switchColors}
               style={styles.reuseSwitch}
             />
           </View>

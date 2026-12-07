@@ -12,7 +12,6 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useFocusEffect, useRouter } from 'expo-router'
 import {
-  ChevronLeft,
   Maximize2,
   ChevronRight,
   Info,
@@ -28,7 +27,9 @@ import {
   Smartphone,
   Sun
 } from 'lucide-react-native'
-import { colors, radii, spacing, typography } from '../src/theme/mobile-theme'
+import { colors, radii, spacing, typography, switchColors } from '../src/theme/mobile-theme'
+import { GROUPED_ROW_ICON, insetGroupedStyles } from '../src/theme/inset-grouped-styles'
+import { LargeTitleHeader } from '../src/components/LargeTitleHeader'
 import { setFullscreenMode, useFullscreenMode } from '../src/layout/fullscreen-mode'
 import {
   setAwakeWhileAgentWorks,
@@ -108,12 +109,7 @@ export default function SettingsScreen() {
 
   return (
     <View style={[styles.container, { paddingTop: insets.top + spacing.sm }]}>
-      <View style={styles.topRow}>
-        <Pressable style={styles.backButton} onPress={() => router.back()}>
-          <ChevronLeft size={22} color={colors.textSecondary} />
-        </Pressable>
-        <Text style={styles.heading}>Settings</Text>
-      </View>
+      <LargeTitleHeader title="Settings" onBack={() => router.back()} />
 
       <ScrollView
         contentContainerStyle={{ paddingBottom: insets.bottom + spacing.lg }}
@@ -121,39 +117,36 @@ export default function SettingsScreen() {
       >
         <View style={styles.section}>
           <View style={styles.row}>
-            <Maximize2 size={16} color={colors.textSecondary} />
+            <Maximize2 size={GROUPED_ROW_ICON} color={colors.textSecondary} strokeWidth={1.8} />
             <Text style={styles.rowLabel}>Full screen</Text>
             <Switch
               value={fullscreen}
               onValueChange={setFullscreenMode}
               accessibilityLabel="Full screen: hide the status bar and gesture line"
-              trackColor={{ false: colors.bgRaised, true: colors.textSecondary }}
-              thumbColor={colors.textPrimary}
+              {...switchColors}
             />
           </View>
           <View style={styles.separator} />
           <View style={styles.row}>
-            <Smartphone size={16} color={colors.textSecondary} />
+            <Smartphone size={GROUPED_ROW_ICON} color={colors.textSecondary} strokeWidth={1.8} />
             <Text style={styles.rowLabel}>Hide gesture line</Text>
             <Switch
               value={fullscreen || hideGestureLine}
               disabled={fullscreen}
               onValueChange={(v) => void setHideGestureLine(v).catch(() => {})}
               accessibilityLabel="Hide the gesture line and keep the status bar"
-              trackColor={{ false: colors.bgRaised, true: colors.textSecondary }}
-              thumbColor={colors.textPrimary}
+              {...switchColors}
             />
           </View>
           <View style={styles.separator} />
           <View style={styles.row}>
-            <Sun size={16} color={colors.textSecondary} />
+            <Sun size={GROUPED_ROW_ICON} color={colors.textSecondary} strokeWidth={1.8} />
             <Text style={styles.rowLabel}>Screen on while an agent works</Text>
             <Switch
               value={awakeWhileAgentWorks}
               onValueChange={(v) => void setAwakeWhileAgentWorks(v).catch(() => {})}
               accessibilityLabel="Keep the screen on while an agent in the open orca works"
-              trackColor={{ false: colors.bgRaised, true: colors.textSecondary }}
-              thumbColor={colors.textPrimary}
+              {...switchColors}
             />
           </View>
           <View style={styles.separator} />
@@ -161,70 +154,70 @@ export default function SettingsScreen() {
             style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
             onPress={() => router.push('/terminal-settings')}
           >
-            <TerminalIcon size={16} color={colors.textSecondary} />
+            <TerminalIcon size={GROUPED_ROW_ICON} color={colors.textSecondary} strokeWidth={1.8} />
             <Text style={styles.rowLabel}>Terminal</Text>
-            <ChevronRight size={16} color={colors.textMuted} />
+            <ChevronRight size={18} color={colors.textMuted} strokeWidth={2} />
           </Pressable>
           <View style={styles.separator} />
           <Pressable
             style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
             onPress={() => router.push('/native-chat-settings')}
           >
-            <MessageSquare size={16} color={colors.textSecondary} />
+            <MessageSquare size={GROUPED_ROW_ICON} color={colors.textSecondary} strokeWidth={1.8} />
             <Text style={styles.rowLabel}>Chat UI</Text>
-            <ChevronRight size={16} color={colors.textMuted} />
+            <ChevronRight size={18} color={colors.textMuted} strokeWidth={2} />
           </Pressable>
           <View style={styles.separator} />
           <Pressable
             style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
             onPress={() => router.push('/browser-settings')}
           >
-            <Globe size={16} color={colors.textSecondary} />
+            <Globe size={GROUPED_ROW_ICON} color={colors.textSecondary} strokeWidth={1.8} />
             <Text style={styles.rowLabel}>Browser</Text>
-            <ChevronRight size={16} color={colors.textMuted} />
+            <ChevronRight size={18} color={colors.textMuted} strokeWidth={2} />
           </Pressable>
           <View style={styles.separator} />
           <Pressable
             style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
             onPress={() => router.push('/voice-settings')}
           >
-            <Mic size={16} color={colors.textSecondary} />
+            <Mic size={GROUPED_ROW_ICON} color={colors.textSecondary} strokeWidth={1.8} />
             <Text style={styles.rowLabel}>Voice</Text>
-            <ChevronRight size={16} color={colors.textMuted} />
+            <ChevronRight size={18} color={colors.textMuted} strokeWidth={2} />
           </Pressable>
           <View style={styles.separator} />
           <Pressable
             style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
             onPress={() => router.push('/notifications')}
           >
-            <Bell size={16} color={colors.textSecondary} />
+            <Bell size={GROUPED_ROW_ICON} color={colors.textSecondary} strokeWidth={1.8} />
             <Text style={styles.rowLabel}>Notifications</Text>
-            <ChevronRight size={16} color={colors.textMuted} />
+            <ChevronRight size={18} color={colors.textMuted} strokeWidth={2} />
           </Pressable>
           <View style={styles.separator} />
           <Pressable
             style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
             onPress={() => router.push('/troubleshoot')}
           >
-            <Wrench size={16} color={colors.textSecondary} />
+            <Wrench size={GROUPED_ROW_ICON} color={colors.textSecondary} strokeWidth={1.8} />
             <Text style={styles.rowLabel}>Troubleshooting</Text>
-            <ChevronRight size={16} color={colors.textMuted} />
+            <ChevronRight size={18} color={colors.textMuted} strokeWidth={2} />
           </Pressable>
           <View style={styles.separator} />
           <Pressable
             style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
             onPress={() => router.push('/about')}
           >
-            <Info size={16} color={colors.textSecondary} />
+            <Info size={GROUPED_ROW_ICON} color={colors.textSecondary} strokeWidth={1.8} />
             <Text style={styles.rowLabel}>About</Text>
-            <ChevronRight size={16} color={colors.textMuted} />
+            <ChevronRight size={18} color={colors.textMuted} strokeWidth={2} />
           </Pressable>
         </View>
 
         {showCredentialCleanup ? (
           <View style={[styles.section, styles.sectionSpacer]}>
             <View style={styles.credentialCleanupRow}>
-              <KeyRound size={16} color={colors.statusAmber} />
+              <KeyRound size={GROUPED_ROW_ICON} color={colors.statusAmber} strokeWidth={1.8} />
               <View style={styles.credentialCleanupCopy}>
                 <Text style={styles.credentialCleanupTitle}>Pairing credential cleanup</Text>
                 <Text accessibilityLiveRegion="polite" style={styles.rowHint}>
@@ -265,7 +258,7 @@ export default function SettingsScreen() {
             style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
             onPress={() => void Linking.openURL('https://www.onorca.dev/privacy')}
           >
-            <Shield size={16} color={colors.textSecondary} />
+            <Shield size={GROUPED_ROW_ICON} color={colors.textSecondary} strokeWidth={1.8} />
             <Text style={styles.rowLabel}>Privacy Policy</Text>
           </Pressable>
           <View style={styles.separator} />
@@ -273,7 +266,7 @@ export default function SettingsScreen() {
             style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
             onPress={() => void Linking.openURL('https://github.com/stablyai/orca/issues')}
           >
-            <LifeBuoy size={16} color={colors.textSecondary} />
+            <LifeBuoy size={GROUPED_ROW_ICON} color={colors.textSecondary} strokeWidth={1.8} />
             <Text style={styles.rowLabel}>Support</Text>
           </Pressable>
         </View>
@@ -285,49 +278,24 @@ export default function SettingsScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.bgBase,
+    backgroundColor: colors.groupedBg,
     paddingHorizontal: spacing.lg
   },
-  topRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: spacing.xl
-  },
-  backButton: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: spacing.sm
-  },
-  heading: {
-    fontSize: 20,
-    fontWeight: '700',
-    color: colors.textPrimary
-  },
   section: {
-    backgroundColor: colors.bgPanel,
-    borderRadius: 12,
-    overflow: 'hidden'
+    ...insetGroupedStyles.card
   },
   sectionSpacer: {
-    marginTop: spacing.md
+    marginTop: spacing.xl
   },
   row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm + 2,
-    paddingVertical: spacing.md,
-    paddingHorizontal: spacing.md + 2
+    ...insetGroupedStyles.row
   },
   rowPressed: {
-    backgroundColor: colors.bgRaised
+    ...insetGroupedStyles.rowPressed
   },
   rowLabel: {
     flex: 1,
-    fontSize: typography.bodySize,
-    fontWeight: '500',
+    fontSize: typography.rowSize,
     color: colors.textPrimary
   },
   credentialCleanupRow: {
@@ -347,9 +315,7 @@ const styles = StyleSheet.create({
     color: colors.textPrimary
   },
   rowHint: {
-    fontSize: typography.metaSize,
-    color: colors.textSecondary,
-    lineHeight: 17
+    ...insetGroupedStyles.rowHint
   },
   retryButton: {
     width: 72,
@@ -365,8 +331,6 @@ const styles = StyleSheet.create({
     color: colors.textPrimary
   },
   separator: {
-    height: StyleSheet.hairlineWidth,
-    backgroundColor: colors.borderSubtle,
-    marginHorizontal: spacing.md
+    ...insetGroupedStyles.separatorAfterIcon
   }
 })

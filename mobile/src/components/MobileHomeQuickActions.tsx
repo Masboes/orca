@@ -3,7 +3,7 @@ import { Plus, QrCode } from 'lucide-react-native'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 import type { HostProfile } from '../transport/types'
 import { hostEndpointLabel } from '../transport/host-endpoint-label'
-import { colors, radii, spacing } from '../theme/mobile-theme'
+import { colors, radii, spacing, typography } from '../theme/mobile-theme'
 import { PickerModal } from './PickerModal'
 
 type Props = {
@@ -114,12 +114,10 @@ const styles = StyleSheet.create({
   sectionHeading: {
     marginTop: spacing.xl,
     marginBottom: spacing.sm,
-    paddingHorizontal: spacing.xs,
-    color: colors.textMuted,
-    fontSize: 11,
-    fontWeight: '600',
-    textTransform: 'uppercase',
-    letterSpacing: 0.6
+    paddingHorizontal: spacing.md,
+    color: colors.textSecondary,
+    fontSize: typography.subheadSize,
+    fontWeight: '600'
   },
   quickActions: {
     flexDirection: 'row',
@@ -132,13 +130,11 @@ const styles = StyleSheet.create({
     gap: spacing.sm + 2,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm + 2,
-    borderWidth: 1,
-    borderColor: colors.borderSubtle,
-    borderRadius: radii.card,
-    backgroundColor: colors.bgPanel
+    borderRadius: radii.group,
+    backgroundColor: colors.groupedCard
   },
   quickActionPressed: {
-    backgroundColor: colors.bgRaised
+    backgroundColor: colors.glassPressed
   },
   quickActionDisabled: {
     opacity: 0.45

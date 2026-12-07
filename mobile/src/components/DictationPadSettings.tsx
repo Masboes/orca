@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, Switch, Text, View } from 'react-native'
-import { colors, radii, spacing, typography } from '../theme/mobile-theme'
+import { colors, spacing, typography, switchColors } from '../theme/mobile-theme'
+import { insetGroupedStyles } from '../theme/inset-grouped-styles'
 import { setDictationAutoSend, useDictationAutoSend } from '../dictation/dictation-auto-send'
 import { setDictationCues, useDictationCues } from '../dictation/dictation-cues'
 import { setDictationMarker, useDictationMarker } from '../dictation/dictation-marker'
@@ -35,7 +36,7 @@ export function DictationPadSettings() {
   const openAICost = (talkTime.seconds.openai / 60) * 0.0045
   return (
     <View style={styles.wrap}>
-      <Text style={styles.groupHeading}>DICTATION PAD</Text>
+      <Text style={styles.groupHeading}>Dictation pad</Text>
       <View style={styles.section}>
         <View style={styles.row}>
           <View style={styles.rowContent}>
@@ -91,8 +92,7 @@ export function DictationPadSettings() {
           <Switch
             value={glass}
             onValueChange={(v) => void setPadGlass(v).catch(() => {})}
-            trackColor={{ false: colors.bgRaised, true: colors.textSecondary }}
-            thumbColor={colors.textPrimary}
+            {...switchColors}
             accessibilityLabel="Glass pad"
           />
         </View>
@@ -107,8 +107,7 @@ export function DictationPadSettings() {
           <Switch
             value={timerShown}
             onValueChange={(v) => void setTalkTimerShown(v).catch(() => {})}
-            trackColor={{ false: colors.bgRaised, true: colors.textSecondary }}
-            thumbColor={colors.textPrimary}
+            {...switchColors}
             accessibilityLabel="Show talk timer"
           />
         </View>
@@ -123,8 +122,7 @@ export function DictationPadSettings() {
           <Switch
             value={cues}
             onValueChange={(v) => void setDictationCues(v).catch(() => {})}
-            trackColor={{ false: colors.bgRaised, true: colors.textSecondary }}
-            thumbColor={colors.textPrimary}
+            {...switchColors}
             accessibilityLabel="Click and buzz"
           />
         </View>
@@ -140,8 +138,7 @@ export function DictationPadSettings() {
           <Switch
             value={marker}
             onValueChange={(v) => void setDictationMarker(v).catch(() => {})}
-            trackColor={{ false: colors.bgRaised, true: colors.textSecondary }}
-            thumbColor={colors.textPrimary}
+            {...switchColors}
             accessibilityLabel="Mark dictated text"
           />
         </View>
@@ -156,8 +153,7 @@ export function DictationPadSettings() {
           <Switch
             value={enabled}
             onValueChange={(v) => void setDictationAutoSend(v).catch(() => {})}
-            trackColor={{ false: colors.bgRaised, true: colors.textSecondary }}
-            thumbColor={colors.textPrimary}
+            {...switchColors}
             accessibilityLabel="Send after dictation"
           />
         </View>
@@ -182,34 +178,41 @@ export function DictationPadSettings() {
 const styles = StyleSheet.create({
   wrap: { marginBottom: spacing.lg },
   groupHeading: {
-    fontSize: 11,
-    fontWeight: '600',
-    color: colors.textMuted,
-    letterSpacing: 0.5,
-    marginBottom: spacing.xs,
-    paddingHorizontal: spacing.xs
+    ...insetGroupedStyles.sectionHeader,
+    marginTop: 0
   },
-  section: { backgroundColor: colors.bgPanel, borderRadius: radii.card, overflow: 'hidden' },
+  section: {
+    ...insetGroupedStyles.card
+  },
   row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm + 2,
-    paddingVertical: spacing.md,
-    paddingHorizontal: spacing.md + 2
+    ...insetGroupedStyles.row
   },
   rowContent: { flex: 1 },
-  rowLabel: { fontSize: typography.bodySize, fontWeight: '500', color: colors.textPrimary },
-  rowSublabel: { fontSize: typography.bodySize - 2, color: colors.textSecondary, marginTop: 2 },
-  divider: { height: 1, backgroundColor: colors.borderSubtle, marginLeft: spacing.md + 2 },
+  rowLabel: {
+    fontSize: typography.rowSize,
+    color: colors.textPrimary
+  },
+  rowSublabel: {
+    ...insetGroupedStyles.rowHint,
+    marginTop: 2
+  },
+  divider: {
+    ...insetGroupedStyles.separator
+  },
   segmentsWrap: { flexWrap: 'wrap', alignSelf: 'flex-start', marginTop: spacing.sm },
   segments: {
-    flexDirection: 'row',
-    borderRadius: radii.button,
-    backgroundColor: colors.bgRaised,
-    padding: 2
+    ...insetGroupedStyles.segmented
   },
-  segment: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: radii.button - 2 },
-  segmentOn: { backgroundColor: colors.bgBase },
-  segmentText: { fontSize: typography.metaSize, color: colors.textSecondary, fontWeight: '500' },
-  segmentTextOn: { color: colors.textPrimary }
+  segment: {
+    ...insetGroupedStyles.segment
+  },
+  segmentOn: {
+    ...insetGroupedStyles.segmentActive
+  },
+  segmentText: {
+    ...insetGroupedStyles.segmentText
+  },
+  segmentTextOn: {
+    ...insetGroupedStyles.segmentTextActive
+  }
 })

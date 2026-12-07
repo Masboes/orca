@@ -72,17 +72,15 @@ const styles = StyleSheet.create({
   card: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: colors.bgPanel,
-    borderWidth: 1,
-    borderColor: colors.borderSubtle,
-    borderRadius: radii.card,
+    backgroundColor: colors.groupedCard,
+    borderRadius: radii.group,
     minHeight: 72,
     paddingLeft: spacing.md,
     paddingRight: spacing.md,
     paddingVertical: 12
   },
   cardDisabled: { opacity: 0.45 },
-  cardPressed: { backgroundColor: colors.bgRaised },
+  cardPressed: { backgroundColor: colors.glassPressed },
   icon: {
     width: 46,
     height: 46,
