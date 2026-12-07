@@ -13,21 +13,26 @@ export function GlassFill() {
   if (!useContext(PadGlassContext)) {
     return null
   }
+  // A glass bead: bright light on the top curve, clear middle, a faint dark edge underneath.
   return (
     <LinearGradient
       pointerEvents="none"
       style={StyleSheet.absoluteFill}
-      colors={['rgba(255,255,255,0.5)', 'rgba(255,255,255,0.04)', 'rgba(255,255,255,0.14)']}
-      locations={[0, 0.55, 1]}
+      colors={['rgba(255,255,255,0.7)', 'rgba(255,255,255,0.05)', 'rgba(60,55,48,0.1)']}
+      locations={[0, 0.5, 1]}
     />
   )
 }
 
 /** Key style while glass is on: see-through body, bright rim, content clipped to the circle. */
+// No elevation: under a see-through body Android's shadow shows through as a grey disc.
 export const glassKeyStyle = {
-  backgroundColor: 'rgba(250, 249, 245, 0.12)',
-  borderColor: 'rgba(255, 255, 255, 0.8)',
-  overflow: 'hidden'
+  backgroundColor: 'rgba(250, 249, 245, 0.08)',
+  borderColor: 'rgba(255, 255, 255, 0.9)',
+  borderWidth: 1.5,
+  overflow: 'hidden',
+  elevation: 0,
+  shadowOpacity: 0
 } as const
 
 export function useGlassKey(): typeof glassKeyStyle | null {
