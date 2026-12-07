@@ -1,16 +1,22 @@
+import { Lora_600SemiBold } from '@expo-google-fonts/lora/600SemiBold'
+import { useFonts } from 'expo-font'
 import { Settings } from 'lucide-react-native'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 import { OrcaLogo } from '../components/OrcaLogo'
 import { colors, spacing, typography } from '../theme/mobile-theme'
 
 export function MobileHomeTopBar({ onOpenSettings }: { onOpenSettings: () => void }) {
+  // The first screen renders before the root layout's fonts resolve. Android caches a text layout by its
+  // styled string, so a serif brand measured in the fallback face stays clipped after Lora arrives. Sans
+  // until then gives the serif string its own, correct measurement.
+  const [serifLoaded] = useFonts({ Lora_600SemiBold })
   return (
     <View style={styles.topBar}>
       <View style={styles.brandLockup}>
         <View style={styles.logoMark}>
           <OrcaLogo size={18} />
         </View>
-        <Text style={styles.brandName} numberOfLines={1}>
+        <Text style={serifLoaded ? styles.brandName : styles.brandNameSans} numberOfLines={1}>
           Boezer AI Dev
         </Text>
       </View>
@@ -35,15 +41,15 @@ const styles = StyleSheet.create({
     paddingTop: spacing.xs,
     paddingBottom: spacing.sm
   },
-  // The name fills the free width instead of shrink-wrapping: the first screen is measured before Lora
-  // loads, and Android keeps that narrower fallback width, which pushed "Dev" off the line.
   brandLockup: { flex: 1, flexDirection: 'row', alignItems: 'center', minWidth: 0 },
   logoMark: { marginRight: spacing.sm },
   brandName: {
+    flex: 1,
     color: colors.textPrimary,
     fontSize: 18,
     fontFamily: typography.serifSemiBoldFamily
   },
+  brandNameSans: { flex: 1, color: colors.textPrimary, fontSize: 17, fontWeight: '700' },
   iconButton: {
     width: 44,
     height: 44,
