@@ -68,15 +68,14 @@ export function CloudDictationSection() {
                   key={provider}
                   disabled={busy}
                   style={[styles.segment, active && styles.segmentActive]}
-                  onPress={() =>
-                    void run(() =>
-                      // Keep dictating in the cloud when the other model already has a key.
-                      setCloudDictationOptions({
-                        provider,
-                        enabled: settings.enabled || settings.keys[provider]
-                      })
-                    )
-                  }
+                  onPress={() => {
+                    if (active) {
+                      return
+                    }
+                    // A typed key belongs to the model it was typed for, never the next one.
+                    setDraftKey('')
+                    void run(() => setCloudDictationOptions({ provider }))
+                  }}
                   accessibilityRole="button"
                   accessibilityState={{ selected: active }}
                 >

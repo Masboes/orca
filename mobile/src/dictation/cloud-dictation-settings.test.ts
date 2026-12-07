@@ -94,7 +94,7 @@ describe('cloud dictation settings', () => {
   it('fails closed when ElevenLabs is on but the stored key is gone', async () => {
     store.async.set('orca:elevenlabs-dictation', JSON.stringify({ enabled: true }))
     const settings = await freshModule()
-    await expect(settings.resolveCloudDictation()).rejects.toThrow('could not be read')
+    await expect(settings.resolveCloudDictation()).rejects.toThrow('has no API key yet')
   })
 
   it('fails closed after a key removal whose "off" write failed', async () => {
@@ -104,7 +104,7 @@ describe('cloud dictation settings', () => {
     await settings.loadCloudDictation()
     store.failWrite = true
     await expect(settings.saveCloudDictationApiKey('elevenlabs', null)).rejects.toThrow()
-    await expect(settings.resolveCloudDictation()).rejects.toThrow('could not be read')
+    await expect(settings.resolveCloudDictation()).rejects.toThrow('has no API key yet')
   })
 
   it('changes the switch only after it is stored', async () => {
@@ -133,15 +133,34 @@ describe('cloud dictation settings', () => {
     })
   })
 
-  it('falls back to the desktop when the chosen model has no key yet', async () => {
+  it('refuses to dictate, never falls back, when the chosen model has no key yet', async () => {
     store.keychain.set('orca.elevenlabs-api-key', 'el_key')
     store.async.set('orca:elevenlabs-dictation', JSON.stringify({ enabled: true }))
     const settings = await freshModule()
-    await settings.setCloudDictationOptions({ provider: 'openai', enabled: true })
-    await expect(settings.resolveCloudDictation()).resolves.toBeNull()
+    await settings.setCloudDictationOptions({ provider: 'openai' })
+    await expect(settings.resolveCloudDictation()).rejects.toThrow('OpenAI has no API key yet')
     await settings.saveCloudDictationApiKey('openai', 'sk-proj-test')
-    await settings.setCloudDictationOptions({ enabled: true })
     await expect(settings.resolveCloudDictation()).resolves.toMatchObject({ provider: 'openai' })
+  })
+
+  it('switching models keeps cloud dictation off when the user turned it off', async () => {
+    store.keychain.set('orca.elevenlabs-api-key', 'el_key')
+    store.keychain.set('orca.openai-api-key', 'sk-proj-test')
+    const settings = await freshModule()
+    await settings.setCloudDictationOptions({ provider: 'openai' })
+    await expect(settings.resolveCloudDictation()).resolves.toBeNull()
+  })
+
+  it('an unreadable key on the newly chosen model stays fail-closed and is not stored as off', async () => {
+    store.keychain.set('orca.elevenlabs-api-key', 'el_key')
+    store.async.set('orca:elevenlabs-dictation', JSON.stringify({ enabled: true }))
+    const settings = await freshModule()
+    await settings.loadCloudDictation()
+    await settings.setCloudDictationOptions({ provider: 'openai' })
+    expect(JSON.parse(store.async.get('orca:elevenlabs-dictation')!)).toMatchObject({
+      enabled: true,
+      provider: 'openai'
+    })
   })
 
   it('removing one model’s key leaves the other key in place', async () => {
