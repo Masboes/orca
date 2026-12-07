@@ -1,7 +1,8 @@
-import { ListChecks } from 'lucide-react-native'
+import { ListChecks, Maximize2, Minimize2 } from 'lucide-react-native'
 import { MobileAgentSessionHistoryIcon } from '../agent-history/MobileAgentSessionHistoryIcon'
 import { ActionSheetModal } from '../components/ActionSheetModal'
 import { colors } from '../theme/mobile-theme'
+import { setFullscreenMode, useFullscreenMode } from '../layout/fullscreen-mode'
 
 type Props = {
   visible: boolean
@@ -20,6 +21,7 @@ export function MobileSessionHeaderMoreActionsSheet({
   onOpenChecks,
   onClose
 }: Props) {
+  const fullscreen = useFullscreenMode()
   return (
     <ActionSheetModal
       visible={visible}
@@ -49,7 +51,13 @@ export function MobileSessionHeaderMoreActionsSheet({
                 onPress: onOpenChecks
               }
             ]
-          : [])
+          : []),
+        {
+          label: fullscreen ? 'Exit full screen' : 'Full screen',
+          hint: fullscreen ? 'Show the status bar again' : 'Hide the status bar for more room',
+          icon: fullscreen ? Minimize2 : Maximize2,
+          onPress: () => setFullscreenMode(!fullscreen)
+        }
       ]}
       onClose={onClose}
     />

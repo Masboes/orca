@@ -4388,7 +4388,6 @@ export default function SessionScreen() {
     repoContextLoaded: prRepoContextLoaded,
     hostedChecksSupported: prIsGithubRepo
   })
-  const showHeaderMoreButton = showAgentSessionHistoryAction || showChecksAction
   const createTabBusy = creating || creatingBrowser || creatingMarkdown
 
   return (
@@ -4470,14 +4469,13 @@ export default function SessionScreen() {
                 onPress={() => handlePanelTap('sourceControl')}
               />
             )}
-            {showHeaderMoreButton ? (
-              <MobileSessionHeaderIconButton
-                active={activePanel === 'pr'}
-                accessibilityLabel="More session actions"
-                icon={MoreHorizontal}
-                onPress={() => setShowHeaderMoreActions(true)}
-              />
-            ) : null}
+            {/* Always shown: it also holds the full-screen toggle. */}
+            <MobileSessionHeaderIconButton
+              active={activePanel === 'pr'}
+              accessibilityLabel="More session actions"
+              icon={MoreHorizontal}
+              onPress={() => setShowHeaderMoreActions(true)}
+            />
           </View>
 
           {visibleTabs.length > 0 && tabStripOpen && (

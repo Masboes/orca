@@ -6,12 +6,14 @@ import {
   Pressable,
   Linking,
   ActivityIndicator,
-  ScrollView
+  ScrollView,
+  Switch
 } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useFocusEffect, useRouter } from 'expo-router'
 import {
   ChevronLeft,
+  Maximize2,
   ChevronRight,
   Info,
   Bell,
@@ -25,6 +27,7 @@ import {
   KeyRound
 } from 'lucide-react-native'
 import { colors, radii, spacing, typography } from '../src/theme/mobile-theme'
+import { setFullscreenMode, useFullscreenMode } from '../src/layout/fullscreen-mode'
 import {
   loadPendingHostCredentialCleanup,
   subscribePendingHostCredentialCleanup
@@ -34,6 +37,7 @@ import { retryPendingHostCredentialCleanup } from '../src/transport/host-store'
 export default function SettingsScreen() {
   const router = useRouter()
   const insets = useSafeAreaInsets()
+  const fullscreen = useFullscreenMode()
   const [pendingCredentialIds, setPendingCredentialIds] = useState<string[]>([])
   const [credentialStorageUnreadable, setCredentialStorageUnreadable] = useState(false)
   const [retryingCredentialCleanup, setRetryingCredentialCleanup] = useState(false)
@@ -106,6 +110,18 @@ export default function SettingsScreen() {
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.section}>
+          <View style={styles.row}>
+            <Maximize2 size={16} color={colors.textSecondary} />
+            <Text style={styles.rowLabel}>Full screen</Text>
+            <Switch
+              value={fullscreen}
+              onValueChange={setFullscreenMode}
+              accessibilityLabel="Full screen: hide the status bar"
+              trackColor={{ false: colors.bgRaised, true: colors.textSecondary }}
+              thumbColor={colors.textPrimary}
+            />
+          </View>
+          <View style={styles.separator} />
           <Pressable
             style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
             onPress={() => router.push('/terminal-settings')}

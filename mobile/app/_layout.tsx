@@ -19,6 +19,7 @@ import { useOpenNotificationRoute } from '../src/notifications/use-open-notifica
 import { loadHostCatalog } from '../src/transport/host-store'
 import { extractPairingCodeFromUrl } from '../src/transport/pairing'
 import { recoverMobileRelayPairing } from '../src/transport/mobile-relay-pairing-recovery'
+import { loadFullscreenMode, useFullscreenMode } from '../src/layout/fullscreen-mode'
 
 // Why: keeps the native splash screen visible until the React tree is mounted
 // and ready to render. Without this the user sees a blank white/black frame
@@ -176,6 +177,11 @@ export default function RootLayout() {
 
   const onNavigatorLayout = useCallback(() => setNavigatorReady(true), [])
 
+  const fullscreen = useFullscreenMode()
+  useEffect(() => {
+    void loadFullscreenMode()
+  }, [])
+
   // Why an effect and not the layout callback: onLayout fires once, so if the
   // face resolves after it the splash would never be dismissed. A font failure
   // must dismiss it too — a missing serif is worth shipping over a dead launch.
@@ -188,7 +194,7 @@ export default function RootLayout() {
   return (
     <RpcClientProvider>
       <View style={styles.root} onLayout={onNavigatorLayout}>
-        <StatusBar style={statusBarStyle} />
+        <StatusBar style={statusBarStyle} hidden={fullscreen} />
         <Stack
           screenOptions={{
             headerStyle: { backgroundColor: colors.bgPanel },

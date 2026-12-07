@@ -131,7 +131,8 @@ const SIDEBAR_WIDTH_KEY = 'orca:hostSidebarWidth'
 // Bounds for the draggable host worktree-list sidebar on tablet/foldable
 // layouts (mirrors the desktop's resizable sidebar). The caller additionally
 // caps the max against the window so the detail pane keeps usable space.
-export const HOST_SIDEBAR_MIN_WIDTH = 280
+// Narrow enough for names and status only; the toolbar's controls shrink to icons' width.
+export const HOST_SIDEBAR_MIN_WIDTH = 200
 export const HOST_SIDEBAR_MAX_WIDTH = 560
 export const HOST_SIDEBAR_DEFAULT_WIDTH = 340
 
