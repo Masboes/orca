@@ -51,6 +51,8 @@ export function useHostCloudflareAccessForm(targetEndpoint: string | null) {
     setClientSecret,
     editable,
     credentials,
+    /** The fields' values are now what is stored (a save kept them even though the rest failed). */
+    markStored: () => setStored({ clientId: id, clientSecret: secret }),
     changed:
       editable &&
       hostname === shownHostname &&

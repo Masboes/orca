@@ -247,6 +247,14 @@ describe('edit host handleSave', () => {
     setFieldValue(renderer, 'Cloudflare Access client secret', 'secret')
     await pressSave(renderer)
     expect(dependencies.saveCloudflareAccessCredentials).toHaveBeenCalledTimes(1)
+    // Clearing the fields and saving again must now remove the token that stayed.
+    setFieldValue(renderer, 'Cloudflare Access client ID', '')
+    setFieldValue(renderer, 'Cloudflare Access client secret', '')
+    await pressSave(renderer)
+    expect(dependencies.saveCloudflareAccessCredentials).toHaveBeenLastCalledWith(
+      'wss://desk.example.com:443',
+      null
+    )
     act(() => renderer.unmount())
   })
 

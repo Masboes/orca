@@ -139,6 +139,9 @@ export default function EditHostScreen() {
           // A failed save must not leave the token half-changed.
           if (tokenTarget && previousToken !== undefined) {
             await saveCloudflareAccessCredentials(tokenTarget, previousToken).catch(() => {})
+          } else if (tokenTarget) {
+            // No safe rollback: the new token stays, so a retry must compare against it.
+            cf.markStored()
           }
           throw err
         })

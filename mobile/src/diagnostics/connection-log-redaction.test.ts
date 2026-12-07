@@ -13,7 +13,8 @@ describe('Cloudflare Access header redaction', () => {
     ],
     ['{"CF-Access-Client-Secret":"abc123', '{"CF-Access-Client-Secret":"[redacted]'],
     ['"CF-Access-Client-Secret":"abc\rnext', '"CF-Access-Client-Secret":"[redacted]\rnext'],
-    ['"CF-Access-Client-Secret":"abc\\', '"CF-Access-Client-Secret":"[redacted]']
+    ['"CF-Access-Client-Secret":"abc\\', '"CF-Access-Client-Secret":"[redacted]'],
+    ['"CF-Access-Client-Secret":"abc\\\nnext', '"CF-Access-Client-Secret":"[redacted]\nnext']
   ])('redacts %s', (input, expected) => {
     expect(redactConnectionLogText(input)).toBe(expected)
   })
