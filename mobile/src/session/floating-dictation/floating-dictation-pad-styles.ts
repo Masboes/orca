@@ -1,14 +1,13 @@
 import { StyleSheet } from 'react-native'
 import { colors } from '../../theme/mobile-theme'
 
-// A controller-style cluster: the mic in the middle, four round buttons on the cardinal points.
-const MIC = 64
-const BUTTON = 48
-const REACH = 59
+// An even 3×3 grid: the mic in the middle, eight equal round keys around it at the same spacing.
+const MIC = 60
+const BUTTON = 46
+const REACH = 60
 const SIZE = 2 * REACH + BUTTON
-const CORNER = 36
 
-export const PAD = { size: SIZE }
+export const PAD = { size: SIZE, mic: MIC }
 
 const offset = (dx: number, dy: number) => ({
   left: SIZE / 2 + dx - BUTTON / 2,
@@ -38,24 +37,26 @@ export const padStyles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center'
   },
-  // Smaller than the ring keys, in the free corners of the cross, so the thumb tells them apart.
+  // The grid's corners: the same keys as the sides, on the same spacing.
   corner: {
     ...raised,
     position: 'absolute',
-    width: CORNER,
-    height: CORNER,
-    borderRadius: CORNER / 2,
+    width: BUTTON,
+    height: BUTTON,
+    borderRadius: BUTTON / 2,
     alignItems: 'center',
     justifyContent: 'center'
   },
-  cornerTopRight: { left: SIZE - CORNER, top: 0 },
-  cornerTopLeft: { left: 0, top: 0 },
-  cornerBottomLeft: { left: 0, top: SIZE - CORNER },
+  cornerTopRight: offset(REACH, -REACH),
+  cornerTopLeft: offset(-REACH, -REACH),
+  cornerBottomLeft: offset(-REACH, REACH),
+  escText: { fontSize: 13, fontWeight: '700', color: colors.textSecondary, letterSpacing: 0.3 },
   up: offset(0, -REACH),
   down: offset(0, REACH),
   left: offset(-REACH, 0),
   right: offset(REACH, 0),
-  enter: { backgroundColor: colors.surfaceBright, borderColor: colors.surfaceBright },
+  // A light tint marks Enter without making it the heaviest key; the mic stays the main action.
+  enter: { backgroundColor: colors.bgRaised, borderColor: colors.textMuted },
   centre: {
     position: 'absolute',
     left: SIZE / 2 - MIC / 2,

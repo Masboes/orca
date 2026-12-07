@@ -21,7 +21,7 @@ import {
 } from 'react-native-reanimated'
 import type { VoiceLevelStream } from '../use-dictation-input-level'
 
-const SIZE = 64
+const SIZE = 60
 const C = SIZE / 2
 
 export type FluidPalette = 'mist' | 'mono' | 'vivid'

@@ -374,7 +374,7 @@ export function FloatingDictationPad(props: Props) {
                 <FluidOrb stream={voiceLevel} palette={fluidPalette} />
               ) : null}
               {profile === 'arrows' ? (
-                <CornerDownLeft size={28} color={colors.bgBase} strokeWidth={2.4} />
+                <CornerDownLeft size={28} color={colors.textPrimary} strokeWidth={2.4} />
               ) : isProcessing || isStarting ? (
                 <ActivityIndicator color={colors.textSecondary} />
               ) : inserted ? (

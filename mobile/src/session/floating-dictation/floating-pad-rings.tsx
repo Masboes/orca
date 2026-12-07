@@ -1,4 +1,4 @@
-import { Pressable } from 'react-native'
+import { Pressable, Text } from 'react-native'
 import {
   ChevronDown,
   ChevronLeft,
@@ -6,9 +6,8 @@ import {
   ChevronUp,
   CornerDownLeft,
   Delete,
-  Hand,
   Mic,
-  Move,
+  Gamepad2,
   X,
   type LucideIcon
 } from 'lucide-react-native'
@@ -85,7 +84,7 @@ export function DictationRing({
         accessibilityRole="button"
         accessibilityLabel="Escape: interrupt"
       >
-        <Hand size={20} color={colors.textSecondary} strokeWidth={2.2} />
+        <Text style={styles.escText}>Esc</Text>
       </Pressable>
       <Pressable
         style={[styles.satellite, styles.left, styles.enter]}
@@ -93,7 +92,7 @@ export function DictationRing({
         accessibilityRole="button"
         accessibilityLabel="Enter"
       >
-        <CornerDownLeft size={22} color={colors.bgBase} strokeWidth={2.4} />
+        <CornerDownLeft size={22} color={colors.textPrimary} strokeWidth={2.4} />
       </Pressable>
       <RepeatKey
         keyId="backspace"
@@ -128,7 +127,7 @@ export function SwapCorner({
   profile: 'dictation' | 'arrows'
   onSwap: () => void
 }) {
-  const Icon = profile === 'dictation' ? Move : Mic
+  const Icon = profile === 'dictation' ? Gamepad2 : Mic
   return (
     <Pressable
       style={[styles.corner, styles.cornerTopRight]}
@@ -140,7 +139,7 @@ export function SwapCorner({
       accessibilityRole="button"
       accessibilityLabel={profile === 'dictation' ? 'Show arrow keys' : 'Show dictation'}
     >
-      <Icon size={16} color={colors.textSecondary} strokeWidth={2.3} />
+      <Icon size={20} color={colors.textSecondary} strokeWidth={2.2} />
     </Pressable>
   )
 }
@@ -169,7 +168,7 @@ export function DictationCornerArrows({ actions }: { actions: KeyActions }) {
           accessibilityActions={[{ name: 'activate' }]}
           onAccessibilityAction={() => actions.sendKey(keyInput(keyId))}
         >
-          <Icon size={18} color={colors.textSecondary} strokeWidth={2.4} />
+          <Icon size={22} color={colors.textSecondary} strokeWidth={2.3} />
         </Pressable>
       ))}
     </>

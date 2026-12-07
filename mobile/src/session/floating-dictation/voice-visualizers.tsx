@@ -5,7 +5,7 @@ import type { VoiceLevelStream } from '../use-dictation-input-level'
 import { PAD } from './floating-dictation-pad-styles'
 import { FLUID_LOOK_PALETTES, useTalkTimerShown, type VoiceLook } from './voice-look'
 
-const MIC = 64
+const MIC = 60
 const CENTRE = PAD.size / 2
 const BAR_COUNT = 20
 const BAR_RADIUS = MIC / 2 + 10
