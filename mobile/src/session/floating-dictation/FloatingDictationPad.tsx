@@ -9,10 +9,7 @@ import { triggerError, triggerMediumImpact, triggerSelection } from '../../platf
 import type { TerminalLiveAccessoryInput } from '../../terminal/terminal-live-accessory-input'
 import { useDictationLevelAnimation } from '../use-dictation-input-level'
 import { usePadDeliveryFeedback } from './use-pad-delivery-feedback'
-import {
-  discardPendingLiveDictations,
-  isLiveDictationDeliveryInFlight
-} from '../live-dictation-delivery'
+import { isLiveDictationDeliveryInFlight } from '../live-dictation-delivery'
 import {
   DEFAULT_PAD_POSITION,
   clampPadCentre,
@@ -68,6 +65,7 @@ export function FloatingDictationPad(props: Props) {
   // One direct Enter at a time, and its result may only hide the same opening of the pad.
   const sendingEnterRef = useRef(false)
   const openingRef = useRef(0)
+  const discardRef = useRef<() => void>(() => {})
   const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const live = useRef({ props, open, profile, busy, isStarting, isRecording, pane, insets, layout })
   live.current = { props, open, profile, busy, isStarting, isRecording, pane, insets, layout }
@@ -111,7 +109,7 @@ export function FloatingDictationPad(props: Props) {
       const current = live.current
       // Discard also drops a transcription still on its way, so it can never be typed or sent.
       if (discard) {
-        discardPendingLiveDictations()
+        discardRef.current()
       }
       if (
         current.isStarting ||
@@ -126,7 +124,13 @@ export function FloatingDictationPad(props: Props) {
     [hide]
   )
 
-  const inserted = usePadDeliveryFeedback(live, openingRef, isRecording, hide)
+  const { inserted, discardCurrentRecording } = usePadDeliveryFeedback(
+    live,
+    openingRef,
+    isRecording,
+    hide
+  )
+  discardRef.current = discardCurrentRecording
 
   useEffect(
     () => () => {

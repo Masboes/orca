@@ -2,11 +2,13 @@ import * as Clipboard from 'expo-clipboard'
 import { isDictationAutoSendEnabled } from '../dictation/dictation-auto-send'
 
 let deliveriesInFlight = 0
-let discardGeneration = 0
+const waiting = new Set<number>()
+const discarded = new Set<number>()
 let deliveriesStarted = 0
 // One at a time, so two auto-sends can never reach the terminal as text, text, Enter, Enter.
 let deliveryQueue: Promise<void> = Promise.resolve()
-const deliveredListeners = new Set<(sent: boolean, deliveryNumber: number) => void>()
+type DeliveredListener = (sent: boolean, deliveryNumber: number, submitted: boolean) => void
+const deliveredListeners = new Set<DeliveredListener>()
 
 /** How many deliveries have started; a delivery whose number is higher started after this moment. */
 export function liveDictationDeliveriesStarted(): number {
@@ -18,14 +20,16 @@ export function isLiveDictationDeliveryInFlight(): boolean {
   return deliveriesInFlight > 0
 }
 
-/** The user threw the dictation away: transcripts not yet sent are dropped, not typed. */
-export function discardPendingLiveDictations(): void {
-  discardGeneration += 1
+/** The user threw a recording away: its transcripts not yet sent (numbered after `afterNumber`) are dropped. */
+export function discardLiveDictationsAfter(afterNumber: number): void {
+  for (const number of waiting) {
+    if (number > afterNumber) {
+      discarded.add(number)
+    }
+  }
 }
 
-export function onLiveDictationDelivered(
-  listener: (sent: boolean, deliveryNumber: number) => void
-): () => void {
+export function onLiveDictationDelivered(listener: DeliveredListener): () => void {
   deliveredListeners.add(listener)
   return () => {
     deliveredListeners.delete(listener)
@@ -46,27 +50,32 @@ export function deliverLiveDictation(delivery: LiveDictationDelivery): Promise<v
   deliveriesStarted += 1
   const deliveryNumber = deliveriesStarted
   deliveriesInFlight += 1
-  const generation = discardGeneration
-  const run = deliveryQueue.then(() => deliverInTurn(delivery, deliveryNumber, generation))
+  waiting.add(deliveryNumber)
+  const run = deliveryQueue.then(() => deliverInTurn(delivery, deliveryNumber))
   deliveryQueue = run.catch(() => undefined)
   return run
 }
 
 async function deliverInTurn(
   delivery: LiveDictationDelivery,
-  deliveryNumber: number,
-  generation: number
+  deliveryNumber: number
 ): Promise<void> {
   const { text, handle } = delivery
   // Read once, so the action and the message always agree.
   const submit = isDictationAutoSendEnabled()
   let sent = false
-  let discarded = false
+  let wasDiscarded = false
   try {
-    const flushed = handle !== null && (await delivery.flushPendingInput(handle))
-    discarded = generation !== discardGeneration
-    sent = flushed && !discarded && (await delivery.send(handle, text, submit))
-    if (discarded) {
+    // Checked before and after the flush: a discarded transcript must not touch the terminal at all.
+    const flushed =
+      !discarded.has(deliveryNumber) &&
+      handle !== null &&
+      (await delivery.flushPendingInput(handle).catch(() => false))
+    wasDiscarded = discarded.has(deliveryNumber)
+    waiting.delete(deliveryNumber)
+    sent =
+      flushed && !wasDiscarded && (await delivery.send(handle, text, submit).catch(() => false))
+    if (wasDiscarded) {
       delivery.notify('Dictation discarded', false)
     } else if (sent) {
       delivery.notify(submit ? 'Dictation sent' : 'Dictation inserted', false)
@@ -76,12 +85,14 @@ async function deliverInTurn(
       delivery.notify('Not confirmed: dictation copied to the clipboard', true)
     }
   } finally {
+    waiting.delete(deliveryNumber)
+    discarded.delete(deliveryNumber)
     // Off the count before listeners run, so they see whether any other delivery is still under way.
     deliveriesInFlight -= 1
   }
   for (const listener of deliveredListeners) {
     try {
-      listener(sent, deliveryNumber)
+      listener(sent, deliveryNumber, submit)
     } catch {
       // Feedback must never turn a delivered transcript into a failure.
     }

@@ -40,16 +40,39 @@ describe('live dictation delivery', () => {
   })
 
   it('drops a transcript discarded while earlier input was still flushing', async () => {
-    const { discardPendingLiveDictations } = await import('./live-dictation-delivery')
+    const { discardLiveDictationsAfter, liveDictationDeliveriesStarted } =
+      await import('./live-dictation-delivery')
+    const before = liveDictationDeliveriesStarted()
     const d = delivery({})
     d.flushPendingInput.mockImplementationOnce(async () => {
-      discardPendingLiveDictations()
+      discardLiveDictationsAfter(before)
       return true
     })
     await d.run()
     expect(d.send).not.toHaveBeenCalled()
     expect(clipboard.text).toBeNull()
     expect(d.notify).toHaveBeenCalledWith('Dictation discarded', false)
+  })
+
+  it('discarding a newer recording keeps an older transcript that is still waiting', async () => {
+    const { discardLiveDictationsAfter, liveDictationDeliveriesStarted } =
+      await import('./live-dictation-delivery')
+    let releaseOlder: () => void = () => {}
+    const older = delivery({})
+    older.flushPendingInput.mockImplementationOnce(
+      () => new Promise<boolean>((resolve) => (releaseOlder = () => resolve(true)))
+    )
+    const a = older.run()
+    const newerStarted = liveDictationDeliveriesStarted()
+    const newer = delivery({})
+    const b = newer.run()
+    discardLiveDictationsAfter(newerStarted)
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    releaseOlder()
+    await Promise.all([a, b])
+    expect(older.send).toHaveBeenCalled()
+    expect(newer.flushPendingInput).not.toHaveBeenCalled()
+    expect(newer.send).not.toHaveBeenCalled()
   })
 
   it('delivers one transcript completely before the next one starts', async () => {

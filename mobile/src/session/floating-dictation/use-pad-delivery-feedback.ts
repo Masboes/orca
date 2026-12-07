@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState, type MutableRefObject } from 'react'
+import { useCallback, useEffect, useRef, useState, type MutableRefObject } from 'react'
 import { triggerSuccess } from '../../platform/haptics'
-import { isDictationAutoSendEnabled } from '../../dictation/dictation-auto-send'
 import {
+  discardLiveDictationsAfter,
   isLiveDictationDeliveryInFlight,
   liveDictationDeliveriesStarted,
   onLiveDictationDelivered
@@ -18,7 +18,7 @@ export function usePadDeliveryFeedback(
   openingRef: MutableRefObject<number>,
   isRecording: boolean,
   hide: () => void
-): boolean {
+): { inserted: boolean; discardCurrentRecording: () => void } {
   const [inserted, setInserted] = useState(false)
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const recordingOpeningRef = useRef(-1)
@@ -33,13 +33,13 @@ export function usePadDeliveryFeedback(
 
   useEffect(
     () =>
-      onLiveDictationDelivered((sent, deliveryNumber) => {
+      onLiveDictationDelivered((sent, deliveryNumber, submitted) => {
         const pad = live.current
         if (!sent || !pad.open) {
           return
         }
         if (
-          isDictationAutoSendEnabled() &&
+          submitted &&
           pad.profile === 'dictation' &&
           openingRef.current === recordingOpeningRef.current &&
           deliveryNumber > deliveriesBeforeRecordingRef.current &&
@@ -66,5 +66,9 @@ export function usePadDeliveryFeedback(
     },
     []
   )
-  return inserted
+  const discardCurrentRecording = useCallback(
+    () => discardLiveDictationsAfter(deliveriesBeforeRecordingRef.current),
+    []
+  )
+  return { inserted, discardCurrentRecording }
 }
