@@ -20,6 +20,7 @@ import { loadHostCatalog } from '../src/transport/host-store'
 import { extractPairingCodeFromUrl } from '../src/transport/pairing'
 import { recoverMobileRelayPairing } from '../src/transport/mobile-relay-pairing-recovery'
 import { loadFullscreenMode, useFullscreenMode } from '../src/layout/fullscreen-mode'
+import { loadElevenLabsDictation } from '../src/dictation/elevenlabs-dictation-settings'
 
 // Why: keeps the native splash screen visible until the React tree is mounted
 // and ready to render. Without this the user sees a blank white/black frame
@@ -180,6 +181,7 @@ export default function RootLayout() {
   const fullscreen = useFullscreenMode()
   useEffect(() => {
     void loadFullscreenMode()
+    void loadElevenLabsDictation()
   }, [])
 
   // Why an effect and not the layout callback: onLayout fires once, so if the

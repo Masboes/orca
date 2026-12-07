@@ -113,7 +113,11 @@ describe('useMobileDictation source invariants', () => {
     )
     const acquireIndex = startBody.indexOf('.acquire(dictationId)')
     const desktopSessionIndex = hookStartBody.indexOf('await startMobileDictationDesktopSession')
-    const toggleRecordingIndex = hookStartBody.indexOf('toggleRecording(true)')
+    // The ElevenLabs branch records locally and returns before the desktop session is ever asked.
+    const elevenLabsIndex = hookStartBody.indexOf('if (elevenLabs) {')
+    expect(elevenLabsIndex).toBeGreaterThanOrEqual(0)
+    expect(hookStartBody.slice(elevenLabsIndex, desktopSessionIndex)).toContain('return\n')
+    const toggleRecordingIndex = hookStartBody.indexOf('toggleRecording(true)', desktopSessionIndex)
 
     expect(desktopStartIndex).toBeGreaterThanOrEqual(0)
     expect(acquireIndex).toBeGreaterThan(desktopStartIndex)
@@ -197,14 +201,22 @@ describe('useMobileDictation source invariants', () => {
     }
 
     const stopBody = sliceBetween('const stop = useCallback(async () => {', 'const cancel =')
-    expect(stopBody.indexOf('toggleRecording(false)')).toBeLessThan(
-      stopBody.indexOf('await Promise.allSettled')
+    const finishCall = stopBody.indexOf('await finishMobileDictationDesktopSession(')
+    const transcribeCall = stopBody.indexOf('await local.transcribe()')
+    expect(stopBody.indexOf('toggleRecording(false)')).toBeLessThan(transcribeCall)
+    expect(stopBody.indexOf('toggleRecording(false)')).toBeLessThan(finishCall)
+    // The desktop finish drains sent chunks before asking for the transcript.
+    const finishBody = sliceDesktopStartBetween(
+      'export async function finishMobileDictationDesktopSession',
+      'return typeof result.text'
     )
-    // The wake tag must be held through chunk drain and the finish RPC so a
-    // screen lock cannot suspend the app before the transcript arrives.
-    expect(stopBody.indexOf('speech.dictation.finish')).toBeLessThan(
-      stopBody.indexOf('void keepAwakeOwner.release')
+    expect(finishBody.indexOf('await Promise.allSettled')).toBeLessThan(
+      finishBody.indexOf('speech.dictation.finish')
     )
+    // The wake tag must be held through chunk drain and the finish RPC (or the
+    // ElevenLabs upload) so a screen lock cannot suspend the app first.
+    expect(finishCall).toBeLessThan(stopBody.indexOf('void keepAwakeOwner.release'))
+    expect(transcribeCall).toBeLessThan(stopBody.indexOf('void keepAwakeOwner.release'))
     expect(stopBody.indexOf('} finally {')).toBeLessThan(
       stopBody.indexOf('void keepAwakeOwner.release')
     )

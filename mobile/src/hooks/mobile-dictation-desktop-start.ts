@@ -1,4 +1,5 @@
 import {
+  DICTATION_FINISH_TIMEOUT_MS,
   MOBILE_DICTATION_KEEP_AWAKE_STARTUP_BUDGET_MS,
   isCurrentMobileDictationStart
 } from './mobile-dictation-session-state'
@@ -139,4 +140,30 @@ export async function startMobileDictationDesktopSession(
     throw err
   }
   return true
+}
+
+/** Drains the sent chunks and asks the desktop for the transcript; null when a newer dictation took over. */
+export async function finishMobileDictationDesktopSession(
+  client: RpcClient,
+  dictationId: string,
+  pendingChunks: Promise<void>[],
+  isCurrent: () => boolean
+): Promise<string | null> {
+  await Promise.allSettled(pendingChunks)
+  if (!isCurrent()) {
+    return null
+  }
+  const response = await client.sendRequest(
+    'speech.dictation.finish',
+    { dictationId },
+    { timeoutMs: DICTATION_FINISH_TIMEOUT_MS }
+  )
+  if (!response.ok) {
+    throw new Error(response.error.message)
+  }
+  if (!isCurrent()) {
+    return null
+  }
+  const result = response.result as { text?: unknown }
+  return typeof result.text === 'string' ? result.text.trim() : ''
 }

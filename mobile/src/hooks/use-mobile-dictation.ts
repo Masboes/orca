@@ -11,11 +11,15 @@ import { enqueueMobileDictationAudioChunk } from './mobile-dictation-audio-chunk
 import { createMobileDictationKeepAwakeOwner } from './mobile-dictation-keep-awake'
 import { useMobileDictationForegroundKeepAwake } from './mobile-dictation-foreground-keep-awake'
 import {
-  DICTATION_FINISH_TIMEOUT_MS,
   createMobileDictationId,
   isCurrentMobileDictationFinish
 } from './mobile-dictation-session-state'
-import { startMobileDictationDesktopSession } from './mobile-dictation-desktop-start'
+import {
+  finishMobileDictationDesktopSession,
+  startMobileDictationDesktopSession
+} from './mobile-dictation-desktop-start'
+import { activeElevenLabsKey } from '../dictation/elevenlabs-dictation-settings'
+import { ElevenLabsRecording } from '../dictation/elevenlabs-recording'
 import type {
   DictationStatus,
   UseMobileDictationOptions,
@@ -39,6 +43,8 @@ export function useMobileDictation(options: UseMobileDictationOptions): UseMobil
   const acceptingChunksRef = useRef(false)
   const generationRef = useRef(0)
   const finishingIdRef = useRef<string | null>(null)
+  // Set while a dictation records for ElevenLabs: audio stays on the phone instead of streaming to the desktop.
+  const localRecordingRef = useRef<ElevenLabsRecording | null>(null)
 
   useLayoutEffect(() => {
     // Native audio events can arrive before passive Effects flush, but refs
@@ -59,6 +65,7 @@ export function useMobileDictation(options: UseMobileDictationOptions): UseMobil
   const closeDictationAudio = useCallback(
     (dictationId?: string | null) => {
       acceptingChunksRef.current = false
+      localRecordingRef.current = null
       pendingChunksRef.current.clear()
       pendingAudioBudgetRef.current.reset()
       try {
@@ -105,6 +112,10 @@ export function useMobileDictation(options: UseMobileDictationOptions): UseMobil
       if (!client || !dictationId || !enabledRef.current || !acceptingChunksRef.current) {
         return
       }
+      if (localRecordingRef.current) {
+        localRecordingRef.current.append(event.data)
+        return
+      }
       enqueueMobileDictationAudioChunk(client, dictationId, event, audioChunkQueue)
     })
     return () => sub.remove()
@@ -147,6 +158,22 @@ export function useMobileDictation(options: UseMobileDictationOptions): UseMobil
 
     const dictationId = createMobileDictationId()
     activeIdRef.current = dictationId
+
+    const elevenLabs = activeElevenLabsKey()
+    if (elevenLabs) {
+      // No desktop session: record locally, transcribe with ElevenLabs on stop.
+      localRecordingRef.current = new ElevenLabsRecording(elevenLabs)
+      void keepAwakeOwner.acquire(dictationId).catch(() => undefined)
+      acceptingChunksRef.current = true
+      if (!toggleRecording(true)) {
+        activeIdRef.current = null
+        closeDictationAudio(dictationId)
+        setStatus('idle')
+        throw new Error('Failed to start microphone recording')
+      }
+      setStatus('recording')
+      return
+    }
 
     await startMobileDictationDesktopSession({
       client,
@@ -197,9 +224,10 @@ export function useMobileDictation(options: UseMobileDictationOptions): UseMobil
       // Inside the try so a throwing native shutdown still runs the finally
       // release and error cleanup.
       toggleRecording(false)
-      await Promise.allSettled(Array.from(pendingChunksRef.current))
-      if (
-        !isCurrentMobileDictationFinish(
+      const local = localRecordingRef.current
+      localRecordingRef.current = null
+      const isCurrent = () =>
+        isCurrentMobileDictationFinish(
           generationRef.current,
           generation,
           enabledRef.current,
@@ -207,31 +235,17 @@ export function useMobileDictation(options: UseMobileDictationOptions): UseMobil
           finishingIdRef.current,
           dictationId
         )
-      ) {
+      const text = local
+        ? await local.transcribe()
+        : await finishMobileDictationDesktopSession(
+            client,
+            dictationId,
+            Array.from(pendingChunksRef.current),
+            isCurrent
+          )
+      if (text === null || !isCurrent()) {
         return
       }
-      const response = await client.sendRequest(
-        'speech.dictation.finish',
-        { dictationId },
-        { timeoutMs: DICTATION_FINISH_TIMEOUT_MS }
-      )
-      if (!response.ok) {
-        throw new Error(response.error.message)
-      }
-      if (
-        !isCurrentMobileDictationFinish(
-          generationRef.current,
-          generation,
-          enabledRef.current,
-          activeIdRef.current,
-          finishingIdRef.current,
-          dictationId
-        )
-      ) {
-        return
-      }
-      const result = response.result as { text?: unknown }
-      const text = typeof result.text === 'string' ? result.text.trim() : ''
       activeIdRef.current = null
       finishingIdRef.current = null
       pendingChunksRef.current.clear()
