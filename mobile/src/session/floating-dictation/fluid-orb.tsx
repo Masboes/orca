@@ -1,6 +1,16 @@
 import { useEffect } from 'react'
 import { StyleSheet, View } from 'react-native'
-import { Blur, Canvas, Circle, ColorMatrix, Fill, Group, Paint } from '@shopify/react-native-skia'
+import {
+  Blur,
+  Canvas,
+  Circle,
+  ColorMatrix,
+  Fill,
+  Group,
+  LinearGradient,
+  Paint,
+  vec
+} from '@shopify/react-native-skia'
 import {
   Easing,
   useDerivedValue,
@@ -14,7 +24,50 @@ import type { VoiceLevelStream } from '../use-dictation-input-level'
 const SIZE = 64
 const C = SIZE / 2
 
-// Warm liquid: four blobs that drift on their own paths and merge like ink in water.
+export type FluidPalette = 'mist' | 'mono' | 'ink' | 'vivid'
+
+type PaletteSpec = {
+  /** Top-to-bottom gradient over the liquid; null keeps each blob's own colour. */
+  gradient: readonly [string, string] | null
+  /** rgba() with the alpha left out: the button tints this colour a little as the voice gets louder. */
+  backdrop: string
+  backdropAlpha: readonly [number, number]
+  icon: string
+}
+
+const PALETTES: Record<FluidPalette, PaletteSpec> = {
+  mist: {
+    gradient: ['#e7e2d9', '#bdb6aa'],
+    backdrop: '120, 112, 100',
+    backdropAlpha: [0, 0.06],
+    icon: '#2b2925'
+  },
+  mono: {
+    gradient: ['#a8a296', '#5f5a52'],
+    backdrop: '90, 84, 76',
+    backdropAlpha: [0.04, 0.1],
+    icon: '#ffffff'
+  },
+  ink: {
+    gradient: ['#5a5650', '#1f1d1a'],
+    backdrop: '40, 38, 34',
+    backdropAlpha: [0.06, 0.14],
+    icon: '#ffffff'
+  },
+  vivid: {
+    gradient: null,
+    backdrop: '229, 56, 59',
+    backdropAlpha: [0.12, 0.3],
+    icon: '#ffffff'
+  }
+}
+
+/** The mic icon colour that reads on top of this palette. */
+export function fluidIconColor(palette: FluidPalette): string {
+  return PALETTES[palette].icon
+}
+
+// Four blobs that drift on their own paths and merge like ink in water.
 const BLOBS = [
   { color: '#e5383b', radius: 15, orbit: 7, speed: 0.9, phase: 0 },
   { color: '#ff6b4a', radius: 13, orbit: 9, speed: -1.25, phase: 2.1 },
@@ -35,38 +88,42 @@ function Blob({
   level: SharedValue<number>
 }) {
   const blob = BLOBS[index]!
+  // Small and close together in silence; big, wide and lively with the voice.
   const cx = useDerivedValue(() => {
     const angle = time.value * blob.speed + blob.phase
-    return C + Math.cos(angle) * blob.orbit * (0.6 + level.value * 0.9)
+    return C + Math.cos(angle) * blob.orbit * (0.35 + level.value * 1.4)
   })
   const cy = useDerivedValue(() => {
     const angle = time.value * blob.speed * 1.3 + blob.phase
-    return C + Math.sin(angle) * blob.orbit * (0.6 + level.value * 0.9)
+    return C + Math.sin(angle) * blob.orbit * (0.35 + level.value * 1.4)
   })
-  const r = useDerivedValue(() => blob.radius * (0.75 + level.value * 0.75))
+  const r = useDerivedValue(() => blob.radius * (0.5 + level.value * 1.05))
   return <Circle cx={cx} cy={cy} r={r} color={blob.color} />
 }
 
 /**
- * Inside the mic button while recording: liquid blobs that swell, speed up and brighten with the voice and almost
- * rest in silence. Runs on the UI thread (Skia + Reanimated), so a busy JS thread does not stutter it.
+ * Inside the mic button while recording: liquid that swells, spreads, speeds up and darkens the button a little
+ * with the voice, and nearly rests in silence. Runs on the UI thread (Skia + Reanimated).
  */
-export function FluidOrb({ stream }: { stream: VoiceLevelStream }) {
+export function FluidOrb({ stream, palette }: { stream: VoiceLevelStream; palette: FluidPalette }) {
+  const spec = PALETTES[palette]
   const level = useSharedValue(0)
   const time = useSharedValue(0)
   useEffect(
     () =>
       stream.subscribe((next) => {
-        level.value = withTiming(next, { duration: 140, easing: Easing.out(Easing.quad) })
+        level.value = withTiming(next, { duration: 100, easing: Easing.out(Easing.quad) })
       }),
     [level, stream]
   )
   useFrameCallback((frame) => {
     const seconds = (frame.timeSincePreviousFrame ?? 16) / 1000
-    // Calm drift in silence, lively motion while talking.
-    time.value += seconds * (0.5 + level.value * 3)
+    time.value += seconds * (0.3 + level.value * 3.5)
   })
-  const backdrop = useDerivedValue(() => `rgba(229, 56, 59, ${0.12 + level.value * 0.18})`)
+  const [low, high] = spec.backdropAlpha
+  const backdrop = useDerivedValue(
+    () => `rgba(${spec.backdrop}, ${low + level.value * (high - low)})`
+  )
   return (
     <View style={styles.clip} pointerEvents="none">
       <Canvas style={styles.canvas}>
@@ -82,6 +139,12 @@ export function FluidOrb({ stream }: { stream: VoiceLevelStream }) {
           {BLOBS.map((_, index) => (
             <Blob key={index} index={index} time={time} level={level} />
           ))}
+          {spec.gradient ? (
+            // Paints the gradient only where the blobs are, before the goo sharpens their edge.
+            <Fill blendMode="srcIn">
+              <LinearGradient start={vec(0, 0)} end={vec(0, SIZE)} colors={[...spec.gradient]} />
+            </Fill>
+          ) : null}
         </Group>
       </Canvas>
     </View>

@@ -9,8 +9,8 @@ import { triggerError, triggerMediumImpact, triggerSelection } from '../../platf
 import type { TerminalLiveAccessoryInput } from '../../terminal/terminal-live-accessory-input'
 import { useVoiceLevelStream } from '../use-dictation-input-level'
 import { VoiceVisualizer } from './voice-visualizers'
-import { FluidOrb } from './fluid-orb'
-import { useVoiceLook } from './voice-look'
+import { FluidOrb, fluidIconColor } from './fluid-orb'
+import { FLUID_LOOK_PALETTES, useVoiceLook } from './voice-look'
 import { usePadDeliveryFeedback } from './use-pad-delivery-feedback'
 import { usePadOpacity } from './pad-opacity'
 import { isLiveDictationDeliveryInFlight } from '../live-dictation-delivery'
@@ -58,7 +58,8 @@ export function FloatingDictationPad(props: Props) {
   const [profile, setProfile] = useState<'dictation' | 'arrows'>('dictation')
   const voiceLevel = useVoiceLevelStream(isRecording && profile === 'dictation')
   const voiceLook = useVoiceLook()
-  const fluidActive = isRecording && profile === 'dictation' && voiceLook === 'fluid'
+  const fluidPalette = FLUID_LOOK_PALETTES[voiceLook]
+  const fluidActive = isRecording && profile === 'dictation' && fluidPalette !== undefined
   // Set in the render where recording begins (so the timer's first frame is right) and kept while the pad is
   // closed, so opening it mid-recording shows the true elapsed time.
   const recordingStartRef = useRef({ recording: false, at: 0 })
@@ -369,7 +370,9 @@ export function FloatingDictationPad(props: Props) {
                 }
               }}
             >
-              {fluidActive ? <FluidOrb stream={voiceLevel} /> : null}
+              {fluidActive && fluidPalette ? (
+                <FluidOrb stream={voiceLevel} palette={fluidPalette} />
+              ) : null}
               {profile === 'arrows' ? (
                 <CornerDownLeft size={28} color={colors.bgBase} strokeWidth={2.4} />
               ) : isProcessing || isStarting ? (
@@ -380,7 +383,11 @@ export function FloatingDictationPad(props: Props) {
                 <Mic
                   size={26}
                   color={
-                    fluidActive ? '#ffffff' : isRecording ? colors.statusRed : colors.textPrimary
+                    fluidActive && fluidPalette
+                      ? fluidIconColor(fluidPalette)
+                      : isRecording
+                        ? colors.statusRed
+                        : colors.textPrimary
                   }
                   strokeWidth={2.2}
                 />

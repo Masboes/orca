@@ -60,21 +60,21 @@ export function DictationPadSettings() {
           <View style={styles.rowContent}>
             <Text style={styles.rowLabel}>Voice look</Text>
             <Text style={styles.rowSublabel}>What the pad shows while you talk.</Text>
-          </View>
-          <View style={styles.segments}>
-            {VOICE_LOOKS.map((look) => (
-              <Pressable
-                key={look}
-                style={[styles.segment, voiceLook === look && styles.segmentOn]}
-                onPress={() => void setVoiceLook(look).catch(() => {})}
-                accessibilityRole="button"
-                accessibilityState={{ selected: voiceLook === look }}
-              >
-                <Text style={[styles.segmentText, voiceLook === look && styles.segmentTextOn]}>
-                  {VOICE_LOOK_LABELS[look]}
-                </Text>
-              </Pressable>
-            ))}
+            <View style={[styles.segments, styles.segmentsWrap]}>
+              {VOICE_LOOKS.map((look) => (
+                <Pressable
+                  key={look}
+                  style={[styles.segment, voiceLook === look && styles.segmentOn]}
+                  onPress={() => void setVoiceLook(look).catch(() => {})}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: voiceLook === look }}
+                >
+                  <Text style={[styles.segmentText, voiceLook === look && styles.segmentTextOn]}>
+                    {VOICE_LOOK_LABELS[look]}
+                  </Text>
+                </Pressable>
+              ))}
+            </View>
           </View>
         </View>
         <View style={styles.divider} />
@@ -182,6 +182,7 @@ const styles = StyleSheet.create({
   rowLabel: { fontSize: typography.bodySize, fontWeight: '500', color: colors.textPrimary },
   rowSublabel: { fontSize: typography.bodySize - 2, color: colors.textSecondary, marginTop: 2 },
   divider: { height: 1, backgroundColor: colors.borderSubtle, marginLeft: spacing.md + 2 },
+  segmentsWrap: { flexWrap: 'wrap', alignSelf: 'flex-start', marginTop: spacing.sm },
   segments: {
     flexDirection: 'row',
     borderRadius: radii.button,

@@ -3,7 +3,7 @@ import { Animated, Easing, StyleSheet, Text, View } from 'react-native'
 import { colors, typography } from '../../theme/mobile-theme'
 import type { VoiceLevelStream } from '../use-dictation-input-level'
 import { PAD } from './floating-dictation-pad-styles'
-import { useTalkTimerShown, type VoiceLook } from './voice-look'
+import { FLUID_LOOK_PALETTES, useTalkTimerShown, type VoiceLook } from './voice-look'
 
 const MIC = 64
 const CENTRE = PAD.size / 2
@@ -188,7 +188,7 @@ function Ripples({ stream, startedAt }: VisualizerProps) {
 
 /** The voice feedback behind the pad's buttons while recording, in the look chosen in Settings → Voice. */
 export function VoiceVisualizer({ look, ...props }: VisualizerProps & { look: VoiceLook }) {
-  if (look === 'fluid') {
+  if (FLUID_LOOK_PALETTES[look]) {
     // The orb itself lives inside the mic button; only the optional timer sits behind the pad.
     return <TalkTimer start={props.startedAt} />
   }
