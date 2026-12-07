@@ -95,10 +95,18 @@ export function useDictationTalkTimeTracker(isRecording: boolean, source: TalkTi
       sourceRef.current = latestSource.current
       return
     }
-    if (startedAt.current !== null) {
-      const seconds = (Date.now() - startedAt.current) / 1000
-      startedAt.current = null
-      void addDictationTalkTime(sourceRef.current, seconds).catch(() => undefined)
-    }
+    flush()
   }, [isRecording])
+  // Leaving the screen mid-recording ends the capture too; count that time once.
+  useEffect(() => () => flush(), [])
+
+  function flush(): void {
+    if (startedAt.current === null) {
+      return
+    }
+    // A clock moved backwards must never subtract stored time.
+    const seconds = Math.max(0, (Date.now() - startedAt.current) / 1000)
+    startedAt.current = null
+    void addDictationTalkTime(sourceRef.current, seconds).catch(() => undefined)
+  }
 }

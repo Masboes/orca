@@ -200,98 +200,98 @@ export default function VoiceSettingsScreen(): React.JSX.Element {
         <Text style={styles.heading}>Voice</Text>
       </View>
 
-      <CloudDictationSection />
-      <DictationPadSettings />
+      {/* One scroll for the whole screen, so no section falls off a short or landscape screen. */}
+      <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+        <CloudDictationSection />
+        <DictationPadSettings />
 
-      {!client ? (
-        <View style={[styles.section, styles.sectionTopGap]}>
-          <Text style={styles.emptyText}>Connect to a desktop to manage voice settings.</Text>
-        </View>
-      ) : loading && setup === null ? (
-        <View style={styles.loading}>
-          <ActivityIndicator color={colors.textSecondary} />
-        </View>
-      ) : setup === null ? (
-        <View style={[styles.section, styles.sectionTopGap]}>
-          <Text style={styles.errorText}>{error ?? 'Failed to load voice settings.'}</Text>
-        </View>
-      ) : (
-        <ScrollView
-          contentContainerStyle={styles.scrollContent}
-          showsVerticalScrollIndicator={false}
-        >
-          <Text style={styles.groupHeading}>DICTATION</Text>
+        {!client ? (
           <View style={[styles.section, styles.sectionTopGap]}>
-            <View style={styles.row}>
-              <View style={styles.rowContent}>
-                <Text style={styles.rowLabel}>Enable Voice Dictation</Text>
-                <Text style={styles.rowSublabel}>
-                  Dictate text into any focused pane on your desktop.
-                </Text>
+            <Text style={styles.emptyText}>Connect to a desktop to manage voice settings.</Text>
+          </View>
+        ) : loading && setup === null ? (
+          <View style={styles.loading}>
+            <ActivityIndicator color={colors.textSecondary} />
+          </View>
+        ) : setup === null ? (
+          <View style={[styles.section, styles.sectionTopGap]}>
+            <Text style={styles.errorText}>{error ?? 'Failed to load voice settings.'}</Text>
+          </View>
+        ) : (
+          <>
+            <Text style={styles.groupHeading}>DICTATION</Text>
+            <View style={[styles.section, styles.sectionTopGap]}>
+              <View style={styles.row}>
+                <View style={styles.rowContent}>
+                  <Text style={styles.rowLabel}>Enable Voice Dictation</Text>
+                  <Text style={styles.rowSublabel}>
+                    Dictate text into any focused pane on your desktop.
+                  </Text>
+                </View>
+                <Switch
+                  value={enabled}
+                  onValueChange={(v) => void handleToggleEnabled(v)}
+                  trackColor={{ false: colors.bgRaised, true: colors.textSecondary }}
+                  thumbColor={colors.textPrimary}
+                />
               </View>
-              <Switch
-                value={enabled}
-                onValueChange={(v) => void handleToggleEnabled(v)}
-                trackColor={{ false: colors.bgRaised, true: colors.textSecondary }}
-                thumbColor={colors.textPrimary}
-              />
+
+              <View style={styles.separator} />
+
+              <View
+                style={[styles.row, !enabled && styles.disabled]}
+                pointerEvents={enabled ? 'auto' : 'none'}
+              >
+                <View style={styles.rowContent}>
+                  <Text style={styles.rowLabel}>Dictation Mode</Text>
+                  <Text style={styles.rowSublabel}>
+                    Toggle: press once to start, again to stop. Hold: dictate while held.
+                  </Text>
+                </View>
+                <View style={styles.segmented}>
+                  {DICTATION_MODES.map((mode) => {
+                    const active = setup.dictationMode === mode.value
+                    return (
+                      <Pressable
+                        key={mode.value}
+                        onPress={() => void handleSelectMode(mode.value)}
+                        style={[styles.segment, active && styles.segmentActive]}
+                      >
+                        <Text style={[styles.segmentText, active && styles.segmentTextActive]}>
+                          {mode.label}
+                        </Text>
+                      </Pressable>
+                    )
+                  })}
+                </View>
+              </View>
             </View>
 
-            <View style={styles.separator} />
-
-            <View
-              style={[styles.row, !enabled && styles.disabled]}
-              pointerEvents={enabled ? 'auto' : 'none'}
-            >
-              <View style={styles.rowContent}>
-                <Text style={styles.rowLabel}>Dictation Mode</Text>
-                <Text style={styles.rowSublabel}>
-                  Toggle: press once to start, again to stop. Hold: dictate while held.
-                </Text>
-              </View>
-              <View style={styles.segmented}>
-                {DICTATION_MODES.map((mode) => {
-                  const active = setup.dictationMode === mode.value
-                  return (
-                    <Pressable
-                      key={mode.value}
-                      onPress={() => void handleSelectMode(mode.value)}
-                      style={[styles.segment, active && styles.segmentActive]}
-                    >
-                      <Text style={[styles.segmentText, active && styles.segmentTextActive]}>
-                        {mode.label}
-                      </Text>
-                    </Pressable>
-                  )
-                })}
-              </View>
+            <Text style={[styles.groupHeading, styles.inputGroupGap]}>SPEECH MODEL</Text>
+            <View style={[styles.section, styles.sectionTopGap]}>
+              <Pressable
+                style={({ pressed }) => [
+                  styles.row,
+                  !enabled && styles.disabled,
+                  pressed && styles.rowPressed
+                ]}
+                disabled={!enabled}
+                onPress={() => setModelDrawerOpen(true)}
+              >
+                <View style={styles.rowContent}>
+                  <Text style={styles.rowLabel}>Speech Model</Text>
+                  <Text style={styles.rowSublabel} numberOfLines={1}>
+                    {selectedModelLabel}
+                  </Text>
+                </View>
+                <ChevronRight size={18} color={colors.textMuted} />
+              </Pressable>
             </View>
-          </View>
 
-          <Text style={[styles.groupHeading, styles.inputGroupGap]}>SPEECH MODEL</Text>
-          <View style={[styles.section, styles.sectionTopGap]}>
-            <Pressable
-              style={({ pressed }) => [
-                styles.row,
-                !enabled && styles.disabled,
-                pressed && styles.rowPressed
-              ]}
-              disabled={!enabled}
-              onPress={() => setModelDrawerOpen(true)}
-            >
-              <View style={styles.rowContent}>
-                <Text style={styles.rowLabel}>Speech Model</Text>
-                <Text style={styles.rowSublabel} numberOfLines={1}>
-                  {selectedModelLabel}
-                </Text>
-              </View>
-              <ChevronRight size={18} color={colors.textMuted} />
-            </Pressable>
-          </View>
-
-          {error ? <Text style={styles.error}>{error}</Text> : null}
-        </ScrollView>
-      )}
+            {error ? <Text style={styles.error}>{error}</Text> : null}
+          </>
+        )}
+      </ScrollView>
 
       <BottomDrawer visible={modelDrawerOpen} onClose={() => setModelDrawerOpen(false)}>
         <Text style={styles.drawerTitle}>Speech Model</Text>
