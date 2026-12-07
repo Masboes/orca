@@ -25,7 +25,8 @@ function fileExists(uri: string): boolean {
   try {
     return new FsFile(uri).exists
   } catch {
-    return false
+    // Unsure is not missing: keep the mapping; the card falls back to the icon if it fails to load.
+    return true
   }
 }
 
@@ -74,16 +75,17 @@ export function loadHostPictures(): Promise<void> {
   return load
 }
 
+function subscribe(listener: () => void): () => void {
+  listeners.add(listener)
+  // Retries a startup load that failed.
+  void loadHostPictures()
+  return () => {
+    listeners.delete(listener)
+  }
+}
+
 export function useHostPicture(hostId: string): string | null {
-  return useSyncExternalStore(
-    (listener) => {
-      listeners.add(listener)
-      // Retries a startup load that failed.
-      void loadHostPictures()
-      return () => listeners.delete(listener)
-    },
-    () => pictures[hostId] ?? null
-  )
+  return useSyncExternalStore(subscribe, () => pictures[hostId] ?? null)
 }
 
 /** Runs one change on the stored map; a failed read or write changes nothing. */

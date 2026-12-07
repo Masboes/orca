@@ -13,7 +13,8 @@ export function DictationAutoSendRow() {
           <View style={styles.rowContent}>
             <Text style={styles.rowLabel}>Send after dictation</Text>
             <Text style={styles.rowSublabel}>
-              Press Enter by itself once the text is in the terminal, and close the pad.
+              With live terminal input: press Enter by itself once the text is in the terminal, and
+              close the pad.
             </Text>
           </View>
           <Switch

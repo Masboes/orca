@@ -3,7 +3,15 @@ import { isDictationAutoSendEnabled } from '../dictation/dictation-auto-send'
 
 let deliveriesInFlight = 0
 let discardGeneration = 0
-const deliveredListeners = new Set<(sent: boolean) => void>()
+let deliveriesStarted = 0
+// One at a time, so two auto-sends can never reach the terminal as text, text, Enter, Enter.
+let deliveryQueue: Promise<void> = Promise.resolve()
+const deliveredListeners = new Set<(sent: boolean, deliveryNumber: number) => void>()
+
+/** How many deliveries have started; a delivery whose number is higher started after this moment. */
+export function liveDictationDeliveriesStarted(): number {
+  return deliveriesStarted
+}
 
 /** The text of a finished dictation may still be on its way to the terminal. */
 export function isLiveDictationDeliveryInFlight(): boolean {
@@ -15,7 +23,9 @@ export function discardPendingLiveDictations(): void {
   discardGeneration += 1
 }
 
-export function onLiveDictationDelivered(listener: (sent: boolean) => void): () => void {
+export function onLiveDictationDelivered(
+  listener: (sent: boolean, deliveryNumber: number) => void
+): () => void {
   deliveredListeners.add(listener)
   return () => {
     deliveredListeners.delete(listener)
@@ -32,12 +42,24 @@ type LiveDictationDelivery = {
 }
 
 /** Types a transcript into the live terminal; one the terminal could not take is copied, never dropped. */
-export async function deliverLiveDictation(delivery: LiveDictationDelivery): Promise<void> {
+export function deliverLiveDictation(delivery: LiveDictationDelivery): Promise<void> {
+  deliveriesStarted += 1
+  const deliveryNumber = deliveriesStarted
+  deliveriesInFlight += 1
+  const generation = discardGeneration
+  const run = deliveryQueue.then(() => deliverInTurn(delivery, deliveryNumber, generation))
+  deliveryQueue = run.catch(() => undefined)
+  return run
+}
+
+async function deliverInTurn(
+  delivery: LiveDictationDelivery,
+  deliveryNumber: number,
+  generation: number
+): Promise<void> {
   const { text, handle } = delivery
   // Read once, so the action and the message always agree.
   const submit = isDictationAutoSendEnabled()
-  const generation = discardGeneration
-  deliveriesInFlight += 1
   let sent = false
   let discarded = false
   try {
@@ -59,7 +81,7 @@ export async function deliverLiveDictation(delivery: LiveDictationDelivery): Pro
   }
   for (const listener of deliveredListeners) {
     try {
-      listener(sent)
+      listener(sent, deliveryNumber)
     } catch {
       // Feedback must never turn a delivered transcript into a failure.
     }

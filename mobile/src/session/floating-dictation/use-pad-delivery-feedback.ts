@@ -3,6 +3,7 @@ import { triggerSuccess } from '../../platform/haptics'
 import { isDictationAutoSendEnabled } from '../../dictation/dictation-auto-send'
 import {
   isLiveDictationDeliveryInFlight,
+  liveDictationDeliveriesStarted,
   onLiveDictationDelivered
 } from '../live-dictation-delivery'
 
@@ -21,15 +22,18 @@ export function usePadDeliveryFeedback(
   const [inserted, setInserted] = useState(false)
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const recordingOpeningRef = useRef(-1)
+  // Deliveries that started before the last recording belong to an older one and never close the pad.
+  const deliveriesBeforeRecordingRef = useRef(0)
   useEffect(() => {
     if (isRecording) {
       recordingOpeningRef.current = openingRef.current
+      deliveriesBeforeRecordingRef.current = liveDictationDeliveriesStarted()
     }
   }, [isRecording, openingRef])
 
   useEffect(
     () =>
-      onLiveDictationDelivered((sent) => {
+      onLiveDictationDelivered((sent, deliveryNumber) => {
         const pad = live.current
         if (!sent || !pad.open) {
           return
@@ -38,6 +42,7 @@ export function usePadDeliveryFeedback(
           isDictationAutoSendEnabled() &&
           pad.profile === 'dictation' &&
           openingRef.current === recordingOpeningRef.current &&
+          deliveryNumber > deliveriesBeforeRecordingRef.current &&
           !pad.busy &&
           !isLiveDictationDeliveryInFlight()
         ) {

@@ -52,6 +52,35 @@ describe('live dictation delivery', () => {
     expect(d.notify).toHaveBeenCalledWith('Dictation discarded', false)
   })
 
+  it('delivers one transcript completely before the next one starts', async () => {
+    autoSend.on = true
+    const order: string[] = []
+    let releaseFirst: () => void = () => {}
+    const first = delivery({})
+    first.send.mockImplementationOnce(
+      () =>
+        new Promise<boolean>((resolve) => {
+          order.push('first:start')
+          releaseFirst = () => {
+            order.push('first:done')
+            resolve(true)
+          }
+        })
+    )
+    const second = delivery({})
+    second.send.mockImplementationOnce(async () => {
+      order.push('second:start')
+      return true
+    })
+    const a = first.run()
+    const b = second.run()
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    expect(order).toEqual(['first:start'])
+    releaseFirst()
+    await Promise.all([a, b])
+    expect(order).toEqual(['first:start', 'first:done', 'second:start'])
+  })
+
   it('tells listeners after this delivery left the in-flight count', async () => {
     const { onLiveDictationDelivered, isLiveDictationDeliveryInFlight } =
       await import('./live-dictation-delivery')
