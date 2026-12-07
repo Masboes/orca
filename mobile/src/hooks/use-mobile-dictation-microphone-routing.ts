@@ -14,7 +14,6 @@ export type MobileDictationMicrophoneRefs = {
   acceptingChunksRef: Ref<boolean>
   finishingIdRef: Ref<string | null>
   localRecordingRef: Ref<ElevenLabsRecording | null>
-  stopRef: Ref<() => Promise<void>>
   pendingChunksRef: Ref<Set<Promise<void>>>
   pendingAudioBudgetRef: Ref<MobileDictationPendingAudioBudget>
 }
@@ -22,7 +21,8 @@ export type MobileDictationMicrophoneRefs = {
 /** Routes each microphone chunk: into the phone-side ElevenLabs recording, or onto the desktop upload queue. */
 export function useMobileDictationMicrophoneRouting(
   refs: MobileDictationMicrophoneRefs,
-  failActiveDictation: (dictationId: string, err: unknown) => void
+  failActiveDictation: (dictationId: string, err: unknown) => void,
+  stop: () => Promise<void>
 ): void {
   const {
     clientRef,
@@ -31,7 +31,6 @@ export function useMobileDictationMicrophoneRouting(
     acceptingChunksRef,
     finishingIdRef,
     localRecordingRef,
-    stopRef,
     pendingChunksRef,
     pendingAudioBudgetRef
   } = refs
@@ -55,7 +54,7 @@ export function useMobileDictationMicrophoneRouting(
       // A phone-side recording needs no desktop client, so check it before the host.
       if (local) {
         if (!local.append(event.data)) {
-          void stopRef.current()
+          void stop()
         }
         return
       }
@@ -74,7 +73,7 @@ export function useMobileDictationMicrophoneRouting(
     localRecordingRef,
     pendingAudioBudgetRef,
     pendingChunksRef,
-    stopRef
+    stop
   ])
 }
 

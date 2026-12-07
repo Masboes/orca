@@ -1136,10 +1136,12 @@ export default function SessionScreen() {
   nativeChatSendError.bannerMountedRef.current = showNativeChat
 
   const elevenLabsDictation = useElevenLabsDictation()
+  // ElevenLabs needs no desktop: an open terminal or chat tab is enough, so a reconnect does not cancel.
+  const canDictate =
+    elevenLabsDictation.enabled && elevenLabsDictation.hasKey ? canCompose : canSend
   const dictation = useMobileDictation({
     client,
-    // ElevenLabs needs no desktop: an open terminal or chat tab is enough, so a reconnect does not cancel.
-    enabled: elevenLabsDictation.enabled && elevenLabsDictation.hasKey ? canCompose : canSend,
+    enabled: canDictate,
     onTranscript: (text) => {
       // Why: dictation belongs to the visible composer — native chat consumes it locally, terminal mode keeps live-input routing.
       if (showNativeChatRef.current) {
@@ -5011,6 +5013,7 @@ export default function SessionScreen() {
                     </Pressable>
                     <MobileTerminalInputActions
                       canSend={canSend}
+                      canDictate={canDictate}
                       isAttaching={isAttaching}
                       dictation={dictation}
                       dictationMode={dictationMode}
@@ -5083,6 +5086,7 @@ export default function SessionScreen() {
                     />
                     <MobileTerminalInputActions
                       canSend={canSend}
+                      canDictate={canDictate}
                       isAttaching={isAttaching}
                       dictation={dictation}
                       dictationMode={dictationMode}

@@ -49,8 +49,6 @@ export function useMobileDictation(options: UseMobileDictationOptions): UseMobil
   const finishingIdRef = useRef<string | null>(null)
   // Set while a dictation records for ElevenLabs: audio stays on the phone instead of streaming to the desktop.
   const localRecordingRef = useRef<ElevenLabsRecording | null>(null)
-  // The cap reached mid-recording stops through the same path as the user's Stop.
-  const stopRef = useRef<() => Promise<void>>(async () => {})
 
   useLayoutEffect(() => {
     // Native audio events can arrive before passive Effects flush, but refs
@@ -102,29 +100,15 @@ export function useMobileDictation(options: UseMobileDictationOptions): UseMobil
     [closeDictationAudio, reportError]
   )
 
-  useMobileDictationMicrophoneRouting(
-    {
-      clientRef,
-      activeIdRef,
-      enabledRef,
-      acceptingChunksRef,
-      finishingIdRef,
-      localRecordingRef,
-      stopRef,
-      pendingChunksRef,
-      pendingAudioBudgetRef
-    },
-    failActiveDictation
-  )
-
   const start = useCallback(async () => {
     const client = clientRef.current
-    if (!client || !enabledRef.current || activeIdRef.current) {
+    if (!enabledRef.current || activeIdRef.current) {
       return
     }
 
     const generation = generationRef.current + 1
     generationRef.current = generation
+    const isStale = () => generationRef.current !== generation || !enabledRef.current
     setError(null)
     setStatus('starting')
     // Decided only once the saved choice is known, so audio never goes to the wrong side.
@@ -136,14 +120,15 @@ export function useMobileDictation(options: UseMobileDictationOptions): UseMobil
       throw err
     })
     // A release or cancel while settings loaded must not reach the permission prompt.
-    if (elevenLabs === undefined || generationRef.current !== generation || !enabledRef.current) {
+    // Only the desktop provider needs a client; a phone recording starts without one.
+    if (elevenLabs === undefined || (!elevenLabs && !client) || isStale()) {
       if (generationRef.current === generation) {
         setStatus('idle')
       }
       return
     }
     const permission = await requestMicrophonePermissionsAsync()
-    if (generationRef.current !== generation || !enabledRef.current) {
+    if (isStale()) {
       if (generationRef.current === generation) {
         setStatus('idle')
       }
@@ -155,7 +140,7 @@ export function useMobileDictation(options: UseMobileDictationOptions): UseMobil
     }
 
     const initialized = await initialize()
-    if (generationRef.current !== generation || !enabledRef.current) {
+    if (isStale()) {
       void tearDown()
       if (generationRef.current === generation) {
         setStatus('idle')
@@ -185,6 +170,9 @@ export function useMobileDictation(options: UseMobileDictationOptions): UseMobil
       return
     }
 
+    if (!client) {
+      return
+    }
     await startMobileDictationDesktopSession({
       client,
       dictationId,
@@ -279,9 +267,21 @@ export function useMobileDictation(options: UseMobileDictationOptions): UseMobil
     }
   }, [failActiveDictation, keepAwakeOwner])
 
-  useLayoutEffect(() => {
-    stopRef.current = stop
-  }, [stop])
+  useMobileDictationMicrophoneRouting(
+    {
+      clientRef,
+      activeIdRef,
+      enabledRef,
+      acceptingChunksRef,
+      finishingIdRef,
+      localRecordingRef,
+      pendingChunksRef,
+      pendingAudioBudgetRef
+    },
+    failActiveDictation,
+    // The cap reached mid-recording stops through the same path as the user's Stop.
+    stop
+  )
 
   const cancel = useCallback(async () => {
     const client = clientRef.current

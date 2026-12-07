@@ -10,6 +10,8 @@ type DictationState = {
 
 type MobileTerminalInputActionsProps = {
   readonly canSend: boolean
+  /** Mic availability; differs from canSend when dictation needs no desktop (ElevenLabs). */
+  readonly canDictate?: boolean
   readonly isAttaching: boolean
   readonly dictation: DictationState
   readonly dictationMode: 'toggle' | 'hold'
@@ -28,6 +30,7 @@ type MobileTerminalInputActionsProps = {
 // surfaces offer identical multimodal entry points (and the JSX lives once).
 export function MobileTerminalInputActions({
   canSend,
+  canDictate = canSend,
   isAttaching,
   dictation,
   dictationMode,
@@ -42,6 +45,8 @@ export function MobileTerminalInputActions({
   onDictationCancel
 }: MobileTerminalInputActionsProps) {
   const dictationActive = dictation.isStarting || dictation.isRecording
+  // An active dictation can always be stopped, even while the desktop reconnects.
+  const micEnabled = canDictate || dictationActive || dictation.isProcessing
   return (
     <>
       <Pressable
@@ -62,8 +67,12 @@ export function MobileTerminalInputActions({
         )}
       </Pressable>
       <Pressable
-        style={[buttonStyle, dictationActive && activeButtonStyle, !canSend && disabledButtonStyle]}
-        disabled={!canSend}
+        style={[
+          buttonStyle,
+          dictationActive && activeButtonStyle,
+          !micEnabled && disabledButtonStyle
+        ]}
+        disabled={!micEnabled}
         onPress={dictationMode === 'toggle' ? onDictationToggle : undefined}
         onPressIn={dictationMode === 'hold' ? onDictationPressIn : undefined}
         onPressOut={dictationMode === 'hold' ? onDictationPressOut : undefined}

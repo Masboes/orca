@@ -61,15 +61,19 @@ export function loadElevenLabsDictation(): Promise<void> {
   loading ??= enqueue(async () => {
     const settings = parseSettings(await AsyncStorage.getItem(SETTINGS_KEY))
     // The key matters only when ElevenLabs is chosen; a locked keychain must not block desktop dictation.
-    const key = await readPairingKeychainItem(API_KEY_KEYCHAIN).catch((err: unknown) => {
-      if (settings.enabled) {
-        throw err
-      }
+    // An unreadable key is unknown, not absent: dictation fails closed if ElevenLabs is on, and the next load
+    // (a dictation or a Settings visit) reads it again.
+    let keyReadFailed = false
+    const key = await readPairingKeychainItem(API_KEY_KEYCHAIN).catch(() => {
+      keyReadFailed = true
       return null
     })
     apiKey = key || null
     loaded = true
     publish({ ...settings, hasKey: apiKey !== null })
+    if (keyReadFailed) {
+      loading = null
+    }
   }).catch(() => {
     // Unreadable storage leaves ElevenLabs off for now; the next dictation or Settings visit retries.
     loading = null
@@ -122,11 +126,13 @@ export async function saveElevenLabsApiKey(key: string | null): Promise<void> {
     } else {
       await deletePairingKeychainItem(API_KEY_KEYCHAIN)
     }
-    // Memory follows the keychain at once, so a failed preference write cannot keep a removed key in use.
+    // Memory follows the keychain at once. On removal the switch stays on (failing closed) until "off" is stored,
+    // so a failed preference write cannot quietly hand the next recording to the desktop.
     apiKey = trimmed
-    const next = { ...state, hasKey: trimmed !== null, enabled: trimmed !== null && state.enabled }
-    publish(next)
+    publish({ ...state, hasKey: trimmed !== null })
+    const next = { ...state, enabled: trimmed !== null && state.enabled }
     await persistSettings(next)
+    publish(next)
   })
 }
 

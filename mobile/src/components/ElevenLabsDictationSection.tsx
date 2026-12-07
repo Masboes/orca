@@ -132,6 +132,16 @@ export function ElevenLabsDictationSection() {
             >
               <Text style={styles.saveText}>Save key</Text>
             </Pressable>
+            {settings.enabled ? (
+              // ElevenLabs is on but its key is gone or unreadable: dictation stops until a key or "off" is chosen.
+              <Pressable
+                style={({ pressed }) => [styles.offButton, pressed && styles.rowPressed]}
+                onPress={() => void run(() => setElevenLabsDictationOptions({ enabled: false }))}
+                accessibilityRole="button"
+              >
+                <Text style={styles.removeText}>Turn off ElevenLabs (use the desktop model)</Text>
+              </Pressable>
+            ) : null}
           </View>
         )}
       </View>
@@ -199,6 +209,7 @@ const styles = StyleSheet.create({
   },
   saveDisabled: { opacity: 0.4 },
   saveText: { color: colors.bgBase, fontWeight: '600', fontSize: typography.bodySize },
+  offButton: { alignSelf: 'flex-start', paddingVertical: spacing.xs },
   removeText: { color: colors.statusRed, fontSize: typography.bodySize, fontWeight: '500' },
   error: { color: colors.statusRed, fontSize: typography.metaSize, marginTop: spacing.sm }
 })

@@ -76,7 +76,7 @@ describe('ElevenLabs dictation settings', () => {
     store.async.set('orca:elevenlabs-dictation', JSON.stringify({ enabled: true }))
     store.failKeychainRead = true
     const settings = await freshModule()
-    await expect(settings.resolveElevenLabsDictation()).rejects.toThrow('voice settings')
+    await expect(settings.resolveElevenLabsDictation()).rejects.toThrow('could not be read')
     store.failKeychainRead = false
     store.keychain.set('orca.elevenlabs-api-key', 'sk_test')
     await expect(settings.resolveElevenLabsDictation()).resolves.toMatchObject({
@@ -96,14 +96,14 @@ describe('ElevenLabs dictation settings', () => {
     await expect(settings.resolveElevenLabsDictation()).rejects.toThrow('could not be read')
   })
 
-  it('stops using a removed key even when the preference write fails', async () => {
+  it('fails closed after a key removal whose "off" write failed', async () => {
     store.keychain.set('orca.elevenlabs-api-key', 'sk_test')
     store.async.set('orca:elevenlabs-dictation', JSON.stringify({ enabled: true }))
     const settings = await freshModule()
     await settings.loadElevenLabsDictation()
     store.failWrite = true
     await expect(settings.saveElevenLabsApiKey(null)).rejects.toThrow()
-    await expect(settings.resolveElevenLabsDictation()).resolves.toBeNull()
+    await expect(settings.resolveElevenLabsDictation()).rejects.toThrow('could not be read')
   })
 
   it('changes the switch only after it is stored', async () => {
