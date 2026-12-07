@@ -45,7 +45,8 @@ export const darkColors = {
   onAccent: '#ffffff',
   // The dictation pad's recording state: ring, icon and timer dot.
   recordingAccent: '#ef4444',
-  recordingTint: 'rgba(239,68,68,0.14)',
+  // Opaque on purpose: the mic sits over the terminal, so a see-through wash lets text show through.
+  recordingTint: '#381e1e',
   // Dims the page under a sheet.
   scrim: 'rgba(0,0,0,0.5)',
   // A switch's track while off: dark enough that a light thumb stands out on it.
@@ -119,7 +120,8 @@ export const lightColors: ThemeColors = {
   accentBlue: '#ad5434',
   onAccent: '#ffffff',
   recordingAccent: '#c0613d',
-  recordingTint: 'rgba(192,97,61,0.1)',
+  // Clay at about 10% over the parchment mic, pre-mixed so it stays opaque.
+  recordingTint: '#f0e3d9',
   // A warm veil rather than a black one: the page stays legible under a sheet.
   scrim: 'rgba(31,30,27,0.3)',
   controlTrackOff: '#d9d4c8',
