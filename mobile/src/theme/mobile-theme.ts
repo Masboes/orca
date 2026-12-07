@@ -89,6 +89,11 @@ export const darkColors = {
   // The chosen segment of a segmented control.
   selectionFill: 'rgba(255,255,255,0.14)',
 
+  // Switches: a white thumb on a quiet track, inked when on. Monochrome, as color is for state.
+  switchTrackOff: '#3a3a38',
+  switchTrackOn: '#d8d6cf',
+  switchThumb: '#f5f5f5',
+
   // The mic while recording: a calm red fill with a white glyph, like Voice Memos.
   recordingFill: '#b5534a',
   onRecording: '#ffffff'
@@ -167,6 +172,10 @@ export const lightColors: ThemeColors = {
   glassShadow: 'rgba(70,55,30,0.10)',
   sheetBackdrop: 'rgba(40,34,22,0.24)',
   selectionFill: '#ffffff',
+
+  switchTrackOff: '#dcd9cf',
+  switchTrackOn: '#3b3934',
+  switchThumb: '#ffffff',
 
   recordingFill: '#bd5a4e',
   onRecording: '#ffffff'

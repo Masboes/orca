@@ -54,8 +54,8 @@ export function SmartWorkspaceAdvancedFields({ composer, selectedRepoIsGit }: Pr
             <Switch
               value={composer.reuseSelectedBranch}
               onValueChange={composer.setReuseSelectedBranch}
-              trackColor={{ false: colors.borderSubtle, true: colors.textSecondary }}
-              thumbColor={colors.textPrimary}
+              trackColor={{ false: colors.switchTrackOff, true: colors.switchTrackOn }}
+              thumbColor={colors.switchThumb}
               style={styles.reuseSwitch}
             />
           </View>

@@ -1,5 +1,5 @@
 import { Pressable, StyleSheet, Switch, Text, View } from 'react-native'
-import { colors, radii, spacing, typography } from '../theme/mobile-theme'
+import { colors, spacing } from '../theme/mobile-theme'
 import { setDictationAutoSend, useDictationAutoSend } from '../dictation/dictation-auto-send'
 import { setDictationCues, useDictationCues } from '../dictation/dictation-cues'
 import { setDictationMarker, useDictationMarker } from '../dictation/dictation-marker'
@@ -19,6 +19,7 @@ import {
   usePadGlass,
   usePadOpacity
 } from '../session/floating-dictation/pad-opacity'
+import { insetGroupedRules } from '../theme/inset-grouped-styles'
 
 /** Settings → Voice: how the floating dictation pad looks and what happens after a dictation. */
 export function DictationPadSettings() {
@@ -91,8 +92,8 @@ export function DictationPadSettings() {
           <Switch
             value={glass}
             onValueChange={(v) => void setPadGlass(v).catch(() => {})}
-            trackColor={{ false: colors.bgRaised, true: colors.textSecondary }}
-            thumbColor={colors.textPrimary}
+            trackColor={{ false: colors.switchTrackOff, true: colors.switchTrackOn }}
+            thumbColor={colors.switchThumb}
             accessibilityLabel="Glass pad"
           />
         </View>
@@ -107,8 +108,8 @@ export function DictationPadSettings() {
           <Switch
             value={timerShown}
             onValueChange={(v) => void setTalkTimerShown(v).catch(() => {})}
-            trackColor={{ false: colors.bgRaised, true: colors.textSecondary }}
-            thumbColor={colors.textPrimary}
+            trackColor={{ false: colors.switchTrackOff, true: colors.switchTrackOn }}
+            thumbColor={colors.switchThumb}
             accessibilityLabel="Show talk timer"
           />
         </View>
@@ -123,8 +124,8 @@ export function DictationPadSettings() {
           <Switch
             value={cues}
             onValueChange={(v) => void setDictationCues(v).catch(() => {})}
-            trackColor={{ false: colors.bgRaised, true: colors.textSecondary }}
-            thumbColor={colors.textPrimary}
+            trackColor={{ false: colors.switchTrackOff, true: colors.switchTrackOn }}
+            thumbColor={colors.switchThumb}
             accessibilityLabel="Click and buzz"
           />
         </View>
@@ -140,8 +141,8 @@ export function DictationPadSettings() {
           <Switch
             value={marker}
             onValueChange={(v) => void setDictationMarker(v).catch(() => {})}
-            trackColor={{ false: colors.bgRaised, true: colors.textSecondary }}
-            thumbColor={colors.textPrimary}
+            trackColor={{ false: colors.switchTrackOff, true: colors.switchTrackOn }}
+            thumbColor={colors.switchThumb}
             accessibilityLabel="Mark dictated text"
           />
         </View>
@@ -156,8 +157,8 @@ export function DictationPadSettings() {
           <Switch
             value={enabled}
             onValueChange={(v) => void setDictationAutoSend(v).catch(() => {})}
-            trackColor={{ false: colors.bgRaised, true: colors.textSecondary }}
-            thumbColor={colors.textPrimary}
+            trackColor={{ false: colors.switchTrackOff, true: colors.switchTrackOn }}
+            thumbColor={colors.switchThumb}
             accessibilityLabel="Send after dictation"
           />
         </View>
@@ -181,35 +182,17 @@ export function DictationPadSettings() {
 // Mirrors app/voice-settings.tsx so this group reads as part of that screen.
 const styles = StyleSheet.create({
   wrap: { marginBottom: spacing.lg },
-  groupHeading: {
-    fontSize: 11,
-    fontWeight: '600',
-    color: colors.textMuted,
-    letterSpacing: 0.5,
-    marginBottom: spacing.xs,
-    paddingHorizontal: spacing.xs
-  },
-  section: { backgroundColor: colors.bgPanel, borderRadius: radii.card, overflow: 'hidden' },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm + 2,
-    paddingVertical: spacing.md,
-    paddingHorizontal: spacing.md + 2
-  },
+  groupHeading: insetGroupedRules.groupHeading,
+  section: insetGroupedRules.section,
+  row: insetGroupedRules.row,
   rowContent: { flex: 1 },
-  rowLabel: { fontSize: typography.bodySize, fontWeight: '500', color: colors.textPrimary },
-  rowSublabel: { fontSize: typography.bodySize - 2, color: colors.textSecondary, marginTop: 2 },
-  divider: { height: 1, backgroundColor: colors.borderSubtle, marginLeft: spacing.md + 2 },
+  rowLabel: insetGroupedRules.rowLabel,
+  rowSublabel: insetGroupedRules.rowSublabel,
+  divider: insetGroupedRules.separator,
   segmentsWrap: { flexWrap: 'wrap', alignSelf: 'flex-start', marginTop: spacing.sm },
-  segments: {
-    flexDirection: 'row',
-    borderRadius: radii.button,
-    backgroundColor: colors.bgRaised,
-    padding: 2
-  },
-  segment: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: radii.button - 2 },
-  segmentOn: { backgroundColor: colors.bgBase },
-  segmentText: { fontSize: typography.metaSize, color: colors.textSecondary, fontWeight: '500' },
-  segmentTextOn: { color: colors.textPrimary }
+  segments: insetGroupedRules.segmented,
+  segment: insetGroupedRules.segment,
+  segmentOn: insetGroupedRules.segmentActive,
+  segmentText: insetGroupedRules.segmentText,
+  segmentTextOn: insetGroupedRules.segmentTextActive
 })

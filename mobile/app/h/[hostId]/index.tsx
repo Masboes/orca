@@ -70,6 +70,7 @@ import { MobileSearchField } from '../../../src/components/MobileSearchField'
 import { WorkspaceDetailPlaceholder } from '../../../src/components/WorkspaceDetailPlaceholder'
 import { getCachedWorktrees, setCachedWorktrees } from '../../../src/cache/worktree-cache'
 import { setCachedRepos } from '../../../src/cache/repo-cache'
+import { InsetRowCard, InsetRowCardSeparator } from '../../../src/theme/inset-row-card'
 import { colors, spacing } from '../../../src/theme/mobile-theme'
 import { useResponsiveLayout } from '../../../src/layout/responsive-layout'
 import { hostScreenStyles as styles } from '../../../src/host-screen/host-screen-styles'
@@ -795,43 +796,7 @@ export function HostScreen({
           >
             <ChevronLeft size={22} color={colors.textPrimary} />
           </Pressable>
-          {(() => {
-            const headerVerdict = classifyConnection({
-              state: connState,
-              reconnectAttempts,
-              lastConnectedAt,
-              ...relayRecovery
-            })
-            return (
-              <>
-                <View style={styles.hostIdentity}>
-                  <StatusDot state={connState} verdict={headerVerdict} />
-                  <Text style={styles.hostNameText} numberOfLines={1}>
-                    {hostName || 'Host'}
-                  </Text>
-                </View>
-                {connState !== 'connected' &&
-                  (() => {
-                    // Why: auth-failed has its own banner, so suppress the Reconnect button for that verdict.
-                    const verdict = headerVerdict
-                    const isError = isErrorVerdict(verdict)
-                    const showReconnectButton = isError && hostId && verdict.kind !== 'auth-failed'
-                    if (!showReconnectButton) {
-                      return null
-                    }
-                    return (
-                      <Pressable
-                        style={styles.reconnectButton}
-                        onPress={() => void forceReconnectHost(hostId!)}
-                        hitSlop={8}
-                      >
-                        <Text style={styles.reconnectButtonText}>Reconnect</Text>
-                      </Pressable>
-                    )
-                  })()}
-              </>
-            )
-          })()}
+          <View style={styles.toolbarSpacer} />
           {!embedded && floatingWorkspaceEnabled ? (
             <Pressable
               style={[
@@ -861,6 +826,49 @@ export function HostScreen({
               <PanelLeftClose size={14} color={colors.textSecondary} />
             </Pressable>
           ) : null}
+        </View>
+        {/* The host name as a large title under the back row, as in Notes and Settings. */}
+        <View style={[styles.largeTitleRow, embedded && styles.largeTitleRowEmbedded]}>
+          {(() => {
+            const headerVerdict = classifyConnection({
+              state: connState,
+              reconnectAttempts,
+              lastConnectedAt,
+              ...relayRecovery
+            })
+            return (
+              <>
+                <View style={styles.hostIdentity}>
+                  <StatusDot state={connState} verdict={headerVerdict} />
+                  <Text
+                    style={[styles.hostNameText, embedded && styles.hostNameTextEmbedded]}
+                    numberOfLines={1}
+                  >
+                    {hostName || 'Host'}
+                  </Text>
+                </View>
+                {connState !== 'connected' &&
+                  (() => {
+                    // Why: auth-failed has its own banner, so suppress the Reconnect button for that verdict.
+                    const verdict = headerVerdict
+                    const isError = isErrorVerdict(verdict)
+                    const showReconnectButton = isError && hostId && verdict.kind !== 'auth-failed'
+                    if (!showReconnectButton) {
+                      return null
+                    }
+                    return (
+                      <Pressable
+                        style={styles.reconnectButton}
+                        onPress={() => void forceReconnectHost(hostId!)}
+                        hitSlop={8}
+                      >
+                        <Text style={styles.reconnectButtonText}>Reconnect</Text>
+                      </Pressable>
+                    )
+                  })()}
+              </>
+            )
+          })()}
         </View>
 
         {/* Filter/sort/group toolbar */}
@@ -1162,14 +1170,12 @@ export function HostScreen({
               groupMode === 'repo' ? uniqueRepoColors.get(section.title) : null
             const repoSectionIcon = groupMode === 'repo' ? repoIconsByName.get(section.title) : null
             return (
-              <Pressable style={styles.sectionHeader} onPress={() => toggleCollapsed(section.key)}>
-                {isCollapsed ? (
-                  <ChevronRight size={12} color={colors.textMuted} style={styles.sectionIcon} />
-                ) : (
-                  <ChevronDown size={12} color={colors.textMuted} style={styles.sectionIcon} />
-                )}
+              <Pressable
+                style={[styles.sectionHeader, embedded && styles.sectionHeaderCompact]}
+                onPress={() => toggleCollapsed(section.key)}
+              >
                 {section.icon === 'pin' && (
-                  <Pin size={12} color={colors.textMuted} style={styles.sectionIcon} />
+                  <Pin size={13} color={colors.textMuted} style={styles.sectionIcon} />
                 )}
                 {groupMode === 'repo' ? (
                   <View style={styles.sectionRepoIcon}>
@@ -1182,10 +1188,17 @@ export function HostScreen({
                 ) : null}
                 <Text style={styles.sectionTitle}>{section.title}</Text>
                 <Text style={styles.sectionCount}>{count}</Text>
+                <View style={styles.toolbarSpacer} />
+                {/* Trailing, as in iOS collapsible sections. */}
+                {isCollapsed ? (
+                  <ChevronRight size={15} color={colors.textMuted} strokeWidth={2.2} />
+                ) : (
+                  <ChevronDown size={15} color={colors.textMuted} strokeWidth={2.2} />
+                )}
               </Pressable>
             )
           }}
-          ItemSeparatorComponent={ListSeparator}
+          ItemSeparatorComponent={embedded ? CompactListSeparator : ListSeparator}
           // Why (#8498): manual pull-to-refresh forces a fresh snapshot after a stale-cache reconnect.
           refreshControl={
             <RefreshControl
@@ -1195,19 +1208,28 @@ export function HostScreen({
               colors={[colors.textSecondary]}
             />
           }
-          renderItem={({ item }) => (
-            <WorktreeListRow
-              item={item}
-              isReadOnly={isReadOnly}
-              now={now}
-              status={getWorktreeStatus(item)}
-              repoColor={uniqueRepoColors.get(item.repo) ?? repoColor(item.repo)}
-              repoIcon={repoIconsByName.get(item.repo) ?? null}
-              hideRepo={groupMode === 'repo'}
-              onPress={openWorktreeSession}
-              onLongPress={item.workspaceKind === 'folder-workspace' ? undefined : setActionTarget}
-              onToggleLineage={toggleWorktreeLineage}
-            />
+          renderItem={({ item, index, section }) => (
+            <InsetRowCard
+              first={index === 0}
+              last={index === section.data.length - 1}
+              compact={embedded}
+            >
+              <WorktreeListRow
+                item={item}
+                isReadOnly={isReadOnly}
+                now={now}
+                status={getWorktreeStatus(item)}
+                repoColor={uniqueRepoColors.get(item.repo) ?? repoColor(item.repo)}
+                repoIcon={repoIconsByName.get(item.repo) ?? null}
+                hideRepo={groupMode === 'repo'}
+                onPress={openWorktreeSession}
+                onLongPress={
+                  item.workspaceKind === 'folder-workspace' ? undefined : setActionTarget
+                }
+                onToggleLineage={toggleWorktreeLineage}
+                compact={embedded}
+              />
+            </InsetRowCard>
           )}
         />
       )}
@@ -1418,5 +1440,9 @@ export default function HostWorktreeRoute() {
 }
 
 function ListSeparator() {
-  return <View style={styles.separator} />
+  return <InsetRowCardSeparator compact={false} />
+}
+
+function CompactListSeparator() {
+  return <InsetRowCardSeparator compact />
 }

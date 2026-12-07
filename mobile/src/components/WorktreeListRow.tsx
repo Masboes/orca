@@ -58,6 +58,8 @@ type Props<T extends WorktreeListRowItem> = {
   onPress: (item: T) => void
   onLongPress?: (item: T) => void
   onToggleLineage?: (item: T) => void
+  /** Narrow sidebar: tighter side padding. */
+  compact?: boolean
 }
 
 function WorktreeListRowComponent<T extends WorktreeListRowItem>({
@@ -70,7 +72,8 @@ function WorktreeListRowComponent<T extends WorktreeListRowItem>({
   status,
   onPress,
   onLongPress,
-  onToggleLineage
+  onToggleLineage,
+  compact = false
 }: Props<T>) {
   const isFolderWorkspace = item.workspaceKind === 'folder-workspace'
   const folderMeta = item.comment?.trim() || item.path || 'Folder'
@@ -82,6 +85,7 @@ function WorktreeListRowComponent<T extends WorktreeListRowItem>({
     <Pressable
       style={({ pressed }) => [
         styles.worktreeRow,
+        compact && styles.worktreeRowCompact,
         lineageDepth > 0 && { paddingLeft: spacing.lg + lineageDepth * 18 },
         item.isActive && styles.worktreeRowActive,
         pressed && styles.worktreeRowPressed
@@ -204,23 +208,20 @@ const styles = StyleSheet.create({
   worktreeRow: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    paddingVertical: spacing.sm + 2,
-    paddingLeft: spacing.lg,
-    paddingRight: spacing.lg,
-    // Reserve the active accent bar width so active/inactive rows align.
-    borderLeftWidth: 2,
-    borderLeftColor: 'transparent'
+    paddingVertical: spacing.md,
+    paddingLeft: spacing.md,
+    paddingRight: spacing.lg
+  },
+  worktreeRowCompact: {
+    paddingLeft: spacing.sm,
+    paddingRight: spacing.md
   },
   worktreeRowPressed: {
-    backgroundColor: colors.bgRaised
+    backgroundColor: colors.glassPressed
   },
-  // Highlight the worktree currently focused on the desktop, mirroring the
-  // desktop sidebar's selected-card treatment (raised fill + left accent).
+  // The worktree focused on the desktop: a soft selected fill inside the card, as in an iOS sidebar.
   worktreeRowActive: {
-    backgroundColor: colors.bgPanel,
-    // Neutral grey accent, matching the desktop's active-tab indicator rather
-    // than a blue line.
-    borderLeftColor: colors.textSecondary
+    backgroundColor: colors.surfaceTranslucent
   },
   indicatorCol: {
     width: 20,
@@ -242,7 +243,7 @@ const styles = StyleSheet.create({
     gap: spacing.sm
   },
   worktreeName: {
-    fontSize: 14,
+    fontSize: 15,
     fontWeight: '600',
     color: colors.textPrimary,
     flexShrink: 1
@@ -283,12 +284,12 @@ const styles = StyleSheet.create({
     gap: spacing.xs
   },
   repoName: {
-    fontSize: 11,
+    fontSize: 12,
     color: colors.textSecondary,
     maxWidth: 100
   },
   branchName: {
-    fontSize: 11,
+    fontSize: 12,
     color: colors.textMuted,
     fontFamily: typography.monoFamily,
     flexShrink: 1

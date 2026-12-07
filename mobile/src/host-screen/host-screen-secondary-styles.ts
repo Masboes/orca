@@ -7,32 +7,37 @@ export const hostScreenSecondaryStyles = StyleSheet.create({
     fontSize: typography.bodySize
   },
   list: {
+    paddingTop: spacing.xs,
     paddingBottom: spacing.lg
   },
+  // Sentence case over the card, aligned with the rows' text; the chevron sits at the trailing end.
   sectionHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: spacing.lg,
+    minHeight: 40,
+    paddingHorizontal: spacing.lg + spacing.md,
     paddingTop: spacing.md,
-    paddingBottom: spacing.xs
+    paddingBottom: spacing.xs + 2
+  },
+  sectionHeaderCompact: {
+    paddingHorizontal: spacing.sm + spacing.sm
   },
   sectionIcon: {
-    marginRight: spacing.xs
+    marginRight: spacing.xs + 2
   },
   sectionRepoIcon: {
-    marginRight: spacing.xs
+    marginRight: spacing.xs + 2
   },
   sectionTitle: {
-    fontSize: 11,
+    fontSize: typography.footnoteSize,
     fontWeight: '600',
-    color: colors.textMuted,
-    textTransform: 'uppercase',
-    letterSpacing: 0.5
+    color: colors.textSecondary
   },
   sectionCount: {
-    fontSize: 11,
+    fontSize: typography.footnoteSize,
     color: colors.textMuted,
-    marginLeft: spacing.xs
+    marginLeft: spacing.xs + 2,
+    fontVariant: ['tabular-nums']
   },
   separator: {
     height: 1,

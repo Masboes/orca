@@ -61,8 +61,8 @@ export function NewWorkspaceSetupScriptField({
             <Switch
               value={runSetup}
               onValueChange={onRunSetupChange}
-              trackColor={{ false: colors.borderSubtle, true: colors.textSecondary }}
-              thumbColor={colors.textPrimary}
+              trackColor={{ false: colors.switchTrackOff, true: colors.switchTrackOn }}
+              thumbColor={colors.switchThumb}
               style={styles.setupSwitch}
             />
           </View>

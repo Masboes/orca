@@ -27,6 +27,7 @@ import {
   setTerminalAccessoryBuiltInVisible,
   type TerminalAccessoryLayout
 } from '../terminal/terminal-accessory-layout'
+import { insetGroupedRules } from '../theme/inset-grouped-styles'
 
 // Why: DragReorderList absolutely positions rows, so every row in a
 // reorderable section must share one fixed height.
@@ -52,8 +53,8 @@ function ShortcutBarRow({
       <Switch
         value={visible}
         onValueChange={onToggle}
-        trackColor={{ false: colors.borderSubtle, true: colors.textSecondary }}
-        thumbColor={colors.textPrimary}
+        trackColor={{ false: colors.switchTrackOff, true: colors.switchTrackOn }}
+        thumbColor={colors.switchThumb}
       />
     </View>
   )
@@ -328,14 +329,7 @@ export function TerminalShortcutSettings({
 }
 
 const styles = StyleSheet.create({
-  groupHeading: {
-    fontSize: 11,
-    fontWeight: '600',
-    color: colors.textMuted,
-    letterSpacing: 0.5,
-    marginBottom: spacing.xs,
-    paddingHorizontal: spacing.xs
-  },
+  groupHeading: insetGroupedRules.groupHeading,
   groupTopGap: {
     marginTop: spacing.xl
   },
@@ -345,24 +339,12 @@ const styles = StyleSheet.create({
     lineHeight: 20,
     paddingHorizontal: spacing.xs
   },
-  section: {
-    backgroundColor: colors.bgPanel,
-    borderRadius: radii.card,
-    overflow: 'hidden'
-  },
+  section: insetGroupedRules.section,
   sectionTopGap: {
     marginTop: spacing.sm
   },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm + 2,
-    paddingVertical: spacing.md,
-    paddingHorizontal: spacing.md + 2
-  },
-  rowPressed: {
-    backgroundColor: colors.bgRaised
-  },
+  row: insetGroupedRules.row,
+  rowPressed: insetGroupedRules.rowPressed,
   // Why: rows inside DragReorderList get a fixed height and a trailing grip
   // handle from the list itself, so content only pads on the left.
   reorderRowContent: {
@@ -376,16 +358,8 @@ const styles = StyleSheet.create({
   rowContent: {
     flex: 1
   },
-  rowLabel: {
-    fontSize: typography.bodySize,
-    fontWeight: '500',
-    color: colors.textPrimary
-  },
-  rowSublabel: {
-    fontSize: typography.bodySize - 2,
-    color: colors.textSecondary,
-    marginTop: 2
-  },
+  rowLabel: insetGroupedRules.rowLabel,
+  rowSublabel: insetGroupedRules.rowSublabel,
   keycap: {
     minWidth: 62,
     alignItems: 'center',
@@ -399,11 +373,7 @@ const styles = StyleSheet.create({
     fontSize: typography.metaSize,
     fontFamily: typography.monoFamily
   },
-  separator: {
-    height: StyleSheet.hairlineWidth,
-    backgroundColor: colors.borderSubtle,
-    marginHorizontal: spacing.md
-  },
+  separator: insetGroupedRules.separator,
   emptyContainer: {
     padding: spacing.md,
     alignItems: 'center',

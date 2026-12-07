@@ -32,6 +32,7 @@ import {
   unreachableHostDetail
 } from '../src/diagnostics/host-reachability'
 import { troubleshootCommonIssues } from '../src/diagnostics/troubleshoot-common-issues'
+import { insetGroupedRules } from '../src/theme/inset-grouped-styles'
 
 type DiagnosticStatus = 'idle' | 'running' | 'done'
 
@@ -283,29 +284,10 @@ export default function TroubleshootScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: colors.bgBase,
-    padding: spacing.lg
-  },
-  topRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: spacing.lg
-  },
-  backButton: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: spacing.sm
-  },
-  heading: {
-    fontSize: 20,
-    fontWeight: '700',
-    color: colors.textPrimary
-  },
+  container: insetGroupedRules.container,
+  topRow: insetGroupedRules.topRow,
+  backButton: insetGroupedRules.backButton,
+  heading: insetGroupedRules.heading,
   scroll: {
     flex: 1
   },
@@ -365,20 +347,9 @@ const styles = StyleSheet.create({
     marginTop: spacing.sm,
     paddingHorizontal: spacing.xs
   },
-  section: {
-    backgroundColor: colors.bgPanel,
-    borderRadius: 12,
-    overflow: 'hidden',
-    marginBottom: spacing.lg
-  },
-  separator: {
-    height: StyleSheet.hairlineWidth,
-    backgroundColor: colors.borderSubtle,
-    marginHorizontal: spacing.md
-  },
-  rowPressed: {
-    backgroundColor: colors.bgRaised
-  },
+  section: insetGroupedRules.section,
+  separator: insetGroupedRules.separator,
+  rowPressed: insetGroupedRules.rowPressed,
   accordionHeader: {
     flexDirection: 'row',
     alignItems: 'center',

@@ -2,29 +2,37 @@ import { StyleSheet } from 'react-native'
 import { colors, radii, spacing, typography } from '../theme/mobile-theme'
 
 export const hostScreenPrimaryStyles = StyleSheet.create({
+  // Inset-grouped: the list's cards sit one step forward from this ground.
   container: {
     flex: 1,
-    backgroundColor: colors.bgBase
+    backgroundColor: colors.groupedBg
   },
+  // No bar and no rule: the large title and the toolbar sit on the same ground as the list.
   topChrome: {
-    backgroundColor: colors.bgPanel,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.borderSubtle
+    backgroundColor: colors.groupedBg
   },
   statusBar: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    minHeight: 34,
+    minHeight: 44,
     paddingTop: spacing.xs,
-    paddingHorizontal: spacing.lg
+    paddingHorizontal: spacing.sm
   },
   backButton: {
-    width: 32,
-    height: 32,
+    width: 44,
+    height: 44,
     alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: spacing.xs
+    justifyContent: 'center'
+  },
+  largeTitleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: spacing.lg + spacing.xs,
+    paddingBottom: spacing.sm
+  },
+  largeTitleRowEmbedded: {
+    paddingHorizontal: spacing.md
   },
   sidebarCollapseButton: {
     width: 24,
@@ -38,22 +46,30 @@ export const hostScreenPrimaryStyles = StyleSheet.create({
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
+    gap: spacing.sm,
     minWidth: 0,
     marginRight: spacing.md
   },
   hostNameText: {
     flex: 1,
-    fontSize: 15,
-    fontWeight: '600',
+    fontSize: typography.largeTitleSize,
+    lineHeight: typography.largeTitleSize + 6,
+    fontWeight: '700',
+    letterSpacing: -0.5,
     color: colors.textPrimary
   },
+  hostNameTextEmbedded: {
+    fontSize: 22,
+    lineHeight: 28,
+    letterSpacing: -0.3
+  },
   reconnectButton: {
-    paddingVertical: 4,
-    paddingHorizontal: spacing.sm,
-    borderRadius: radii.button,
-    backgroundColor: colors.bgPanel,
-    borderWidth: 1,
-    borderColor: colors.borderSubtle
+    paddingVertical: 6,
+    paddingHorizontal: spacing.md,
+    borderRadius: radii.capsule,
+    backgroundColor: colors.groupedCard,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.glassRim
   },
   reconnectButtonText: {
     color: colors.textPrimary,
@@ -63,18 +79,16 @@ export const hostScreenPrimaryStyles = StyleSheet.create({
   toolbar: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: spacing.xs + 2,
-    paddingHorizontal: spacing.md,
-    gap: spacing.sm,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.borderSubtle
+    paddingTop: spacing.xs,
+    paddingBottom: spacing.sm,
+    paddingHorizontal: spacing.lg,
+    gap: spacing.sm
   },
   embeddedToolbar: {
-    paddingVertical: spacing.xs + 2,
+    paddingTop: spacing.xs,
+    paddingBottom: spacing.sm,
     paddingHorizontal: spacing.sm,
-    gap: spacing.xs,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.borderSubtle
+    gap: spacing.xs
   },
   embeddedToolbarRow: {
     flexDirection: 'row',
@@ -97,22 +111,23 @@ export const hostScreenPrimaryStyles = StyleSheet.create({
     paddingHorizontal: spacing.xs,
     paddingVertical: 0
   },
+  // Filter, sort and group as one family of white capsules on the ground; an active filter inks.
   filterChip: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    paddingHorizontal: spacing.sm + 2,
-    paddingVertical: spacing.xs,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: colors.borderSubtle
+    gap: 5,
+    height: 32,
+    paddingHorizontal: spacing.md,
+    borderRadius: radii.capsule,
+    backgroundColor: colors.groupedCard,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.glassRim
   },
   filterChipActive: {
-    borderColor: colors.textSecondary,
-    backgroundColor: colors.bgRaised
+    borderColor: colors.textSecondary
   },
   filterChipText: {
-    fontSize: 12,
+    fontSize: 13,
     color: colors.textSecondary
   },
   filterChipTextActive: {
@@ -123,14 +138,18 @@ export const hostScreenPrimaryStyles = StyleSheet.create({
     alignItems: 'center',
     flexShrink: 1,
     minWidth: 0,
-    gap: 4,
-    paddingHorizontal: spacing.sm,
-    paddingVertical: spacing.xs
+    gap: 5,
+    height: 32,
+    paddingHorizontal: spacing.md,
+    borderRadius: radii.capsule,
+    backgroundColor: colors.groupedCard,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.glassRim
   },
   sortLabel: {
     flexShrink: 1,
     minWidth: 0,
-    fontSize: 12,
+    fontSize: 13,
     color: colors.textSecondary
   },
   toolbarSpacer: {
@@ -154,14 +173,14 @@ export const hostScreenPrimaryStyles = StyleSheet.create({
     opacity: 0.6
   },
   searchToggle: {
-    padding: spacing.xs
+    width: 36,
+    height: 36,
+    alignItems: 'center',
+    justifyContent: 'center'
   },
   searchBar: {
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: colors.borderSubtle,
-    backgroundColor: colors.bgPanel
+    paddingHorizontal: spacing.lg,
+    paddingBottom: spacing.sm
   },
   centered: {
     flex: 1,
