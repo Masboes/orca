@@ -225,6 +225,11 @@ import { MobileDictationSetupSheet } from '../../../../src/components/MobileDict
 import { useCloudDictation } from '../../../../src/dictation/cloud-dictation-settings'
 import { useDictationCuePlayer } from '../../../../src/dictation/dictation-cues'
 import {
+  GlassTargetHost,
+  PadGlassContext
+} from '../../../../src/session/floating-dictation/pad-glass'
+import { usePadGlass } from '../../../../src/session/floating-dictation/pad-opacity'
+import {
   agentWorkingUntil,
   useAgentWorkingKeepAwake
 } from '../../../../src/session/use-agent-working-keep-awake'
@@ -1193,6 +1198,9 @@ export default function SessionScreen() {
     }
   })
   useDictationCuePlayer(dictation.isRecording)
+  // Experiment (Settings → Voice): the pad's keys as frosted glass over this content.
+  const padGlass = usePadGlass()
+  const padGlassTargetRef = useRef<View>(null)
   useAgentWorkingKeepAwake(connState === 'connected' ? agentWorkingUntil(sessionTabs) : 0)
   useDictationTalkTimeTracker(
     dictation.isRecording,
@@ -4397,7 +4405,9 @@ export default function SessionScreen() {
         />
 
         {/* Content-row host (KTD2): on wide, content shares this row with the docked panel as the flex-1 left child. */}
-        <View
+        <GlassTargetHost
+          enabled={padGlass}
+          targetRef={padGlassTargetRef}
           style={[styles.sessionContentRow, { paddingTop: chromeHeight }]}
           onLayout={handleSessionContentRowLayout}
         >
@@ -4933,20 +4943,22 @@ export default function SessionScreen() {
               onOpenedFileDiff={handleOpenedFileDiff}
             />
           )}
-        </View>
+        </GlassTargetHost>
       </View>
 
-      <FloatingDictationPad
-        enabled={liveInputEnabled && canSend && !showNativeChat}
-        activeHandle={activeHandle}
-        dictation={dictation}
-        onToggleDictation={handleDictationToggle}
-        onCancelDictation={cancelDictation}
-        backRef={dictationPadBackRef}
-        sendKey={(input, handle) => handleAccessoryKey(input, handle)}
-        startRepeat={startAccessoryRepeat}
-        stopRepeat={stopAccessoryRepeat}
-      />
+      <PadGlassContext.Provider value={padGlass ? padGlassTargetRef : null}>
+        <FloatingDictationPad
+          enabled={liveInputEnabled && canSend && !showNativeChat}
+          activeHandle={activeHandle}
+          dictation={dictation}
+          onToggleDictation={handleDictationToggle}
+          onCancelDictation={cancelDictation}
+          backRef={dictationPadBackRef}
+          sendKey={(input, handle) => handleAccessoryKey(input, handle)}
+          startRepeat={startAccessoryRepeat}
+          stopRepeat={stopAccessoryRepeat}
+        />
+      </PadGlassContext.Provider>
 
       <MobileSessionSheet
         visible={showSessionSheet}

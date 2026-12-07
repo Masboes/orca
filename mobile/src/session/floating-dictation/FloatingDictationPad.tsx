@@ -10,6 +10,7 @@ import type { TerminalLiveAccessoryInput } from '../../terminal/terminal-live-ac
 import { useVoiceLevelStream } from '../use-dictation-input-level'
 import { VoiceVisualizer } from './voice-visualizers'
 import { FluidOrb, fluidIconColor } from './fluid-orb'
+import { GlassFill, useGlassKey } from './pad-glass'
 import { FLUID_LOOK_PALETTES, useVoiceLook } from './voice-look'
 import { usePadDeliveryFeedback } from './use-pad-delivery-feedback'
 import { usePadOpacity } from './pad-opacity'
@@ -58,6 +59,7 @@ export function FloatingDictationPad(props: Props) {
   const [profile, setProfile] = useState<'dictation' | 'arrows'>('dictation')
   const voiceLevel = useVoiceLevelStream(isRecording && profile === 'dictation')
   const voiceLook = useVoiceLook()
+  const glassKey = useGlassKey()
   const fluidPalette = FLUID_LOOK_PALETTES[voiceLook]
   const fluidActive = isRecording && profile === 'dictation' && fluidPalette !== undefined
   // Set in the render where recording begins (so the timer's first frame is right) and kept while the pad is
@@ -346,7 +348,8 @@ export function FloatingDictationPad(props: Props) {
                 styles.mic,
                 profile === 'arrows' && styles.enter,
                 isRecording && profile === 'dictation' && !fluidActive && styles.micRecording,
-                drag && styles.micDragging
+                drag && styles.micDragging,
+                glassKey
               ]}
               accessible
               accessibilityRole="button"
@@ -370,6 +373,7 @@ export function FloatingDictationPad(props: Props) {
                 }
               }}
             >
+              <GlassFill />
               {fluidActive && fluidPalette ? (
                 <FluidOrb stream={voiceLevel} palette={fluidPalette} />
               ) : null}

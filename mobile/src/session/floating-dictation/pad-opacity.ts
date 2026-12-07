@@ -11,3 +11,9 @@ const padOpacity = createStoredPreference<PadOpacity>('orca:floating-pad-opacity
 export const usePadOpacity = padOpacity.use
 export const loadPadOpacity = padOpacity.load
 export const setPadOpacity = padOpacity.set
+
+// Experiment, off by default: the pad's keys as frosted glass over the terminal.
+const padGlass = createStoredPreference('orca:pad-glass', false, (raw) => raw === 'true')
+export const usePadGlass = padGlass.use
+export const loadPadGlass = padGlass.load
+export const setPadGlass = padGlass.set

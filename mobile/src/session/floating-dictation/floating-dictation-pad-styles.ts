@@ -20,10 +20,11 @@ const raised = {
   borderWidth: 1,
   borderColor: colors.borderSubtle,
   shadowColor: '#000',
-  shadowOpacity: 0.16,
-  shadowRadius: 8,
-  shadowOffset: { width: 0, height: 3 },
-  elevation: 6
+  // A faint lift off the terminal, not a dark halo.
+  shadowOpacity: 0.06,
+  shadowRadius: 4,
+  shadowOffset: { width: 0, height: 1 },
+  elevation: 2
 } as const
 
 export const padStyles = StyleSheet.create({
@@ -50,6 +51,7 @@ export const padStyles = StyleSheet.create({
   cornerTopRight: offset(REACH, -REACH),
   cornerTopLeft: offset(-REACH, -REACH),
   cornerBottomLeft: offset(-REACH, REACH),
+  cornerBottomRight: offset(REACH, REACH),
   escText: { fontSize: 13, fontWeight: '700', color: colors.textSecondary, letterSpacing: 0.3 },
   up: offset(0, -REACH),
   down: offset(0, REACH),

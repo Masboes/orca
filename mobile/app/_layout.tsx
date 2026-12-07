@@ -30,7 +30,7 @@ import { loadCloudDictation } from '../src/dictation/cloud-dictation-settings'
 import { sweepLeftoverDictationClips } from '../src/dictation/cloud-dictation-recording'
 import { loadHostPictures } from '../src/home/host-pictures'
 import { loadDictationAutoSend } from '../src/dictation/dictation-auto-send'
-import { loadPadOpacity } from '../src/session/floating-dictation/pad-opacity'
+import { loadPadGlass, loadPadOpacity } from '../src/session/floating-dictation/pad-opacity'
 import { loadTalkTimerShown, loadVoiceLook } from '../src/session/floating-dictation/voice-look'
 import { loadDictationCues } from '../src/dictation/dictation-cues'
 import { loadDictationMarker } from '../src/dictation/dictation-marker'
@@ -202,6 +202,7 @@ export default function RootLayout() {
     void loadHostPictures()
     void loadDictationAutoSend()
     void loadPadOpacity()
+    void loadPadGlass()
     void loadVoiceLook()
     void loadTalkTimerShown()
     void loadDictationCues()

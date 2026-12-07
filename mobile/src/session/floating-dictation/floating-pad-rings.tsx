@@ -1,5 +1,6 @@
 import { Pressable, Text } from 'react-native'
 import {
+  ArrowDownToLine,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
@@ -19,6 +20,10 @@ import {
   type TerminalLiveAccessoryInput
 } from '../../terminal/terminal-live-accessory-input'
 import { padStyles as styles } from './floating-dictation-pad-styles'
+import { GlassFill, useGlassKey } from './pad-glass'
+
+// xterm's Ctrl+End, the same bytes a hardware keyboard sends: jumps to the bottom of the output.
+const CTRL_END: TerminalLiveAccessoryInput = { bytes: '\x1b[1;5F' }
 
 export const keyInput = (id: string): TerminalLiveAccessoryInput =>
   createTerminalLiveAccessoryInput(TERMINAL_ACCESSORY_KEY_DEFINITIONS.find((key) => key.id === id)!)
@@ -43,9 +48,10 @@ function RepeatKey({
   label: string
   actions: KeyActions
 }) {
+  const glass = useGlassKey()
   return (
     <Pressable
-      style={[styles.satellite, position]}
+      style={[styles.satellite, position, glass]}
       onPressIn={() => {
         triggerSelection()
         actions.startRepeat(keyInput(keyId))
@@ -56,6 +62,7 @@ function RepeatKey({
       accessibilityActions={[{ name: 'activate' }]}
       onAccessibilityAction={() => actions.sendKey(keyInput(keyId))}
     >
+      <GlassFill />
       <Icon size={22} color={colors.textSecondary} strokeWidth={2.3} />
     </Pressable>
   )
@@ -73,10 +80,11 @@ export function DictationRing({
   onHide: () => void
   onDiscard: () => void
 }) {
+  const glass = useGlassKey()
   return (
     <>
       <Pressable
-        style={[styles.satellite, styles.up]}
+        style={[styles.satellite, styles.up, glass]}
         onPress={() => {
           triggerSelection()
           actions.sendKey(keyInput('escape'))
@@ -84,14 +92,16 @@ export function DictationRing({
         accessibilityRole="button"
         accessibilityLabel="Escape: interrupt"
       >
+        <GlassFill />
         <Text style={styles.escText}>Esc</Text>
       </Pressable>
       <Pressable
-        style={[styles.satellite, styles.left, styles.enter]}
+        style={[styles.satellite, styles.left, styles.enter, glass]}
         onPress={onEnter}
         accessibilityRole="button"
         accessibilityLabel="Enter"
       >
+        <GlassFill />
         <CornerDownLeft size={22} color={colors.textPrimary} strokeWidth={2.4} />
       </Pressable>
       <RepeatKey
@@ -102,7 +112,7 @@ export function DictationRing({
         actions={actions}
       />
       <Pressable
-        style={[styles.satellite, styles.right]}
+        style={[styles.satellite, styles.right, glass]}
         onPress={onHide}
         onLongPress={() => {
           // An accidental recording: throw it away instead of inserting it.
@@ -113,6 +123,7 @@ export function DictationRing({
         accessibilityLabel="Hide the pad"
         accessibilityHint="Long press to discard the recording"
       >
+        <GlassFill />
         <X size={20} color={colors.textSecondary} strokeWidth={2.2} />
       </Pressable>
     </>
@@ -127,10 +138,11 @@ export function SwapCorner({
   profile: 'dictation' | 'arrows'
   onSwap: () => void
 }) {
+  const glass = useGlassKey()
   const Icon = profile === 'dictation' ? Gamepad2 : Mic
   return (
     <Pressable
-      style={[styles.corner, styles.cornerTopRight]}
+      style={[styles.corner, styles.cornerTopRight, glass]}
       onPress={() => {
         triggerSelection()
         onSwap()
@@ -139,13 +151,15 @@ export function SwapCorner({
       accessibilityRole="button"
       accessibilityLabel={profile === 'dictation' ? 'Show arrow keys' : 'Show dictation'}
     >
+      <GlassFill />
       <Icon size={20} color={colors.textSecondary} strokeWidth={2.2} />
     </Pressable>
   )
 }
 
-/** Dictation profile: ↑ top-left and ↓ bottom-left around Enter, for picking an option without swapping. */
+/** Dictation profile corners: ↑ top-left and ↓ bottom-left around Enter, Ctrl+End (to the bottom) bottom-right. */
 export function DictationCornerArrows({ actions }: { actions: KeyActions }) {
+  const glass = useGlassKey()
   return (
     <>
       {(
@@ -156,7 +170,7 @@ export function DictationCornerArrows({ actions }: { actions: KeyActions }) {
       ).map(([keyId, position, Icon, label]) => (
         <Pressable
           key={keyId}
-          style={[styles.corner, position]}
+          style={[styles.corner, position, glass]}
           onPressIn={() => {
             triggerSelection()
             actions.startRepeat(keyInput(keyId))
@@ -168,9 +182,23 @@ export function DictationCornerArrows({ actions }: { actions: KeyActions }) {
           accessibilityActions={[{ name: 'activate' }]}
           onAccessibilityAction={() => actions.sendKey(keyInput(keyId))}
         >
+          <GlassFill />
           <Icon size={22} color={colors.textSecondary} strokeWidth={2.3} />
         </Pressable>
       ))}
+      <Pressable
+        style={[styles.corner, styles.cornerBottomRight, glass]}
+        onPress={() => {
+          triggerSelection()
+          actions.sendKey(CTRL_END)
+        }}
+        hitSlop={4}
+        accessibilityRole="button"
+        accessibilityLabel="Ctrl+End: scroll to the bottom"
+      >
+        <GlassFill />
+        <ArrowDownToLine size={22} color={colors.textSecondary} strokeWidth={2.3} />
+      </Pressable>
     </>
   )
 }
