@@ -57,7 +57,8 @@ const LONG_PRESS_MS = 350
  *  Backspace, Hide, ↑/↓, to my last message, to the bottom). Back opens and closes it. */
 export function FloatingDictationPad(props: Props) {
   const { enabled, dictation, backRef } = props
-  const { isStarting, isRecording, isProcessing } = dictation
+  const { isStarting, isProcessing } = dictation
+  const isRecording = true // SCREENSHOT ONLY: show the recording state
   const busy = isStarting || isRecording || isProcessing
   const insets = useSafeAreaInsets()
   const layout: PadLayoutKey = useResponsiveLayout().isWideLayout ? 'wide' : 'narrow'
