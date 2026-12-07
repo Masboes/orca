@@ -24,12 +24,18 @@ export const installedAppVersion: string | null = Constants.expoConfig?.version 
 export const isRetiredGithubAndroidApp =
   Platform.OS === 'android' && Constants.expoConfig?.android?.package === 'com.stably.orca.mobile'
 
+const isBoezerBuild = Constants.expoConfig?.extra?.boezerBuild === true
+
 /** Play delivers this install's updates and forbids other update channels. */
 export const isGooglePlayInstall =
   Platform.OS === 'android' && (OrcaPlayStorePresence?.isInstalledByPlayStore() ?? false)
 
 /** The channel that installed this binary. */
 function resolveAppUpdateSource(): AppUpdateSource | null {
+  // Boezer AI fork: Stably's APKs carry another signature and would replace the branding, so never offer them.
+  if (isBoezerBuild) {
+    return null
+  }
   if (Platform.OS === 'android') {
     if (isGooglePlayInstall) {
       return null
