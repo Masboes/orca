@@ -99,6 +99,20 @@ export const insetGroupedStyles = StyleSheet.create({
     fontWeight: '500'
   },
   segmentTextActive: { color: colors.textPrimary, fontWeight: '600' },
+  // Inside a floating sheet: a title, and a group concentric with the sheet (its radius less the side padding).
+  sheetTitle: {
+    fontSize: typography.headlineSize + 1,
+    fontWeight: '600',
+    color: colors.textPrimary
+  },
+  sheetGroup: {
+    backgroundColor: colors.sheetGroupFill,
+    borderRadius: radii.sheet - spacing.md,
+    overflow: 'hidden'
+  },
+  sheetRowPressed: {
+    backgroundColor: colors.glassSelected
+  },
   // For rows that lead with an icon: the line starts where the label does.
   separatorAfterIcon: {
     height: StyleSheet.hairlineWidth,

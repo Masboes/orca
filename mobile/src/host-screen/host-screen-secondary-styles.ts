@@ -63,11 +63,7 @@ export const hostScreenSecondaryStyles = StyleSheet.create({
     paddingHorizontal: spacing.xs,
     marginBottom: spacing.md
   },
-  filterModalTitle: {
-    fontSize: 15,
-    fontWeight: '600',
-    color: colors.textPrimary
-  },
+  filterModalTitle: insetGroupedStyles.sheetTitle,
   clearFiltersText: {
     fontSize: 13,
     color: colors.textSecondary
@@ -77,9 +73,7 @@ export const hostScreenSecondaryStyles = StyleSheet.create({
     marginTop: 0
   },
   filterGroup: {
-    backgroundColor: colors.sheetGroupFill,
-    borderRadius: radii.sheet - spacing.md,
-    overflow: 'hidden',
+    ...insetGroupedStyles.sheetGroup,
     marginBottom: spacing.lg
   },
   filterRow: {

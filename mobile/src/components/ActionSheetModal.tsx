@@ -1,7 +1,8 @@
 import { useRef, type ReactNode } from 'react'
 import { ActivityIndicator, View, Text, Pressable, StyleSheet } from 'react-native'
 import { Edit3, Trash2, type LucideIcon } from 'lucide-react-native'
-import { colors, radii, spacing, typography } from '../theme/mobile-theme'
+import { colors, spacing, typography } from '../theme/mobile-theme'
+import { insetGroupedStyles } from '../theme/inset-grouped-styles'
 import { BottomDrawer } from './BottomDrawer'
 
 export type ActionSheetAction = {
@@ -153,22 +154,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.xs,
     paddingBottom: spacing.sm
   },
-  title: {
-    fontSize: 13,
-    fontWeight: '500',
-    color: colors.textMuted
-  },
+  title: insetGroupedStyles.sheetTitle,
   message: {
     fontSize: 12,
     color: colors.textMuted,
     marginTop: 2
   },
-  // Concentric with the sheet: its radius is the sheet's less the sheet's side padding.
-  actionGroup: {
-    backgroundColor: colors.sheetGroupFill,
-    borderRadius: radii.sheet - spacing.md,
-    overflow: 'hidden'
-  },
+  actionGroup: insetGroupedStyles.sheetGroup,
   // Starts at the text, past the icon, the way inset-grouped separators do.
   separator: {
     height: StyleSheet.hairlineWidth,
@@ -186,9 +178,7 @@ const styles = StyleSheet.create({
   actionDisabled: {
     opacity: 0.58
   },
-  actionPressed: {
-    backgroundColor: colors.glassSelected
-  },
+  actionPressed: insetGroupedStyles.sheetRowPressed,
   actionTextBlock: {
     flex: 1,
     minWidth: 0

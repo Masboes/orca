@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { View, Text, Pressable, StyleSheet } from 'react-native'
 import { Check } from 'lucide-react-native'
 import { colors, spacing, typography } from '../theme/mobile-theme'
+import { insetGroupedStyles } from '../theme/inset-grouped-styles'
 import { BottomDrawer } from './BottomDrawer'
 
 export type PickerOption<T extends string = string> = {
@@ -125,30 +126,21 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.xs,
     paddingBottom: spacing.sm
   },
-  title: {
-    fontSize: 13,
-    fontWeight: '500',
-    color: colors.textMuted
-  },
-  group: {
-    backgroundColor: colors.bgPanel,
-    borderRadius: 12,
-    overflow: 'hidden'
-  },
+  title: insetGroupedStyles.sheetTitle,
+  group: insetGroupedStyles.sheetGroup,
   separator: {
     height: StyleSheet.hairlineWidth,
-    backgroundColor: colors.borderSubtle,
-    marginHorizontal: spacing.md
+    backgroundColor: colors.separator,
+    marginLeft: spacing.lg
   },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: spacing.md,
-    paddingHorizontal: spacing.md + 2
+    minHeight: 50,
+    paddingVertical: spacing.sm + 2,
+    paddingHorizontal: spacing.lg
   },
-  rowPressed: {
-    backgroundColor: colors.bgRaised
-  },
+  rowPressed: insetGroupedStyles.sheetRowPressed,
   rowDisabled: {
     opacity: 0.45
   },
@@ -162,14 +154,14 @@ const styles = StyleSheet.create({
     marginRight: spacing.sm
   },
   rowLabel: {
-    fontSize: typography.bodySize,
+    fontSize: typography.rowSize,
     color: colors.textPrimary
   },
   rowLabelSelected: {
     fontWeight: '600'
   },
   rowSubtitle: {
-    fontSize: 11,
+    fontSize: typography.captionSize,
     color: colors.textMuted,
     marginTop: 1
   }
