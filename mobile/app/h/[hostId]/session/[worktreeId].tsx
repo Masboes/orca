@@ -4955,6 +4955,11 @@ export default function SessionScreen() {
           startRepeat={startAccessoryRepeat}
           stopRepeat={stopAccessoryRepeat}
           onGlassGeometry={padGlass ? setPadGlassCircles : undefined}
+          onJumpToLastPrompt={() => {
+            if (activeHandle) {
+              getTerminalRef(activeHandle)?.scrollToLastPrompt()
+            }
+          }}
         />
       </PadGlassContext.Provider>
 

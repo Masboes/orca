@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ActivityIndicator, PanResponder, StyleSheet, View } from 'react-native'
 import { useFocusEffect } from 'expo-router'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { Check, CornerDownLeft, Mic } from 'lucide-react-native'
+import { Check, Mic } from 'lucide-react-native'
 import { colors } from '../../theme/mobile-theme'
 import { useResponsiveLayout } from '../../layout/responsive-layout'
 import { triggerError, triggerMediumImpact, triggerSelection } from '../../platform/haptics'
@@ -25,13 +25,7 @@ import {
 } from './floating-dictation-pad-position'
 import { PAD, PAD_KEY_CIRCLES, padStyles as styles } from './floating-dictation-pad-styles'
 import type { PadGlassCircle } from '../../terminal/terminal-webview-contract'
-import {
-  ArrowRing,
-  DictationCornerArrows,
-  DictationRing,
-  keyInput,
-  SwapCorner
-} from './floating-pad-rings'
+import { DictationCornerArrows, DictationRing, keyInput } from './floating-pad-rings'
 
 type Props = {
   /** Live terminal input that can send; otherwise Back leaves the session as usual. */
@@ -45,28 +39,29 @@ type Props = {
   readonly stopRepeat: () => void
   /** The session's one Back handler asks the pad first; true means the pad took the gesture. */
   readonly backRef: { current: () => boolean }
+  /** Top-right key: scroll the terminal to the user's latest prompt. */
+  readonly onJumpToLastPrompt: () => void
   /** With the glass pad on: where the keys are on screen (window coordinates), or null when none show. */
   readonly onGlassGeometry?: (circles: PadGlassCircle[] | null) => void
 }
 
 const LONG_PRESS_MS = 350
 
-/** A thumb pad on the Back gesture with two profiles: dictation (mic in the middle; Esc, Enter, Backspace,
- *  Hide around it) and arrows (Enter in the middle, a D-pad around it). Back cycles: open → arrows → closed. */
+/** A thumb pad on the Back gesture: the mic in the middle of an even 3×3 grid of terminal keys (Esc, Enter,
+ *  Backspace, Hide, ↑/↓, to my last message, to the bottom). Back opens and closes it. */
 export function FloatingDictationPad(props: Props) {
   const { enabled, dictation, backRef } = props
   const { isStarting, isRecording, isProcessing } = dictation
   const busy = isStarting || isRecording || isProcessing
   const insets = useSafeAreaInsets()
   const layout: PadLayoutKey = useResponsiveLayout().isWideLayout ? 'wide' : 'narrow'
-  const [profile, setProfile] = useState<'dictation' | 'arrows'>('dictation')
-  const voiceLevel = useVoiceLevelStream(isRecording && profile === 'dictation')
+  const voiceLevel = useVoiceLevelStream(isRecording)
   const voiceLook = useVoiceLook()
   const glassKey = useGlassKey()
   const padRef = useRef<View>(null)
   const { onGlassGeometry } = props
   const fluidPalette = FLUID_LOOK_PALETTES[voiceLook]
-  const fluidActive = isRecording && profile === 'dictation' && fluidPalette !== undefined
+  const fluidActive = isRecording && fluidPalette !== undefined
   // Set in the render where recording begins (so the timer's first frame is right) and kept while the pad is
   // closed, so opening it mid-recording shows the true elapsed time.
   const recordingStartRef = useRef({ recording: false, at: 0 })
@@ -87,8 +82,8 @@ export function FloatingDictationPad(props: Props) {
   const opacity = usePadOpacity()
   const discardRef = useRef<() => void>(() => {})
   const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const live = useRef({ props, open, profile, busy, isStarting, isRecording, pane, insets, layout })
-  live.current = { props, open, profile, busy, isStarting, isRecording, pane, insets, layout }
+  const live = useRef({ props, open, busy, isStarting, isRecording, pane, insets, layout })
+  live.current = { props, open, busy, isStarting, isRecording, pane, insets, layout }
 
   useEffect(() => {
     let stale = false
@@ -170,7 +165,7 @@ export function FloatingDictationPad(props: Props) {
       if (!current.props.enabled) {
         return false
       }
-      // Back opens the pad in the last profile and closes it again; opening never starts the mic.
+      // Back opens and closes the pad; opening never starts the mic.
       if (current.open) {
         close()
       } else {
@@ -179,20 +174,6 @@ export function FloatingDictationPad(props: Props) {
       return true
     }
   })
-
-  const swapProfile = () => {
-    const current = live.current
-    if (current.profile === 'dictation') {
-      // The arrows take over: a running recording stops and is inserted, a starting mic is cancelled.
-      if (current.isStarting) {
-        current.props.onCancelDictation()
-      } else if (current.isRecording) {
-        current.props.onToggleDictation()
-      }
-    }
-    current.props.stopRepeat()
-    setProfile(current.profile === 'dictation' ? 'arrows' : 'dictation')
-  }
 
   const centre = useMemo(() => {
     const base = fraction.layout === layout ? fraction.position : DEFAULT_PAD_POSITION
@@ -224,7 +205,7 @@ export function FloatingDictationPad(props: Props) {
         }
         const middle = PAD.size / 2
         onGlassGeometry(
-          PAD_KEY_CIRCLES[profile].map((key) => ({
+          PAD_KEY_CIRCLES.map((key) => ({
             x: x + middle + key.dx,
             y: y + middle + key.dy,
             r: key.r
@@ -236,15 +217,13 @@ export function FloatingDictationPad(props: Props) {
       stale = true
       cancelAnimationFrame(frame)
     }
-  }, [centre.x, centre.y, glassVisible, onGlassGeometry, profile])
+  }, [centre.x, centre.y, glassVisible, onGlassGeometry])
   useEffect(() => () => onGlassGeometry?.(null), [onGlassGeometry])
 
   // The middle button: a tap toggles the mic; a long press while idle picks the pad up to move it.
   const micResponder = useMemo(() => {
     let dragging = false
     let moved = false
-    // The profile the press began in decides its action, so a Back swipe mid-press cannot turn it into Enter.
-    let pressProfile: 'dictation' | 'arrows' = 'dictation'
     let origin = { x: 0, y: 0 }
     let last = origin
     return PanResponder.create({
@@ -253,7 +232,6 @@ export function FloatingDictationPad(props: Props) {
       onPanResponderGrant: () => {
         dragging = false
         moved = false
-        pressProfile = live.current.profile
         origin = centreRef.current
         last = origin
         longPressTimerRef.current = setTimeout(() => {
@@ -284,12 +262,8 @@ export function FloatingDictationPad(props: Props) {
           setFraction({ layout: current.layout, position })
           setDrag(null)
           savePadPosition(current.layout, position)
-        } else if (moved || pressProfile !== current.profile) {
+        } else if (moved) {
           return
-        } else if (current.profile === 'arrows') {
-          // The arrows' middle is Enter: choose the option, then hide.
-          triggerSelection()
-          sendEnterRef.current()
         } else if (!current.props.dictation.isProcessing) {
           // A tap while transcribing is ignored; cancelling there would silently drop the words.
           triggerSelection()
@@ -322,8 +296,6 @@ export function FloatingDictationPad(props: Props) {
         sendingEnterRef.current = false
       })
   }
-  const sendEnterRef = useRef(sendEnter)
-  sendEnterRef.current = sendEnter
 
   // ↵ while talking stops and inserts the text; the next ↵ sends it. Nothing is queued across dictations.
   const pressEnter = () => {
@@ -362,52 +334,43 @@ export function FloatingDictationPad(props: Props) {
             { opacity: drag ? 1 : opacity }
           ]}
         >
-          {isRecording && profile === 'dictation' ? (
+          {isRecording ? (
             // Behind every button, in the look chosen in Settings → Voice.
             <VoiceVisualizer look={voiceLook} stream={voiceLevel} startedAt={recordingStartedAt} />
           ) : null}
-          {profile === 'dictation' ? (
-            <>
-              <DictationRing
-                actions={keyActions}
-                onEnter={pressEnter}
-                onHide={() => close()}
-                onDiscard={() => close(true)}
-              />
-              <DictationCornerArrows actions={keyActions} />
-            </>
-          ) : (
-            <ArrowRing actions={keyActions} />
-          )}
-          <SwapCorner profile={profile} onSwap={swapProfile} />
+          <DictationRing
+            actions={keyActions}
+            onEnter={pressEnter}
+            onHide={() => close()}
+            onDiscard={() => close(true)}
+          />
+          <DictationCornerArrows
+            actions={keyActions}
+            onJumpToLastPrompt={props.onJumpToLastPrompt}
+          />
           <View style={styles.centre} pointerEvents="box-none">
             <View
               {...micResponder.panHandlers}
               style={[
                 styles.mic,
                 glassKey,
-                profile === 'arrows' && styles.enter,
                 // After the glass rim: a red edge while recording, in every look, so silence is still obvious.
-                isRecording && profile === 'dictation' && styles.micRecording,
+                isRecording && styles.micRecording,
                 drag && styles.micDragging
               ]}
               accessible
               accessibilityRole="button"
               accessibilityLabel={
-                profile === 'arrows'
-                  ? 'Enter, long press to move the pad'
-                  : isRecording
-                    ? 'Stop dictation and insert the text'
-                    : isProcessing
-                      ? 'Transcribing'
-                      : 'Start dictation, long press to move the pad'
+                isRecording
+                  ? 'Stop dictation and insert the text'
+                  : isProcessing
+                    ? 'Transcribing'
+                    : 'Start dictation, long press to move the pad'
               }
-              accessibilityState={{ busy: profile === 'dictation' && (isStarting || isProcessing) }}
+              accessibilityState={{ busy: isStarting || isProcessing }}
               accessibilityActions={[{ name: 'activate' }]}
               onAccessibilityAction={() => {
-                if (profile === 'arrows') {
-                  sendEnter()
-                } else if (!isProcessing) {
+                if (!isProcessing) {
                   // Same guard as a tap: activating while transcribing must not drop the words.
                   props.onToggleDictation()
                 }
@@ -417,9 +380,7 @@ export function FloatingDictationPad(props: Props) {
               {fluidActive && fluidPalette ? (
                 <FluidOrb stream={voiceLevel} palette={fluidPalette} />
               ) : null}
-              {profile === 'arrows' ? (
-                <CornerDownLeft size={28} color={colors.textPrimary} strokeWidth={2.4} />
-              ) : isProcessing || isStarting ? (
+              {isProcessing || isStarting ? (
                 <ActivityIndicator color={colors.textSecondary} />
               ) : inserted ? (
                 <Check size={26} color={colors.statusGreen} strokeWidth={2.6} />

@@ -28,5 +28,6 @@ export type TerminalWebViewCommand =
   | { type: 'set-theme'; id?: number; terminalTheme?: RuntimeMobileTerminalTheme }
   | { type: 'set-pad-tap-zone'; id?: number; enabled: boolean }
   | { type: 'repaint'; id?: number }
+  | { type: 'scroll-to-last-prompt'; id?: number }
   | { type: 'set-host-visible'; id?: number; visible: boolean }
   | { type: 'set-pad-glass'; id?: number; circles: { x: number; y: number; r: number }[] | null }

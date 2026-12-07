@@ -103,6 +103,8 @@ export type TerminalWebViewHandle = {
   // latest output. No-op on the alternate screen.
   reflow: (cols: number, rows: number) => void
   clear: () => void
+  /** Scrolls to the user's latest prompt in a Claude Code transcript; an edge bump when there is none. */
+  scrollToLastPrompt: () => void
   measureFitDimensions: (containerHeight?: number) => Promise<{ cols: number; rows: number } | null>
   resetZoom: () => void
   cancelSelect: () => void
