@@ -62,10 +62,8 @@ export function FloatingDictationPad(props: Props) {
   const [drag, setDrag] = useState<{ x: number; y: number } | null>(null)
   const [recordStart, setRecordStart] = useState(0)
   const [now, setNow] = useState(0)
-  // The delivery ↵ asked to submit: the pad hides once exactly that delivery is done.
-  // One direct Enter at a time, and its result may only hide the same opening of the pad.
+  // One direct Enter at a time.
   const sendingEnterRef = useRef(false)
-  const openingRef = useRef(0)
   const opacity = usePadOpacity()
   const discardRef = useRef<() => void>(() => {})
   const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -146,17 +144,13 @@ export function FloatingDictationPad(props: Props) {
     []
   )
 
-  // Losing eligibility or focus closes the pad the same safe way.
-  useEffect(() => {
-    if (!enabled && live.current.open) {
-      close()
-    }
-  }, [close, enabled])
+  // Leaving the screen closes the pad and drops a recording in progress, so nothing is typed or sent in the
+  // background. A brief loss of eligibility (a reconnect) only hides the pad; it comes back as it was.
   useFocusEffect(
     useCallback(
       () => () => {
         if (live.current.open) {
-          close()
+          close(true)
         }
       },
       [close]
@@ -171,7 +165,6 @@ export function FloatingDictationPad(props: Props) {
       }
       if (!current.open) {
         // Opening never starts the mic; only the middle button does.
-        openingRef.current += 1
         setProfile('dictation')
         setOpen(true)
       } else if (current.profile === 'dictation') {
@@ -182,7 +175,6 @@ export function FloatingDictationPad(props: Props) {
           current.props.onToggleDictation()
         }
         current.props.stopRepeat()
-        openingRef.current += 1
         setProfile('arrows')
       } else {
         close()
@@ -369,7 +361,7 @@ export function FloatingDictationPad(props: Props) {
               accessibilityRole="button"
               accessibilityLabel={
                 profile === 'arrows'
-                  ? 'Enter: choose and hide, long press to move the pad'
+                  ? 'Enter, long press to move the pad'
                   : isRecording
                     ? 'Stop dictation and insert the text'
                     : isProcessing

@@ -17,6 +17,8 @@ export function createStoredPreference<T>(
   serialize: (value: T) => string = String
 ): StoredPreference<T> {
   let value = fallback
+  // A write during the startup read wins: the read must not publish the older stored value over it.
+  let writes = 0
   const listeners = new Set<() => void>()
   const publish = (next: T) => {
     value = next
@@ -34,10 +36,11 @@ export function createStoredPreference<T>(
     get: () => value,
     use: () => useSyncExternalStore(subscribe, () => value),
     load: async () => {
+      const writesBefore = writes
       try {
         const raw = await AsyncStorage.getItem(key)
         const parsed = raw === null ? undefined : parse(raw)
-        if (parsed !== undefined) {
+        if (parsed !== undefined && writes === writesBefore) {
           publish(parsed)
         }
       } catch {
@@ -46,6 +49,7 @@ export function createStoredPreference<T>(
     },
     set: async (next) => {
       await AsyncStorage.setItem(key, serialize(next))
+      writes += 1
       publish(next)
     }
   }

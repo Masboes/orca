@@ -180,8 +180,11 @@ export function useTerminalLivePendingInputFlush<TTabType extends string>({
           : await waitForPendingLiveInputFlush()
 
       // Why: an explicit flush ends the field's editing session; the echoed PTY
-      // text stays, so local mirror state must restart from empty.
-      clearPendingLiveInputCommit()
+      // text stays, so local mirror state must restart from empty. Input another
+      // terminal started while this flush waited is not ours to clear.
+      if (pendingLiveInputHandleRef.current === handle) {
+        clearPendingLiveInputCommit()
+      }
       return result
     },
     [clearPendingLiveInputCommit, runMirrorStep, waitForPendingLiveInputFlush]

@@ -134,13 +134,16 @@ describe('live dictation delivery', () => {
   })
 
   it.each([
-    ['no terminal', { handle: null }],
-    ['pending input could not flush', { flushed: false }],
-    ['the terminal refused the text', { sent: false }]
-  ])('keeps the transcript on the clipboard when %s', async (_case, overrides) => {
-    const d = delivery(overrides)
-    await d.run()
-    expect(clipboard.text).toBe('draai de tests')
-    expect(d.notify).toHaveBeenCalledWith('Not confirmed: dictation copied to the clipboard', true)
-  })
+    ['no terminal', { handle: null }, 'Not sent'],
+    ['pending input could not flush', { flushed: false }, 'Not sent'],
+    ['the terminal refused the text', { sent: false }, 'Not confirmed']
+  ] as const)(
+    'keeps the transcript on the clipboard when %s',
+    async (_case, overrides, verdict) => {
+      const d = delivery(overrides)
+      await d.run()
+      expect(clipboard.text).toBe('draai de tests')
+      expect(d.notify).toHaveBeenCalledWith(`${verdict}: dictation copied to the clipboard`, true)
+    }
+  )
 })

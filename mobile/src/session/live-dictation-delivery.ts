@@ -65,16 +65,20 @@ async function deliverInTurn(
   const submit = isDictationAutoSendEnabled()
   let sent = false
   let wasDiscarded = false
+  let flushed = false
   try {
     // Checked before and after the flush: a discarded transcript must not touch the terminal at all.
-    const flushed =
+    flushed =
       !discarded.has(deliveryNumber) &&
       handle !== null &&
       (await delivery.flushPendingInput(handle).catch(() => false))
     wasDiscarded = discarded.has(deliveryNumber)
     waiting.delete(deliveryNumber)
     sent =
-      flushed && !wasDiscarded && (await delivery.send(handle, text, submit).catch(() => false))
+      flushed &&
+      handle !== null &&
+      !wasDiscarded &&
+      (await delivery.send(handle, text, submit).catch(() => false))
     let message: string
     let failed = false
     if (wasDiscarded) {
@@ -87,10 +91,11 @@ async function deliverInTurn(
         () => true,
         () => false
       )
-      // The host may have typed the text before the reply was lost: check the prompt before pasting.
+      // After an attempted send the host may have typed the text before the reply was lost.
+      const verdict = flushed ? 'Not confirmed' : 'Not sent'
       message = copied
-        ? 'Not confirmed: dictation copied to the clipboard'
-        : 'Not confirmed, and the clipboard copy failed'
+        ? `${verdict}: dictation copied to the clipboard`
+        : `${verdict}, and the clipboard copy failed`
     }
     try {
       delivery.notify(message, failed)
