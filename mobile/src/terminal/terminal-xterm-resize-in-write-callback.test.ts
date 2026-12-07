@@ -8,7 +8,8 @@ function rows(term: Terminal): string[] {
 
 // Why the terminal page runs size changes after xterm's write loop (runSizeChange): xterm calls a write
 // callback before it moves past the chunk, and resize() flushes the write buffer, so the chunk is parsed twice.
-// A canary: if an xterm upgrade fails the first case, flushSync was fixed upstream and the deferral can go.
+// A canary (root @xterm/headless, so root deps must be installed): if it fails after an upgrade, check the
+// browser build mobile ships (@xterm/xterm) before removing the deferral.
 describe('xterm resize inside a write callback', () => {
   it('parses the chunk again', async () => {
     const term = new Terminal({ cols: 20, rows: 5, allowProposedApi: true })
