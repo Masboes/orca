@@ -82,6 +82,13 @@ describe('live dictation delivery', () => {
     expect(b.sendEnter).toHaveBeenCalledTimes(1)
   })
 
+  it('targets nothing with "latest" when no text is in flight, so a later delivery cannot inherit it', async () => {
+    expect(requestDictationSubmit('latest')).toBeNull()
+    const later = delivery({})
+    await later.run()
+    expect(later.sendEnter).not.toHaveBeenCalled()
+  })
+
   it('reports a failed Enter so the pad stays open', async () => {
     requestDictationSubmit('next')
     const outcomes: boolean[] = []

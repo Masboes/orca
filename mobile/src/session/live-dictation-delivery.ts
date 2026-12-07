@@ -2,36 +2,46 @@ import * as Clipboard from 'expo-clipboard'
 
 // Enter pressed on the pad while a dictation runs: the delivery that types its text sends Enter right after it,
 // to the same terminal, so nothing has to match a later acknowledgement.
-// Each delivery gets a sequence number; a request names the first delivery it may submit, so an older delivery
-// still in flight can never take the Enter meant for a newer dictation.
+// Each delivery gets a sequence number, and a request names exactly one delivery: only that one may submit
+// it or clear it, so overlapping deliveries can never take each other's Enter.
 let nextDeliverySeq = 1
-let submitFromSeq: number | null = null
-let deliveriesInFlight = 0
-const deliveredListeners = new Set<(sent: boolean) => void>()
+let submitTarget: number | null = null
+const inFlight = new Set<number>()
+const deliveredListeners = new Set<(done: boolean, seq: number) => void>()
 
 /**
  * 'next': the dictation still recording or transcribing (its delivery has not started).
- * 'latest': the delivery already typing the most recent text. false: forget any request.
+ * 'latest': the newest delivery still typing its text. false: forget any request.
+ * Returns the targeted delivery, or null when there is none ('latest' with nothing in flight).
  */
-export function requestDictationSubmit(target: 'next' | 'latest' | false): void {
-  submitFromSeq =
-    target === false ? null : target === 'next' ? nextDeliverySeq : nextDeliverySeq - 1
+export function requestDictationSubmit(target: 'next' | 'latest' | false): number | null {
+  submitTarget =
+    target === false
+      ? null
+      : target === 'next'
+        ? nextDeliverySeq
+        : inFlight.size > 0
+          ? Math.max(...inFlight)
+          : null
+  return submitTarget
 }
 
 /** The text of a finished dictation may still be on its way to the terminal. */
 export function isLiveDictationDeliveryInFlight(): boolean {
-  return deliveriesInFlight > 0
+  return inFlight.size > 0
 }
 
 function takeSubmitRequest(seq: number): boolean {
-  if (submitFromSeq === null || seq < submitFromSeq) {
+  if (submitTarget !== seq) {
     return false
   }
-  submitFromSeq = null
+  submitTarget = null
   return true
 }
 
-export function onLiveDictationDelivered(listener: (sent: boolean) => void): () => void {
+export function onLiveDictationDelivered(
+  listener: (done: boolean, seq: number) => void
+): () => void {
   deliveredListeners.add(listener)
   return () => {
     deliveredListeners.delete(listener)
@@ -51,7 +61,7 @@ type LiveDictationDelivery = {
 export async function deliverLiveDictation(delivery: LiveDictationDelivery): Promise<void> {
   const { text, handle } = delivery
   const seq = nextDeliverySeq++
-  deliveriesInFlight += 1
+  inFlight.add(seq)
   try {
     const sent =
       handle !== null &&
@@ -75,9 +85,9 @@ export async function deliverLiveDictation(delivery: LiveDictationDelivery): Pro
       takeSubmitRequest(seq)
     }
     for (const listener of deliveredListeners) {
-      listener(done)
+      listener(done, seq)
     }
   } finally {
-    deliveriesInFlight -= 1
+    inFlight.delete(seq)
   }
 }

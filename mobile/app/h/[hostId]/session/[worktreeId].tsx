@@ -5130,7 +5130,7 @@ export default function SessionScreen() {
         onToggleDictation={handleDictationToggle}
         onCancelDictation={cancelDictation}
         backRef={dictationPadBackRef}
-        sendKey={(input, handle) => void handleAccessoryKey(input, handle)}
+        sendKey={(input, handle) => handleAccessoryKey(input, handle)}
         startRepeat={startAccessoryRepeat}
         stopRepeat={stopAccessoryRepeat}
       />

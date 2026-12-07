@@ -5,7 +5,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Check, CornerDownLeft, Mic } from 'lucide-react-native'
 import { colors } from '../../theme/mobile-theme'
 import { useResponsiveLayout } from '../../layout/responsive-layout'
-import { triggerMediumImpact, triggerSelection, triggerSuccess } from '../../platform/haptics'
+import {
+  triggerError,
+  triggerMediumImpact,
+  triggerSelection,
+  triggerSuccess
+} from '../../platform/haptics'
 import type { TerminalLiveAccessoryInput } from '../../terminal/terminal-live-accessory-input'
 import { useDictationInputLevel } from '../use-dictation-input-level'
 import {
@@ -31,7 +36,7 @@ type Props = {
   readonly dictation: { isStarting: boolean; isRecording: boolean; isProcessing: boolean }
   readonly onToggleDictation: () => void
   readonly onCancelDictation: () => void
-  readonly sendKey: (input: TerminalLiveAccessoryInput, handle?: string) => void
+  readonly sendKey: (input: TerminalLiveAccessoryInput, handle?: string) => Promise<boolean> | void
   readonly startRepeat: (input: TerminalLiveAccessoryInput) => void
   readonly stopRepeat: () => void
   /** The session's one Back handler asks the pad first; true means the pad took the gesture. */
@@ -65,8 +70,8 @@ export function FloatingDictationPad(props: Props) {
   const [inserted, setInserted] = useState(false)
   const [recordStart, setRecordStart] = useState(0)
   const [now, setNow] = useState(0)
-  // Set when ↵ asked the running dictation to submit: the pad hides once that delivery is done.
-  const closeOnDeliveryRef = useRef(false)
+  // The delivery ↵ asked to submit: the pad hides once exactly that delivery is done.
+  const closeOnDeliveryRef = useRef<number | null>(null)
   const insertedTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const live = useRef({ props, open, profile, busy, isStarting, isRecording, pane, insets, layout })
@@ -95,12 +100,12 @@ export function FloatingDictationPad(props: Props) {
 
   // A dictation that ended without text (no speech, error) leaves nothing to submit: free ↵ again.
   useEffect(() => {
-    if (busy || !closeOnDeliveryRef.current) {
+    if (busy || closeOnDeliveryRef.current === null) {
       return
     }
     const timer = setTimeout(() => {
       if (!isLiveDictationDeliveryInFlight()) {
-        closeOnDeliveryRef.current = false
+        closeOnDeliveryRef.current = null
         requestDictationSubmit(false)
       }
     }, 3_000)
@@ -125,7 +130,7 @@ export function FloatingDictationPad(props: Props) {
       const current = live.current
       // A queued ↵ belongs to the open pad: hiding it means the text is inserted but not sent.
       requestDictationSubmit(false)
-      closeOnDeliveryRef.current = false
+      closeOnDeliveryRef.current = null
       if (current.isStarting || (discard && current.isRecording)) {
         current.props.onCancelDictation()
       } else if (current.isRecording) {
@@ -138,7 +143,7 @@ export function FloatingDictationPad(props: Props) {
 
   useEffect(
     () =>
-      onLiveDictationDelivered((sent) => {
+      onLiveDictationDelivered((sent, seq) => {
         if (sent) {
           triggerSuccess()
           setInserted(true)
@@ -147,8 +152,8 @@ export function FloatingDictationPad(props: Props) {
           }
           insertedTimerRef.current = setTimeout(() => setInserted(false), 900)
         }
-        if (closeOnDeliveryRef.current) {
-          closeOnDeliveryRef.current = false
+        if (closeOnDeliveryRef.current === seq) {
+          closeOnDeliveryRef.current = null
           // A failed text or Enter keeps the pad open, so ↵ can be pressed again.
           if (sent) {
             hide()
@@ -202,7 +207,7 @@ export function FloatingDictationPad(props: Props) {
         // The arrows take over: a running recording stops and is inserted, a starting mic is cancelled,
         // and a queued ↵ is dropped (the arrows' own ↵ decides now).
         requestDictationSubmit(false)
-        closeOnDeliveryRef.current = false
+        closeOnDeliveryRef.current = null
         if (current.isStarting) {
           current.props.onCancelDictation()
         } else if (current.isRecording) {
@@ -296,21 +301,24 @@ export function FloatingDictationPad(props: Props) {
 
   const pressEnter = () => {
     // While starting there is nothing to stop yet; once queued, repeat taps change nothing.
-    if (isStarting || closeOnDeliveryRef.current) {
+    if (isStarting || closeOnDeliveryRef.current !== null) {
       return
     }
     triggerSelection()
     if (isRecording || isProcessing || isLiveDictationDeliveryInFlight()) {
       // The delivery that types this dictation's text sends Enter after it, to the same terminal.
-      requestDictationSubmit(isRecording || isProcessing ? 'next' : 'latest')
-      closeOnDeliveryRef.current = true
+      closeOnDeliveryRef.current = requestDictationSubmit(
+        isRecording || isProcessing ? 'next' : 'latest'
+      )
       if (isRecording) {
         props.onToggleDictation()
       }
       return
     }
-    props.sendKey(keyInput('enter'), props.activeHandle ?? undefined)
-    hide()
+    // A direct Enter (also a retry after a failed one) closes only once it went out.
+    void Promise.resolve(props.sendKey(keyInput('enter'), props.activeHandle ?? undefined)).then(
+      (ok) => (ok === false ? triggerError() : hide())
+    )
   }
 
   const keyActions = {
