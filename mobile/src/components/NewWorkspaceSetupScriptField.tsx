@@ -1,6 +1,6 @@
-import { Pressable, Switch, Text, View } from 'react-native'
+import { Pressable, Text, View } from 'react-native'
+import { MaterialSwitch } from './MaterialSwitch'
 import type { WorkspaceCreateSetupDecision } from '../tasks/workspace-create-params'
-import { colors } from '../theme/mobile-theme'
 import { newWorktreeFormStyles as styles } from './new-worktree-form-styles'
 import type { SetupRunPolicy } from './new-worktree-modal-types'
 
@@ -58,11 +58,9 @@ export function NewWorkspaceSetupScriptField({
         ) : (
           <View style={styles.setupToggleRow}>
             <Text style={styles.setupToggleLabel}>Run setup command</Text>
-            <Switch
+            <MaterialSwitch
               value={runSetup}
               onValueChange={onRunSetupChange}
-              trackColor={{ false: colors.borderSubtle, true: colors.textSecondary }}
-              thumbColor={colors.textPrimary}
               style={styles.setupSwitch}
             />
           </View>

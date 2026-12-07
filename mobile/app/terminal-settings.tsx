@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { View, Text, Pressable, Switch } from 'react-native'
+import { View, Text, Pressable } from 'react-native'
+import { MaterialSwitch } from '../src/components/MaterialSwitch'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import Animated, {
@@ -8,7 +9,7 @@ import Animated, {
   useSharedValue
 } from 'react-native-reanimated'
 import { useRouter } from 'expo-router'
-import { ChevronLeft, ChevronRight, Smartphone, Type } from 'lucide-react-native'
+import { ArrowLeft, ChevronRight, Smartphone, Type } from 'lucide-react-native'
 import { colors, spacing } from '../src/theme/mobile-theme'
 import { loadHosts } from '../src/transport/host-store'
 import type { HostProfile } from '../src/transport/types'
@@ -258,7 +259,7 @@ export default function TerminalSettingsScreen() {
     <GestureHandlerRootView style={[styles.container, { paddingTop: insets.top + spacing.sm }]}>
       <View style={styles.topRow}>
         <Pressable style={styles.backButton} onPress={() => router.back()}>
-          <ChevronLeft size={22} color={colors.textSecondary} />
+          <ArrowLeft size={24} color={colors.onSurface} />
         </Pressable>
         <Text style={styles.heading}>Terminal</Text>
       </View>
@@ -340,12 +341,7 @@ export default function TerminalSettingsScreen() {
               <Text style={styles.rowLabel}>Autocomplete &amp; autocorrect</Text>
               <Text style={styles.rowSublabel}>{autocompleteEnabled ? 'On' : 'Off'}</Text>
             </View>
-            <Switch
-              value={autocompleteEnabled}
-              onValueChange={toggleAutocomplete}
-              trackColor={{ false: colors.bgRaised, true: colors.textSecondary }}
-              thumbColor={colors.textPrimary}
-            />
+            <MaterialSwitch value={autocompleteEnabled} onValueChange={toggleAutocomplete} />
           </View>
         </View>
 

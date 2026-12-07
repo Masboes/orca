@@ -68,7 +68,31 @@ export const darkColors = {
   syntaxMeta: '#c586c0',
 
   // Terminal WebView background (Tokyonight) — separate from app chrome
-  terminalBg: '#1a1b26'
+  terminalBg: '#1a1b26',
+
+  // Material 3 tonal roles (dark tones of the same warm-gray palettes as the light scheme).
+  surface: '#151310',
+  surfaceContainerLowest: '#100e0b',
+  surfaceContainerLow: '#1d1b18',
+  surfaceContainer: '#211f1c',
+  surfaceContainerHigh: '#2c2a26',
+  surfaceContainerHighest: '#373431',
+  onSurface: '#e7e2dc',
+  onSurfaceVariant: '#cbc6bd',
+  outline: '#959088',
+  outlineVariant: '#494640',
+  primary: '#d7c3b0',
+  onPrimary: '#3a2e21',
+  primaryContainer: '#524436',
+  onPrimaryContainer: '#f4dfcb',
+  secondaryContainer: '#4d453f',
+  onSecondaryContainer: '#ece0d7',
+  inverseSurface: '#e7e2dc',
+  inverseOnSurface: '#32302c',
+  recording: '#ffb4a7',
+  recordingContainer: '#603e39',
+  onRecordingContainer: '#ffdad4',
+  scrim: 'rgba(0,0,0,0.32)'
 } as const
 
 // Every palette exposes exactly the dark palette's tokens, so a screen can read
@@ -80,27 +104,58 @@ export type ThemeName = 'light' | 'dark'
 // Surfaces invert so bgRaised stays the surface closest to the reader. Status
 // and syntax hues darken rather than carry over — the dark tints are picked for
 // #111111 and wash out on white. Syntax follows VS Code Light+.
+// Light scheme: Material 3 tonal roles from warm-gray palettes, generated with material-color-utilities
+// (neutral hue 95 / chroma 2.5, neutral-variant chroma 4, primary hue 70 / chroma 10, secondary chroma 5).
+// Low chroma on purpose: the paper stays paper, and the one tint is a quiet taupe. The legacy tokens
+// below map onto these roles, so screens that predate them shift with the scheme.
+const lightRoles = {
+  surface: '#fef8f3',
+  surfaceContainerLowest: '#ffffff',
+  surfaceContainerLow: '#f8f3ed',
+  surfaceContainer: '#f2ede7',
+  surfaceContainerHigh: '#ede7e2',
+  surfaceContainerHighest: '#e7e2dc',
+  onSurface: '#1d1b18',
+  onSurfaceVariant: '#494640',
+  outline: '#7b776f',
+  outlineVariant: '#cbc6bd',
+  primary: '#6b5c4c',
+  onPrimary: '#ffffff',
+  primaryContainer: '#f4dfcb',
+  onPrimaryContainer: '#524436',
+  secondaryContainer: '#ece0d7',
+  onSecondaryContainer: '#4d453f',
+  inverseSurface: '#32302c',
+  inverseOnSurface: '#f5f0ea',
+  // Recording is the error hue at low chroma: clearly "on air", never an alarm.
+  recording: '#a55245',
+  recordingContainer: '#f6e0db',
+  onRecordingContainer: '#603e39',
+  scrim: 'rgba(29,27,24,0.32)'
+} as const
+
 export const lightColors: ThemeColors = {
-  // Warm off-white rather than pure white: a paper tone is easier to read for
-  // long stretches and keeps the greys from going blue.
-  bgBase: '#faf9f5',
-  bgPanel: '#f5f4ee',
-  bgRaised: '#ebe9e1',
-  borderSubtle: '#e0ded4',
-  editorSurface: '#fdfcfa',
+  ...lightRoles,
+  bgBase: lightRoles.surface,
+  bgPanel: lightRoles.surfaceContainerLow,
+  bgRaised: lightRoles.surfaceContainerHigh,
+  // Between surfaceDim and outlineVariant: dividers stay a whisper on paper.
+  borderSubtle: '#e2ddd6',
+  editorSurface: '#fffbf7',
 
-  surfaceTranslucent: 'rgba(0,0,0,0.04)',
-  bubbleUser: '#efede5',
-  surfaceElevated: '#ffffff',
-  bgBaseFade: 'rgba(250,249,245,0)',
+  surfaceTranslucent: 'rgba(29,27,24,0.04)',
+  bubbleUser: lightRoles.surfaceContainerHigh,
+  surfaceElevated: lightRoles.surfaceContainerLowest,
+  bgBaseFade: 'rgba(254,248,243,0)',
 
-  textPrimary: '#1a1a1a',
-  textSecondary: '#4a4a4a',
-  textMuted: '#5f5f5f',
+  textPrimary: lightRoles.onSurface,
+  textSecondary: lightRoles.onSurfaceVariant,
+  // Neutral-variant tone 40: the outline role is too faint for text on the raised containers.
+  textMuted: '#625e57',
 
   // The dark counterpart is a near-white fill on a dark screen; here the same
   // "solid primary action" role needs a near-black fill instead.
-  surfaceBright: '#1a1a1a',
+  surfaceBright: lightRoles.onSurface,
 
   accentBlue: '#2563eb',
   onAccent: '#ffffff',
@@ -128,7 +183,7 @@ export const lightColors: ThemeColors = {
   // Matches the page rather than staying dark. In terminal mode the terminal is
   // the whole screen, so a dark pane under a light app reads as a bug, not as
   // the convention it is when the terminal is one pane among several.
-  terminalBg: '#faf9f5'
+  terminalBg: lightRoles.surface
 }
 
 const palettes: Record<ThemeName, ThemeColors> = {
@@ -168,6 +223,40 @@ export const radii = {
   // Large containers (the composer) — soft enough to read as a rounded card
   // rather than a boxed-in field.
   surface: 22
+} as const
+
+// Material 3 shape scale (dp). Expressive pairs a round resting shape with a squarer pressed one.
+export const shape = {
+  extraSmall: 4,
+  small: 8,
+  medium: 12,
+  large: 16,
+  largeIncreased: 20,
+  extraLarge: 28,
+  full: 999
+} as const
+
+// Material 3 type scale on the system sans (Roboto / One UI). Sizes and line heights in sp.
+export const type = {
+  headlineMedium: { fontSize: 28, lineHeight: 36, fontWeight: '400' },
+  headlineSmall: { fontSize: 24, lineHeight: 32, fontWeight: '400' },
+  titleLarge: { fontSize: 22, lineHeight: 28, fontWeight: '400' },
+  titleMedium: { fontSize: 16, lineHeight: 24, fontWeight: '500', letterSpacing: 0.15 },
+  titleSmall: { fontSize: 14, lineHeight: 20, fontWeight: '500', letterSpacing: 0.1 },
+  bodyLarge: { fontSize: 16, lineHeight: 24, fontWeight: '400', letterSpacing: 0.25 },
+  bodyMedium: { fontSize: 14, lineHeight: 20, fontWeight: '400', letterSpacing: 0.25 },
+  bodySmall: { fontSize: 12, lineHeight: 16, fontWeight: '400', letterSpacing: 0.4 },
+  labelLarge: { fontSize: 14, lineHeight: 20, fontWeight: '500', letterSpacing: 0.1 },
+  labelMedium: { fontSize: 12, lineHeight: 16, fontWeight: '500', letterSpacing: 0.5 },
+  labelSmall: { fontSize: 11, lineHeight: 16, fontWeight: '500', letterSpacing: 0.5 }
+} as const
+
+// Material 3 "standard" motion springs as reanimated configs (damping = 2·ratio·√stiffness, mass 1).
+// Standard rather than expressive: ratio 0.9 settles without the bounce, which suits the calm look.
+export const motion = {
+  spatialFast: { stiffness: 1400, damping: 67, mass: 1 },
+  spatialDefault: { stiffness: 700, damping: 48, mass: 1 },
+  effectsFast: { stiffness: 3800, damping: 123, mass: 1 }
 } as const
 
 export const typography = {

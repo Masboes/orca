@@ -1,6 +1,10 @@
 import { StyleSheet } from 'react-native'
 
-import { colors, spacing, radii, typography } from '../theme/mobile-theme'
+import { colors, spacing, radii, shape, type, typography } from '../theme/mobile-theme'
+
+// Keys are 40dp (M3 small button) in a 52dp toolbar: thumb-sized without eating terminal rows.
+export const KEY_HEIGHT = 40
+const TOOLBAR_PAD = 6
 
 export const mobileSessionCommandInputStyles = StyleSheet.create({
   createWarningBanner: {
@@ -64,68 +68,75 @@ export const mobileSessionCommandInputStyles = StyleSheet.create({
     fontSize: typography.bodySize,
     fontWeight: '600'
   },
-  // The same paper tone as the bars down to the screen edge, so the gesture area is not a lighter strip.
+  // The terminal's own paper down to the screen edge, so the toolbar above it reads as floating.
   commandDock: {
     zIndex: 20,
-    backgroundColor: colors.bgPanel
+    backgroundColor: colors.terminalBg
   },
+  // M3 Expressive floating toolbar: a full-round surfaceContainer pill inset from the edges. The tone step
+  // and a faint shadow lift it; the scrolled keys clip into its round ends.
   accessoryBar: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    paddingLeft: spacing.sm,
-    borderTopWidth: 1,
-    borderTopColor: colors.borderSubtle,
-    backgroundColor: colors.bgPanel
+    gap: spacing.xs,
+    marginHorizontal: spacing.sm,
+    marginTop: spacing.xs,
+    marginBottom: spacing.sm,
+    padding: TOOLBAR_PAD,
+    borderRadius: shape.full,
+    backgroundColor: colors.surfaceContainer,
+    overflow: 'hidden',
+    boxShadow: '0 1px 3px rgba(29,27,24,0.08)'
   },
-  chipOnlyBar: { paddingVertical: 4 },
+  chipOnlyBar: { alignSelf: 'flex-start' },
   // The chip and the preview give way first, so the keys always keep room to scroll.
   liveInputPreview: {
     flexShrink: 1,
     maxWidth: 90,
     fontSize: 12,
     fontFamily: typography.monoFamily,
-    color: colors.textPrimary
+    color: colors.onSurface
   },
   accessoryScroll: {
     flex: 1,
-    minWidth: 120
+    minWidth: 120,
+    borderRadius: KEY_HEIGHT / 2
   },
   accessoryContent: {
-    paddingHorizontal: spacing.sm,
-    paddingVertical: spacing.xs,
     gap: spacing.xs
   },
+  // Tonal keys: full-round at rest; a press squares the corners (the Expressive shape morph) and darkens.
   accessoryKey: {
-    backgroundColor: colors.bgRaised,
-    paddingHorizontal: spacing.sm + 2,
-    paddingVertical: spacing.xs,
-    borderRadius: radii.button,
-    minWidth: 36,
-    alignItems: 'center'
+    backgroundColor: colors.surfaceContainerHighest,
+    height: KEY_HEIGHT,
+    paddingHorizontal: spacing.md,
+    borderRadius: KEY_HEIGHT / 2,
+    minWidth: 44,
+    alignItems: 'center',
+    justifyContent: 'center'
   },
-  // The keyboard and image buttons match the chip's height, so the row reads as one line.
-  rowButton: { minHeight: 30, justifyContent: 'center' },
+  rowButton: {},
   accessoryKeyPressed: {
-    backgroundColor: colors.borderSubtle
+    backgroundColor: colors.outlineVariant,
+    borderRadius: shape.medium
   },
   accessoryKeyActive: {
-    backgroundColor: colors.textPrimary
+    backgroundColor: colors.primary
   },
   customAccessoryKey: {
     borderWidth: 1,
-    borderColor: colors.borderSubtle
+    borderColor: colors.outlineVariant
   },
   accessoryKeyDisabled: {
-    opacity: 0.35
+    opacity: 0.38
   },
   accessoryKeyText: {
-    color: colors.textSecondary,
-    fontSize: 12,
+    ...type.labelLarge,
+    color: colors.onSurfaceVariant,
     fontFamily: typography.monoFamily
   },
   accessoryKeyTextActive: {
-    color: colors.bgBase,
+    color: colors.onPrimary,
     fontWeight: '700'
   },
   accessoryKeyTextDisabled: {
@@ -134,14 +145,11 @@ export const mobileSessionCommandInputStyles = StyleSheet.create({
   keyboardDismissKey: {
     alignItems: 'center',
     justifyContent: 'center',
-    marginLeft: spacing.sm,
-    marginVertical: spacing.xs,
-    backgroundColor: colors.bgRaised,
-    paddingHorizontal: spacing.sm + 2,
-    paddingVertical: 0,
-    borderRadius: radii.button,
-    minWidth: 36,
-    height: 28
+    backgroundColor: colors.surfaceContainerHighest,
+    paddingHorizontal: spacing.md,
+    borderRadius: KEY_HEIGHT / 2,
+    minWidth: 44,
+    height: KEY_HEIGHT
   },
   keyboardDismissGlyph: {
     alignItems: 'center',

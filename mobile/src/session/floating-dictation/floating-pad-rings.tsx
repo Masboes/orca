@@ -48,7 +48,7 @@ function RepeatKey({
   const glass = useGlassKey()
   return (
     <Pressable
-      style={[styles.satellite, position, glass]}
+      style={({ pressed }) => [styles.satellite, position, pressed && styles.keyPressed, glass]}
       onPressIn={() => {
         triggerSelection()
         actions.startRepeat(keyInput(keyId))
@@ -60,7 +60,7 @@ function RepeatKey({
       onAccessibilityAction={() => actions.sendKey(keyInput(keyId))}
     >
       <GlassFill />
-      <Icon size={22} color={colors.textSecondary} strokeWidth={2.3} />
+      <Icon size={22} color={colors.onSurfaceVariant} strokeWidth={2.2} />
     </Pressable>
   )
 }
@@ -81,7 +81,7 @@ export function DictationRing({
   return (
     <>
       <Pressable
-        style={[styles.satellite, styles.up, glass]}
+        style={({ pressed }) => [styles.satellite, styles.up, pressed && styles.keyPressed, glass]}
         onPress={() => {
           triggerSelection()
           actions.sendKey(keyInput('escape'))
@@ -93,13 +93,19 @@ export function DictationRing({
         <Text style={styles.escText}>Esc</Text>
       </Pressable>
       <Pressable
-        style={[styles.satellite, styles.left, styles.enter, glass]}
+        style={({ pressed }) => [
+          styles.satellite,
+          styles.left,
+          styles.enter,
+          pressed && styles.keyPressed,
+          glass
+        ]}
         onPress={onEnter}
         accessibilityRole="button"
         accessibilityLabel="Enter"
       >
         <GlassFill />
-        <CornerDownLeft size={22} color={colors.textPrimary} strokeWidth={2.4} />
+        <CornerDownLeft size={22} color={colors.onSecondaryContainer} strokeWidth={2.3} />
       </Pressable>
       <RepeatKey
         keyId="backspace"
@@ -109,7 +115,12 @@ export function DictationRing({
         actions={actions}
       />
       <Pressable
-        style={[styles.satellite, styles.right, glass]}
+        style={({ pressed }) => [
+          styles.satellite,
+          styles.right,
+          pressed && styles.keyPressed,
+          glass
+        ]}
         onPress={onHide}
         onLongPress={() => {
           // An accidental recording: throw it away instead of inserting it.
@@ -121,7 +132,7 @@ export function DictationRing({
         accessibilityHint="Long press to discard the recording"
       >
         <GlassFill />
-        <X size={20} color={colors.textSecondary} strokeWidth={2.2} />
+        <X size={20} color={colors.onSurfaceVariant} strokeWidth={2.2} />
       </Pressable>
     </>
   )
@@ -146,7 +157,7 @@ export function DictationCornerArrows({
       ).map(([keyId, position, Icon, label]) => (
         <Pressable
           key={keyId}
-          style={[styles.corner, position, glass]}
+          style={({ pressed }) => [styles.corner, position, pressed && styles.keyPressed, glass]}
           onPressIn={() => {
             triggerSelection()
             actions.startRepeat(keyInput(keyId))
@@ -159,11 +170,16 @@ export function DictationCornerArrows({
           onAccessibilityAction={() => actions.sendKey(keyInput(keyId))}
         >
           <GlassFill />
-          <Icon size={22} color={colors.textSecondary} strokeWidth={2.3} />
+          <Icon size={22} color={colors.onSurfaceVariant} strokeWidth={2.2} />
         </Pressable>
       ))}
       <Pressable
-        style={[styles.corner, styles.cornerTopRight, glass]}
+        style={({ pressed }) => [
+          styles.corner,
+          styles.cornerTopRight,
+          pressed && styles.keyPressed,
+          glass
+        ]}
         onPress={() => {
           triggerSelection()
           onJumpToLastPrompt()
@@ -173,10 +189,15 @@ export function DictationCornerArrows({
         accessibilityLabel="Scroll to my last message"
       >
         <GlassFill />
-        <ArrowUpToLine size={22} color={colors.textSecondary} strokeWidth={2.3} />
+        <ArrowUpToLine size={22} color={colors.onSurfaceVariant} strokeWidth={2.2} />
       </Pressable>
       <Pressable
-        style={[styles.corner, styles.cornerBottomRight, glass]}
+        style={({ pressed }) => [
+          styles.corner,
+          styles.cornerBottomRight,
+          pressed && styles.keyPressed,
+          glass
+        ]}
         onPress={() => {
           triggerSelection()
           actions.sendKey(CTRL_END)
@@ -186,7 +207,7 @@ export function DictationCornerArrows({
         accessibilityLabel="Ctrl+End: scroll to the bottom"
       >
         <GlassFill />
-        <ArrowDownToLine size={22} color={colors.textSecondary} strokeWidth={2.3} />
+        <ArrowDownToLine size={22} color={colors.onSurfaceVariant} strokeWidth={2.2} />
       </Pressable>
     </>
   )

@@ -1,13 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import {
-  AppState,
-  View,
-  Text,
-  StyleSheet,
-  Pressable,
-  Switch,
-  type AppStateStatus
-} from 'react-native'
+import { AppState, View, Text, StyleSheet, Pressable, type AppStateStatus } from 'react-native'
+import { MaterialSwitch } from './MaterialSwitch'
 import { useFocusEffect } from 'expo-router'
 import { ChevronRight, X } from 'lucide-react-native'
 import type Animated from 'react-native-reanimated'
@@ -15,6 +8,7 @@ import type { AnimatedRef, SharedValue } from 'react-native-reanimated'
 import { CustomKeyModal, loadCustomKeys, saveCustomKeys, type CustomKey } from './CustomKeyModal'
 import { DragReorderList } from './DragReorderList'
 import { colors, radii, spacing, typography } from '../theme/mobile-theme'
+import { settingsChromeStyles } from '../theme/segmented-list-styles'
 import {
   TERMINAL_ACCESSORY_KEYS,
   type TerminalAccessoryKey
@@ -49,12 +43,7 @@ function ShortcutBarRow({
       <View style={styles.rowContent}>
         <Text style={styles.rowLabel}>{shortcutKey.accessibilityLabel ?? shortcutKey.label}</Text>
       </View>
-      <Switch
-        value={visible}
-        onValueChange={onToggle}
-        trackColor={{ false: colors.borderSubtle, true: colors.textSecondary }}
-        thumbColor={colors.textPrimary}
-      />
+      <MaterialSwitch value={visible} onValueChange={onToggle} />
     </View>
   )
 }
@@ -346,20 +335,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.xs
   },
   section: {
-    backgroundColor: colors.bgPanel,
-    borderRadius: radii.card,
-    overflow: 'hidden'
+    ...settingsChromeStyles.section
   },
   sectionTopGap: {
     marginTop: spacing.sm
   },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm + 2,
-    paddingVertical: spacing.md,
-    paddingHorizontal: spacing.md + 2
-  },
+  row: { ...settingsChromeStyles.row },
   rowPressed: {
     backgroundColor: colors.bgRaised
   },
@@ -399,11 +380,7 @@ const styles = StyleSheet.create({
     fontSize: typography.metaSize,
     fontFamily: typography.monoFamily
   },
-  separator: {
-    height: StyleSheet.hairlineWidth,
-    backgroundColor: colors.borderSubtle,
-    marginHorizontal: spacing.md
-  },
+  separator: { ...settingsChromeStyles.separator },
   emptyContainer: {
     padding: spacing.md,
     alignItems: 'center',

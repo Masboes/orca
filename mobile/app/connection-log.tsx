@@ -4,8 +4,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useLocalSearchParams, useRouter } from 'expo-router'
 import * as Clipboard from 'expo-clipboard'
 import Constants from 'expo-constants'
-import { ChevronLeft, Copy, Check, Send } from 'lucide-react-native'
+import { ArrowLeft, Copy, Check, Send } from 'lucide-react-native'
 import { colors, spacing, typography } from '../src/theme/mobile-theme'
+import { settingsChromeStyles } from '../src/theme/segmented-list-styles'
 import { ConnectionLog } from '../src/components/ConnectionLog'
 import { loadHosts } from '../src/transport/host-store'
 import { connectionLogStore } from '../src/transport/persisted-connection-log-store'
@@ -186,7 +187,7 @@ export default function ConnectionLogScreen() {
     <View style={[styles.container, { paddingTop: insets.top + spacing.sm }]}>
       <View style={styles.topRow}>
         <Pressable style={styles.backButton} onPress={() => router.back()}>
-          <ChevronLeft size={22} color={colors.textSecondary} />
+          <ArrowLeft size={24} color={colors.onSurface} />
         </Pressable>
         <Text style={styles.heading}>Network diagnostics</Text>
       </View>
@@ -281,27 +282,12 @@ export default function ConnectionLogScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.bgBase,
+    backgroundColor: colors.surfaceContainer,
     padding: spacing.lg
   },
-  topRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: spacing.lg
-  },
-  backButton: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: spacing.sm
-  },
-  heading: {
-    fontSize: 20,
-    fontWeight: '700',
-    color: colors.textPrimary
-  },
+  topRow: { ...settingsChromeStyles.topRow },
+  backButton: { ...settingsChromeStyles.backButton },
+  heading: { ...settingsChromeStyles.heading },
   hostPicker: {
     flexDirection: 'row',
     flexWrap: 'wrap',

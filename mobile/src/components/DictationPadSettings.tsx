@@ -1,5 +1,7 @@
-import { Pressable, StyleSheet, Switch, Text, View } from 'react-native'
+import { Pressable, StyleSheet, Text, View } from 'react-native'
+import { MaterialSwitch } from './MaterialSwitch'
 import { colors, radii, spacing, typography } from '../theme/mobile-theme'
+import { settingsChromeStyles } from '../theme/segmented-list-styles'
 import { setDictationAutoSend, useDictationAutoSend } from '../dictation/dictation-auto-send'
 import { setDictationCues, useDictationCues } from '../dictation/dictation-cues'
 import { setDictationMarker, useDictationMarker } from '../dictation/dictation-marker'
@@ -88,11 +90,9 @@ export function DictationPadSettings() {
               The pad's keys as frosted glass: the terminal behind them shows through, blurred.
             </Text>
           </View>
-          <Switch
+          <MaterialSwitch
             value={glass}
             onValueChange={(v) => void setPadGlass(v).catch(() => {})}
-            trackColor={{ false: colors.bgRaised, true: colors.textSecondary }}
-            thumbColor={colors.textPrimary}
             accessibilityLabel="Glass pad"
           />
         </View>
@@ -104,11 +104,9 @@ export function DictationPadSettings() {
               How long the current recording runs, above the pad.
             </Text>
           </View>
-          <Switch
+          <MaterialSwitch
             value={timerShown}
             onValueChange={(v) => void setTalkTimerShown(v).catch(() => {})}
-            trackColor={{ false: colors.bgRaised, true: colors.textSecondary }}
-            thumbColor={colors.textPrimary}
             accessibilityLabel="Show talk timer"
           />
         </View>
@@ -120,11 +118,9 @@ export function DictationPadSettings() {
               A short tone and vibration when the mic starts and stops.
             </Text>
           </View>
-          <Switch
+          <MaterialSwitch
             value={cues}
             onValueChange={(v) => void setDictationCues(v).catch(() => {})}
-            trackColor={{ false: colors.bgRaised, true: colors.textSecondary }}
-            thumbColor={colors.textPrimary}
             accessibilityLabel="Click and buzz"
           />
         </View>
@@ -137,11 +133,9 @@ export function DictationPadSettings() {
               misheard.
             </Text>
           </View>
-          <Switch
+          <MaterialSwitch
             value={marker}
             onValueChange={(v) => void setDictationMarker(v).catch(() => {})}
-            trackColor={{ false: colors.bgRaised, true: colors.textSecondary }}
-            thumbColor={colors.textPrimary}
             accessibilityLabel="Mark dictated text"
           />
         </View>
@@ -153,11 +147,9 @@ export function DictationPadSettings() {
               With live terminal input: press Enter by itself once the text is in the terminal.
             </Text>
           </View>
-          <Switch
+          <MaterialSwitch
             value={enabled}
             onValueChange={(v) => void setDictationAutoSend(v).catch(() => {})}
-            trackColor={{ false: colors.bgRaised, true: colors.textSecondary }}
-            thumbColor={colors.textPrimary}
             accessibilityLabel="Send after dictation"
           />
         </View>
@@ -189,18 +181,12 @@ const styles = StyleSheet.create({
     marginBottom: spacing.xs,
     paddingHorizontal: spacing.xs
   },
-  section: { backgroundColor: colors.bgPanel, borderRadius: radii.card, overflow: 'hidden' },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm + 2,
-    paddingVertical: spacing.md,
-    paddingHorizontal: spacing.md + 2
-  },
+  section: { ...settingsChromeStyles.section },
+  row: { ...settingsChromeStyles.row },
   rowContent: { flex: 1 },
   rowLabel: { fontSize: typography.bodySize, fontWeight: '500', color: colors.textPrimary },
   rowSublabel: { fontSize: typography.bodySize - 2, color: colors.textSecondary, marginTop: 2 },
-  divider: { height: 1, backgroundColor: colors.borderSubtle, marginLeft: spacing.md + 2 },
+  divider: { ...settingsChromeStyles.separator },
   segmentsWrap: { flexWrap: 'wrap', alignSelf: 'flex-start', marginTop: spacing.sm },
   segments: {
     flexDirection: 'row',

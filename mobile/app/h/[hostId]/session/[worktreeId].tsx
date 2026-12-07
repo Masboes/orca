@@ -4643,7 +4643,7 @@ export default function SessionScreen() {
                         accessibilityLabel="Show keyboard for live terminal input"
                         accessibilityHint="Typed text is sent directly to the active terminal"
                       >
-                        <KeyboardIcon size={15} color={colors.textSecondary} strokeWidth={2} />
+                        <KeyboardIcon size={18} color={colors.textSecondary} strokeWidth={2} />
                       </Pressable>
                       <MobileTerminalInputActions
                         showMic={false}
@@ -4689,7 +4689,7 @@ export default function SessionScreen() {
                       accessibilityHint="Hides the software keyboard and keeps the current terminal session open."
                     >
                       <View style={styles.keyboardDismissGlyph}>
-                        <KeyboardIcon size={15} color={colors.textSecondary} strokeWidth={2} />
+                        <KeyboardIcon size={18} color={colors.textSecondary} strokeWidth={2} />
                         <ChevronDown
                           size={10}
                           color={colors.textSecondary}
@@ -4727,12 +4727,12 @@ export default function SessionScreen() {
                     >
                       {isTerminalPhoneDisplayMode(activeHandle, terminalModes) ? (
                         <Monitor
-                          size={14}
+                          size={18}
                           color={canSend ? colors.textSecondary : colors.textMuted}
                         />
                       ) : (
                         <Smartphone
-                          size={14}
+                          size={18}
                           color={canSend ? colors.textSecondary : colors.textMuted}
                         />
                       )}
@@ -4754,10 +4754,10 @@ export default function SessionScreen() {
                       }
                     >
                       <ChevronsRight
-                        size={14}
+                        size={18}
                         color={
                           liveInputEnabled
-                            ? colors.bgBase
+                            ? colors.onPrimary
                             : canCompose
                               ? colors.textSecondary
                               : colors.textMuted
@@ -4860,7 +4860,7 @@ export default function SessionScreen() {
                       onPress={() => setShowCustomKeyModal(true)}
                       accessibilityLabel="Add custom shortcut"
                     >
-                      <Plus size={14} color={colors.textSecondary} strokeWidth={2.2} />
+                      <Plus size={18} color={colors.textSecondary} strokeWidth={2.2} />
                     </Pressable>
                   </ScrollView>
                 </View>

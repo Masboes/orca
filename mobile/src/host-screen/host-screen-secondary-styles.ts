@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native'
-import { colors, spacing, typography } from '../theme/mobile-theme'
+import { colors, spacing, type, typography } from '../theme/mobile-theme'
 
 export const hostScreenSecondaryStyles = StyleSheet.create({
   errorText: {
@@ -13,8 +13,8 @@ export const hostScreenSecondaryStyles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: spacing.lg,
-    paddingTop: spacing.md,
-    paddingBottom: spacing.xs
+    paddingTop: spacing.lg,
+    paddingBottom: spacing.sm
   },
   sectionIcon: {
     marginRight: spacing.xs
@@ -22,17 +22,15 @@ export const hostScreenSecondaryStyles = StyleSheet.create({
   sectionRepoIcon: {
     marginRight: spacing.xs
   },
+  // M3 list subheader: title small in the primary role, sentence case.
   sectionTitle: {
-    fontSize: 11,
-    fontWeight: '600',
-    color: colors.textMuted,
-    textTransform: 'uppercase',
-    letterSpacing: 0.5
+    ...type.titleSmall,
+    color: colors.primary
   },
   sectionCount: {
-    fontSize: 11,
-    color: colors.textMuted,
-    marginLeft: spacing.xs
+    ...type.labelMedium,
+    color: colors.onSurfaceVariant,
+    marginLeft: spacing.xs + 2
   },
   separator: {
     height: 1,

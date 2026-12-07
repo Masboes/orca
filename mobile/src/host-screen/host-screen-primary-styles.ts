@@ -1,15 +1,14 @@
 import { StyleSheet } from 'react-native'
-import { colors, radii, spacing, typography } from '../theme/mobile-theme'
+import { colors, radii, shape, spacing, type, typography } from '../theme/mobile-theme'
 
 export const hostScreenPrimaryStyles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors.bgBase
   },
+  // M3 top app bar: the page's own surface, no rule under it.
   topChrome: {
-    backgroundColor: colors.bgPanel,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.borderSubtle
+    backgroundColor: colors.surface
   },
   statusBar: {
     flexDirection: 'row',
@@ -43,9 +42,8 @@ export const hostScreenPrimaryStyles = StyleSheet.create({
   },
   hostNameText: {
     flex: 1,
-    fontSize: 15,
-    fontWeight: '600',
-    color: colors.textPrimary
+    ...type.titleLarge,
+    color: colors.onSurface
   },
   reconnectButton: {
     paddingVertical: 4,
@@ -64,10 +62,8 @@ export const hostScreenPrimaryStyles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     paddingVertical: spacing.xs + 2,
-    paddingHorizontal: spacing.md,
-    gap: spacing.sm,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.borderSubtle
+    paddingHorizontal: spacing.lg,
+    gap: spacing.sm
   },
   embeddedToolbar: {
     paddingVertical: spacing.xs + 2,
@@ -97,26 +93,27 @@ export const hostScreenPrimaryStyles = StyleSheet.create({
     paddingHorizontal: spacing.xs,
     paddingVertical: 0
   },
+  // M3 filter chip: 32dp, 8dp corners, outlined at rest and tonal when a filter is on.
   filterChip: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    paddingHorizontal: spacing.sm + 2,
-    paddingVertical: spacing.xs,
-    borderRadius: 12,
+    gap: spacing.sm,
+    height: 32,
+    paddingHorizontal: spacing.md,
+    borderRadius: shape.small,
     borderWidth: 1,
-    borderColor: colors.borderSubtle
+    borderColor: colors.outlineVariant
   },
   filterChipActive: {
-    borderColor: colors.textSecondary,
-    backgroundColor: colors.bgRaised
+    borderColor: colors.secondaryContainer,
+    backgroundColor: colors.secondaryContainer
   },
   filterChipText: {
-    fontSize: 12,
-    color: colors.textSecondary
+    ...type.labelLarge,
+    color: colors.onSurfaceVariant
   },
   filterChipTextActive: {
-    color: colors.textPrimary
+    color: colors.onSecondaryContainer
   },
   modeButton: {
     flexDirection: 'row',
@@ -130,8 +127,8 @@ export const hostScreenPrimaryStyles = StyleSheet.create({
   sortLabel: {
     flexShrink: 1,
     minWidth: 0,
-    fontSize: 12,
-    color: colors.textSecondary
+    ...type.labelLarge,
+    color: colors.onSurfaceVariant
   },
   toolbarSpacer: {
     flex: 1
@@ -157,11 +154,9 @@ export const hostScreenPrimaryStyles = StyleSheet.create({
     padding: spacing.xs
   },
   searchBar: {
-    paddingHorizontal: spacing.md,
+    paddingHorizontal: spacing.lg,
     paddingVertical: spacing.sm,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: colors.borderSubtle,
-    backgroundColor: colors.bgPanel
+    backgroundColor: colors.surface
   },
   centered: {
     flex: 1,

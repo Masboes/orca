@@ -6,15 +6,14 @@ import {
   Pressable,
   Linking,
   ActivityIndicator,
-  ScrollView,
-  Switch
+  ScrollView
 } from 'react-native'
+import { MaterialSwitch } from '../src/components/MaterialSwitch'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useFocusEffect, useRouter } from 'expo-router'
 import {
-  ChevronLeft,
+  ArrowLeft,
   Maximize2,
-  ChevronRight,
   Info,
   Bell,
   Wrench,
@@ -29,6 +28,10 @@ import {
   Sun
 } from 'lucide-react-native'
 import { colors, radii, spacing, typography } from '../src/theme/mobile-theme'
+import {
+  segmentedListStyles as segment,
+  settingsChromeStyles
+} from '../src/theme/segmented-list-styles'
 import { setFullscreenMode, useFullscreenMode } from '../src/layout/fullscreen-mode'
 import {
   setAwakeWhileAgentWorks,
@@ -110,7 +113,7 @@ export default function SettingsScreen() {
     <View style={[styles.container, { paddingTop: insets.top + spacing.sm }]}>
       <View style={styles.topRow}>
         <Pressable style={styles.backButton} onPress={() => router.back()}>
-          <ChevronLeft size={22} color={colors.textSecondary} />
+          <ArrowLeft size={24} color={colors.onSurface} />
         </Pressable>
         <Text style={styles.heading}>Settings</Text>
       </View>
@@ -119,112 +122,90 @@ export default function SettingsScreen() {
         contentContainerStyle={{ paddingBottom: insets.bottom + spacing.lg }}
         showsVerticalScrollIndicator={false}
       >
-        <View style={styles.section}>
-          <View style={styles.row}>
-            <Maximize2 size={16} color={colors.textSecondary} />
-            <Text style={styles.rowLabel}>Full screen</Text>
-            <Switch
+        <View style={segment.group}>
+          <View style={segment.item}>
+            <Maximize2 size={20} color={colors.onSurfaceVariant} />
+            <Text style={segment.label}>Full screen</Text>
+            <MaterialSwitch
               value={fullscreen}
               onValueChange={setFullscreenMode}
               accessibilityLabel="Full screen: hide the status bar and gesture line"
-              trackColor={{ false: colors.bgRaised, true: colors.textSecondary }}
-              thumbColor={colors.textPrimary}
             />
           </View>
-          <View style={styles.separator} />
-          <View style={styles.row}>
-            <Smartphone size={16} color={colors.textSecondary} />
-            <Text style={styles.rowLabel}>Hide gesture line</Text>
-            <Switch
+          <View style={segment.item}>
+            <Smartphone size={20} color={colors.onSurfaceVariant} />
+            <Text style={segment.label}>Hide gesture line</Text>
+            <MaterialSwitch
               value={fullscreen || hideGestureLine}
               disabled={fullscreen}
               onValueChange={(v) => void setHideGestureLine(v).catch(() => {})}
               accessibilityLabel="Hide the gesture line and keep the status bar"
-              trackColor={{ false: colors.bgRaised, true: colors.textSecondary }}
-              thumbColor={colors.textPrimary}
             />
           </View>
-          <View style={styles.separator} />
-          <View style={styles.row}>
-            <Sun size={16} color={colors.textSecondary} />
-            <Text style={styles.rowLabel}>Screen on while an agent works</Text>
-            <Switch
+          <View style={segment.item}>
+            <Sun size={20} color={colors.onSurfaceVariant} />
+            <Text style={segment.label}>Screen on while an agent works</Text>
+            <MaterialSwitch
               value={awakeWhileAgentWorks}
               onValueChange={(v) => void setAwakeWhileAgentWorks(v).catch(() => {})}
               accessibilityLabel="Keep the screen on while an agent in the open orca works"
-              trackColor={{ false: colors.bgRaised, true: colors.textSecondary }}
-              thumbColor={colors.textPrimary}
             />
           </View>
-          <View style={styles.separator} />
           <Pressable
-            style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
+            style={({ pressed }) => [segment.item, pressed && segment.itemPressed]}
             onPress={() => router.push('/terminal-settings')}
           >
-            <TerminalIcon size={16} color={colors.textSecondary} />
-            <Text style={styles.rowLabel}>Terminal</Text>
-            <ChevronRight size={16} color={colors.textMuted} />
+            <TerminalIcon size={20} color={colors.onSurfaceVariant} />
+            <Text style={segment.label}>Terminal</Text>
           </Pressable>
-          <View style={styles.separator} />
           <Pressable
-            style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
+            style={({ pressed }) => [segment.item, pressed && segment.itemPressed]}
             onPress={() => router.push('/native-chat-settings')}
           >
-            <MessageSquare size={16} color={colors.textSecondary} />
-            <Text style={styles.rowLabel}>Chat UI</Text>
-            <ChevronRight size={16} color={colors.textMuted} />
+            <MessageSquare size={20} color={colors.onSurfaceVariant} />
+            <Text style={segment.label}>Chat UI</Text>
           </Pressable>
-          <View style={styles.separator} />
           <Pressable
-            style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
+            style={({ pressed }) => [segment.item, pressed && segment.itemPressed]}
             onPress={() => router.push('/browser-settings')}
           >
-            <Globe size={16} color={colors.textSecondary} />
-            <Text style={styles.rowLabel}>Browser</Text>
-            <ChevronRight size={16} color={colors.textMuted} />
+            <Globe size={20} color={colors.onSurfaceVariant} />
+            <Text style={segment.label}>Browser</Text>
           </Pressable>
-          <View style={styles.separator} />
           <Pressable
-            style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
+            style={({ pressed }) => [segment.item, pressed && segment.itemPressed]}
             onPress={() => router.push('/voice-settings')}
           >
-            <Mic size={16} color={colors.textSecondary} />
-            <Text style={styles.rowLabel}>Voice</Text>
-            <ChevronRight size={16} color={colors.textMuted} />
+            <Mic size={20} color={colors.onSurfaceVariant} />
+            <Text style={segment.label}>Voice</Text>
           </Pressable>
-          <View style={styles.separator} />
           <Pressable
-            style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
+            style={({ pressed }) => [segment.item, pressed && segment.itemPressed]}
             onPress={() => router.push('/notifications')}
           >
-            <Bell size={16} color={colors.textSecondary} />
-            <Text style={styles.rowLabel}>Notifications</Text>
-            <ChevronRight size={16} color={colors.textMuted} />
+            <Bell size={20} color={colors.onSurfaceVariant} />
+            <Text style={segment.label}>Notifications</Text>
           </Pressable>
-          <View style={styles.separator} />
           <Pressable
-            style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
+            style={({ pressed }) => [segment.item, pressed && segment.itemPressed]}
             onPress={() => router.push('/troubleshoot')}
           >
-            <Wrench size={16} color={colors.textSecondary} />
-            <Text style={styles.rowLabel}>Troubleshooting</Text>
-            <ChevronRight size={16} color={colors.textMuted} />
+            <Wrench size={20} color={colors.onSurfaceVariant} />
+            <Text style={segment.label}>Troubleshooting</Text>
           </Pressable>
-          <View style={styles.separator} />
           <Pressable
-            style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
+            style={({ pressed }) => [segment.item, pressed && segment.itemPressed]}
             onPress={() => router.push('/about')}
           >
-            <Info size={16} color={colors.textSecondary} />
-            <Text style={styles.rowLabel}>About</Text>
-            <ChevronRight size={16} color={colors.textMuted} />
+            <Info size={20} color={colors.onSurfaceVariant} />
+            <Text style={segment.label}>About</Text>
           </Pressable>
         </View>
 
         {showCredentialCleanup ? (
-          <View style={[styles.section, styles.sectionSpacer]}>
+          <View style={[segment.group, segment.groupSpacer]}>
             <View style={styles.credentialCleanupRow}>
-              <KeyRound size={16} color={colors.statusAmber} />
+              <KeyRound size={20} color={colors.statusAmber} />
               <View style={styles.credentialCleanupCopy}>
                 <Text style={styles.credentialCleanupTitle}>Pairing credential cleanup</Text>
                 <Text accessibilityLiveRegion="polite" style={styles.rowHint}>
@@ -260,21 +241,20 @@ export default function SettingsScreen() {
           </View>
         ) : null}
 
-        <View style={[styles.section, styles.sectionSpacer]}>
+        <View style={[segment.group, segment.groupSpacer]}>
           <Pressable
-            style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
+            style={({ pressed }) => [segment.item, pressed && segment.itemPressed]}
             onPress={() => void Linking.openURL('https://www.onorca.dev/privacy')}
           >
-            <Shield size={16} color={colors.textSecondary} />
-            <Text style={styles.rowLabel}>Privacy Policy</Text>
+            <Shield size={20} color={colors.onSurfaceVariant} />
+            <Text style={segment.label}>Privacy Policy</Text>
           </Pressable>
-          <View style={styles.separator} />
           <Pressable
-            style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
+            style={({ pressed }) => [segment.item, pressed && segment.itemPressed]}
             onPress={() => void Linking.openURL('https://github.com/stablyai/orca/issues')}
           >
-            <LifeBuoy size={16} color={colors.textSecondary} />
-            <Text style={styles.rowLabel}>Support</Text>
+            <LifeBuoy size={20} color={colors.onSurfaceVariant} />
+            <Text style={segment.label}>Support</Text>
           </Pressable>
         </View>
       </ScrollView>
@@ -285,42 +265,19 @@ export default function SettingsScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.bgBase,
+    backgroundColor: colors.surfaceContainer,
     paddingHorizontal: spacing.lg
   },
-  topRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: spacing.xl
-  },
-  backButton: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: spacing.sm
-  },
-  heading: {
-    fontSize: 20,
-    fontWeight: '700',
-    color: colors.textPrimary
-  },
+  topRow: { ...settingsChromeStyles.topRow },
+  backButton: { ...settingsChromeStyles.backButton },
+  heading: { ...settingsChromeStyles.heading },
   section: {
-    backgroundColor: colors.bgPanel,
-    borderRadius: 12,
-    overflow: 'hidden'
+    ...settingsChromeStyles.section
   },
   sectionSpacer: {
     marginTop: spacing.md
   },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm + 2,
-    paddingVertical: spacing.md,
-    paddingHorizontal: spacing.md + 2
-  },
+  row: { ...settingsChromeStyles.row },
   rowPressed: {
     backgroundColor: colors.bgRaised
   },
@@ -364,9 +321,5 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: colors.textPrimary
   },
-  separator: {
-    height: StyleSheet.hairlineWidth,
-    backgroundColor: colors.borderSubtle,
-    marginHorizontal: spacing.md
-  }
+  separator: { ...settingsChromeStyles.separator }
 })

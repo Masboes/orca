@@ -3,7 +3,8 @@ import { ActivityIndicator, PanResponder, StyleSheet, View } from 'react-native'
 import { useFocusEffect } from 'expo-router'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Check, Mic } from 'lucide-react-native'
-import { colors } from '../../theme/mobile-theme'
+import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated'
+import { colors, motion } from '../../theme/mobile-theme'
 import { useResponsiveLayout } from '../../layout/responsive-layout'
 import { triggerError, triggerMediumImpact, triggerSelection } from '../../platform/haptics'
 import type { TerminalLiveAccessoryInput } from '../../terminal/terminal-live-accessory-input'
@@ -23,7 +24,12 @@ import {
   type PadLayoutKey,
   type PadPosition
 } from './floating-dictation-pad-position'
-import { PAD, PAD_KEY_CIRCLES, padStyles as styles } from './floating-dictation-pad-styles'
+import {
+  MIC_RADIUS,
+  PAD,
+  PAD_KEY_CIRCLES,
+  padStyles as styles
+} from './floating-dictation-pad-styles'
 import type { PadGlassCircle } from '../../terminal/terminal-webview-contract'
 import { DictationCornerArrows, DictationRing, keyInput } from './floating-pad-rings'
 
@@ -58,6 +64,15 @@ export function FloatingDictationPad(props: Props) {
   const voiceLevel = useVoiceLevelStream(isRecording)
   const voiceLook = useVoiceLook()
   const glassKey = useGlassKey()
+  // Glass keeps the circle: the frosting under the mic is drawn as one.
+  const micSquared = isRecording && !glassKey
+  const micShape = useSharedValue(micSquared ? 1 : 0)
+  useEffect(() => {
+    micShape.value = withSpring(micSquared ? 1 : 0, motion.spatialDefault)
+  }, [micShape, micSquared])
+  const micShapeStyle = useAnimatedStyle(() => ({
+    borderRadius: MIC_RADIUS.idle + (MIC_RADIUS.recording - MIC_RADIUS.idle) * micShape.value
+  }))
   const padRef = useRef<View>(null)
   const { onGlassGeometry } = props
   const fluidPalette = FLUID_LOOK_PALETTES[voiceLook]
@@ -349,10 +364,11 @@ export function FloatingDictationPad(props: Props) {
             onJumpToLastPrompt={props.onJumpToLastPrompt}
           />
           <View style={styles.centre} pointerEvents="box-none">
-            <View
+            <Animated.View
               {...micResponder.panHandlers}
               style={[
                 styles.mic,
+                micShapeStyle,
                 glassKey,
                 // After the glass rim: a red edge while recording, in every look, so silence is still obvious.
                 isRecording && styles.micRecording,
@@ -391,13 +407,13 @@ export function FloatingDictationPad(props: Props) {
                     fluidActive && fluidPalette
                       ? fluidIconColor(fluidPalette)
                       : isRecording
-                        ? colors.statusRed
-                        : colors.textPrimary
+                        ? colors.recording
+                        : colors.onPrimaryContainer
                   }
                   strokeWidth={2.2}
                 />
               )}
-            </View>
+            </Animated.View>
           </View>
         </View>
       ) : null}

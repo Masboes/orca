@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { Animated, Easing, StyleSheet, Text, View } from 'react-native'
 import { colors, typography } from '../../theme/mobile-theme'
 import type { VoiceLevelStream } from '../use-dictation-input-level'
-import { PAD } from './floating-dictation-pad-styles'
+import { MIC_RADIUS, PAD } from './floating-dictation-pad-styles'
+import { useGlassKey } from './pad-glass'
 import { FLUID_LOOK_PALETTES, useTalkTimerShown, type VoiceLook } from './voice-look'
 
 const MIC = 60
@@ -96,6 +97,7 @@ function RadialEqualizer({ stream, startedAt }: VisualizerProps) {
 /** Part of the button itself: a thin red edge around the mic that brightens and swells a little with the voice,
  *  smoothed over ~a quarter second so it breathes instead of flickering. */
 function SubtleEdge({ stream, startedAt }: VisualizerProps) {
+  const squared = !useGlassKey()
   const level = useRef(new Animated.Value(0)).current
   useEffect(
     () =>
@@ -115,6 +117,7 @@ function SubtleEdge({ stream, startedAt }: VisualizerProps) {
         pointerEvents="none"
         style={[
           styles.edge,
+          squared && styles.edgeSquared,
           {
             opacity: level.interpolate({ inputRange: [0, 1], outputRange: [0.35, 1] }),
             transform: [{ scale: level.interpolate({ inputRange: [0, 1], outputRange: [1, 1.1] }) }]
@@ -128,6 +131,7 @@ function SubtleEdge({ stream, startedAt }: VisualizerProps) {
 
 /** A soft glow that follows the voice, and a ring that spreads out from the mic on each loud syllable. */
 function Ripples({ stream, startedAt }: VisualizerProps) {
+  const squared = !useGlassKey()
   const glow = useRef(new Animated.Value(0)).current
   const [rings, setRings] = useState<{ id: number; progress: Animated.Value }[]>([])
   useEffect(() => {
@@ -158,6 +162,7 @@ function Ripples({ stream, startedAt }: VisualizerProps) {
         pointerEvents="none"
         style={[
           styles.glow,
+          squared && styles.glowSquared,
           {
             opacity: glow.interpolate({ inputRange: [0, 1], outputRange: [0.15, 0.6] }),
             transform: [
@@ -172,6 +177,7 @@ function Ripples({ stream, startedAt }: VisualizerProps) {
           pointerEvents="none"
           style={[
             styles.ring,
+            squared && styles.ringSquared,
             {
               opacity: progress.interpolate({ inputRange: [0, 1], outputRange: [0.7, 0] }),
               transform: [
@@ -209,7 +215,7 @@ const styles = StyleSheet.create({
     width: 3,
     height: BAR_LENGTH,
     borderRadius: 1.5,
-    backgroundColor: colors.statusRed,
+    backgroundColor: colors.recording,
     opacity: 0.85
   },
   glow: {
@@ -219,7 +225,7 @@ const styles = StyleSheet.create({
     width: MIC + 18,
     height: MIC + 18,
     borderRadius: (MIC + 18) / 2,
-    backgroundColor: colors.statusRed
+    backgroundColor: colors.recording
   },
   edge: {
     position: 'absolute',
@@ -229,7 +235,7 @@ const styles = StyleSheet.create({
     height: MIC + 8,
     borderRadius: (MIC + 8) / 2,
     borderWidth: 3,
-    borderColor: colors.statusRed
+    borderColor: colors.recording
   },
   ring: {
     position: 'absolute',
@@ -239,8 +245,12 @@ const styles = StyleSheet.create({
     height: MIC,
     borderRadius: MIC / 2,
     borderWidth: 2,
-    borderColor: colors.statusRed
+    borderColor: colors.recording
   },
+  // The halos follow the mic's recording shape (a rounded square unless glass keeps it round).
+  edgeSquared: { borderRadius: MIC_RADIUS.recording + 4 },
+  glowSquared: { borderRadius: MIC_RADIUS.recording + 9 },
+  ringSquared: { borderRadius: MIC_RADIUS.recording },
   timerPill: {
     position: 'absolute',
     top: -34,
@@ -251,13 +261,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 12,
-    backgroundColor: colors.bgPanel,
-    borderWidth: 1,
-    borderColor: colors.borderSubtle
+    backgroundColor: colors.recordingContainer
   },
-  recordDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.statusRed },
+  recordDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.recording },
   timerText: {
-    color: colors.textPrimary,
+    color: colors.onRecordingContainer,
     fontSize: 14,
     fontWeight: '600',
     fontFamily: typography.monoFamily,

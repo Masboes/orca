@@ -1,9 +1,11 @@
 import { useState, useCallback, useEffect } from 'react'
-import { AppState, Linking, View, Text, StyleSheet, Pressable, Switch } from 'react-native'
+import { AppState, Linking, View, Text, StyleSheet, Pressable } from 'react-native'
+import { MaterialSwitch } from '../src/components/MaterialSwitch'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useRouter, useFocusEffect } from 'expo-router'
-import { ChevronLeft } from 'lucide-react-native'
+import { ArrowLeft } from 'lucide-react-native'
 import { colors, spacing, typography } from '../src/theme/mobile-theme'
+import { settingsChromeStyles } from '../src/theme/segmented-list-styles'
 import {
   loadPushNotificationsEnabled,
   savePushNotificationsEnabled
@@ -76,7 +78,7 @@ export default function NotificationsScreen() {
     <View style={[styles.container, { paddingTop: insets.top + spacing.sm }]}>
       <View style={styles.topRow}>
         <Pressable style={styles.backButton} onPress={() => router.back()}>
-          <ChevronLeft size={22} color={colors.textSecondary} />
+          <ArrowLeft size={24} color={colors.onSurface} />
         </Pressable>
         <Text style={styles.heading}>Notifications</Text>
       </View>
@@ -84,12 +86,10 @@ export default function NotificationsScreen() {
       <View style={styles.section}>
         <View style={styles.row}>
           <Text style={styles.rowLabel}>Agent notifications</Text>
-          <Switch
+          <MaterialSwitch
             value={switchEnabled}
             disabled={notificationsBlocked}
             onValueChange={(v) => void togglePush(v)}
-            trackColor={{ false: colors.bgRaised, true: colors.textSecondary }}
-            thumbColor={colors.textPrimary}
           />
         </View>
         <Text style={styles.hint}>{hint}</Text>
@@ -112,39 +112,16 @@ export default function NotificationsScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.bgBase,
+    backgroundColor: colors.surfaceContainer,
     padding: spacing.lg
   },
-  topRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: spacing.xl
-  },
-  backButton: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: spacing.sm
-  },
-  heading: {
-    fontSize: 20,
-    fontWeight: '700',
-    color: colors.textPrimary
-  },
+  topRow: { ...settingsChromeStyles.topRow },
+  backButton: { ...settingsChromeStyles.backButton },
+  heading: { ...settingsChromeStyles.heading },
   section: {
-    backgroundColor: colors.bgPanel,
-    borderRadius: 12,
-    overflow: 'hidden'
+    ...settingsChromeStyles.section
   },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm + 2,
-    paddingVertical: spacing.md,
-    paddingHorizontal: spacing.md + 2
-  },
+  row: { ...settingsChromeStyles.row },
   rowLabel: {
     flex: 1,
     fontSize: typography.bodySize,

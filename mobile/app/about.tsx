@@ -1,11 +1,12 @@
 import { View, Text, StyleSheet, Pressable, Linking, Platform } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useRouter } from 'expo-router'
-import { ChevronLeft, Globe } from 'lucide-react-native'
+import { ArrowLeft, Globe } from 'lucide-react-native'
 import Svg, { Path } from 'react-native-svg'
 import Constants from 'expo-constants'
 import { OrcaLogo } from '../src/components/OrcaLogo'
 import { colors, spacing, typography } from '../src/theme/mobile-theme'
+import { settingsChromeStyles } from '../src/theme/segmented-list-styles'
 
 // Why: read version + native build identifier from expo-constants at
 // runtime so the About screen never drifts out of sync with app.json.
@@ -44,7 +45,7 @@ export default function AboutScreen() {
     <View style={[styles.container, { paddingTop: insets.top + spacing.sm }]}>
       <View style={styles.topRow}>
         <Pressable style={styles.backButton} onPress={() => router.back()}>
-          <ChevronLeft size={22} color={colors.textSecondary} />
+          <ArrowLeft size={24} color={colors.onSurface} />
         </Pressable>
         <Text style={styles.heading}>About</Text>
       </View>
@@ -89,27 +90,12 @@ export default function AboutScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.bgBase,
+    backgroundColor: colors.surfaceContainer,
     padding: spacing.lg
   },
-  topRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: spacing.xl
-  },
-  backButton: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: spacing.sm
-  },
-  heading: {
-    fontSize: 20,
-    fontWeight: '700',
-    color: colors.textPrimary
-  },
+  topRow: { ...settingsChromeStyles.topRow },
+  backButton: { ...settingsChromeStyles.backButton },
+  heading: { ...settingsChromeStyles.heading },
   brand: {
     alignItems: 'center',
     paddingVertical: spacing.xl,
@@ -127,17 +113,9 @@ const styles = StyleSheet.create({
     marginTop: spacing.xs
   },
   section: {
-    backgroundColor: colors.bgPanel,
-    borderRadius: 12,
-    overflow: 'hidden'
+    ...settingsChromeStyles.section
   },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm + 2,
-    paddingVertical: spacing.md,
-    paddingHorizontal: spacing.md + 2
-  },
+  row: { ...settingsChromeStyles.row },
   rowPressed: {
     backgroundColor: colors.bgRaised
   },
@@ -153,11 +131,7 @@ const styles = StyleSheet.create({
     fontSize: typography.bodySize,
     color: colors.textSecondary
   },
-  separator: {
-    height: StyleSheet.hairlineWidth,
-    backgroundColor: colors.borderSubtle,
-    marginHorizontal: spacing.md
-  },
+  separator: { ...settingsChromeStyles.separator },
   versionText: {
     marginTop: spacing.lg,
     textAlign: 'center',

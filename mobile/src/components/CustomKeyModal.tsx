@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from 'react'
-import { View, Text, Pressable, TextInput, Switch } from 'react-native'
+import { View, Text, Pressable, TextInput } from 'react-native'
+import { MaterialSwitch } from './MaterialSwitch'
 import { ChevronLeft } from 'lucide-react-native'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { colors } from '../theme/mobile-theme'
@@ -386,12 +387,7 @@ export function CustomKeyModal({ visible, onClose, onKeysChanged, onManageShortc
             />
             <View style={styles.switchRow}>
               <Text style={styles.switchLabel}>Press Enter</Text>
-              <Switch
-                value={macroEnter}
-                onValueChange={setMacroEnter}
-                trackColor={{ false: colors.bgRaised, true: colors.textSecondary }}
-                thumbColor={colors.textPrimary}
-              />
+              <MaterialSwitch value={macroEnter} onValueChange={setMacroEnter} />
             </View>
             <Pressable
               style={[styles.saveButton, !macroText.trim() && styles.saveButtonDisabled]}

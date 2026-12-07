@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native'
-import { colors } from '../../theme/mobile-theme'
+import { colors, shape } from '../../theme/mobile-theme'
 
 // An even 3×3 grid: the mic in the middle, eight equal round keys around it at the same spacing.
 const MIC = 60
@@ -8,6 +8,9 @@ const REACH = 60
 const SIZE = 2 * REACH + BUTTON
 
 export const PAD = { size: SIZE, mic: MIC }
+
+// While recording the mic morphs from a circle to a rounded square (the Recorder's stop shape).
+export const MIC_RADIUS = { idle: MIC / 2, recording: shape.largeIncreased }
 
 /** Where each key sits, from the pad's centre, with its radius: what the glass layer draws under. */
 const ring = (dx: number, dy: number) => ({ dx: dx * REACH, dy: dy * REACH, r: BUTTON / 2 })
@@ -28,17 +31,13 @@ const offset = (dx: number, dy: number) => ({
   top: SIZE / 2 + dy - BUTTON / 2
 })
 
-// The app's paper tones rather than pure white, so the pad reads as part of the warm theme.
+// M3 tonal icon buttons over the terminal: a container tone, a hairline of outlineVariant so the key holds
+// its edge over busy text, and a faint lift, not a dark halo.
 const raised = {
-  backgroundColor: colors.bgPanel,
-  borderWidth: 1,
-  borderColor: colors.borderSubtle,
-  shadowColor: '#000',
-  // A faint lift off the terminal, not a dark halo.
-  shadowOpacity: 0.06,
-  shadowRadius: 4,
-  shadowOffset: { width: 0, height: 1 },
-  elevation: 2
+  backgroundColor: colors.surfaceContainerHigh,
+  borderWidth: StyleSheet.hairlineWidth,
+  borderColor: colors.outlineVariant,
+  boxShadow: '0 1px 2px rgba(29,27,24,0.10)'
 } as const
 
 export const padStyles = StyleSheet.create({
@@ -66,13 +65,15 @@ export const padStyles = StyleSheet.create({
   cornerTopLeft: offset(-REACH, -REACH),
   cornerBottomLeft: offset(-REACH, REACH),
   cornerBottomRight: offset(REACH, REACH),
-  escText: { fontSize: 13, fontWeight: '700', color: colors.textSecondary, letterSpacing: 0.3 },
+  escText: { fontSize: 14, fontWeight: '600', color: colors.onSurfaceVariant, letterSpacing: 0.25 },
+  // Expressive press: the round key squares its corners and takes the next tone.
+  keyPressed: { borderRadius: shape.medium, backgroundColor: colors.surfaceContainerHighest },
   up: offset(0, -REACH),
   down: offset(0, REACH),
   left: offset(-REACH, 0),
   right: offset(REACH, 0),
-  // A light tint marks Enter without making it the heaviest key; the mic stays the main action.
-  enter: { backgroundColor: colors.bgRaised, borderColor: colors.textMuted },
+  // Enter is the tonal (secondaryContainer) key: marked, but quieter than the mic.
+  enter: { backgroundColor: colors.secondaryContainer },
   centre: {
     position: 'absolute',
     left: SIZE / 2 - MIC / 2,
@@ -82,15 +83,21 @@ export const padStyles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center'
   },
+  // The pad's one primary action: primaryContainer, the largest key.
   mic: {
     ...raised,
-    backgroundColor: colors.bgRaised,
+    backgroundColor: colors.primaryContainer,
     width: MIC,
     height: MIC,
-    borderRadius: MIC / 2,
     alignItems: 'center',
-    justifyContent: 'center'
+    justifyContent: 'center',
+    overflow: 'hidden'
   },
-  micRecording: { borderColor: colors.statusRed, borderWidth: 2 },
-  micDragging: { transform: [{ scale: 1.08 }], borderColor: colors.textSecondary }
+  // On air: the recording container and a 2dp ring in every look, so silence is still obvious.
+  micRecording: {
+    backgroundColor: colors.recordingContainer,
+    borderColor: colors.recording,
+    borderWidth: 2
+  },
+  micDragging: { transform: [{ scale: 1.08 }], borderColor: colors.outline }
 })

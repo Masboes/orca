@@ -2,14 +2,15 @@ import { useCallback, useEffect, useState } from 'react'
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useRouter } from 'expo-router'
-import { ChevronLeft, ChevronRight, Globe } from 'lucide-react-native'
+import { ArrowLeft, ChevronRight, Globe } from 'lucide-react-native'
 import { PickerModal, type PickerOption } from '../src/components/PickerModal'
 import {
   loadTerminalLinkOpenMode,
   saveTerminalLinkOpenMode,
   type MobileTerminalLinkOpenMode
 } from '../src/storage/preferences'
-import { colors, radii, spacing, typography } from '../src/theme/mobile-theme'
+import { colors, spacing, typography } from '../src/theme/mobile-theme'
+import { settingsChromeStyles } from '../src/theme/segmented-list-styles'
 
 const LINK_MODE_OPTIONS: PickerOption<MobileTerminalLinkOpenMode>[] = [
   {
@@ -49,7 +50,7 @@ export default function BrowserSettingsScreen(): React.JSX.Element {
     <View style={[styles.container, { paddingTop: insets.top + spacing.sm }]}>
       <View style={styles.topRow}>
         <Pressable style={styles.backButton} onPress={() => router.back()}>
-          <ChevronLeft size={22} color={colors.textSecondary} />
+          <ArrowLeft size={24} color={colors.onSurface} />
         </Pressable>
         <Text style={styles.heading}>Browser</Text>
       </View>
@@ -89,29 +90,13 @@ export default function BrowserSettingsScreen(): React.JSX.Element {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.bgBase,
+    backgroundColor: colors.surfaceContainer,
     paddingHorizontal: spacing.lg,
     paddingTop: 0
   },
-  topRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginTop: spacing.sm,
-    marginBottom: spacing.lg
-  },
-  backButton: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: spacing.sm
-  },
-  heading: {
-    fontSize: 20,
-    fontWeight: '700',
-    color: colors.textPrimary
-  },
+  topRow: { ...settingsChromeStyles.topRow },
+  backButton: { ...settingsChromeStyles.backButton },
+  heading: { ...settingsChromeStyles.heading },
   scrollContent: {
     paddingBottom: spacing.xl
   },
@@ -130,20 +115,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.xs
   },
   section: {
-    backgroundColor: colors.bgPanel,
-    borderRadius: radii.card,
-    overflow: 'hidden'
+    ...settingsChromeStyles.section
   },
   sectionTopGap: {
     marginTop: spacing.sm
   },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm + 2,
-    paddingVertical: spacing.md,
-    paddingHorizontal: spacing.md + 2
-  },
+  row: { ...settingsChromeStyles.row },
   rowPressed: {
     backgroundColor: colors.bgRaised
   },

@@ -1,6 +1,8 @@
 import { useState } from 'react'
-import { Pressable, StyleSheet, Switch, Text, TextInput, View } from 'react-native'
+import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native'
+import { MaterialSwitch } from './MaterialSwitch'
 import { colors, radii, spacing, typography } from '../theme/mobile-theme'
+import { settingsChromeStyles } from '../theme/segmented-list-styles'
 import {
   CLOUD_DICTATION_PROVIDER_NAMES,
   CLOUD_DICTATION_PROVIDERS,
@@ -102,12 +104,10 @@ export function CloudDictationSection() {
                   {PROVIDER_TEXT[settings.provider].about} Used instead of the desktop model.
                 </Text>
               </View>
-              <Switch
+              <MaterialSwitch
                 value={settings.enabled}
                 disabled={busy}
                 onValueChange={(v) => void run(() => setCloudDictationOptions({ enabled: v }))}
-                trackColor={{ false: colors.bgRaised, true: colors.textSecondary }}
-                thumbColor={colors.textPrimary}
                 accessibilityLabel={`Dictate with ${name}`}
               />
             </View>
@@ -215,23 +215,13 @@ const styles = StyleSheet.create({
     marginBottom: spacing.xs,
     paddingHorizontal: spacing.xs
   },
-  section: { backgroundColor: colors.bgPanel, borderRadius: radii.card, overflow: 'hidden' },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm + 2,
-    paddingVertical: spacing.md,
-    paddingHorizontal: spacing.md + 2
-  },
+  section: { ...settingsChromeStyles.section },
+  row: { ...settingsChromeStyles.row },
   rowPressed: { backgroundColor: colors.bgRaised },
   rowContent: { flex: 1 },
   rowLabel: { fontSize: typography.bodySize, fontWeight: '500', color: colors.textPrimary },
   rowSublabel: { fontSize: typography.bodySize - 2, color: colors.textSecondary, marginTop: 2 },
-  separator: {
-    height: StyleSheet.hairlineWidth,
-    backgroundColor: colors.borderSubtle,
-    marginHorizontal: spacing.md
-  },
+  separator: { ...settingsChromeStyles.separator },
   segmented: {
     flexDirection: 'row',
     alignItems: 'center',

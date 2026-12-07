@@ -1,32 +1,17 @@
 import { StyleSheet } from 'react-native'
-import { colors, radii, spacing, typography } from '../theme/mobile-theme'
+import { colors, spacing, typography } from '../theme/mobile-theme'
+import { settingsChromeStyles } from '../theme/segmented-list-styles'
 
 export const terminalSettingsScreenStyles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.bgBase,
+    backgroundColor: colors.surfaceContainer,
     paddingHorizontal: spacing.lg,
     paddingTop: 0
   },
-  topRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginTop: spacing.sm,
-    marginBottom: spacing.lg
-  },
-  backButton: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: spacing.sm
-  },
-  heading: {
-    fontSize: 20,
-    fontWeight: '700',
-    color: colors.textPrimary
-  },
+  topRow: { ...settingsChromeStyles.topRow },
+  backButton: { ...settingsChromeStyles.backButton },
+  heading: { ...settingsChromeStyles.heading },
   scrollContent: {
     paddingBottom: spacing.xl
   },
@@ -45,9 +30,7 @@ export const terminalSettingsScreenStyles = StyleSheet.create({
     paddingHorizontal: spacing.xs
   },
   section: {
-    backgroundColor: colors.bgPanel,
-    borderRadius: radii.card,
-    overflow: 'hidden'
+    ...settingsChromeStyles.section
   },
   sectionTopGap: {
     marginTop: spacing.sm
@@ -60,13 +43,7 @@ export const terminalSettingsScreenStyles = StyleSheet.create({
     color: colors.textSecondary,
     padding: spacing.md
   },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm + 2,
-    paddingVertical: spacing.md,
-    paddingHorizontal: spacing.md + 2
-  },
+  row: { ...settingsChromeStyles.row },
   rowPressed: {
     backgroundColor: colors.bgRaised
   },
@@ -83,9 +60,5 @@ export const terminalSettingsScreenStyles = StyleSheet.create({
     color: colors.textSecondary,
     marginTop: 2
   },
-  separator: {
-    height: StyleSheet.hairlineWidth,
-    backgroundColor: colors.borderSubtle,
-    marginHorizontal: spacing.md
-  }
+  separator: { ...settingsChromeStyles.separator }
 })

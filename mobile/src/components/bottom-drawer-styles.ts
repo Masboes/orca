@@ -1,5 +1,5 @@
 import { Platform, StyleSheet } from 'react-native'
-import { colors, spacing } from '../theme/mobile-theme'
+import { colors, shape, spacing } from '../theme/mobile-theme'
 
 export const bottomDrawerStyles = StyleSheet.create({
   overlay: {
@@ -11,7 +11,7 @@ export const bottomDrawerStyles = StyleSheet.create({
   },
   backdrop: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(0,0,0,0.5)'
+    backgroundColor: colors.scrim
   },
   backdropPressable: {
     ...StyleSheet.absoluteFillObject
@@ -23,19 +23,21 @@ export const bottomDrawerStyles = StyleSheet.create({
   anchorWide: {
     alignItems: 'center'
   },
+  // M3 modal bottom sheet: surfaceContainerLow, 28dp top corners. The scrim and the tone step carry the
+  // depth, so the shadow stays faint.
   drawer: {
-    backgroundColor: colors.bgBase,
-    borderTopLeftRadius: 16,
-    borderTopRightRadius: 16,
-    paddingHorizontal: spacing.md,
+    backgroundColor: colors.surfaceContainerLow,
+    borderTopLeftRadius: shape.extraLarge,
+    borderTopRightRadius: shape.extraLarge,
+    paddingHorizontal: spacing.lg,
     ...Platform.select({
       ios: {
         shadowColor: '#000',
-        shadowOffset: { width: 0, height: -2 },
-        shadowOpacity: 0.2,
-        shadowRadius: 10
+        shadowOffset: { width: 0, height: -1 },
+        shadowOpacity: 0.06,
+        shadowRadius: 8
       },
-      android: { elevation: 8 }
+      android: { elevation: 1 }
     })
   },
   drawerFill: {
@@ -46,16 +48,16 @@ export const bottomDrawerStyles = StyleSheet.create({
   },
   handle: {
     alignSelf: 'center',
-    width: 36,
+    width: 32,
     height: 4,
     borderRadius: 2,
-    backgroundColor: colors.textMuted,
+    backgroundColor: colors.onSurfaceVariant,
     opacity: 0.4
   },
   handleHitArea: {
     alignItems: 'center',
-    paddingTop: spacing.sm,
-    paddingBottom: spacing.md
+    paddingTop: spacing.lg,
+    paddingBottom: spacing.lg
   },
   staticContent: {
     minHeight: 0
@@ -69,6 +71,6 @@ export const bottomDrawerStyles = StyleSheet.create({
     left: 0,
     right: 0,
     height: 500,
-    backgroundColor: colors.bgBase
+    backgroundColor: colors.surfaceContainerLow
   }
 })

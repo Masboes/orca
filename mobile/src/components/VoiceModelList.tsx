@@ -1,6 +1,7 @@
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native'
 import { Check, Download, Trash2 } from 'lucide-react-native'
 import { colors, radii, spacing, typography } from '../theme/mobile-theme'
+import { settingsChromeStyles } from '../theme/segmented-list-styles'
 import {
   isModelInFlight,
   type MobileSpeechModel,
@@ -178,9 +179,5 @@ const styles = StyleSheet.create({
   readyActions: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   selectedTag: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   selectedText: { color: colors.statusGreen, fontSize: typography.metaSize, fontWeight: '600' },
-  separator: {
-    height: StyleSheet.hairlineWidth,
-    backgroundColor: colors.borderSubtle,
-    marginHorizontal: spacing.md
-  }
+  separator: { ...settingsChromeStyles.separator }
 })
