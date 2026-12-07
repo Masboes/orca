@@ -79,22 +79,25 @@ export const materialSettingsStyles = StyleSheet.create({
     height: segmented.gap,
     backgroundColor: SETTINGS_PAGE
   },
-  // Choice rows as an M3 Expressive button group: pills apart, the selected
-  // one filled primary and squared off (the selection shape morph).
+  // Choice rows as M3 segmented choices: outlined pills, the selected one
+  // filled with secondaryContainer and squared off a little (the selection
+  // shape morph). Tone, not a dark fill, marks the choice.
   segments: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: spacing.xs
+    gap: spacing.xs + 2
   },
   segment: {
     minHeight: 36,
     justifyContent: 'center',
     paddingHorizontal: spacing.md + 2,
     borderRadius: shape.full,
-    backgroundColor: colors.surfaceContainerHigh
+    borderWidth: 1,
+    borderColor: colors.outlineVariant
   },
   segmentOn: {
-    backgroundColor: colors.primary,
+    backgroundColor: colors.secondaryContainer,
+    borderColor: colors.secondaryContainer,
     borderRadius: shape.medium
   },
   segmentText: {
@@ -102,6 +105,7 @@ export const materialSettingsStyles = StyleSheet.create({
     color: colors.onSurfaceVariant
   },
   segmentTextOn: {
-    color: colors.onPrimary
+    color: colors.onSecondaryContainer,
+    fontWeight: '700'
   }
 })

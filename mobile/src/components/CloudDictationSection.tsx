@@ -233,15 +233,17 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     paddingVertical: 10
   },
+  // M3 filled button: a 40 dp primary pill.
   saveButton: {
     alignSelf: 'flex-start',
-    backgroundColor: colors.surfaceBright,
-    borderRadius: radii.button,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm
+    justifyContent: 'center',
+    minHeight: 40,
+    backgroundColor: colors.primary,
+    borderRadius: 20,
+    paddingHorizontal: spacing.xl
   },
-  saveDisabled: { opacity: 0.4 },
-  saveText: { color: colors.bgBase, fontWeight: '600', fontSize: typography.bodySize },
+  saveDisabled: { opacity: 0.38 },
+  saveText: { color: colors.onPrimary, fontWeight: '500', fontSize: 14, letterSpacing: 0.1 },
   offButton: { alignSelf: 'flex-start', paddingVertical: spacing.xs },
   removeText: { color: colors.statusRed, fontSize: typography.bodySize, fontWeight: '500' },
   error: { color: colors.statusRed, fontSize: typography.metaSize, marginTop: spacing.sm }

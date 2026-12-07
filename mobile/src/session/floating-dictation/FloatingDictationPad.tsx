@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ActivityIndicator, PanResponder, StyleSheet, View } from 'react-native'
+import Animated from 'react-native-reanimated'
 import { useFocusEffect } from 'expo-router'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Check, Mic } from 'lucide-react-native'
@@ -26,6 +27,7 @@ import {
 import { PAD, PAD_KEY_CIRCLES, padStyles as styles } from './floating-dictation-pad-styles'
 import type { PadGlassCircle } from '../../terminal/terminal-webview-contract'
 import { DictationCornerArrows, DictationRing, keyInput } from './floating-pad-rings'
+import { useMicShapeMorph } from './use-mic-shape-morph'
 
 type Props = {
   /** Live terminal input that can send; otherwise Back leaves the session as usual. */
@@ -58,6 +60,7 @@ export function FloatingDictationPad(props: Props) {
   const voiceLevel = useVoiceLevelStream(isRecording)
   const voiceLook = useVoiceLook()
   const glassKey = useGlassKey()
+  const micShape = useMicShapeMorph(PAD.mic, isRecording)
   const padRef = useRef<View>(null)
   const { onGlassGeometry } = props
   const fluidPalette = FLUID_LOOK_PALETTES[voiceLook]
@@ -349,14 +352,15 @@ export function FloatingDictationPad(props: Props) {
             onJumpToLastPrompt={props.onJumpToLastPrompt}
           />
           <View style={styles.centre} pointerEvents="box-none">
-            <View
+            <Animated.View
               {...micResponder.panHandlers}
               style={[
                 styles.mic,
                 glassKey,
                 // After the glass rim: a red edge while recording, in every look, so silence is still obvious.
                 isRecording && styles.micRecording,
-                drag && styles.micDragging
+                drag && styles.micDragging,
+                micShape
               ]}
               accessible
               accessibilityRole="button"
@@ -397,7 +401,7 @@ export function FloatingDictationPad(props: Props) {
                   strokeWidth={2.2}
                 />
               )}
-            </View>
+            </Animated.View>
           </View>
         </View>
       ) : null}

@@ -109,29 +109,29 @@ export type ThemeColors = Record<keyof typeof darkColors, string>
 export type ThemeName = 'light' | 'dark'
 
 // Material 3 scheme from a warm-paper seed, generated with Google's
-// material-color-utilities (HCT): neutrals hue 100 chroma 2.4, primary hue 75
-// chroma 12, secondary hue 85 chroma 8, tertiary sage hue 150. The legacy
+// material-color-utilities (HCT): neutrals hue 105 chroma 1.8, primary hue 85
+// chroma 10, secondary hue 92 chroma 7, tertiary sage hue 150. The legacy
 // tokens map onto the tonal roles, so every screen picks up the same ramp.
 export const lightColors: ThemeColors = {
-  bgBase: '#fef9f3', // surface (N98)
-  bgPanel: '#f8f3ed', // surfaceContainerLow (N96)
-  bgRaised: '#ece7e2', // surfaceContainerHigh (N92)
+  bgBase: '#fdf9f4', // surface (N98)
+  bgPanel: '#f7f3ef', // surfaceContainerLow (N96)
+  bgRaised: '#ece7e3', // surfaceContainerHigh (N92)
   // Between surfaceContainerHighest and outlineVariant: dividers stay quiet,
   // because M3 Expressive separates with tone and gaps before lines.
-  borderSubtle: '#e3ded7',
-  editorSurface: '#fffcf8',
+  borderSubtle: '#e3dfd9',
+  editorSurface: '#fefcf9',
 
   surfaceTranslucent: 'rgba(29,27,24,0.04)',
-  bubbleUser: '#f2ede8',
+  bubbleUser: '#f1ede9',
   surfaceElevated: '#ffffff',
-  bgBaseFade: 'rgba(254,249,243,0)',
+  bgBaseFade: 'rgba(253,249,244,0)',
 
-  textPrimary: '#1d1b18', // onSurface
-  textSecondary: '#49473e', // onSurfaceVariant
-  textMuted: '#5c5951', // NV38: the lightest tone that keeps 4.5:1 on surfaceContainerHigh
+  textPrimary: '#1c1b19', // onSurface
+  textSecondary: '#49473f', // onSurfaceVariant
+  textMuted: '#5b5952', // NV38: the lightest tone that keeps 4.5:1 on surfaceContainerHigh
 
   // Solid primary action fill: inverseSurface, a warm near-black.
-  surfaceBright: '#32302d',
+  surfaceBright: '#31302e',
 
   // A slate blue at tone 40, so links and selection read as "accent" without
   // the saturated web blue.
@@ -162,24 +162,24 @@ export const lightColors: ThemeColors = {
   // Matches the page rather than staying dark. In terminal mode the terminal is
   // the whole screen, so a dark pane under a light app reads as a bug, not as
   // the convention it is when the terminal is one pane among several.
-  terminalBg: '#fef9f3',
+  terminalBg: '#fdf9f4',
 
-  surfaceDim: '#ded9d4',
+  surfaceDim: '#ddd9d5',
   surfaceContainerLowest: '#ffffff',
-  surfaceContainerLow: '#f8f3ed',
-  surfaceContainer: '#f2ede8',
-  surfaceContainerHigh: '#ece7e2',
-  surfaceContainerHighest: '#e6e2dc',
-  onSurface: '#1d1b18',
-  onSurfaceVariant: '#49473e',
-  outline: '#7a776d',
-  outlineVariant: '#cbc6bb',
-  primary: '#6b5c48',
+  surfaceContainerLow: '#f7f3ef',
+  surfaceContainer: '#f1ede9',
+  surfaceContainerHigh: '#ece7e3',
+  surfaceContainerHighest: '#e6e2de',
+  onSurface: '#1c1b19',
+  onSurfaceVariant: '#49473f',
+  outline: '#7a776f',
+  outlineVariant: '#cac6bc',
+  primary: '#675d4b',
   onPrimary: '#ffffff',
-  primaryContainer: '#f5dfc6',
-  onPrimaryContainer: '#534432',
-  secondaryContainer: '#ede1cf',
-  onSecondaryContainer: '#4d4639',
+  primaryContainer: '#efe1ca',
+  onPrimaryContainer: '#4f4635',
+  secondaryContainer: '#eae1d2',
+  onSecondaryContainer: '#4b463b',
   tertiaryContainer: '#dbe5d7',
   onTertiaryContainer: '#40493f',
   errorContainer: '#ffdad4',
@@ -188,8 +188,8 @@ export const lightColors: ThemeColors = {
   recording: '#975b4c',
   recordingContainer: '#ffe2db',
   onRecordingContainer: '#6d3a2e',
-  inverseSurface: '#32302d',
-  inverseOnSurface: '#f5f0ea',
+  inverseSurface: '#31302e',
+  inverseOnSurface: '#f4f0ec',
   scrim: 'rgba(29,27,24,0.32)',
   pressedLayer: 'rgba(29,27,24,0.10)'
 }
