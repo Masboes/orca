@@ -282,27 +282,6 @@ describe('terminal WebView init surface replacement', () => {
     expect(resize).toHaveBeenCalledWith(80, 30)
   })
 
-  it('queues a text-scale resize behind the output before it', async () => {
-    dispatchInit(80, 'scrollback')
-    animationFrames.shift()?.()
-    while (writeCallbacks.length > 0) {
-      writeCallbacks.shift()?.()
-    }
-    const live = terminals[terminals.length - 1]!
-    const resize = vi.spyOn(live, 'resize')
-    const send = (data: unknown) =>
-      window.dispatchEvent(new MessageEvent('message', { data: JSON.stringify(data) }))
-    send({ type: 'write', data: 'output before the pinch' })
-    send({ type: 'set-font-scale', fontScale: 2 })
-    while (animationFrames.length > 0) {
-      animationFrames.shift()?.()
-    }
-    expect(resize).not.toHaveBeenCalled()
-    writeCallbacks.shift()?.()
-    await Promise.resolve()
-    expect(resize).toHaveBeenCalledTimes(1)
-  })
-
   it('never hands xterm an empty chunk, which its flush would strand', () => {
     dispatchInit(80, 'scrollback')
     animationFrames.shift()?.()

@@ -265,17 +265,8 @@ window.onerror = function(msg) {
         var cols = Math.floor(window.innerWidth / cellW);
         if (cols < MIN_FIT_COLS) return;
         var rows = Math.max(8, Math.floor(window.innerHeight / cellH));
-        // Why: a direct resize flushes xterm's write buffer (see runSizeChange); queue it like a host resize.
-        var scaleChange = function() {
-          if (!term) return;
-          term.resize(cols, rows);
-          emitKeyboardAvoidanceMetrics();
-          applyFitScale('text-scale');
-        };
-        scaleChange.resizesTerminal = true;
-        enqueueWriteBoundary(scaleChange);
-        pumpWrites(terminalGeneration);
-        return;
+        term.resize(cols, rows);
+        emitKeyboardAvoidanceMetrics();
       }
       applyFitScale('text-scale');
     });

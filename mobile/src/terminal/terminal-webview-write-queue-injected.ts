@@ -30,7 +30,7 @@ export const TERMINAL_WRITE_QUEUE_JS = `
     if (!ready || !term || writesDraining || gen !== terminalGeneration) return;
     var next = nextQueuedWrite();
     // Why: a status-dot selector chunk can normalize to ''; xterm's flushSync stops at '' and drops its callback.
-    if (next === '') return pumpWrites(gen);
+    while (next === '') next = nextQueuedWrite();
     if (typeof next !== 'string') {
       if (typeof next === 'function') return next.resizesTerminal ? runSizeChange(next, gen) : (next(), pumpWrites(gen));
       var callbacks = afterDrainCallbacks;
@@ -55,7 +55,11 @@ export const TERMINAL_WRITE_QUEUE_JS = `
     writesDraining = true;
     Promise.resolve().then(function() {
       if (gen !== terminalGeneration) return;
-      try { change(); } finally {
+      try {
+        change();
+      } catch (e) {
+        reportEngineError('terminal resize failed', e, false);
+      } finally {
         writesDraining = false;
         pumpWrites(gen);
       }
