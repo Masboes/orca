@@ -1,19 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import {
-  ActivityIndicator,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Switch,
-  Text,
-  View
-} from 'react-native'
+import { ActivityIndicator, Pressable, StyleSheet, Switch, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useRouter } from 'expo-router'
 import { ChevronRight } from 'lucide-react-native'
 import { colors, spacing, typography, switchColors } from '../src/theme/mobile-theme'
 import { insetGroupedStyles } from '../src/theme/inset-grouped-styles'
-import { LargeTitleHeader } from '../src/components/LargeTitleHeader'
+import { LargeTitleScrollView } from '../src/components/LargeTitleHeader'
 import { loadHosts } from '../src/transport/host-store'
 import type { HostProfile } from '../src/transport/types'
 import { useFocusedSettingsHostClients } from '../src/transport/settings-host-client-connections'
@@ -195,10 +187,10 @@ export default function VoiceSettingsScreen(): React.JSX.Element {
 
   return (
     <View style={[styles.container, { paddingTop: insets.top + spacing.sm }]}>
-      <LargeTitleHeader title="Voice" onBack={() => router.back()} />
-
       {/* One scroll for the whole screen, so no section falls off a short or landscape screen. */}
-      <ScrollView
+      <LargeTitleScrollView
+        title="Voice"
+        onBack={() => router.back()}
         contentContainerStyle={[insetGroupedStyles.readable, styles.scrollContent]}
         showsVerticalScrollIndicator={false}
       >
@@ -290,7 +282,7 @@ export default function VoiceSettingsScreen(): React.JSX.Element {
             {error ? <Text style={styles.error}>{error}</Text> : null}
           </>
         )}
-      </ScrollView>
+      </LargeTitleScrollView>
 
       <BottomDrawer visible={modelDrawerOpen} onClose={() => setModelDrawerOpen(false)}>
         <Text style={styles.drawerTitle}>Speech Model</Text>

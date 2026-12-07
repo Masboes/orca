@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
+import { Pressable, StyleSheet, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useRouter } from 'expo-router'
 import { ChevronRight, Globe } from 'lucide-react-native'
@@ -11,7 +11,7 @@ import {
 } from '../src/storage/preferences'
 import { colors, spacing, typography } from '../src/theme/mobile-theme'
 import { insetGroupedStyles } from '../src/theme/inset-grouped-styles'
-import { LargeTitleHeader } from '../src/components/LargeTitleHeader'
+import { LargeTitleScrollView } from '../src/components/LargeTitleHeader'
 
 const LINK_MODE_OPTIONS: PickerOption<MobileTerminalLinkOpenMode>[] = [
   {
@@ -49,9 +49,9 @@ export default function BrowserSettingsScreen(): React.JSX.Element {
 
   return (
     <View style={[styles.container, { paddingTop: insets.top + spacing.sm }]}>
-      <LargeTitleHeader title="Browser" onBack={() => router.back()} />
-
-      <ScrollView
+      <LargeTitleScrollView
+        title="Browser"
+        onBack={() => router.back()}
         contentContainerStyle={[insetGroupedStyles.readable, styles.scrollContent]}
         showsVerticalScrollIndicator={false}
       >
@@ -72,7 +72,7 @@ export default function BrowserSettingsScreen(): React.JSX.Element {
             <ChevronRight size={16} color={colors.textMuted} />
           </Pressable>
         </View>
-      </ScrollView>
+      </LargeTitleScrollView>
 
       <PickerModal<MobileTerminalLinkOpenMode>
         visible={pickerOpen}

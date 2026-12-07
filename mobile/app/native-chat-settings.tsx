@@ -1,9 +1,9 @@
-import { View, Text, StyleSheet, ScrollView, Switch } from 'react-native'
+import { View, Text, StyleSheet, Switch } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useRouter } from 'expo-router'
 import { colors, spacing, typography, switchColors } from '../src/theme/mobile-theme'
 import { insetGroupedStyles } from '../src/theme/inset-grouped-styles'
-import { LargeTitleHeader } from '../src/components/LargeTitleHeader'
+import { LargeTitleScrollView } from '../src/components/LargeTitleHeader'
 import { useMobileDefaultSessionViewPreference } from '../src/session/use-mobile-default-session-view-preference'
 
 export default function NativeChatSettingsScreen() {
@@ -15,9 +15,9 @@ export default function NativeChatSettingsScreen() {
 
   return (
     <View style={[styles.container, { paddingTop: insets.top + spacing.sm }]}>
-      <LargeTitleHeader title="Chat UI" onBack={() => router.back()} />
-
-      <ScrollView
+      <LargeTitleScrollView
+        title="Chat UI"
+        onBack={() => router.back()}
         contentContainerStyle={[
           insetGroupedStyles.readable,
           { paddingBottom: insets.bottom + spacing.lg }
@@ -44,7 +44,7 @@ export default function NativeChatSettingsScreen() {
             />
           </View>
         </View>
-      </ScrollView>
+      </LargeTitleScrollView>
     </View>
   )
 }

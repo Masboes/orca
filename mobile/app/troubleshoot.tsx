@@ -1,13 +1,5 @@
 import { useState, useCallback, useRef } from 'react'
-import {
-  View,
-  Text,
-  StyleSheet,
-  Pressable,
-  ScrollView,
-  ActivityIndicator,
-  Platform
-} from 'react-native'
+import { View, Text, StyleSheet, Pressable, ActivityIndicator, Platform } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useRouter } from 'expo-router'
 import {
@@ -21,7 +13,7 @@ import {
 } from 'lucide-react-native'
 import { colors, spacing, typography } from '../src/theme/mobile-theme'
 import { insetGroupedStyles } from '../src/theme/inset-grouped-styles'
-import { LargeTitleHeader } from '../src/components/LargeTitleHeader'
+import { LargeTitleScrollView } from '../src/components/LargeTitleHeader'
 import { loadHosts } from '../src/transport/host-store'
 import {
   startDiagnosticFetchTimeout,
@@ -180,9 +172,9 @@ export default function TroubleshootScreen() {
       ref={setTroubleshootRootRef}
       style={[styles.container, { paddingTop: insets.top + spacing.sm }]}
     >
-      <LargeTitleHeader title="Troubleshooting" onBack={() => router.back()} />
-
-      <ScrollView
+      <LargeTitleScrollView
+        title="Troubleshooting"
+        onBack={() => router.back()}
         style={styles.scroll}
         contentContainerStyle={[insetGroupedStyles.readable, styles.scrollContent]}
         showsVerticalScrollIndicator={false}
@@ -273,7 +265,7 @@ export default function TroubleshootScreen() {
         </View>
 
         <View style={{ height: spacing.xl }} />
-      </ScrollView>
+      </LargeTitleScrollView>
     </View>
   )
 }

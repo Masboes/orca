@@ -11,7 +11,7 @@ import { useRouter } from 'expo-router'
 import { ChevronRight, Smartphone, Type } from 'lucide-react-native'
 import { colors, spacing, switchColors } from '../src/theme/mobile-theme'
 import { insetGroupedStyles } from '../src/theme/inset-grouped-styles'
-import { LargeTitleHeader } from '../src/components/LargeTitleHeader'
+import { LargeTitle, LargeTitleNavBar } from '../src/components/LargeTitleHeader'
 import { loadHosts } from '../src/transport/host-store'
 import type { HostProfile } from '../src/transport/types'
 import { useFocusedSettingsHostClients } from '../src/transport/settings-host-client-connections'
@@ -258,7 +258,7 @@ export default function TerminalSettingsScreen() {
 
   return (
     <GestureHandlerRootView style={[styles.container, { paddingTop: insets.top + spacing.sm }]}>
-      <LargeTitleHeader title="Terminal" onBack={() => router.back()} />
+      <LargeTitleNavBar title="Terminal" onBack={() => router.back()} scrollY={scrollOffsetY} />
 
       <Animated.ScrollView
         ref={scrollRef}
@@ -270,6 +270,7 @@ export default function TerminalSettingsScreen() {
           scrollContentHeight.value = height
         }}
       >
+        <LargeTitle title="Terminal" />
         <Text style={styles.groupHeading}>When you leave the app</Text>
         <Text style={styles.groupDescription}>
           While you&apos;re using a terminal on your phone, Orca shrinks it to fit your screen. When

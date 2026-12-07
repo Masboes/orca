@@ -1,14 +1,5 @@
 import { useCallback, useRef, useState } from 'react'
-import {
-  View,
-  Text,
-  StyleSheet,
-  Pressable,
-  Linking,
-  ActivityIndicator,
-  ScrollView,
-  Switch
-} from 'react-native'
+import { View, Text, StyleSheet, Pressable, Linking, ActivityIndicator, Switch } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useFocusEffect, useRouter } from 'expo-router'
 import {
@@ -29,7 +20,7 @@ import {
 } from 'lucide-react-native'
 import { colors, radii, spacing, typography, switchColors } from '../src/theme/mobile-theme'
 import { GROUPED_ROW_ICON, insetGroupedStyles } from '../src/theme/inset-grouped-styles'
-import { LargeTitleHeader } from '../src/components/LargeTitleHeader'
+import { LargeTitleScrollView } from '../src/components/LargeTitleHeader'
 import { setFullscreenMode, useFullscreenMode } from '../src/layout/fullscreen-mode'
 import {
   setAwakeWhileAgentWorks,
@@ -109,9 +100,9 @@ export default function SettingsScreen() {
 
   return (
     <View style={[styles.container, { paddingTop: insets.top + spacing.sm }]}>
-      <LargeTitleHeader title="Settings" onBack={() => router.back()} />
-
-      <ScrollView
+      <LargeTitleScrollView
+        title="Settings"
+        onBack={() => router.back()}
         contentContainerStyle={[
           insetGroupedStyles.readable,
           { paddingBottom: insets.bottom + spacing.lg }
@@ -273,7 +264,7 @@ export default function SettingsScreen() {
             <Text style={styles.rowLabel}>Support</Text>
           </Pressable>
         </View>
-      </ScrollView>
+      </LargeTitleScrollView>
     </View>
   )
 }

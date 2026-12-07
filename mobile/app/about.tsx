@@ -1,4 +1,4 @@
-import { Linking, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
+import { Linking, Platform, Pressable, StyleSheet, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useRouter } from 'expo-router'
 import { Globe } from 'lucide-react-native'
@@ -7,7 +7,7 @@ import Constants from 'expo-constants'
 import { OrcaLogo } from '../src/components/OrcaLogo'
 import { colors, spacing, typography } from '../src/theme/mobile-theme'
 import { insetGroupedStyles } from '../src/theme/inset-grouped-styles'
-import { LargeTitleHeader } from '../src/components/LargeTitleHeader'
+import { LargeTitleScrollView } from '../src/components/LargeTitleHeader'
 
 // Why: read version + native build identifier from expo-constants at
 // runtime so the About screen never drifts out of sync with app.json.
@@ -44,10 +44,12 @@ export default function AboutScreen() {
 
   return (
     <View style={[styles.container, { paddingTop: insets.top + spacing.sm }]}>
-      <LargeTitleHeader title="About" onBack={() => router.back()} />
-
       {/* Scrolls so the last link stays reachable in a short window (landscape, split screen). */}
-      <ScrollView showsVerticalScrollIndicator={false}>
+      <LargeTitleScrollView
+        title="About"
+        onBack={() => router.back()}
+        showsVerticalScrollIndicator={false}
+      >
         <View style={styles.brand}>
           <OrcaLogo size={28} />
           <Text style={styles.brandName}>Orca</Text>
@@ -81,7 +83,7 @@ export default function AboutScreen() {
         </View>
 
         <Text style={styles.versionText}>{getVersionLabel()}</Text>
-      </ScrollView>
+      </LargeTitleScrollView>
     </View>
   )
 }
