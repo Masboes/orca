@@ -381,9 +381,9 @@ export function FloatingDictationPad(props: Props) {
                 <FluidOrb stream={voiceLevel} palette={fluidPalette} />
               ) : null}
               {isProcessing || isStarting ? (
-                <ActivityIndicator color={colors.textSecondary} />
+                <ActivityIndicator color={colors.onPrimary} />
               ) : inserted ? (
-                <Check size={26} color={colors.statusGreen} strokeWidth={2.6} />
+                <Check size={26} color={colors.onPrimary} strokeWidth={2.6} />
               ) : (
                 <Mic
                   size={26}
@@ -391,8 +391,8 @@ export function FloatingDictationPad(props: Props) {
                     fluidActive && fluidPalette
                       ? fluidIconColor(fluidPalette)
                       : isRecording
-                        ? colors.statusRed
-                        : colors.textPrimary
+                        ? colors.recording
+                        : colors.onPrimary
                   }
                   strokeWidth={2.2}
                 />

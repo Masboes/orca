@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native'
 import type { HostProfile } from '../transport/types'
 import { hostEndpointLabel } from '../transport/host-endpoint-label'
 import { colors, radii, spacing } from '../theme/mobile-theme'
+import { shape, typeScale } from '../theme/material-expressive-tokens'
 import { PickerModal } from './PickerModal'
 
 type Props = {
@@ -112,14 +113,11 @@ export function MobileHomeQuickActions(props: Props) {
 
 const styles = StyleSheet.create({
   sectionHeading: {
+    ...typeScale.titleSmall,
+    color: colors.primary,
     marginTop: spacing.xl,
     marginBottom: spacing.sm,
-    paddingHorizontal: spacing.xs,
-    color: colors.textMuted,
-    fontSize: 11,
-    fontWeight: '600',
-    textTransform: 'uppercase',
-    letterSpacing: 0.6
+    paddingHorizontal: spacing.xs
   },
   quickActions: {
     flexDirection: 'row',
@@ -132,13 +130,11 @@ const styles = StyleSheet.create({
     gap: spacing.sm + 2,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm + 2,
-    borderWidth: 1,
-    borderColor: colors.borderSubtle,
     borderRadius: radii.card,
-    backgroundColor: colors.bgPanel
+    backgroundColor: colors.surfaceContainer
   },
   quickActionPressed: {
-    backgroundColor: colors.bgRaised
+    backgroundColor: colors.surfaceContainerHigh
   },
   quickActionDisabled: {
     opacity: 0.45
@@ -146,10 +142,10 @@ const styles = StyleSheet.create({
   quickActionIcon: {
     width: 28,
     height: 28,
-    borderRadius: 9,
+    borderRadius: shape.medium,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.bgRaised
+    backgroundColor: colors.secondaryContainer
   },
   quickActionLabel: {
     color: colors.textSecondary,

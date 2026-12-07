@@ -1,6 +1,7 @@
 import { ChevronRight, Terminal } from 'lucide-react-native'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 import { colors, radii, spacing } from '../theme/mobile-theme'
+import { shape } from '../theme/material-expressive-tokens'
 import type { HomeResumeCard } from '../worktree/home-resume-card'
 
 const REPO_COLORS = ['#8b5cf6', '#3b82f6', '#22c55e', '#f59e0b', '#ef4444', '#ec4899', '#06b6d4']
@@ -57,21 +58,19 @@ const styles = StyleSheet.create({
   resumeCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: colors.bgPanel,
-    borderWidth: 1,
-    borderColor: colors.borderSubtle,
+    backgroundColor: colors.surfaceContainer,
     borderRadius: radii.card,
     paddingLeft: spacing.md,
     paddingRight: spacing.md,
     paddingVertical: 12
   },
   cardDisabled: { opacity: 0.45 },
-  cardPressed: { backgroundColor: colors.bgRaised },
+  cardPressed: { backgroundColor: colors.surfaceContainerHigh },
   resumeIcon: {
     width: 46,
     height: 46,
-    borderRadius: 13,
-    backgroundColor: colors.bgRaised,
+    borderRadius: shape.medium,
+    backgroundColor: colors.secondaryContainer,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 14

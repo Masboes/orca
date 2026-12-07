@@ -60,7 +60,7 @@ function RepeatKey({
       onAccessibilityAction={() => actions.sendKey(keyInput(keyId))}
     >
       <GlassFill />
-      <Icon size={22} color={colors.textSecondary} strokeWidth={2.3} />
+      <Icon size={22} color={colors.onSecondaryContainer} strokeWidth={2.3} />
     </Pressable>
   )
 }
@@ -99,7 +99,7 @@ export function DictationRing({
         accessibilityLabel="Enter"
       >
         <GlassFill />
-        <CornerDownLeft size={22} color={colors.textPrimary} strokeWidth={2.4} />
+        <CornerDownLeft size={22} color={colors.onPrimaryContainer} strokeWidth={2.4} />
       </Pressable>
       <RepeatKey
         keyId="backspace"
@@ -121,7 +121,7 @@ export function DictationRing({
         accessibilityHint="Long press to discard the recording"
       >
         <GlassFill />
-        <X size={20} color={colors.textSecondary} strokeWidth={2.2} />
+        <X size={20} color={colors.onSecondaryContainer} strokeWidth={2.2} />
       </Pressable>
     </>
   )
@@ -159,7 +159,7 @@ export function DictationCornerArrows({
           onAccessibilityAction={() => actions.sendKey(keyInput(keyId))}
         >
           <GlassFill />
-          <Icon size={22} color={colors.textSecondary} strokeWidth={2.3} />
+          <Icon size={22} color={colors.onSecondaryContainer} strokeWidth={2.3} />
         </Pressable>
       ))}
       <Pressable
@@ -173,7 +173,7 @@ export function DictationCornerArrows({
         accessibilityLabel="Scroll to my last message"
       >
         <GlassFill />
-        <ArrowUpToLine size={22} color={colors.textSecondary} strokeWidth={2.3} />
+        <ArrowUpToLine size={22} color={colors.onSecondaryContainer} strokeWidth={2.3} />
       </Pressable>
       <Pressable
         style={[styles.corner, styles.cornerBottomRight, glass]}
@@ -186,7 +186,7 @@ export function DictationCornerArrows({
         accessibilityLabel="Ctrl+End: scroll to the bottom"
       >
         <GlassFill />
-        <ArrowDownToLine size={22} color={colors.textSecondary} strokeWidth={2.3} />
+        <ArrowDownToLine size={22} color={colors.onSecondaryContainer} strokeWidth={2.3} />
       </Pressable>
     </>
   )

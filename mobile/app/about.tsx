@@ -6,6 +6,7 @@ import Svg, { Path } from 'react-native-svg'
 import Constants from 'expo-constants'
 import { OrcaLogo } from '../src/components/OrcaLogo'
 import { colors, spacing, typography } from '../src/theme/mobile-theme'
+import { materialSettingsStyles as settings } from '../src/theme/material-settings-styles'
 
 // Why: read version + native build identifier from expo-constants at
 // runtime so the About screen never drifts out of sync with app.json.
@@ -44,7 +45,7 @@ export default function AboutScreen() {
     <View style={[styles.container, { paddingTop: insets.top + spacing.sm }]}>
       <View style={styles.topRow}>
         <Pressable style={styles.backButton} onPress={() => router.back()}>
-          <ChevronLeft size={22} color={colors.textSecondary} />
+          <ChevronLeft size={24} color={colors.onSurface} />
         </Pressable>
         <Text style={styles.heading}>About</Text>
       </View>
@@ -60,7 +61,7 @@ export default function AboutScreen() {
           style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
           onPress={() => void Linking.openURL('https://onOrca.dev')}
         >
-          <Globe size={16} color={colors.textSecondary} />
+          <Globe size={20} color={colors.onSurfaceVariant} />
           <Text style={styles.rowValue}>onOrca.dev</Text>
         </Pressable>
         <View style={styles.separator} />
@@ -87,29 +88,10 @@ export default function AboutScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: colors.bgBase,
-    padding: spacing.lg
-  },
-  topRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: spacing.xl
-  },
-  backButton: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: spacing.sm
-  },
-  heading: {
-    fontSize: 20,
-    fontWeight: '700',
-    color: colors.textPrimary
-  },
+  container: settings.container,
+  topRow: settings.topRow,
+  backButton: settings.backButton,
+  heading: settings.heading,
   brand: {
     alignItems: 'center',
     paddingVertical: spacing.xl,
@@ -126,38 +108,17 @@ const styles = StyleSheet.create({
     color: colors.textMuted,
     marginTop: spacing.xs
   },
-  section: {
-    backgroundColor: colors.bgPanel,
-    borderRadius: 12,
-    overflow: 'hidden'
-  },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm + 2,
-    paddingVertical: spacing.md,
-    paddingHorizontal: spacing.md + 2
-  },
-  rowPressed: {
-    backgroundColor: colors.bgRaised
-  },
-  rowLabel: {
-    flex: 1,
-    fontSize: typography.bodySize,
-    fontWeight: '500',
-    color: colors.textPrimary
-  },
+  section: settings.section,
+  row: settings.row,
+  rowPressed: settings.rowPressed,
+  rowLabel: settings.rowLabelFill,
   rowValue: {
     flex: 1,
     textAlign: 'right',
     fontSize: typography.bodySize,
     color: colors.textSecondary
   },
-  separator: {
-    height: StyleSheet.hairlineWidth,
-    backgroundColor: colors.borderSubtle,
-    marginHorizontal: spacing.md
-  },
+  separator: settings.separator,
   versionText: {
     marginTop: spacing.lg,
     textAlign: 'center',

@@ -1,5 +1,6 @@
 import { StyleSheet } from 'react-native'
 import { colors, spacing, typography } from '../theme/mobile-theme'
+import { typeScale } from '../theme/material-expressive-tokens'
 
 export const hostScreenSecondaryStyles = StyleSheet.create({
   errorText: {
@@ -12,9 +13,9 @@ export const hostScreenSecondaryStyles = StyleSheet.create({
   sectionHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.md,
-    paddingBottom: spacing.xs
+    paddingHorizontal: spacing.lg + 2,
+    paddingTop: spacing.lg,
+    paddingBottom: spacing.sm
   },
   sectionIcon: {
     marginRight: spacing.xs
@@ -22,23 +23,19 @@ export const hostScreenSecondaryStyles = StyleSheet.create({
   sectionRepoIcon: {
     marginRight: spacing.xs
   },
+  // M3 navigation drawer section headline: titleSmall, sentence case.
   sectionTitle: {
-    fontSize: 11,
-    fontWeight: '600',
-    color: colors.textMuted,
-    textTransform: 'uppercase',
-    letterSpacing: 0.5
+    ...typeScale.titleSmall,
+    color: colors.onSurfaceVariant
   },
   sectionCount: {
-    fontSize: 11,
-    color: colors.textMuted,
+    ...typeScale.labelMedium,
+    color: colors.outline,
     marginLeft: spacing.xs
   },
+  // Navigation items sit 2 dp apart, with no divider line.
   separator: {
-    height: 1,
-    backgroundColor: colors.borderSubtle,
-    marginLeft: spacing.lg + 24,
-    marginRight: spacing.lg
+    height: 2
   },
   filterModalHeader: {
     flexDirection: 'row',

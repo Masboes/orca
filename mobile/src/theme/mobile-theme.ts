@@ -68,7 +68,38 @@ export const darkColors = {
   syntaxMeta: '#c586c0',
 
   // Terminal WebView background (Tokyonight) — separate from app chrome
-  terminalBg: '#1a1b26'
+  terminalBg: '#1a1b26',
+
+  // Material 3 tonal roles. Dark values come from the same warm-paper seed as
+  // the light scheme (see lightColors); legacy tokens above stay for old screens.
+  surfaceDim: '#141310',
+  surfaceContainerLowest: '#0f0e0b',
+  surfaceContainerLow: '#1d1b18',
+  surfaceContainer: '#211f1c',
+  surfaceContainerHigh: '#2b2a26',
+  surfaceContainerHighest: '#363531',
+  onSurface: '#e6e2dc',
+  onSurfaceVariant: '#cbc6bb',
+  outline: '#959086',
+  outlineVariant: '#49473e',
+  primary: '#d8c3ab',
+  onPrimary: '#3b2e1d',
+  primaryContainer: '#534432',
+  onPrimaryContainer: '#f5dfc6',
+  secondaryContainer: '#4d4639',
+  onSecondaryContainer: '#ede1cf',
+  tertiaryContainer: '#40493f',
+  onTertiaryContainer: '#dbe5d7',
+  errorContainer: '#71352b',
+  onErrorContainer: '#ffdad4',
+  recording: '#c3806f',
+  recordingContainer: '#5c2f26',
+  onRecordingContainer: '#ffdad2',
+  inverseSurface: '#e6e2dc',
+  inverseOnSurface: '#32302d',
+  scrim: 'rgba(0,0,0,0.5)',
+  // Pressed state layer: onSurface at 10% (M3 pressed opacity).
+  pressedLayer: 'rgba(230,226,220,0.10)'
 } as const
 
 // Every palette exposes exactly the dark palette's tokens, so a screen can read
@@ -77,44 +108,47 @@ export type ThemeColors = Record<keyof typeof darkColors, string>
 
 export type ThemeName = 'light' | 'dark'
 
-// Surfaces invert so bgRaised stays the surface closest to the reader. Status
-// and syntax hues darken rather than carry over — the dark tints are picked for
-// #111111 and wash out on white. Syntax follows VS Code Light+.
+// Material 3 scheme from a warm-paper seed, generated with Google's
+// material-color-utilities (HCT): neutrals hue 100 chroma 2.4, primary hue 75
+// chroma 12, secondary hue 85 chroma 8, tertiary sage hue 150. The legacy
+// tokens map onto the tonal roles, so every screen picks up the same ramp.
 export const lightColors: ThemeColors = {
-  // Warm off-white rather than pure white: a paper tone is easier to read for
-  // long stretches and keeps the greys from going blue.
-  bgBase: '#faf9f5',
-  bgPanel: '#f5f4ee',
-  bgRaised: '#ebe9e1',
-  borderSubtle: '#e0ded4',
-  editorSurface: '#fdfcfa',
+  bgBase: '#fef9f3', // surface (N98)
+  bgPanel: '#f8f3ed', // surfaceContainerLow (N96)
+  bgRaised: '#ece7e2', // surfaceContainerHigh (N92)
+  // Between surfaceContainerHighest and outlineVariant: dividers stay quiet,
+  // because M3 Expressive separates with tone and gaps before lines.
+  borderSubtle: '#e3ded7',
+  editorSurface: '#fffcf8',
 
-  surfaceTranslucent: 'rgba(0,0,0,0.04)',
-  bubbleUser: '#efede5',
+  surfaceTranslucent: 'rgba(29,27,24,0.04)',
+  bubbleUser: '#f2ede8',
   surfaceElevated: '#ffffff',
-  bgBaseFade: 'rgba(250,249,245,0)',
+  bgBaseFade: 'rgba(254,249,243,0)',
 
-  textPrimary: '#1a1a1a',
-  textSecondary: '#4a4a4a',
-  textMuted: '#5f5f5f',
+  textPrimary: '#1d1b18', // onSurface
+  textSecondary: '#49473e', // onSurfaceVariant
+  textMuted: '#5c5951', // NV38: the lightest tone that keeps 4.5:1 on surfaceContainerHigh
 
-  // The dark counterpart is a near-white fill on a dark screen; here the same
-  // "solid primary action" role needs a near-black fill instead.
-  surfaceBright: '#1a1a1a',
+  // Solid primary action fill: inverseSurface, a warm near-black.
+  surfaceBright: '#32302d',
 
-  accentBlue: '#2563eb',
+  // A slate blue at tone 40, so links and selection read as "accent" without
+  // the saturated web blue.
+  accentBlue: '#4a5e87',
   onAccent: '#ffffff',
 
-  statusGreen: '#15803d',
-  statusAmber: '#b45309',
-  statusRed: '#dc2626',
-  mergeGreen: '#15803d',
+  // Status hues at tone 40, chroma held near 40 so they sit with the paper.
+  statusGreen: '#3f683b',
+  statusAmber: '#855303',
+  statusRed: '#984538',
+  mergeGreen: '#3f683b',
   onMergeGreen: '#ffffff',
-  statusPurple: '#7c3aed',
-  gitDecorationAdded: '#2e7d32',
-  gitDecorationDeleted: '#b3261e',
-  diffAddedBg: 'rgba(46, 125, 50, 0.12)',
-  diffDeletedBg: 'rgba(179, 38, 30, 0.12)',
+  statusPurple: '#655785',
+  gitDecorationAdded: '#3f683b',
+  gitDecorationDeleted: '#984538',
+  diffAddedBg: 'rgba(63, 104, 59, 0.12)',
+  diffDeletedBg: 'rgba(152, 69, 56, 0.12)',
 
   syntaxComment: '#008000',
   syntaxKeyword: '#0000ff',
@@ -128,7 +162,36 @@ export const lightColors: ThemeColors = {
   // Matches the page rather than staying dark. In terminal mode the terminal is
   // the whole screen, so a dark pane under a light app reads as a bug, not as
   // the convention it is when the terminal is one pane among several.
-  terminalBg: '#faf9f5'
+  terminalBg: '#fef9f3',
+
+  surfaceDim: '#ded9d4',
+  surfaceContainerLowest: '#ffffff',
+  surfaceContainerLow: '#f8f3ed',
+  surfaceContainer: '#f2ede8',
+  surfaceContainerHigh: '#ece7e2',
+  surfaceContainerHighest: '#e6e2dc',
+  onSurface: '#1d1b18',
+  onSurfaceVariant: '#49473e',
+  outline: '#7a776d',
+  outlineVariant: '#cbc6bb',
+  primary: '#6b5c48',
+  onPrimary: '#ffffff',
+  primaryContainer: '#f5dfc6',
+  onPrimaryContainer: '#534432',
+  secondaryContainer: '#ede1cf',
+  onSecondaryContainer: '#4d4639',
+  tertiaryContainer: '#dbe5d7',
+  onTertiaryContainer: '#40493f',
+  errorContainer: '#ffdad4',
+  onErrorContainer: '#71352b',
+  // Recording: a desaturated terracotta (hue 32, chroma 30), clear but calm.
+  recording: '#975b4c',
+  recordingContainer: '#ffe2db',
+  onRecordingContainer: '#6d3a2e',
+  inverseSurface: '#32302d',
+  inverseOnSurface: '#f5f0ea',
+  scrim: 'rgba(29,27,24,0.32)',
+  pressedLayer: 'rgba(29,27,24,0.10)'
 }
 
 const palettes: Record<ThemeName, ThemeColors> = {
@@ -160,11 +223,11 @@ export const spacing = {
 } as const
 
 export const radii = {
-  row: 8,
+  row: 12,
   card: 16,
-  button: 8,
-  input: 8,
-  camera: 8,
+  button: 12,
+  input: 12,
+  camera: 12,
   // Large containers (the composer) — soft enough to read as a rounded card
   // rather than a boxed-in field.
   surface: 22

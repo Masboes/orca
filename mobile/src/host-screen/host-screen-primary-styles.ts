@@ -1,27 +1,29 @@
 import { StyleSheet } from 'react-native'
 import { colors, radii, spacing, typography } from '../theme/mobile-theme'
+import { shape, typeScale } from '../theme/material-expressive-tokens'
 
 export const hostScreenPrimaryStyles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors.bgBase
   },
+  // M3 top app bar: the same surface as the list, no rule underneath.
   topChrome: {
-    backgroundColor: colors.bgPanel,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.borderSubtle
+    backgroundColor: colors.bgBase
   },
   statusBar: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    minHeight: 34,
+    minHeight: 56,
     paddingTop: spacing.xs,
-    paddingHorizontal: spacing.lg
+    paddingLeft: spacing.xs,
+    paddingRight: spacing.lg
   },
   backButton: {
-    width: 32,
-    height: 32,
+    width: 48,
+    height: 48,
+    borderRadius: shape.full,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: spacing.xs
@@ -42,10 +44,11 @@ export const hostScreenPrimaryStyles = StyleSheet.create({
     marginRight: spacing.md
   },
   hostNameText: {
+    ...typeScale.titleLarge,
     flex: 1,
-    fontSize: 15,
-    fontWeight: '600',
-    color: colors.textPrimary
+    fontSize: 20,
+    fontWeight: '500',
+    color: colors.onSurface
   },
   reconnectButton: {
     paddingVertical: 4,
@@ -63,18 +66,15 @@ export const hostScreenPrimaryStyles = StyleSheet.create({
   toolbar: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: spacing.xs + 2,
+    paddingVertical: spacing.sm,
     paddingHorizontal: spacing.md,
-    gap: spacing.sm,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.borderSubtle
+    gap: spacing.sm
   },
   embeddedToolbar: {
-    paddingVertical: spacing.xs + 2,
+    paddingTop: spacing.xs,
+    paddingBottom: spacing.sm,
     paddingHorizontal: spacing.sm,
-    gap: spacing.xs,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.borderSubtle
+    gap: spacing.xs
   },
   embeddedToolbarRow: {
     flexDirection: 'row',
@@ -84,7 +84,7 @@ export const hostScreenPrimaryStyles = StyleSheet.create({
   embeddedFilterChip: {
     flex: 1,
     minWidth: 0,
-    height: 30,
+    height: 36,
     justifyContent: 'center',
     paddingHorizontal: spacing.xs,
     paddingVertical: 0
@@ -92,31 +92,32 @@ export const hostScreenPrimaryStyles = StyleSheet.create({
   embeddedModeButton: {
     flex: 1,
     minWidth: 0,
-    height: 30,
+    height: 36,
     justifyContent: 'center',
     paddingHorizontal: spacing.xs,
     paddingVertical: 0
   },
+  // M3 filter chip: outlined, 8 dp corners; selected fills secondaryContainer.
   filterChip: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    paddingHorizontal: spacing.sm + 2,
-    paddingVertical: spacing.xs,
-    borderRadius: 12,
+    gap: 6,
+    height: 32,
+    paddingHorizontal: spacing.md,
+    borderRadius: shape.small,
     borderWidth: 1,
-    borderColor: colors.borderSubtle
+    borderColor: colors.outlineVariant
   },
   filterChipActive: {
-    borderColor: colors.textSecondary,
-    backgroundColor: colors.bgRaised
+    borderColor: colors.secondaryContainer,
+    backgroundColor: colors.secondaryContainer
   },
   filterChipText: {
-    fontSize: 12,
-    color: colors.textSecondary
+    ...typeScale.labelLarge,
+    color: colors.onSurfaceVariant
   },
   filterChipTextActive: {
-    color: colors.textPrimary
+    color: colors.onSecondaryContainer
   },
   modeButton: {
     flexDirection: 'row',
@@ -128,10 +129,10 @@ export const hostScreenPrimaryStyles = StyleSheet.create({
     paddingVertical: spacing.xs
   },
   sortLabel: {
+    ...typeScale.labelLarge,
     flexShrink: 1,
     minWidth: 0,
-    fontSize: 12,
-    color: colors.textSecondary
+    color: colors.onSurfaceVariant
   },
   toolbarSpacer: {
     flex: 1
@@ -145,10 +146,10 @@ export const hostScreenPrimaryStyles = StyleSheet.create({
   },
   embeddedToolbarIconButton: {
     flex: 1,
-    height: 28,
+    height: 40,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: radii.button
+    borderRadius: shape.full
   },
   toolbarIconDisabled: {
     opacity: 0.6
@@ -159,9 +160,7 @@ export const hostScreenPrimaryStyles = StyleSheet.create({
   searchBar: {
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: colors.borderSubtle,
-    backgroundColor: colors.bgPanel
+    backgroundColor: colors.bgBase
   },
   centered: {
     flex: 1,

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { View, Text, Pressable, Switch } from 'react-native'
+import { View, Text, Pressable } from 'react-native'
+import { Switch } from '../src/components/MaterialSwitch'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import Animated, {
@@ -110,12 +111,12 @@ function HostFitRow({
       onPress={onPress}
       disabled={!client}
     >
-      <Smartphone size={16} color={colors.textSecondary} />
+      <Smartphone size={20} color={colors.onSurfaceVariant} />
       <View style={styles.rowContent}>
         <Text style={styles.rowLabel}>{hostName}</Text>
         <Text style={styles.rowSublabel}>{autoRestoreSummary(ms)}</Text>
       </View>
-      <ChevronRight size={16} color={colors.textMuted} />
+      <ChevronRight size={20} color={colors.onSurfaceVariant} />
     </Pressable>
   )
 }
@@ -258,7 +259,7 @@ export default function TerminalSettingsScreen() {
     <GestureHandlerRootView style={[styles.container, { paddingTop: insets.top + spacing.sm }]}>
       <View style={styles.topRow}>
         <Pressable style={styles.backButton} onPress={() => router.back()}>
-          <ChevronLeft size={22} color={colors.textSecondary} />
+          <ChevronLeft size={24} color={colors.onSurface} />
         </Pressable>
         <Text style={styles.heading}>Terminal</Text>
       </View>
@@ -318,12 +319,12 @@ export default function TerminalSettingsScreen() {
             style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
             onPress={() => setTextSizePickerOpen(true)}
           >
-            <Type size={16} color={colors.textSecondary} />
+            <Type size={20} color={colors.onSurfaceVariant} />
             <View style={styles.rowContent}>
               <Text style={styles.rowLabel}>Text size</Text>
               <Text style={styles.rowSublabel}>{textSizeSummary(textScale)}</Text>
             </View>
-            <ChevronRight size={16} color={colors.textMuted} />
+            <ChevronRight size={20} color={colors.onSurfaceVariant} />
           </Pressable>
         </View>
 

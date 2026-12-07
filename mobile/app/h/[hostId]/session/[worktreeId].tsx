@@ -4643,7 +4643,7 @@ export default function SessionScreen() {
                         accessibilityLabel="Show keyboard for live terminal input"
                         accessibilityHint="Typed text is sent directly to the active terminal"
                       >
-                        <KeyboardIcon size={15} color={colors.textSecondary} strokeWidth={2} />
+                        <KeyboardIcon size={20} color={colors.onSurfaceVariant} strokeWidth={2} />
                       </Pressable>
                       <MobileTerminalInputActions
                         showMic={false}
@@ -4727,12 +4727,12 @@ export default function SessionScreen() {
                     >
                       {isTerminalPhoneDisplayMode(activeHandle, terminalModes) ? (
                         <Monitor
-                          size={14}
+                          size={18}
                           color={canSend ? colors.textSecondary : colors.textMuted}
                         />
                       ) : (
                         <Smartphone
-                          size={14}
+                          size={18}
                           color={canSend ? colors.textSecondary : colors.textMuted}
                         />
                       )}
@@ -4754,7 +4754,7 @@ export default function SessionScreen() {
                       }
                     >
                       <ChevronsRight
-                        size={14}
+                        size={18}
                         color={
                           liveInputEnabled
                             ? colors.bgBase

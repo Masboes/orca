@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from 'react'
-import { View, Text, Pressable, TextInput, Switch } from 'react-native'
+import { View, Text, Pressable, TextInput } from 'react-native'
+import { Switch } from './MaterialSwitch'
 import { ChevronLeft } from 'lucide-react-native'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { colors } from '../theme/mobile-theme'

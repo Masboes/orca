@@ -66,7 +66,7 @@ export function MobileTerminalInputActions({
         {isAttaching ? (
           <ActivityIndicator size="small" color={colors.textSecondary} />
         ) : (
-          <ImagePlus size={17} color={colors.textSecondary} strokeWidth={2.4} />
+          <ImagePlus size={20} color={colors.onSurfaceVariant} strokeWidth={2} />
         )}
       </Pressable>
       {showMic ? (

@@ -1,4 +1,5 @@
-import { Pressable, Switch, Text, View } from 'react-native'
+import { Pressable, Text, View } from 'react-native'
+import { Switch } from './MaterialSwitch'
 import type { WorkspaceCreateSetupDecision } from '../tasks/workspace-create-params'
 import { colors } from '../theme/mobile-theme'
 import { newWorktreeFormStyles as styles } from './new-worktree-form-styles'

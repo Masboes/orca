@@ -1,6 +1,12 @@
 import { StyleSheet } from 'react-native'
 
 import { colors, spacing, radii, typography } from '../theme/mobile-theme'
+import { shape } from '../theme/material-expressive-tokens'
+
+// Shorter than the 64 dp M3 toolbar: the terminal above is the content that matters.
+const TOOLBAR_HEIGHT = 52
+const KEY_HEIGHT = 40
+const TOOLBAR_PADDING = (TOOLBAR_HEIGHT - KEY_HEIGHT) / 2
 
 export const mobileSessionCommandInputStyles = StyleSheet.create({
   createWarningBanner: {
@@ -64,21 +70,27 @@ export const mobileSessionCommandInputStyles = StyleSheet.create({
     fontSize: typography.bodySize,
     fontWeight: '600'
   },
-  // The same paper tone as the bars down to the screen edge, so the gesture area is not a lighter strip.
+  // The dock is plain paper; the row inside it is an M3 Expressive floating
+  // toolbar: a surfaceContainer pill that sits over the page instead of a bar.
   commandDock: {
     zIndex: 20,
-    backgroundColor: colors.bgPanel
+    backgroundColor: colors.bgBase
   },
   accessoryBar: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    paddingLeft: spacing.sm,
-    borderTopWidth: 1,
-    borderTopColor: colors.borderSubtle,
-    backgroundColor: colors.bgPanel
+    gap: spacing.xs,
+    minHeight: TOOLBAR_HEIGHT,
+    marginHorizontal: spacing.sm,
+    marginTop: spacing.xs,
+    marginBottom: spacing.sm,
+    paddingLeft: TOOLBAR_PADDING,
+    borderRadius: shape.full,
+    backgroundColor: colors.surfaceContainer,
+    overflow: 'hidden'
   },
-  chipOnlyBar: { paddingVertical: 4 },
+  // With only the chip, the toolbar hugs it rather than spanning the screen.
+  chipOnlyBar: { alignSelf: 'flex-start', paddingRight: TOOLBAR_PADDING },
   // The chip and the preview give way first, so the keys always keep room to scroll.
   liveInputPreview: {
     flexShrink: 1,
@@ -92,40 +104,54 @@ export const mobileSessionCommandInputStyles = StyleSheet.create({
     minWidth: 120
   },
   accessoryContent: {
-    paddingHorizontal: spacing.sm,
-    paddingVertical: spacing.xs,
+    alignItems: 'center',
+    paddingLeft: spacing.xs,
+    paddingRight: TOOLBAR_PADDING,
+    paddingVertical: TOOLBAR_PADDING,
     gap: spacing.xs
   },
+  // Keys are small "square" M3 buttons on the lightest tone: keycaps on the pill.
   accessoryKey: {
-    backgroundColor: colors.bgRaised,
-    paddingHorizontal: spacing.sm + 2,
-    paddingVertical: spacing.xs,
-    borderRadius: radii.button,
-    minWidth: 36,
-    alignItems: 'center'
+    backgroundColor: colors.surfaceContainerLowest,
+    paddingHorizontal: spacing.md,
+    height: KEY_HEIGHT,
+    borderRadius: shape.medium,
+    minWidth: 44,
+    alignItems: 'center',
+    justifyContent: 'center'
   },
-  // The keyboard and image buttons match the chip's height, so the row reads as one line.
-  rowButton: { minHeight: 30, justifyContent: 'center' },
+  // Keyboard and image are toolbar icon buttons: no container until pressed.
+  rowButton: {
+    width: KEY_HEIGHT,
+    minWidth: KEY_HEIGHT,
+    paddingHorizontal: 0,
+    borderRadius: shape.full,
+    backgroundColor: 'transparent'
+  },
+  // Pressed: the state layer darkens the key and its corners tighten (the
+  // Expressive shape morph), so a press reads by shape as well as tone.
   accessoryKeyPressed: {
-    backgroundColor: colors.borderSubtle
+    backgroundColor: colors.surfaceContainerHighest,
+    borderRadius: shape.small
   },
+  // Selected toggle (live input on): the filled primary of an M3 toggle button.
   accessoryKeyActive: {
-    backgroundColor: colors.textPrimary
+    backgroundColor: colors.primary
   },
   customAccessoryKey: {
     borderWidth: 1,
-    borderColor: colors.borderSubtle
+    borderColor: colors.outlineVariant
   },
   accessoryKeyDisabled: {
-    opacity: 0.35
+    opacity: 0.38
   },
   accessoryKeyText: {
-    color: colors.textSecondary,
-    fontSize: 12,
+    color: colors.onSurfaceVariant,
+    fontSize: 13,
     fontFamily: typography.monoFamily
   },
   accessoryKeyTextActive: {
-    color: colors.bgBase,
+    color: colors.onPrimary,
     fontWeight: '700'
   },
   accessoryKeyTextDisabled: {
@@ -134,14 +160,12 @@ export const mobileSessionCommandInputStyles = StyleSheet.create({
   keyboardDismissKey: {
     alignItems: 'center',
     justifyContent: 'center',
-    marginLeft: spacing.sm,
-    marginVertical: spacing.xs,
-    backgroundColor: colors.bgRaised,
-    paddingHorizontal: spacing.sm + 2,
-    paddingVertical: 0,
-    borderRadius: radii.button,
-    minWidth: 36,
-    height: 28
+    marginLeft: spacing.xs,
+    backgroundColor: colors.surfaceContainerLowest,
+    paddingHorizontal: spacing.md,
+    borderRadius: shape.medium,
+    minWidth: 44,
+    height: KEY_HEIGHT
   },
   keyboardDismissGlyph: {
     alignItems: 'center',

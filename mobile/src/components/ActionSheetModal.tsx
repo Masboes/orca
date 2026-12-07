@@ -1,7 +1,8 @@
 import { useRef, type ReactNode } from 'react'
 import { ActivityIndicator, View, Text, Pressable, StyleSheet } from 'react-native'
 import { Edit3, Trash2, type LucideIcon } from 'lucide-react-native'
-import { colors, spacing, typography } from '../theme/mobile-theme'
+import { colors, spacing } from '../theme/mobile-theme'
+import { segmentCorners, segmented, typeScale } from '../theme/material-expressive-tokens'
 import { BottomDrawer } from './BottomDrawer'
 
 export type ActionSheetAction = {
@@ -62,10 +63,10 @@ export function ActionSheetContent({ title, message, actions, onClose }: Content
           const customIcon = action.renderIcon?.()
           return (
             <View key={action.label}>
-              {i > 0 && <View style={styles.separator} />}
               <Pressable
                 style={({ pressed }) => [
                   styles.action,
+                  segmentCorners(i, actions.length),
                   action.disabled && styles.actionDisabled,
                   pressed && !action.disabled && !action.loading && styles.actionPressed
                 ]}
@@ -79,7 +80,8 @@ export function ActionSheetContent({ title, message, actions, onClose }: Content
               >
                 {customIcon ?? (
                   <Icon
-                    size={16}
+                    size={20}
+                    strokeWidth={1.9}
                     color={action.destructive ? colors.statusRed : colors.textSecondary}
                   />
                 )}
@@ -143,62 +145,57 @@ export function ActionSheetModal({ visible, title, message, actions, onClose }: 
   )
 }
 
+// An M3 Expressive segmented list: each action is its own tile, 2 dp apart,
+// with large outer corners on the group and small corners at the joins.
 const styles = StyleSheet.create({
   header: {
     paddingHorizontal: spacing.xs,
-    paddingBottom: spacing.sm
+    paddingBottom: spacing.md
   },
   title: {
-    fontSize: 13,
-    fontWeight: '500',
-    color: colors.textMuted
+    ...typeScale.titleSmall,
+    color: colors.onSurfaceVariant
   },
   message: {
-    fontSize: 12,
-    color: colors.textMuted,
+    ...typeScale.bodySmall,
+    color: colors.onSurfaceVariant,
     marginTop: 2
   },
   actionGroup: {
-    backgroundColor: colors.bgPanel,
-    borderRadius: 12,
-    overflow: 'hidden'
-  },
-  separator: {
-    height: StyleSheet.hairlineWidth,
-    backgroundColor: colors.borderSubtle,
-    marginHorizontal: spacing.md
+    gap: segmented.gap
   },
   action: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.sm + 2,
+    gap: spacing.lg,
+    minHeight: 56,
     paddingVertical: spacing.md,
-    paddingHorizontal: spacing.md + 2
+    paddingHorizontal: spacing.lg,
+    backgroundColor: colors.surfaceContainerLowest
   },
   actionDisabled: {
-    opacity: 0.58
+    opacity: 0.38
   },
   actionPressed: {
-    backgroundColor: colors.bgRaised
+    backgroundColor: colors.surfaceContainerHigh
   },
   actionTextBlock: {
     flex: 1,
     minWidth: 0
   },
   actionText: {
-    fontSize: typography.bodySize,
-    fontWeight: '500',
-    color: colors.textPrimary
+    ...typeScale.bodyLarge,
+    letterSpacing: 0.2,
+    color: colors.onSurface
   },
   actionTextDisabled: {
-    color: colors.textSecondary
+    color: colors.onSurfaceVariant
   },
   actionTextDestructive: {
     color: colors.statusRed
   },
   actionHint: {
-    marginTop: 2,
-    fontSize: typography.metaSize,
-    color: colors.textMuted
+    ...typeScale.bodyMedium,
+    color: colors.onSurfaceVariant
   }
 })

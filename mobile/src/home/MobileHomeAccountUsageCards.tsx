@@ -9,6 +9,7 @@ import {
   type ProviderKey
 } from '../components/AccountUsage'
 import { colors, radii, spacing } from '../theme/mobile-theme'
+import { shape, typeScale } from '../theme/material-expressive-tokens'
 import type { HostProfile } from '../transport/types'
 
 export function MobileHomeAccountUsageCards(props: {
@@ -91,26 +92,21 @@ export function MobileHomeAccountUsageCards(props: {
 
 const styles = StyleSheet.create({
   sectionHeading: {
-    fontSize: 11,
-    fontWeight: '600',
-    color: colors.textMuted,
-    textTransform: 'uppercase',
-    letterSpacing: 0.6,
+    ...typeScale.titleSmall,
+    color: colors.primary,
     marginTop: spacing.xl,
     marginBottom: spacing.sm,
     paddingHorizontal: spacing.xs
   },
   card: {
-    backgroundColor: colors.bgPanel,
-    borderWidth: 1,
-    borderColor: colors.borderSubtle,
+    backgroundColor: colors.surfaceContainer,
     borderRadius: radii.card,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm + 2,
     gap: spacing.sm,
     marginBottom: spacing.sm
   },
-  cardPressed: { backgroundColor: colors.bgRaised },
+  cardPressed: { backgroundColor: colors.surfaceContainerHigh },
   hostLabel: {
     fontSize: 11,
     color: colors.textMuted,
@@ -122,8 +118,8 @@ const styles = StyleSheet.create({
   icon: {
     width: 32,
     height: 32,
-    borderRadius: 9,
-    backgroundColor: colors.bgRaised,
+    borderRadius: shape.medium,
+    backgroundColor: colors.secondaryContainer,
     alignItems: 'center',
     justifyContent: 'center'
   },

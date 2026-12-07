@@ -6,7 +6,8 @@ import { BottomDrawer } from '../components/BottomDrawer'
 import { ActionSheetContent, type ActionSheetAction } from '../components/ActionSheetModal'
 import { MobileAgentIcon } from '../components/MobileAgentIcon'
 import { triggerMediumImpact } from '../platform/haptics'
-import { colors, radii, spacing, typography } from '../theme/mobile-theme'
+import { colors, spacing } from '../theme/mobile-theme'
+import { shape, typeScale } from '../theme/material-expressive-tokens'
 import {
   getMobileSessionTabTitle,
   resolveMobileTerminalTabAgentId
@@ -122,7 +123,7 @@ export function MobileSessionSheet(props: Props) {
           onPress={after(props.onNewTab)}
           accessibilityLabel="New tab"
         >
-          <Plus size={14} color={colors.textSecondary} strokeWidth={2.2} />
+          <Plus size={18} color={colors.onSurfaceVariant} strokeWidth={2} />
         </Pressable>
         <Pressable
           style={({ pressed }) => [
@@ -134,7 +135,7 @@ export function MobileSessionSheet(props: Props) {
           onPress={after(props.onQuickCommands)}
           accessibilityLabel="Quick commands"
         >
-          <Zap size={14} color={colors.textSecondary} strokeWidth={2.2} />
+          <Zap size={18} color={colors.onSurfaceVariant} strokeWidth={2} />
         </Pressable>
       </View>
 
@@ -160,7 +161,7 @@ export function MobileSessionChip({
 }) {
   return (
     <Pressable
-      style={({ pressed }) => [styles.chip, pressed && styles.tabPressed]}
+      style={({ pressed }) => [styles.chip, pressed && styles.chipPressed]}
       onPress={onPress}
       hitSlop={4}
       accessibilityRole="button"
@@ -173,50 +174,63 @@ export function MobileSessionChip({
       <Text style={[styles.chipMeta, warning && styles.retry]} numberOfLines={1}>
         {summary}
       </Text>
-      <ChevronUp size={12} color={colors.textMuted} strokeWidth={2.4} />
+      <ChevronUp size={14} color={colors.onSecondaryContainer} strokeWidth={2.2} />
     </Pressable>
   )
 }
 
 const styles = StyleSheet.create({
+  // Leads the floating toolbar as a tonal pill, so the session reads as the
+  // toolbar's anchor rather than one more key.
   chip: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    gap: 6,
     flexShrink: 1,
     minWidth: 56,
-    maxWidth: 140,
-    minHeight: 30,
-    paddingHorizontal: 8,
-    borderRadius: radii.button,
-    backgroundColor: colors.bgRaised
+    maxWidth: 150,
+    height: 40,
+    paddingLeft: 14,
+    paddingRight: 10,
+    borderRadius: shape.full,
+    backgroundColor: colors.secondaryContainer
   },
-  chipTitle: { flexShrink: 1, fontSize: 12, fontWeight: '600', color: colors.textPrimary },
-  chipMeta: { fontSize: 11, color: colors.textSecondary },
-  header: { paddingHorizontal: spacing.xs, paddingBottom: spacing.sm },
-  title: { fontSize: 15, fontWeight: '600', color: colors.textPrimary },
-  summary: { fontSize: typography.metaSize, color: colors.textSecondary, marginTop: 2 },
+  chipTitle: {
+    ...typeScale.labelLarge,
+    flexShrink: 1,
+    fontWeight: '600',
+    color: colors.onSecondaryContainer
+  },
+  chipPressed: { borderRadius: shape.medium, opacity: 0.8 },
+  chipMeta: { ...typeScale.labelMedium, color: colors.onSecondaryContainer, opacity: 0.7 },
+  header: { paddingHorizontal: spacing.xs, paddingBottom: spacing.lg },
+  title: { ...typeScale.titleLarge, color: colors.onSurface },
+  summary: { ...typeScale.bodyMedium, color: colors.onSurfaceVariant, marginTop: 2 },
   retry: { color: colors.statusAmber },
+  // M3 filter chips: outlined when idle, secondaryContainer when selected.
   tabs: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 6,
+    gap: spacing.sm,
     paddingHorizontal: spacing.xs,
-    paddingBottom: spacing.md
+    paddingBottom: spacing.lg
   },
   tab: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    justifyContent: 'center',
+    gap: spacing.sm,
     maxWidth: 200,
-    minHeight: 32,
-    paddingHorizontal: 10,
-    borderRadius: radii.button,
-    backgroundColor: colors.bgRaised
+    minWidth: 40,
+    height: 36,
+    paddingHorizontal: spacing.md,
+    borderRadius: shape.small,
+    borderWidth: 1,
+    borderColor: colors.outlineVariant
   },
-  tabActive: { backgroundColor: colors.textPrimary },
-  tabPressed: { opacity: 0.7 },
-  tabText: { fontSize: 13, color: colors.textSecondary },
-  tabTextActive: { color: colors.bgBase, fontWeight: '600' },
-  disabled: { opacity: 0.4 }
+  tabActive: { backgroundColor: colors.secondaryContainer, borderColor: colors.secondaryContainer },
+  tabPressed: { backgroundColor: colors.pressedLayer },
+  tabText: { ...typeScale.labelLarge, color: colors.onSurfaceVariant },
+  tabTextActive: { color: colors.onSecondaryContainer, fontWeight: '600' },
+  disabled: { opacity: 0.38 }
 })

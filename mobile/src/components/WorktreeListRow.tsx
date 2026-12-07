@@ -6,6 +6,7 @@ import type { AgentWorkingMode } from '../../../src/shared/agent-status-types'
 import type { RuntimeWorktreeAgentRow } from '../../../src/shared/runtime-types'
 import { triggerMediumImpact } from '../platform/haptics'
 import { colors, radii, spacing, typography } from '../theme/mobile-theme'
+import { shape, typeScale } from '../theme/material-expressive-tokens'
 import { AgentSpinner } from './AgentSpinner'
 import { MobileRepoIcon } from './MobileRepoIcon'
 import { WorktreeAgentList } from './WorktreeAgentList'
@@ -201,26 +202,23 @@ function WorktreeListRowComponent<T extends WorktreeListRowItem>({
 export const WorktreeListRow = memo(WorktreeListRowComponent) as typeof WorktreeListRowComponent
 
 const styles = StyleSheet.create({
+  // An M3 navigation list item: inset from the edges, so the pressed and
+  // active states show as a rounded indicator rather than a full-width band.
   worktreeRow: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    paddingVertical: spacing.sm + 2,
-    paddingLeft: spacing.lg,
-    paddingRight: spacing.lg,
-    // Reserve the active accent bar width so active/inactive rows align.
-    borderLeftWidth: 2,
-    borderLeftColor: 'transparent'
+    marginHorizontal: spacing.sm,
+    paddingVertical: spacing.md - 2,
+    paddingLeft: spacing.sm,
+    paddingRight: spacing.md,
+    borderRadius: shape.large
   },
   worktreeRowPressed: {
-    backgroundColor: colors.bgRaised
+    backgroundColor: colors.pressedLayer
   },
-  // Highlight the worktree currently focused on the desktop, mirroring the
-  // desktop sidebar's selected-card treatment (raised fill + left accent).
+  // The worktree focused on the desktop: the secondaryContainer indicator.
   worktreeRowActive: {
-    backgroundColor: colors.bgPanel,
-    // Neutral grey accent, matching the desktop's active-tab indicator rather
-    // than a blue line.
-    borderLeftColor: colors.textSecondary
+    backgroundColor: colors.secondaryContainer
   },
   indicatorCol: {
     width: 20,
@@ -242,9 +240,10 @@ const styles = StyleSheet.create({
     gap: spacing.sm
   },
   worktreeName: {
-    fontSize: 14,
+    ...typeScale.titleSmall,
+    fontSize: 15,
     fontWeight: '600',
-    color: colors.textPrimary,
+    color: colors.onSurface,
     flexShrink: 1
   },
   worktreeNameUnread: {
@@ -258,9 +257,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 3,
     backgroundColor: colors.bgRaised,
-    paddingHorizontal: 5,
+    paddingHorizontal: 6,
     paddingVertical: 1,
-    borderRadius: 4
+    borderRadius: shape.small
   },
   prNumber: {
     fontSize: 10,
@@ -268,9 +267,9 @@ const styles = StyleSheet.create({
   },
   folderBadge: {
     backgroundColor: colors.bgRaised,
-    paddingHorizontal: 5,
+    paddingHorizontal: 6,
     paddingVertical: 1,
-    borderRadius: 4
+    borderRadius: shape.small
   },
   folderBadgeText: {
     fontSize: 10,
@@ -283,12 +282,12 @@ const styles = StyleSheet.create({
     gap: spacing.xs
   },
   repoName: {
-    fontSize: 11,
+    fontSize: 12,
     color: colors.textSecondary,
     maxWidth: 100
   },
   branchName: {
-    fontSize: 11,
+    fontSize: 12,
     color: colors.textMuted,
     fontFamily: typography.monoFamily,
     flexShrink: 1
@@ -298,9 +297,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 3,
     backgroundColor: colors.bgRaised,
-    paddingHorizontal: 5,
+    paddingHorizontal: 6,
     paddingVertical: 1,
-    borderRadius: 4
+    borderRadius: shape.small
   },
   childBadgeText: {
     fontSize: 10,

@@ -37,6 +37,7 @@ vi.mock(
       }
     )
 )
+vi.mock('./MaterialSwitch', () => ({ Switch: 'Switch' }))
 vi.mock('./BottomDrawer', () => ({ BottomDrawer: 'BottomDrawer' }))
 vi.mock('./bottom-drawer-modal-host', () => ({ BottomDrawerModalHost: 'BottomDrawerModalHost' }))
 vi.mock('./PickerListDrawer', () => ({ PickerListDrawer: 'PickerListDrawer' }))

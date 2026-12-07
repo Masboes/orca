@@ -1,5 +1,6 @@
 import { Platform, StyleSheet } from 'react-native'
 import { colors, spacing } from '../theme/mobile-theme'
+import { shape } from '../theme/material-expressive-tokens'
 
 export const bottomDrawerStyles = StyleSheet.create({
   overlay: {
@@ -11,7 +12,7 @@ export const bottomDrawerStyles = StyleSheet.create({
   },
   backdrop: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(0,0,0,0.5)'
+    backgroundColor: colors.scrim
   },
   backdropPressable: {
     ...StyleSheet.absoluteFillObject
@@ -23,19 +24,21 @@ export const bottomDrawerStyles = StyleSheet.create({
   anchorWide: {
     alignItems: 'center'
   },
+  // M3 bottom sheet: surfaceContainerLow with 28 dp top corners. The scrim
+  // already separates it, so the shadow stays at elevation level 1.
   drawer: {
-    backgroundColor: colors.bgBase,
-    borderTopLeftRadius: 16,
-    borderTopRightRadius: 16,
-    paddingHorizontal: spacing.md,
+    backgroundColor: colors.surfaceContainerLow,
+    borderTopLeftRadius: shape.extraLarge,
+    borderTopRightRadius: shape.extraLarge,
+    paddingHorizontal: spacing.lg,
     ...Platform.select({
       ios: {
         shadowColor: '#000',
-        shadowOffset: { width: 0, height: -2 },
-        shadowOpacity: 0.2,
-        shadowRadius: 10
+        shadowOffset: { width: 0, height: -1 },
+        shadowOpacity: 0.06,
+        shadowRadius: 3
       },
-      android: { elevation: 8 }
+      android: { elevation: 1 }
     })
   },
   drawerFill: {
@@ -46,16 +49,17 @@ export const bottomDrawerStyles = StyleSheet.create({
   },
   handle: {
     alignSelf: 'center',
-    width: 36,
+    width: 32,
     height: 4,
     borderRadius: 2,
-    backgroundColor: colors.textMuted,
+    backgroundColor: colors.onSurfaceVariant,
     opacity: 0.4
   },
+  // 48 dp touch target around the handle, as in the M3 sheet spec.
   handleHitArea: {
     alignItems: 'center',
-    paddingTop: spacing.sm,
-    paddingBottom: spacing.md
+    paddingTop: 22,
+    paddingBottom: 22
   },
   staticContent: {
     minHeight: 0
@@ -69,6 +73,6 @@ export const bottomDrawerStyles = StyleSheet.create({
     left: 0,
     right: 0,
     height: 500,
-    backgroundColor: colors.bgBase
+    backgroundColor: colors.surfaceContainerLow
   }
 })

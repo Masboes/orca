@@ -1,6 +1,7 @@
 import { QrCode } from 'lucide-react-native'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 import { colors, radii, spacing } from '../theme/mobile-theme'
+import { typeScale } from '../theme/material-expressive-tokens'
 
 const ONBOARDING_STEPS = [
   {
@@ -99,11 +100,8 @@ const styles = StyleSheet.create({
   primaryButtonText: { color: colors.bgBase, fontSize: 15, fontWeight: '700' },
   stepsSection: { paddingHorizontal: spacing.xl },
   sectionHeading: {
-    fontSize: 11,
-    fontWeight: '600',
-    color: colors.textMuted,
-    textTransform: 'uppercase',
-    letterSpacing: 0.6,
+    ...typeScale.titleSmall,
+    color: colors.primary,
     marginBottom: spacing.sm,
     paddingHorizontal: spacing.xs
   },

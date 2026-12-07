@@ -32,6 +32,7 @@ import {
   unreachableHostDetail
 } from '../src/diagnostics/host-reachability'
 import { troubleshootCommonIssues } from '../src/diagnostics/troubleshoot-common-issues'
+import { materialSettingsStyles as settings } from '../src/theme/material-settings-styles'
 
 type DiagnosticStatus = 'idle' | 'running' | 'done'
 
@@ -181,7 +182,7 @@ export default function TroubleshootScreen() {
     >
       <View style={styles.topRow}>
         <Pressable style={styles.backButton} onPress={() => router.back()}>
-          <ChevronLeft size={22} color={colors.textSecondary} />
+          <ChevronLeft size={24} color={colors.onSurface} />
         </Pressable>
         <Text style={styles.heading}>Troubleshooting</Text>
       </View>
@@ -283,29 +284,10 @@ export default function TroubleshootScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: colors.bgBase,
-    padding: spacing.lg
-  },
-  topRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: spacing.lg
-  },
-  backButton: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: spacing.sm
-  },
-  heading: {
-    fontSize: 20,
-    fontWeight: '700',
-    color: colors.textPrimary
-  },
+  container: settings.container,
+  topRow: settings.topRow,
+  backButton: settings.backButton,
+  heading: settings.heading,
   scroll: {
     flex: 1
   },
@@ -365,20 +347,9 @@ const styles = StyleSheet.create({
     marginTop: spacing.sm,
     paddingHorizontal: spacing.xs
   },
-  section: {
-    backgroundColor: colors.bgPanel,
-    borderRadius: 12,
-    overflow: 'hidden',
-    marginBottom: spacing.lg
-  },
-  separator: {
-    height: StyleSheet.hairlineWidth,
-    backgroundColor: colors.borderSubtle,
-    marginHorizontal: spacing.md
-  },
-  rowPressed: {
-    backgroundColor: colors.bgRaised
-  },
+  section: settings.section,
+  separator: settings.separator,
+  rowPressed: settings.rowPressed,
   accordionHeader: {
     flexDirection: 'row',
     alignItems: 'center',

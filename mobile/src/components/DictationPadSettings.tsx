@@ -1,5 +1,6 @@
-import { Pressable, StyleSheet, Switch, Text, View } from 'react-native'
-import { colors, radii, spacing, typography } from '../theme/mobile-theme'
+import { Pressable, StyleSheet, Text, View } from 'react-native'
+import { Switch } from './MaterialSwitch'
+import { colors, spacing } from '../theme/mobile-theme'
 import { setDictationAutoSend, useDictationAutoSend } from '../dictation/dictation-auto-send'
 import { setDictationCues, useDictationCues } from '../dictation/dictation-cues'
 import { setDictationMarker, useDictationMarker } from '../dictation/dictation-marker'
@@ -19,6 +20,7 @@ import {
   usePadGlass,
   usePadOpacity
 } from '../session/floating-dictation/pad-opacity'
+import { materialSettingsStyles as settings } from '../theme/material-settings-styles'
 
 /** Settings → Voice: how the floating dictation pad looks and what happens after a dictation. */
 export function DictationPadSettings() {
@@ -181,35 +183,17 @@ export function DictationPadSettings() {
 // Mirrors app/voice-settings.tsx so this group reads as part of that screen.
 const styles = StyleSheet.create({
   wrap: { marginBottom: spacing.lg },
-  groupHeading: {
-    fontSize: 11,
-    fontWeight: '600',
-    color: colors.textMuted,
-    letterSpacing: 0.5,
-    marginBottom: spacing.xs,
-    paddingHorizontal: spacing.xs
-  },
-  section: { backgroundColor: colors.bgPanel, borderRadius: radii.card, overflow: 'hidden' },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm + 2,
-    paddingVertical: spacing.md,
-    paddingHorizontal: spacing.md + 2
-  },
-  rowContent: { flex: 1 },
-  rowLabel: { fontSize: typography.bodySize, fontWeight: '500', color: colors.textPrimary },
-  rowSublabel: { fontSize: typography.bodySize - 2, color: colors.textSecondary, marginTop: 2 },
-  divider: { height: 1, backgroundColor: colors.borderSubtle, marginLeft: spacing.md + 2 },
+  groupHeading: settings.groupHeading,
+  section: settings.section,
+  row: settings.row,
+  rowContent: settings.rowContent,
+  rowLabel: settings.rowLabel,
+  rowSublabel: settings.rowSublabel,
+  divider: settings.separator,
   segmentsWrap: { flexWrap: 'wrap', alignSelf: 'flex-start', marginTop: spacing.sm },
-  segments: {
-    flexDirection: 'row',
-    borderRadius: radii.button,
-    backgroundColor: colors.bgRaised,
-    padding: 2
-  },
-  segment: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: radii.button - 2 },
-  segmentOn: { backgroundColor: colors.bgBase },
-  segmentText: { fontSize: typography.metaSize, color: colors.textSecondary, fontWeight: '500' },
-  segmentTextOn: { color: colors.textPrimary }
+  segments: settings.segments,
+  segment: settings.segment,
+  segmentOn: settings.segmentOn,
+  segmentText: settings.segmentText,
+  segmentTextOn: settings.segmentTextOn
 })
