@@ -47,6 +47,8 @@ export const darkColors = {
   accentClay: '#d08a6e',
   // Solid, not alpha: it fills keys that float over the terminal, which must not show through.
   accentClaySoft: '#3a2a24',
+  // An off switch's track: deep enough that a paper thumb still shows its edge on it.
+  controlTrack: '#3a3a3a',
 
   statusGreen: '#22c55e',
   statusAmber: '#f59e0b',
@@ -112,6 +114,7 @@ export const lightColors: ThemeColors = {
   onAccent: '#ffffff',
   accentClay: '#b0603f',
   accentClaySoft: '#f3e5dc',
+  controlTrack: '#d8d3c6',
 
   // Earth tones (olive, ochre, brick) instead of traffic-light hues, so a status reads without shouting.
   statusGreen: '#4d7337',

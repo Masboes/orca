@@ -1,4 +1,5 @@
-import { View, Text, StyleSheet, Pressable, ScrollView, Switch } from 'react-native'
+import { View, Text, StyleSheet, Pressable, ScrollView } from 'react-native'
+import { PaperSwitch } from '../src/components/PaperSwitch'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useRouter } from 'expo-router'
 import { ChevronLeft } from 'lucide-react-native'
@@ -43,12 +44,10 @@ export default function NativeChatSettingsScreen() {
               <Text style={styles.rowLabel}>Open sessions in Chat UI</Text>
               <Text style={styles.rowSublabel}>{chatDefault ? 'On' : 'Off'}</Text>
             </View>
-            <Switch
+            <PaperSwitch
               accessibilityLabel="Open sessions in Chat UI"
               value={chatDefault}
               onValueChange={(next) => setDefaultView(next ? 'chat' : 'terminal')}
-              trackColor={{ false: colors.bgRaised, true: colors.textSecondary }}
-              thumbColor={colors.textPrimary}
             />
           </View>
         </View>

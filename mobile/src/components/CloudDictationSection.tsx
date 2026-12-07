@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { Pressable, StyleSheet, Switch, Text, TextInput, View } from 'react-native'
+import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native'
+import { PaperSwitch } from './PaperSwitch'
 import { colors, radii, spacing, typography } from '../theme/mobile-theme'
 import { typeStyles } from '../theme/mobile-type-styles'
 import {
@@ -103,12 +104,10 @@ export function CloudDictationSection() {
                   {PROVIDER_TEXT[settings.provider].about} Used instead of the desktop model.
                 </Text>
               </View>
-              <Switch
+              <PaperSwitch
                 value={settings.enabled}
                 disabled={busy}
                 onValueChange={(v) => void run(() => setCloudDictationOptions({ enabled: v }))}
-                trackColor={{ false: colors.bgRaised, true: colors.textSecondary }}
-                thumbColor={colors.textPrimary}
                 accessibilityLabel={`Dictate with ${name}`}
               />
             </View>

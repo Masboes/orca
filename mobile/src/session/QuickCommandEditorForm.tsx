@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { View, Text, Pressable, TextInput, StyleSheet, Switch } from 'react-native'
+import { View, Text, Pressable, TextInput, StyleSheet } from 'react-native'
+import { PaperSwitch } from '../components/PaperSwitch'
 import { ChevronDown, ChevronRight } from 'lucide-react-native'
 import { colors, spacing, radii, typography } from '../theme/mobile-theme'
 import { MobileAgentIcon } from '../components/MobileAgentIcon'
@@ -164,11 +165,9 @@ export function QuickCommandEditorForm({
                     Submit immediately instead of only inserting text.
                   </Text>
                 </View>
-                <Switch
+                <PaperSwitch
                   value={draft.appendEnter}
                   onValueChange={(appendEnter) => onChange({ appendEnter })}
-                  trackColor={{ false: colors.bgRaised, true: colors.accentBlue }}
-                  thumbColor={colors.surfaceBright}
                 />
               </View>
             ) : null}

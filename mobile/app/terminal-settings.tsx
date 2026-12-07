@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { View, Text, Pressable, Switch } from 'react-native'
+import { View, Text, Pressable } from 'react-native'
+import { PaperSwitch } from '../src/components/PaperSwitch'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import Animated, {
@@ -340,12 +341,7 @@ export default function TerminalSettingsScreen() {
               <Text style={styles.rowLabel}>Autocomplete &amp; autocorrect</Text>
               <Text style={styles.rowSublabel}>{autocompleteEnabled ? 'On' : 'Off'}</Text>
             </View>
-            <Switch
-              value={autocompleteEnabled}
-              onValueChange={toggleAutocomplete}
-              trackColor={{ false: colors.bgRaised, true: colors.textSecondary }}
-              thumbColor={colors.textPrimary}
-            />
+            <PaperSwitch value={autocompleteEnabled} onValueChange={toggleAutocomplete} />
           </View>
         </View>
 

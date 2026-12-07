@@ -1,5 +1,6 @@
 import { useState, useCallback, useEffect } from 'react'
-import { AppState, Linking, View, Text, StyleSheet, Pressable, Switch } from 'react-native'
+import { AppState, Linking, View, Text, StyleSheet, Pressable } from 'react-native'
+import { PaperSwitch } from '../src/components/PaperSwitch'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useRouter, useFocusEffect } from 'expo-router'
 import { ChevronLeft } from 'lucide-react-native'
@@ -85,12 +86,10 @@ export default function NotificationsScreen() {
       <View style={styles.section}>
         <View style={styles.row}>
           <Text style={styles.rowLabel}>Agent notifications</Text>
-          <Switch
+          <PaperSwitch
             value={switchEnabled}
             disabled={notificationsBlocked}
             onValueChange={(v) => void togglePush(v)}
-            trackColor={{ false: colors.bgRaised, true: colors.textSecondary }}
-            thumbColor={colors.textPrimary}
           />
         </View>
         <Text style={styles.hint}>{hint}</Text>

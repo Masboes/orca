@@ -1,4 +1,5 @@
-import { Pressable, StyleSheet, Switch, Text, View } from 'react-native'
+import { Pressable, StyleSheet, Text, View } from 'react-native'
+import { PaperSwitch } from './PaperSwitch'
 import { colors, radii, spacing, typography } from '../theme/mobile-theme'
 import { typeStyles } from '../theme/mobile-type-styles'
 import { setDictationAutoSend, useDictationAutoSend } from '../dictation/dictation-auto-send'
@@ -89,11 +90,9 @@ export function DictationPadSettings() {
               The pad's keys as frosted glass: the terminal behind them shows through, blurred.
             </Text>
           </View>
-          <Switch
+          <PaperSwitch
             value={glass}
             onValueChange={(v) => void setPadGlass(v).catch(() => {})}
-            trackColor={{ false: colors.bgRaised, true: colors.textSecondary }}
-            thumbColor={colors.textPrimary}
             accessibilityLabel="Glass pad"
           />
         </View>
@@ -105,11 +104,9 @@ export function DictationPadSettings() {
               How long the current recording runs, above the pad.
             </Text>
           </View>
-          <Switch
+          <PaperSwitch
             value={timerShown}
             onValueChange={(v) => void setTalkTimerShown(v).catch(() => {})}
-            trackColor={{ false: colors.bgRaised, true: colors.textSecondary }}
-            thumbColor={colors.textPrimary}
             accessibilityLabel="Show talk timer"
           />
         </View>
@@ -121,11 +118,9 @@ export function DictationPadSettings() {
               A short tone and vibration when the mic starts and stops.
             </Text>
           </View>
-          <Switch
+          <PaperSwitch
             value={cues}
             onValueChange={(v) => void setDictationCues(v).catch(() => {})}
-            trackColor={{ false: colors.bgRaised, true: colors.textSecondary }}
-            thumbColor={colors.textPrimary}
             accessibilityLabel="Click and buzz"
           />
         </View>
@@ -138,11 +133,9 @@ export function DictationPadSettings() {
               misheard.
             </Text>
           </View>
-          <Switch
+          <PaperSwitch
             value={marker}
             onValueChange={(v) => void setDictationMarker(v).catch(() => {})}
-            trackColor={{ false: colors.bgRaised, true: colors.textSecondary }}
-            thumbColor={colors.textPrimary}
             accessibilityLabel="Mark dictated text"
           />
         </View>
@@ -154,11 +147,9 @@ export function DictationPadSettings() {
               With live terminal input: press Enter by itself once the text is in the terminal.
             </Text>
           </View>
-          <Switch
+          <PaperSwitch
             value={enabled}
             onValueChange={(v) => void setDictationAutoSend(v).catch(() => {})}
-            trackColor={{ false: colors.bgRaised, true: colors.textSecondary }}
-            thumbColor={colors.textPrimary}
             accessibilityLabel="Send after dictation"
           />
         </View>

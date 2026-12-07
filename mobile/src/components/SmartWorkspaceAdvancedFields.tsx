@@ -1,4 +1,5 @@
-import { Platform, StyleSheet, Switch, Text, TextInput, View } from 'react-native'
+import { Platform, StyleSheet, Text, TextInput, View } from 'react-native'
+import { PaperSwitch } from './PaperSwitch'
 import type { MobileComposerSource } from '../tasks/use-mobile-composer-source'
 import { colors, radii, spacing, typography } from '../theme/mobile-theme'
 
@@ -51,11 +52,9 @@ export function SmartWorkspaceAdvancedFields({ composer, selectedRepoIsGit }: Pr
             <Text style={styles.reuseLabel} numberOfLines={1}>
               Reuse branch “{composer.reuseEligibleBranch}”
             </Text>
-            <Switch
+            <PaperSwitch
               value={composer.reuseSelectedBranch}
               onValueChange={composer.setReuseSelectedBranch}
-              trackColor={{ false: colors.borderSubtle, true: colors.textSecondary }}
-              thumbColor={colors.textPrimary}
               style={styles.reuseSwitch}
             />
           </View>

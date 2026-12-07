@@ -6,9 +6,9 @@ import {
   Pressable,
   Linking,
   ActivityIndicator,
-  ScrollView,
-  Switch
+  ScrollView
 } from 'react-native'
+import { PaperSwitch } from '../src/components/PaperSwitch'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useFocusEffect, useRouter } from 'expo-router'
 import {
@@ -124,37 +124,31 @@ export default function SettingsScreen() {
           <View style={styles.row}>
             <Maximize2 size={16} color={colors.textSecondary} />
             <Text style={styles.rowLabel}>Full screen</Text>
-            <Switch
+            <PaperSwitch
               value={fullscreen}
               onValueChange={setFullscreenMode}
               accessibilityLabel="Full screen: hide the status bar and gesture line"
-              trackColor={{ false: colors.bgRaised, true: colors.textSecondary }}
-              thumbColor={colors.textPrimary}
             />
           </View>
           <View style={styles.separator} />
           <View style={styles.row}>
             <Smartphone size={16} color={colors.textSecondary} />
             <Text style={styles.rowLabel}>Hide gesture line</Text>
-            <Switch
+            <PaperSwitch
               value={fullscreen || hideGestureLine}
               disabled={fullscreen}
               onValueChange={(v) => void setHideGestureLine(v).catch(() => {})}
               accessibilityLabel="Hide the gesture line and keep the status bar"
-              trackColor={{ false: colors.bgRaised, true: colors.textSecondary }}
-              thumbColor={colors.textPrimary}
             />
           </View>
           <View style={styles.separator} />
           <View style={styles.row}>
             <Sun size={16} color={colors.textSecondary} />
             <Text style={styles.rowLabel}>Screen on while an agent works</Text>
-            <Switch
+            <PaperSwitch
               value={awakeWhileAgentWorks}
               onValueChange={(v) => void setAwakeWhileAgentWorks(v).catch(() => {})}
               accessibilityLabel="Keep the screen on while an agent in the open orca works"
-              trackColor={{ false: colors.bgRaised, true: colors.textSecondary }}
-              thumbColor={colors.textPrimary}
             />
           </View>
           <View style={styles.separator} />

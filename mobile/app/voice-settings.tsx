@@ -1,13 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import {
-  ActivityIndicator,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Switch,
-  Text,
-  View
-} from 'react-native'
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
+import { PaperSwitch } from '../src/components/PaperSwitch'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useRouter } from 'expo-router'
 import { ChevronLeft, ChevronRight } from 'lucide-react-native'
@@ -229,12 +222,7 @@ export default function VoiceSettingsScreen(): React.JSX.Element {
                     Dictate text into any focused pane on your desktop.
                   </Text>
                 </View>
-                <Switch
-                  value={enabled}
-                  onValueChange={(v) => void handleToggleEnabled(v)}
-                  trackColor={{ false: colors.bgRaised, true: colors.textSecondary }}
-                  thumbColor={colors.textPrimary}
-                />
+                <PaperSwitch value={enabled} onValueChange={(v) => void handleToggleEnabled(v)} />
               </View>
 
               <View style={styles.separator} />

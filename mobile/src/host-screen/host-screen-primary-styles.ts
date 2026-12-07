@@ -1,5 +1,6 @@
 import { StyleSheet } from 'react-native'
 import { colors, radii, spacing, typography } from '../theme/mobile-theme'
+import { typeStyles } from '../theme/mobile-type-styles'
 
 export const hostScreenPrimaryStyles = StyleSheet.create({
   container: {
@@ -8,7 +9,7 @@ export const hostScreenPrimaryStyles = StyleSheet.create({
   },
   topChrome: {
     backgroundColor: colors.bgPanel,
-    borderBottomWidth: 1,
+    borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: colors.borderSubtle
   },
   statusBar: {
@@ -41,12 +42,7 @@ export const hostScreenPrimaryStyles = StyleSheet.create({
     minWidth: 0,
     marginRight: spacing.md
   },
-  hostNameText: {
-    flex: 1,
-    fontSize: 15,
-    fontWeight: '600',
-    color: colors.textPrimary
-  },
+  hostNameText: { ...typeStyles.sheetTitle, flex: 1 },
   reconnectButton: {
     paddingVertical: 4,
     paddingHorizontal: spacing.sm,
@@ -66,14 +62,14 @@ export const hostScreenPrimaryStyles = StyleSheet.create({
     paddingVertical: spacing.xs + 2,
     paddingHorizontal: spacing.md,
     gap: spacing.sm,
-    borderBottomWidth: 1,
+    borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: colors.borderSubtle
   },
   embeddedToolbar: {
     paddingVertical: spacing.xs + 2,
     paddingHorizontal: spacing.sm,
     gap: spacing.xs,
-    borderBottomWidth: 1,
+    borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: colors.borderSubtle
   },
   embeddedToolbarRow: {
