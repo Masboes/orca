@@ -224,10 +224,8 @@ import { MobileHtmlPreview } from '../../../../src/components/MobileHtmlPreview'
 import { MobileDictationSetupSheet } from '../../../../src/components/MobileDictationSetupSheet'
 import { useCloudDictation } from '../../../../src/dictation/cloud-dictation-settings'
 import { useDictationCuePlayer } from '../../../../src/dictation/dictation-cues'
-import {
-  GlassTargetHost,
-  PadGlassContext
-} from '../../../../src/session/floating-dictation/pad-glass'
+import { PadGlassContext } from '../../../../src/session/floating-dictation/pad-glass'
+import type { PadGlassCircle } from '../../../../src/terminal/terminal-webview-contract'
 import { usePadGlass } from '../../../../src/session/floating-dictation/pad-opacity'
 import {
   agentWorkingUntil,
@@ -1198,9 +1196,9 @@ export default function SessionScreen() {
     }
   })
   useDictationCuePlayer(dictation.isRecording)
-  // Experiment (Settings → Voice): the pad's keys as frosted glass over this content.
+  // Experiment (Settings → Voice): the pad's keys as frosted glass; the active terminal draws the frosting.
   const padGlass = usePadGlass()
-  const padGlassTargetRef = useRef<View>(null)
+  const [padGlassCircles, setPadGlassCircles] = useState<PadGlassCircle[] | null>(null)
   useAgentWorkingKeepAwake(connState === 'connected' ? agentWorkingUntil(sessionTabs) : 0)
   useDictationTalkTimeTracker(
     dictation.isRecording,
@@ -4405,9 +4403,7 @@ export default function SessionScreen() {
         />
 
         {/* Content-row host (KTD2): on wide, content shares this row with the docked panel as the flex-1 left child. */}
-        <GlassTargetHost
-          enabled={padGlass}
-          targetRef={padGlassTargetRef}
+        <View
           style={[styles.sessionContentRow, { paddingTop: chromeHeight }]}
           onLayout={handleSessionContentRowLayout}
         >
@@ -4577,6 +4573,7 @@ export default function SessionScreen() {
                     onTerminalQueryReply={handleTerminalQueryReply}
                     onTerminalTap={handleTerminalTap}
                     padTapZone={liveInputEnabled && canSend && !showNativeChat}
+                    padGlassCircles={padGlass ? padGlassCircles : null}
                     onPadZoneTap={() => {
                       // A stray tap or short scroll must never stop (and maybe send) a recording.
                       if (
@@ -4943,10 +4940,10 @@ export default function SessionScreen() {
               onOpenedFileDiff={handleOpenedFileDiff}
             />
           )}
-        </GlassTargetHost>
+        </View>
       </View>
 
-      <PadGlassContext.Provider value={padGlass ? padGlassTargetRef : null}>
+      <PadGlassContext.Provider value={padGlass}>
         <FloatingDictationPad
           enabled={liveInputEnabled && canSend && !showNativeChat}
           activeHandle={activeHandle}
@@ -4957,6 +4954,7 @@ export default function SessionScreen() {
           sendKey={(input, handle) => handleAccessoryKey(input, handle)}
           startRepeat={startAccessoryRepeat}
           stopRepeat={stopAccessoryRepeat}
+          onGlassGeometry={padGlass ? setPadGlassCircles : undefined}
         />
       </PadGlassContext.Provider>
 

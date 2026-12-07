@@ -165,6 +165,26 @@ describe('terminal WebView tap routing', () => {
     ).toEqual(['terminal-input', 'terminal-tap'])
   })
 
+  it('draws a frosted circle under each pad key and clears them again', async () => {
+    boot('plain prompt')
+    await settle()
+    const send = (circles: unknown) =>
+      window.dispatchEvent(
+        new MessageEvent('message', { data: JSON.stringify({ type: 'set-pad-glass', circles }) })
+      )
+    send([
+      { x: 100, y: 50, r: 23 },
+      { x: 160, y: 50, r: 30 }
+    ])
+    const layer = document.getElementById('pad-glass') as HTMLElement
+    expect(layer.children).toHaveLength(2)
+    const first = layer.children[0] as HTMLElement
+    expect([first.style.left, first.style.top, first.style.width]).toEqual(['77px', '27px', '46px'])
+    expect(layer.style.pointerEvents).toBe('none')
+    send(null)
+    expect(layer.children).toHaveLength(0)
+  })
+
   it('a tap in the pad zone (top two-thirds, right half) only toggles the pad', async () => {
     const { posted } = boot('interactive prompt', undefined, 'drag')
     await settle()

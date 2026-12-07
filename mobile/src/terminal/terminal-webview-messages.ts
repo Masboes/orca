@@ -28,3 +28,4 @@ export type TerminalWebViewCommand =
   | { type: 'set-theme'; id?: number; terminalTheme?: RuntimeMobileTerminalTheme }
   | { type: 'set-pad-tap-zone'; id?: number; enabled: boolean }
   | { type: 'repaint'; id?: number }
+  | { type: 'set-pad-glass'; id?: number; circles: { x: number; y: number; r: number }[] | null }

@@ -13,10 +13,9 @@ export const loadPadOpacity = padOpacity.load
 export const setPadOpacity = padOpacity.set
 
 // Experiment, off by default: the pad's keys as frosted glass over the terminal.
-const padGlass = createStoredPreference('orca:pad-glass', false, (raw) => raw === 'true')
-// Disabled: Android's blur over the terminal WebView crashed the app when the pad opened (orca-26). The stored
-// choice is ignored until a safe glass path exists.
-const GLASS_AVAILABLE = false
-export const usePadGlass = (): boolean => padGlass.use() && GLASS_AVAILABLE
+const padGlass = createStoredPreference('orca:pad-glass-webview', false, (raw) => raw === 'true')
+// The frosting is drawn by the terminal WebView itself (backdrop-filter). Android's view blur, tried first,
+// crashed over the WebView (orca-26); a new key keeps that old "on" from returning by surprise.
+export const usePadGlass = padGlass.use
 export const loadPadGlass = padGlass.load
 export const setPadGlass = padGlass.set

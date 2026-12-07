@@ -23,7 +23,8 @@ import {
   type PadLayoutKey,
   type PadPosition
 } from './floating-dictation-pad-position'
-import { PAD, padStyles as styles } from './floating-dictation-pad-styles'
+import { PAD, PAD_KEY_CIRCLES, padStyles as styles } from './floating-dictation-pad-styles'
+import type { PadGlassCircle } from '../../terminal/terminal-webview-contract'
 import {
   ArrowRing,
   DictationCornerArrows,
@@ -44,6 +45,8 @@ type Props = {
   readonly stopRepeat: () => void
   /** The session's one Back handler asks the pad first; true means the pad took the gesture. */
   readonly backRef: { current: () => boolean }
+  /** With the glass pad on: where the keys are on screen (window coordinates), or null when none show. */
+  readonly onGlassGeometry?: (circles: PadGlassCircle[] | null) => void
 }
 
 const LONG_PRESS_MS = 350
@@ -60,6 +63,8 @@ export function FloatingDictationPad(props: Props) {
   const voiceLevel = useVoiceLevelStream(isRecording && profile === 'dictation')
   const voiceLook = useVoiceLook()
   const glassKey = useGlassKey()
+  const padRef = useRef<View>(null)
+  const { onGlassGeometry } = props
   const fluidPalette = FLUID_LOOK_PALETTES[voiceLook]
   const fluidActive = isRecording && profile === 'dictation' && fluidPalette !== undefined
   // Set in the render where recording begins (so the timer's first frame is right) and kept while the pad is
@@ -201,6 +206,39 @@ export function FloatingDictationPad(props: Props) {
   const centreRef = useRef(centre)
   centreRef.current = centre
 
+  // The terminal draws frosted circles under the keys; it needs their place on screen. Hidden while dragging.
+  const glassVisible = Boolean(glassKey) && open && enabled && pane.width > 0 && !drag
+  useEffect(() => {
+    if (!onGlassGeometry) {
+      return
+    }
+    if (!glassVisible) {
+      onGlassGeometry(null)
+      return
+    }
+    let stale = false
+    const frame = requestAnimationFrame(() => {
+      padRef.current?.measureInWindow((x, y) => {
+        if (stale) {
+          return
+        }
+        const middle = PAD.size / 2
+        onGlassGeometry(
+          PAD_KEY_CIRCLES[profile].map((key) => ({
+            x: x + middle + key.dx,
+            y: y + middle + key.dy,
+            r: key.r
+          }))
+        )
+      })
+    })
+    return () => {
+      stale = true
+      cancelAnimationFrame(frame)
+    }
+  }, [centre.x, centre.y, glassVisible, onGlassGeometry, profile])
+  useEffect(() => () => onGlassGeometry?.(null), [onGlassGeometry])
+
   // The middle button: a tap toggles the mic; a long press while idle picks the pad up to move it.
   const micResponder = useMemo(() => {
     let dragging = false
@@ -314,6 +352,7 @@ export function FloatingDictationPad(props: Props) {
     >
       {open && enabled && pane.width > 0 ? (
         <View
+          ref={padRef}
           pointerEvents="box-none"
           accessibilityViewIsModal={false}
           style={[

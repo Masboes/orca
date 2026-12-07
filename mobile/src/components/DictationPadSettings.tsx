@@ -14,7 +14,9 @@ import {
 } from '../session/floating-dictation/voice-look'
 import {
   PAD_OPACITY_CHOICES,
+  setPadGlass,
   setPadOpacity,
+  usePadGlass,
   usePadOpacity
 } from '../session/floating-dictation/pad-opacity'
 
@@ -22,6 +24,7 @@ import {
 export function DictationPadSettings() {
   const enabled = useDictationAutoSend()
   const opacity = usePadOpacity()
+  const glass = usePadGlass()
   const voiceLook = useVoiceLook()
   const cues = useDictationCues()
   const marker = useDictationMarker()
@@ -76,6 +79,22 @@ export function DictationPadSettings() {
               ))}
             </View>
           </View>
+        </View>
+        <View style={styles.divider} />
+        <View style={styles.row}>
+          <View style={styles.rowContent}>
+            <Text style={styles.rowLabel}>Glass pad (experiment)</Text>
+            <Text style={styles.rowSublabel}>
+              The pad's keys as frosted glass: the terminal behind them shows through, blurred.
+            </Text>
+          </View>
+          <Switch
+            value={glass}
+            onValueChange={(v) => void setPadGlass(v).catch(() => {})}
+            trackColor={{ false: colors.bgRaised, true: colors.textSecondary }}
+            thumbColor={colors.textPrimary}
+            accessibilityLabel="Glass pad"
+          />
         </View>
         <View style={styles.divider} />
         <View style={styles.row}>

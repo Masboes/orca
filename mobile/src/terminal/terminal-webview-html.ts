@@ -12,6 +12,7 @@ import { TERMINAL_WEBVIEW_THEME_JS } from './terminal-webview-theme-injected'
 import { TERMINAL_QUERY_REPLY_JS } from './terminal-webview-query-reply-injected'
 import { URL_TAP_WEBVIEW_JS } from './terminal-webview-url-tap'
 import { TERMINAL_WEBGL_RECOVERY_JS } from './terminal-webview-webgl-recovery-injected'
+import { TERMINAL_PAD_GLASS_JS } from './terminal-webview-pad-glass-injected'
 import { TERMINAL_MOUSE_CLICK_DRAG_JS } from './terminal-webview-mouse-click-drag-injected'
 import { TERMINAL_MOUSE_REPORT_CELL_JS } from './terminal-webview-mouse-report-cell-injected'
 import { TERMINAL_WHEEL_SCROLL_JS } from './terminal-webview-wheel-scroll-injected'
@@ -652,6 +653,7 @@ ${TERMINAL_WEBVIEW_THEME_JS}
   }
 
 ${TERMINAL_WEBGL_RECOVERY_JS}
+${TERMINAL_PAD_GLASS_JS}
 
   function init(cols, rows, initialData, nextTheme, nextFontScale, preserveScroll, nextOscLinks) {
     if (typeof nextFontScale === 'number' && nextFontScale > 0) currentTextScale = nextFontScale;
@@ -959,6 +961,8 @@ ${TERMINAL_WEBGL_RECOVERY_JS}
       applyFitScale('reset-zoom-msg');
     } else if (msg.type === 'set-theme') {
       applyTerminalTheme(msg.terminalTheme);
+    } else if (msg.type === 'set-pad-glass') {
+      setPadGlass(msg.circles);
     } else if (msg.type === 'repaint') {
       repaintTerminalSurfaceSoon();
     } else if (msg.type === 'set-pad-tap-zone') {

@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native'
 import { TerminalWebView } from '../terminal/TerminalWebView'
 import type {
   MobileTerminalTheme,
+  PadGlassCircle,
   TerminalKeyboardAvoidanceMetrics,
   TerminalModes,
   TerminalWebViewHandle
@@ -27,6 +28,7 @@ type TerminalPaneViewProps = {
   onTerminalTap: (handle: string) => void
   padTapZone: boolean
   onPadZoneTap: () => void
+  padGlassCircles: readonly PadGlassCircle[] | null
   onFileTap: (handle: string, pathText: string, line: number | null, column: number | null) => void
   onOpenUrl: (handle: string, url: string) => void
   onTextScaleChange: (scale: number) => void
@@ -51,6 +53,7 @@ export function TerminalPaneView({
   onTerminalTap,
   padTapZone,
   onPadZoneTap,
+  padGlassCircles,
   onFileTap,
   onOpenUrl,
   onTextScaleChange
@@ -90,6 +93,8 @@ export function TerminalPaneView({
         onTerminalTap={() => onTerminalTap(handle)}
         padTapZone={active && padTapZone}
         visible={active}
+        padGlassCircles={active ? padGlassCircles : null}
+        padGlassMeasureKey={keyboardLift}
         onPadZoneTap={onPadZoneTap}
         onFileTap={(pathText, line, column) => onFileTap(handle, pathText, line, column)}
         onOpenUrl={(url) => onOpenUrl(handle, url)}

@@ -1,5 +1,6 @@
 import { useRef, useCallback, forwardRef, useImperativeHandle, useEffect, useMemo } from 'react'
 import { AppState, Platform, View } from 'react-native'
+import { useTerminalPadGlass } from './use-terminal-pad-glass'
 import { WebView, type WebViewMessageEvent } from 'react-native-webview'
 import type { TerminalOscLinkRange } from '../../../src/shared/terminal-osc-link-ranges'
 import type { TerminalWebViewHandle, TerminalWebViewProps } from './terminal-webview-contract'
@@ -27,6 +28,8 @@ export const TerminalWebView = forwardRef<TerminalWebViewHandle, Props>(function
     textScale = 1,
     padTapZone = false,
     visible = true,
+    padGlassCircles = null,
+    padGlassMeasureKey = 0,
     onWebReady,
     onEngineError,
     onSelectionMode,
@@ -46,6 +49,7 @@ export const TerminalWebView = forwardRef<TerminalWebViewHandle, Props>(function
   ref
 ) {
   const webViewRef = useRef<WebView>(null)
+  const frameRef = useRef<View>(null)
   // Read on web-ready, which a reload can fire without the prop changing.
   const padTapZoneRef = useRef(padTapZone)
   const isWebReadyRef = useRef(false)
@@ -249,6 +253,8 @@ export const TerminalWebView = forwardRef<TerminalWebViewHandle, Props>(function
     return () => sub.remove()
   }, [postMessage])
 
+  useTerminalPadGlass(postMessage, frameRef, padGlassCircles, padGlassMeasureKey)
+
   useEffect(() => {
     padTapZoneRef.current = padTapZone
     postMessage({ type: 'set-pad-tap-zone', enabled: padTapZone })
@@ -394,7 +400,7 @@ export const TerminalWebView = forwardRef<TerminalWebViewHandle, Props>(function
   )
 
   return (
-    <View style={[TERMINAL_WEBVIEW_FRAME_STYLES.container, style]}>
+    <View ref={frameRef} style={[TERMINAL_WEBVIEW_FRAME_STYLES.container, style]}>
       <WebView
         ref={webViewRef}
         source={XTERM_WEBVIEW_SOURCE}

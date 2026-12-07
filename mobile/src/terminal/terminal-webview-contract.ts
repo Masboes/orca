@@ -65,6 +65,8 @@ export type TerminalSelectionEvents = {
   onTextScaleChange?: (scale: number) => void
 }
 
+export type PadGlassCircle = { x: number; y: number; r: number }
+
 export type TerminalWebViewProps = {
   style?: StyleProp<ViewStyle>
   terminalTheme?: MobileTerminalTheme
@@ -75,6 +77,10 @@ export type TerminalWebViewProps = {
   padTapZone?: boolean
   /** Whether the pane is on screen; turning visible again repaints every row (Android keeps stale glyphs). */
   visible?: boolean
+  /** Frosted circles under the dictation pad's keys, in window coordinates; null draws none. */
+  padGlassCircles?: readonly PadGlassCircle[] | null
+  /** Changes whenever the pane moves without a layout pass (e.g. the keyboard lift), so the circles re-map. */
+  padGlassMeasureKey?: number
   onWebReady?: () => void
   onEngineError?: (message: string) => void
 } & TerminalSelectionEvents

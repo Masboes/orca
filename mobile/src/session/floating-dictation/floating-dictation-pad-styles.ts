@@ -9,6 +9,30 @@ const SIZE = 2 * REACH + BUTTON
 
 export const PAD = { size: SIZE, mic: MIC }
 
+/** Where each key sits, from the pad's centre, with its radius: what the glass layer draws under. */
+const ring = (dx: number, dy: number) => ({ dx: dx * REACH, dy: dy * REACH, r: BUTTON / 2 })
+export const PAD_KEY_CIRCLES = {
+  dictation: [
+    ring(-1, -1),
+    ring(0, -1),
+    ring(1, -1),
+    ring(-1, 0),
+    ring(1, 0),
+    ring(-1, 1),
+    ring(0, 1),
+    ring(1, 1),
+    { dx: 0, dy: 0, r: MIC / 2 }
+  ],
+  arrows: [
+    ring(0, -1),
+    ring(1, -1),
+    ring(-1, 0),
+    ring(1, 0),
+    ring(0, 1),
+    { dx: 0, dy: 0, r: MIC / 2 }
+  ]
+} as const
+
 const offset = (dx: number, dy: number) => ({
   left: SIZE / 2 + dx - BUTTON / 2,
   top: SIZE / 2 + dy - BUTTON / 2
