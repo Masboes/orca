@@ -376,7 +376,7 @@ export function FloatingDictationPad(props: Props) {
                 }
               }}
             >
-              <GlassFill />
+              <GlassFill dim={isRecording} />
               {fluidActive && fluidPalette ? (
                 <FluidOrb stream={voiceLevel} palette={fluidPalette} />
               ) : null}

@@ -10,9 +10,10 @@ import { GlassSpecular } from '../../theme/glass-surface'
 export const PadGlassContext = createContext(false)
 
 /** A key's highlight: a specular rim on a paper bead, or with the glass pad on, light on a curved glass bead. */
-export function GlassFill() {
+export function GlassFill({ dim = false }: { dim?: boolean }) {
   if (!useContext(PadGlassContext)) {
-    return <GlassSpecular radius={999} />
+    // Dimmed on the red recording fill, where a full white rim read as a ring.
+    return <GlassSpecular radius={999} strength={dim ? 0.3 : 1} />
   }
   // A glass bead: bright light on the top curve, clear middle, a faint dark edge underneath.
   return (

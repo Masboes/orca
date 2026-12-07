@@ -68,7 +68,7 @@ export function MobileHomeQuickActions(props: Props) {
 
   return (
     <>
-      <Text style={styles.sectionHeading}>Quick Actions</Text>
+      <Text style={styles.sectionHeading}>Quick actions</Text>
       <View style={styles.quickActions}>
         <Pressable
           accessibilityRole="button"
