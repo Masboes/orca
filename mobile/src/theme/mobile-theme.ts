@@ -140,10 +140,11 @@ export const lightColors: ThemeColors = {
   accentBlue: '#2563eb',
   onAccent: '#ffffff',
 
-  statusGreen: '#15803d',
-  statusAmber: '#b45309',
-  statusRed: '#dc2626',
-  mergeGreen: '#15803d',
+  // Status hues, desaturated: sage, ochre, brick. Still >= 4.5:1 on the paper, but they no longer shout.
+  statusGreen: '#3d7a4f',
+  statusAmber: '#a4632b',
+  statusRed: '#b9534b',
+  mergeGreen: '#3d7a4f',
   onMergeGreen: '#ffffff',
   statusPurple: '#7c3aed',
   gitDecorationAdded: '#2e7d32',
