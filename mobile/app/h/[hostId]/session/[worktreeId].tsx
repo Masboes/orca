@@ -225,6 +225,7 @@ import { MobileDictationSetupSheet } from '../../../../src/components/MobileDict
 import { useCloudDictation } from '../../../../src/dictation/cloud-dictation-settings'
 import { useDictationCuePlayer } from '../../../../src/dictation/dictation-cues'
 import { markDictatedText } from '../../../../src/dictation/dictation-marker'
+import { resolveMobileTerminalTabAgentId } from '../../../../src/session/mobile-terminal-tab-agent'
 import { useDictationTalkTimeTracker } from '../../../../src/dictation/dictation-talk-time'
 import {
   fetchDictationSetup,
@@ -1128,8 +1129,13 @@ export default function SessionScreen() {
     client,
     enabled: canDictate,
     onTranscript: (transcript) => {
-      // "[dictated]" in front (Settings → Voice) tells Claude that odd words may be mistranscribed.
-      const text = markDictatedText(transcript)
+      // "[dictated]" in front (Settings → Voice) tells an agent that odd words may be mistranscribed; a plain
+      // shell gets the words unchanged.
+      const activeTab = visibleTabs.find((tab) => tab.id === activeSessionTabIdRef.current)
+      const toAgent =
+        showNativeChatRef.current ||
+        (activeTab?.type === 'terminal' && Boolean(resolveMobileTerminalTabAgentId(activeTab)))
+      const text = markDictatedText(transcript, toAgent)
       // Why: dictation belongs to the visible composer — native chat consumes it locally, terminal mode keeps live-input routing.
       if (showNativeChatRef.current) {
         nativeChatController.setChatComposerText((current) =>

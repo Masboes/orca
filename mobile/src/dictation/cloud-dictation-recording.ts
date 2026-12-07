@@ -7,6 +7,8 @@ import { transcribeWithOpenAI, wavHeader } from './openai-transcription'
 // 16 kHz 16-bit mono is 32 kB a second. The recording stops itself (and is transcribed) at the cap, which stays
 // under each API's upload limit: OpenAI takes 25 MB per file (~13 min), ElevenLabs far more.
 const BYTES_PER_SECOND = 16_000 * 2
+const WRITE_BLOCK_BYTES = 1_000_000
+const EMPTY = new Uint8Array(0)
 export const MAX_RECORDING_SECONDS: Record<CloudDictationProvider, number> = {
   openai: 12 * 60,
   elevenlabs: 30 * 60
@@ -59,15 +61,34 @@ export class CloudDictationRecording {
     const file = new FsFile(Paths.cache, `${CLIP_PREFIX}${Date.now()}.${wav ? 'wav' : 'pcm'}`)
     file.create({ overwrite: true })
     try {
-      // Chunks leave the list as they are copied, so peak memory stays near one copy of the clip.
-      const bytes = new Uint8Array(header.byteLength + this.size)
-      bytes.set(header, 0)
+      // Written in ~1 MB blocks, each chunk released as it is copied, so a 30-minute clip never sits in memory
+      // twice (and the native side is not called once per 32 ms chunk).
+      const chunks = this.chunks.splice(0)
+      const block = new Uint8Array(WRITE_BLOCK_BYTES)
+      let used = 0
       let offset = header.byteLength
-      for (const chunk of this.chunks.splice(0)) {
-        bytes.set(chunk, offset)
-        offset += chunk.byteLength
+      const handle = file.open()
+      try {
+        handle.writeBytes(header)
+        for (let i = 0; i < chunks.length; i++) {
+          const chunk = chunks[i]!
+          chunks[i] = EMPTY
+          if (used + chunk.byteLength > block.byteLength) {
+            handle.writeBytes(block.subarray(0, used))
+            used = 0
+          }
+          if (chunk.byteLength > block.byteLength) {
+            handle.writeBytes(chunk)
+          } else {
+            block.set(chunk, used)
+            used += chunk.byteLength
+          }
+          offset += chunk.byteLength
+        }
+        handle.writeBytes(block.subarray(0, used))
+      } finally {
+        handle.close()
       }
-      file.write(bytes)
       const { provider, apiKey, language } = this.settings
       const upload = { apiKey, language, audioBytes: offset, signal: this.aborter.signal }
       return provider === 'openai'
