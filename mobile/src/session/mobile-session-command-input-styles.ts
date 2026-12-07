@@ -88,9 +88,10 @@ export const mobileSessionCommandInputStyles = StyleSheet.create({
     maxWidth: 156,
     height: glass.barHeight
   },
+  // Wide enough for keyboard, image and dismiss plus a usable scroller, so the session capsule gives way first.
   keysCapsule: {
     flex: 1,
-    minWidth: 160,
+    minWidth: 236,
     height: glass.barHeight,
     flexDirection: 'row',
     alignItems: 'center',
@@ -107,7 +108,7 @@ export const mobileSessionCommandInputStyles = StyleSheet.create({
   // Clipped to the capsule's round end, so keys slide under the curve instead of past it.
   accessoryScroll: {
     flex: 1,
-    minWidth: 120,
+    minWidth: 104,
     alignSelf: 'stretch',
     borderTopRightRadius: KEY_RADIUS + glass.barInset,
     borderBottomRightRadius: KEY_RADIUS + glass.barInset,

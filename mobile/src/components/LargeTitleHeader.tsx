@@ -23,7 +23,7 @@ export function LargeTitleHeader({
         </GlassCircleButton>
         {trailing}
       </View>
-      <Text style={insetGroupedStyles.largeTitle} numberOfLines={1} accessibilityRole="header">
+      <Text style={insetGroupedStyles.largeTitle} numberOfLines={2} accessibilityRole="header">
         {title}
       </Text>
     </View>

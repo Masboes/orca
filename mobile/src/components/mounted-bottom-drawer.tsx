@@ -86,7 +86,8 @@ export function MountedBottomDrawer({
         screenHeight,
         topInset: insets.top,
         keyboardInset,
-        topGap: spacing.lg
+        // The floating sheet's bottom margin comes out of the same budget, so the top gap stays whole.
+        topGap: spacing.lg + glass.sheetMargin
       })
     : undefined
 
@@ -398,7 +399,9 @@ export function MountedBottomDrawer({
                 // the dock in the keyboard’s footprint). Non-fill sheets keep
                 // the legacy translateY keyboard shift instead.
                 height: fillHeight,
-                marginBottom: (fillAvailable ? keyboardInset : 0) + glass.sheetMargin,
+                // On the keyboard the sheet sits flush: a gap there would be backdrop, and a tap in it would dismiss.
+                marginBottom:
+                  fillAvailable && keyboardInset > 0 ? keyboardInset : glass.sheetMargin,
                 // The sheet floats over the gesture area, so its content clears that inset itself.
                 paddingBottom:
                   fillAvailable && keyboardInset > 0
@@ -409,7 +412,7 @@ export function MountedBottomDrawer({
             ]}
           >
             {body}
-            <GlassSpecular radius={radii.sheet} />
+            <GlassSpecular radius={radii.sheet} topOnly />
           </Animated.View>
         </View>
       </GestureHandlerRootView>

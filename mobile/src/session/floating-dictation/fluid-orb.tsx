@@ -51,10 +51,11 @@ const PALETTES: Record<FluidPalette, PaletteSpec> = {
     edge: [1.6, 0],
     frost: 0
   },
+  // Like mist on the red fill, but a crisp liquid edge.
   mono: {
-    gradient: ['#a8a296', '#5f5a52'],
-    backdrop: '90, 84, 76',
-    backdropAlpha: [0.04, 0.1],
+    gradient: ['rgba(255,255,255,0.4)', 'rgba(255,255,255,0.12)'],
+    backdrop: '255, 255, 255',
+    backdropAlpha: [0, 0.05],
     icon: '#ffffff',
     blur: 7,
     edge: [6, -1.8],

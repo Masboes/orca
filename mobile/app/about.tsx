@@ -1,4 +1,4 @@
-import { View, Text, StyleSheet, Pressable, Linking, Platform } from 'react-native'
+import { Linking, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useRouter } from 'expo-router'
 import { Globe } from 'lucide-react-native'
@@ -46,39 +46,42 @@ export default function AboutScreen() {
     <View style={[styles.container, { paddingTop: insets.top + spacing.sm }]}>
       <LargeTitleHeader title="About" onBack={() => router.back()} />
 
-      <View style={styles.brand}>
-        <OrcaLogo size={28} />
-        <Text style={styles.brandName}>Orca</Text>
-        <Text style={styles.brandSub}>Open-source agent IDE for 100x builders</Text>
-      </View>
+      {/* Scrolls so the last link stays reachable in a short window (landscape, split screen). */}
+      <ScrollView showsVerticalScrollIndicator={false}>
+        <View style={styles.brand}>
+          <OrcaLogo size={28} />
+          <Text style={styles.brandName}>Orca</Text>
+          <Text style={styles.brandSub}>Open-source agent IDE for 100x builders</Text>
+        </View>
 
-      <View style={styles.section}>
-        <Pressable
-          style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
-          onPress={() => void Linking.openURL('https://onOrca.dev')}
-        >
-          <Globe size={16} color={colors.textSecondary} />
-          <Text style={styles.rowValue}>onOrca.dev</Text>
-        </Pressable>
-        <View style={styles.separator} />
-        <Pressable
-          style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
-          onPress={() => void Linking.openURL('https://github.com/stablyai/orca')}
-        >
-          <GithubIcon />
-          <Text style={styles.rowValue}>stablyai/orca</Text>
-        </Pressable>
-        <View style={styles.separator} />
-        <Pressable
-          style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
-          onPress={() => void Linking.openURL('https://x.com/orca_build')}
-        >
-          <XIcon />
-          <Text style={styles.rowValue}>@orca_build</Text>
-        </Pressable>
-      </View>
+        <View style={styles.section}>
+          <Pressable
+            style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
+            onPress={() => void Linking.openURL('https://onOrca.dev')}
+          >
+            <Globe size={16} color={colors.textSecondary} />
+            <Text style={styles.rowValue}>onOrca.dev</Text>
+          </Pressable>
+          <View style={styles.separator} />
+          <Pressable
+            style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
+            onPress={() => void Linking.openURL('https://github.com/stablyai/orca')}
+          >
+            <GithubIcon />
+            <Text style={styles.rowValue}>stablyai/orca</Text>
+          </Pressable>
+          <View style={styles.separator} />
+          <Pressable
+            style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
+            onPress={() => void Linking.openURL('https://x.com/orca_build')}
+          >
+            <XIcon />
+            <Text style={styles.rowValue}>@orca_build</Text>
+          </Pressable>
+        </View>
 
-      <Text style={styles.versionText}>{getVersionLabel()}</Text>
+        <Text style={styles.versionText}>{getVersionLabel()}</Text>
+      </ScrollView>
     </View>
   )
 }

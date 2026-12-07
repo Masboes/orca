@@ -101,7 +101,7 @@ export const darkColors = {
 
   // Switches: a round light thumb on a track that is quiet when off and solid when on.
   switchTrackOff: '#3a3a38',
-  switchTrackOn: '#c9c6bd',
+  switchTrackOn: '#8a867e',
   switchThumb: '#f5f5f5'
 } as const
 

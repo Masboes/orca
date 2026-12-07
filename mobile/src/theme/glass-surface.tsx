@@ -23,10 +23,23 @@ const FILLS: Record<GlassVariant, string> = {
 let gradientSeq = 0
 
 /** The light caught by the glass's top edge. Draws over the content, never takes touches. */
-/** `strength` scales the light, so a dark tinted button gets a faint rim rather than a white ring. */
-export function GlassSpecular({ radius, strength = 1 }: { radius: number; strength?: number }) {
+/**
+ * `strength` scales the light, so a dark tinted button gets a faint rim rather than a white ring. `topOnly` draws
+ * just the light along the top edge, in a short band: Android's SVG view keeps a bitmap of its whole size, and a
+ * full-height sheet would hold several megabytes for a rim that is invisible below its top curve anyway.
+ */
+export function GlassSpecular({
+  radius,
+  strength = 1,
+  topOnly = false
+}: {
+  radius: number
+  strength?: number
+  topOnly?: boolean
+}) {
   const [size, setSize] = useState<{ w: number; h: number } | null>(null)
   const [id] = useState(() => `glass-specular-${++gradientSeq}`)
+  const band = radius * 2
   const onLayout = (event: LayoutChangeEvent) => {
     const { width, height } = event.nativeEvent.layout
     if (!size || size.w !== width || size.h !== height) {
@@ -36,13 +49,20 @@ export function GlassSpecular({ radius, strength = 1 }: { radius: number; streng
   return (
     <View pointerEvents="none" style={StyleSheet.absoluteFill} onLayout={onLayout}>
       {size && size.w > 0 && size.h > 0 ? (
-        <Svg width={size.w} height={size.h}>
+        <Svg width={size.w} height={topOnly ? Math.min(size.h, band) : size.h}>
           <Defs>
-            <LinearGradient id={id} x1="0" y1="0" x2="0" y2="1">
-              <Stop offset="0" stopColor={colors.glassSpecular} stopOpacity={strength} />
-              <Stop offset="0.45" stopColor={colors.glassSpecular} stopOpacity={0} />
-              <Stop offset="1" stopColor={colors.glassSpecular} stopOpacity={0.35 * strength} />
-            </LinearGradient>
+            {topOnly ? (
+              <LinearGradient id={id} x1="0" y1="0" x2="0" y2={band} gradientUnits="userSpaceOnUse">
+                <Stop offset="0" stopColor={colors.glassSpecular} stopOpacity={strength} />
+                <Stop offset="1" stopColor={colors.glassSpecular} stopOpacity={0} />
+              </LinearGradient>
+            ) : (
+              <LinearGradient id={id} x1="0" y1="0" x2="0" y2="1">
+                <Stop offset="0" stopColor={colors.glassSpecular} stopOpacity={strength} />
+                <Stop offset="0.45" stopColor={colors.glassSpecular} stopOpacity={0} />
+                <Stop offset="1" stopColor={colors.glassSpecular} stopOpacity={0.35 * strength} />
+              </LinearGradient>
+            )}
           </Defs>
           <Rect
             x={0.75}
