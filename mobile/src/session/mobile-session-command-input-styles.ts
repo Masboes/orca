@@ -179,7 +179,7 @@ export const mobileSessionCommandInputStyles = StyleSheet.create({
   },
 
   liveInputFocusTarget: {
-    flex: 7,
+    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,

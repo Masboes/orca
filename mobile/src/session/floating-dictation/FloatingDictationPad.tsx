@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { ActivityIndicator, PanResponder, StyleSheet, Text, View } from 'react-native'
+import { ActivityIndicator, Animated, PanResponder, StyleSheet, Text, View } from 'react-native'
 import { useFocusEffect } from 'expo-router'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Check, CornerDownLeft, Mic } from 'lucide-react-native'
@@ -12,7 +12,7 @@ import {
   triggerSuccess
 } from '../../platform/haptics'
 import type { TerminalLiveAccessoryInput } from '../../terminal/terminal-live-accessory-input'
-import { useDictationInputLevel } from '../use-dictation-input-level'
+import { useDictationLevelAnimation } from '../use-dictation-input-level'
 import {
   isLiveDictationDeliveryInFlight,
   onLiveDictationDelivered
@@ -57,9 +57,9 @@ export function FloatingDictationPad(props: Props) {
   const busy = isStarting || isRecording || isProcessing
   const insets = useSafeAreaInsets()
   const layout: PadLayoutKey = useResponsiveLayout().isWideLayout ? 'wide' : 'narrow'
-  const level = useDictationInputLevel(isRecording)
-  const [open, setOpen] = useState(false)
   const [profile, setProfile] = useState<'dictation' | 'arrows'>('dictation')
+  const level = useDictationLevelAnimation(isRecording && profile === 'dictation')
+  const [open, setOpen] = useState(false)
   const [pane, setPane] = useState({ width: 0, height: 0 })
   const [fraction, setFraction] = useState<{ layout: PadLayoutKey; position: PadPosition }>({
     layout,
@@ -335,6 +335,21 @@ export function FloatingDictationPad(props: Props) {
           style={[styles.pad, { left: centre.x - PAD.size / 2, top: centre.y - PAD.size / 2 }]}
         >
           {isRecording && profile === 'dictation' ? (
+            // Behind every button: a glow hugging the mic that follows the voice, frame by frame.
+            <Animated.View
+              pointerEvents="none"
+              style={[
+                styles.glow,
+                {
+                  opacity: level.interpolate({ inputRange: [0, 1], outputRange: [0.3, 0.75] }),
+                  transform: [
+                    { scale: level.interpolate({ inputRange: [0, 1], outputRange: [0.85, 1.12] }) }
+                  ]
+                }
+              ]}
+            />
+          ) : null}
+          {isRecording && profile === 'dictation' ? (
             <View style={styles.timerPill} pointerEvents="none">
               <View style={styles.recordDot} />
               <Text style={styles.timerText}>{formatElapsed(now - recordStart)}</Text>
@@ -351,15 +366,6 @@ export function FloatingDictationPad(props: Props) {
             <ArrowRing actions={keyActions} />
           )}
           <View style={styles.centre} pointerEvents="box-none">
-            {isRecording && profile === 'dictation' ? (
-              <View
-                pointerEvents="none"
-                style={[
-                  styles.pulse,
-                  { opacity: 0.25 + level * 0.45, transform: [{ scale: 1 + level * 0.5 }] }
-                ]}
-              />
-            ) : null}
             <View
               {...micResponder.panHandlers}
               style={[

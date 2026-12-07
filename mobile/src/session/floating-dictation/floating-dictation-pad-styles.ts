@@ -6,6 +6,7 @@ const MIC = 64
 const BUTTON = 48
 const REACH = 59
 const SIZE = 2 * REACH + BUTTON
+const GLOW = MIC + 18
 
 export const PAD = { size: SIZE }
 
@@ -14,8 +15,9 @@ const offset = (dx: number, dy: number) => ({
   top: SIZE / 2 + dy - BUTTON / 2
 })
 
+// The app's paper tones rather than pure white, so the pad reads as part of the warm theme.
 const raised = {
-  backgroundColor: colors.surfaceElevated,
+  backgroundColor: colors.bgPanel,
   borderWidth: 1,
   borderColor: colors.borderSubtle,
   shadowColor: '#000',
@@ -50,16 +52,19 @@ export const padStyles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center'
   },
-  // Swells and brightens with the voice; it shows around the thumb that covers the button.
-  pulse: {
+  // Sits behind the buttons and peeks out around the mic as the voice gets louder.
+  glow: {
     position: 'absolute',
-    width: MIC,
-    height: MIC,
-    borderRadius: MIC / 2,
+    left: SIZE / 2 - GLOW / 2,
+    top: SIZE / 2 - GLOW / 2,
+    width: GLOW,
+    height: GLOW,
+    borderRadius: GLOW / 2,
     backgroundColor: colors.statusRed
   },
   mic: {
     ...raised,
+    backgroundColor: colors.bgRaised,
     width: MIC,
     height: MIC,
     borderRadius: MIC / 2,
@@ -78,7 +83,7 @@ export const padStyles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 10,
-    backgroundColor: colors.surfaceElevated,
+    backgroundColor: colors.bgPanel,
     borderWidth: 1,
     borderColor: colors.borderSubtle
   },

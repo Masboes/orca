@@ -198,7 +198,6 @@ import { useMobileTerminalPaste } from '../../../../src/session/use-mobile-termi
 import { useTerminalLiveInputModePreference } from '../../../../src/session/use-terminal-live-input-mode-preference'
 import { MobileTerminalLiveInputStatus } from '../../../../src/session/MobileTerminalLiveInputStatus'
 import { MobileTerminalInputActions } from '../../../../src/session/MobileTerminalInputActions'
-import { MobileDictationMicPanel } from '../../../../src/session/MobileDictationMicPanel'
 import { deliverLiveDictation } from '../../../../src/session/live-dictation-delivery'
 import { FloatingDictationPad } from '../../../../src/session/floating-dictation/FloatingDictationPad'
 import {
@@ -4987,15 +4986,6 @@ export default function SessionScreen() {
                           liveInputText={liveInputCapture}
                         />
                       </Pressable>
-                      <MobileDictationMicPanel
-                        dictation={dictation}
-                        canDictate={canDictate}
-                        mode={dictationMode}
-                        onToggle={handleDictationToggle}
-                        onPressIn={handleDictationPressIn}
-                        onPressOut={handleDictationPressOut}
-                        onCancel={cancelDictation}
-                      />
                     </View>
                     <MobileTerminalInputActions
                       showMic={false}
