@@ -170,9 +170,10 @@ const styles = StyleSheet.create({
   name: { color: colors.textPrimary, fontSize: 15, fontWeight: '600', lineHeight: 20 },
   meta: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 3, minWidth: 0 },
   metaText: { flex: 1, fontSize: 12, color: colors.textSecondary },
+  // Lines up under the status text: the dot (8), its margin (8) and the meta gap (6).
   worktreeMetaText: {
     marginTop: 2,
-    marginLeft: spacing.xl,
+    marginLeft: 22,
     fontSize: 12,
     color: colors.textMuted
   },
