@@ -34,11 +34,12 @@ export const LIGHT_TERMINAL_THEME: RuntimeMobileTerminalTheme['theme'] = {
   // white. Its neutral foreground is the point: a tinted one (Tokyo Night Day
   // tried #3760bf) casts the whole transcript blue, which desktop never does.
   background: lightColors.terminalBg,
-  foreground: '#2e3434',
-  cursor: '#2e3434',
+  // Warm ink and a clay-paper selection: still neutral enough not to cast the transcript a colour.
+  foreground: '#2b2925',
+  cursor: '#2b2925',
   cursorAccent: lightColors.terminalBg,
-  selectionBackground: '#accef7',
-  selectionForeground: '#2e3434',
+  selectionBackground: '#ead8cb',
+  selectionForeground: '#2b2925',
   black: '#2e3436',
   red: '#cc0000',
   green: '#4e9a06',

@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useRouter, useFocusEffect } from 'expo-router'
 import { ChevronLeft } from 'lucide-react-native'
 import { colors, spacing, typography } from '../src/theme/mobile-theme'
+import { typeStyles } from '../src/theme/mobile-type-styles'
 import {
   loadPushNotificationsEnabled,
   savePushNotificationsEnabled
@@ -128,15 +129,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginRight: spacing.sm
   },
-  heading: {
-    fontSize: 20,
-    fontWeight: '700',
-    color: colors.textPrimary
-  },
+  heading: typeStyles.screenTitle,
   section: {
     backgroundColor: colors.bgPanel,
     borderRadius: 12,
-    overflow: 'hidden'
+    overflow: 'hidden',
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.borderSubtle
   },
   row: {
     flexDirection: 'row',

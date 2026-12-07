@@ -64,19 +64,19 @@ export const mobileSessionCommandInputStyles = StyleSheet.create({
     fontSize: typography.bodySize,
     fontWeight: '600'
   },
-  // The same paper tone as the bars down to the screen edge, so the gesture area is not a lighter strip.
+  // The page tone down to the screen edge: the dock is part of the page, set off by one hairline.
   commandDock: {
     zIndex: 20,
-    backgroundColor: colors.bgPanel
+    backgroundColor: colors.bgBase
   },
   accessoryBar: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
     paddingLeft: spacing.sm,
-    borderTopWidth: 1,
+    borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: colors.borderSubtle,
-    backgroundColor: colors.bgPanel
+    backgroundColor: colors.bgBase
   },
   chipOnlyBar: { paddingVertical: 4 },
   // The chip and the preview give way first, so the keys always keep room to scroll.
@@ -96,8 +96,11 @@ export const mobileSessionCommandInputStyles = StyleSheet.create({
     paddingVertical: spacing.xs,
     gap: spacing.xs
   },
+  // Light paper tiles on the page, edged by a hairline: they read as keys without a filled grey block.
   accessoryKey: {
-    backgroundColor: colors.bgRaised,
+    backgroundColor: colors.bgPanel,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.borderSubtle,
     paddingHorizontal: spacing.sm + 2,
     paddingVertical: spacing.xs,
     borderRadius: radii.button,
@@ -107,10 +110,11 @@ export const mobileSessionCommandInputStyles = StyleSheet.create({
   // The keyboard and image buttons match the chip's height, so the row reads as one line.
   rowButton: { minHeight: 30, justifyContent: 'center' },
   accessoryKeyPressed: {
-    backgroundColor: colors.borderSubtle
+    backgroundColor: colors.bgRaised
   },
   accessoryKeyActive: {
-    backgroundColor: colors.textPrimary
+    backgroundColor: colors.textPrimary,
+    borderColor: colors.textPrimary
   },
   customAccessoryKey: {
     borderWidth: 1,
@@ -136,7 +140,9 @@ export const mobileSessionCommandInputStyles = StyleSheet.create({
     justifyContent: 'center',
     marginLeft: spacing.sm,
     marginVertical: spacing.xs,
-    backgroundColor: colors.bgRaised,
+    backgroundColor: colors.bgPanel,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.borderSubtle,
     paddingHorizontal: spacing.sm + 2,
     paddingVertical: 0,
     borderRadius: radii.button,
@@ -160,9 +166,9 @@ export const mobileSessionCommandInputStyles = StyleSheet.create({
     minHeight: 46,
     paddingVertical: spacing.xs + 2,
     paddingHorizontal: spacing.md,
-    borderTopWidth: 1,
+    borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: colors.borderSubtle,
-    backgroundColor: colors.bgPanel
+    backgroundColor: colors.bgBase
   },
   textInput: {
     flex: 1,

@@ -29,6 +29,7 @@ import {
   Sun
 } from 'lucide-react-native'
 import { colors, radii, spacing, typography } from '../src/theme/mobile-theme'
+import { typeStyles } from '../src/theme/mobile-type-styles'
 import { setFullscreenMode, useFullscreenMode } from '../src/layout/fullscreen-mode'
 import {
   setAwakeWhileAgentWorks,
@@ -301,15 +302,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginRight: spacing.sm
   },
-  heading: {
-    fontSize: 20,
-    fontWeight: '700',
-    color: colors.textPrimary
-  },
+  heading: typeStyles.screenTitle,
   section: {
     backgroundColor: colors.bgPanel,
     borderRadius: 12,
-    overflow: 'hidden'
+    overflow: 'hidden',
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.borderSubtle
   },
   sectionSpacer: {
     marginTop: spacing.md

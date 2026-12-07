@@ -20,6 +20,7 @@ import {
   type SharedValue
 } from 'react-native-reanimated'
 import type { VoiceLevelStream } from '../use-dictation-input-level'
+import { colors } from '../../theme/mobile-theme'
 
 const SIZE = 60
 const C = SIZE / 2
@@ -45,8 +46,8 @@ const PALETTES: Record<FluidPalette, PaletteSpec> = {
     gradient: ['#cfc8bc', '#968f83'],
     backdrop: '120, 112, 100',
     backdropAlpha: [0, 0.05],
-    // Red, like the idle-to-recording change in every other look: a silent recording must still be obvious.
-    icon: '#d62f2f',
+    // Clay, like the idle-to-recording change in every other look: a silent recording must still be obvious.
+    icon: colors.accentClay,
     blur: 14,
     edge: [1.6, 0],
     frost: 0.42
@@ -62,7 +63,7 @@ const PALETTES: Record<FluidPalette, PaletteSpec> = {
   },
   vivid: {
     gradient: null,
-    backdrop: '229, 56, 59',
+    backdrop: '190, 104, 74',
     backdropAlpha: [0.12, 0.3],
     icon: '#ffffff',
     blur: 5,
@@ -77,11 +78,12 @@ export function fluidIconColor(palette: FluidPalette): string {
 }
 
 // Four blobs that drift on their own paths and merge like ink in water.
+// Terracotta to sand: alive, but in the earth tones of the rest of the app.
 const BLOBS = [
-  { color: '#e5383b', radius: 15, orbit: 7, speed: 0.9, phase: 0 },
-  { color: '#ff6b4a', radius: 13, orbit: 9, speed: -1.25, phase: 2.1 },
-  { color: '#ff9f43', radius: 11, orbit: 11, speed: 1.6, phase: 4.2 },
-  { color: '#c9184a', radius: 12, orbit: 8, speed: -0.7, phase: 1.3 }
+  { color: '#bf6447', radius: 15, orbit: 7, speed: 0.9, phase: 0 },
+  { color: '#d4876a', radius: 13, orbit: 9, speed: -1.25, phase: 2.1 },
+  { color: '#e0a983', radius: 11, orbit: 11, speed: 1.6, phase: 4.2 },
+  { color: '#a24e3a', radius: 12, orbit: 8, speed: -0.7, phase: 1.3 }
 ] as const
 
 // Blur then an alpha curve: overlapping blobs fuse into one liquid shape ("goo"); a steep curve gives a crisp

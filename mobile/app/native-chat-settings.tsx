@@ -3,6 +3,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useRouter } from 'expo-router'
 import { ChevronLeft } from 'lucide-react-native'
 import { colors, radii, spacing, typography } from '../src/theme/mobile-theme'
+import { typeStyles } from '../src/theme/mobile-type-styles'
 import { useMobileDefaultSessionViewPreference } from '../src/session/use-mobile-default-session-view-preference'
 
 export default function NativeChatSettingsScreen() {
@@ -76,16 +77,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginRight: spacing.sm
   },
-  heading: {
-    fontSize: 20,
-    fontWeight: '700',
-    color: colors.textPrimary
-  },
+  heading: typeStyles.screenTitle,
   groupHeading: {
-    fontSize: 11,
-    fontWeight: '600',
-    color: colors.textMuted,
-    letterSpacing: 0.5,
+    ...typeStyles.sectionLabel,
     marginBottom: spacing.xs,
     paddingHorizontal: spacing.xs
   },
@@ -98,7 +92,9 @@ const styles = StyleSheet.create({
   section: {
     backgroundColor: colors.bgPanel,
     borderRadius: radii.card,
-    overflow: 'hidden'
+    overflow: 'hidden',
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.borderSubtle
   },
   sectionTopGap: {
     marginTop: spacing.sm

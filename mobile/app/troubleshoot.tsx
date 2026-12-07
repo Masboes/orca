@@ -21,6 +21,7 @@ import {
   AlertTriangle
 } from 'lucide-react-native'
 import { colors, spacing, typography } from '../src/theme/mobile-theme'
+import { typeStyles } from '../src/theme/mobile-type-styles'
 import { loadHosts } from '../src/transport/host-store'
 import {
   startDiagnosticFetchTimeout,
@@ -301,11 +302,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginRight: spacing.sm
   },
-  heading: {
-    fontSize: 20,
-    fontWeight: '700',
-    color: colors.textPrimary
-  },
+  heading: typeStyles.screenTitle,
   scroll: {
     flex: 1
   },
@@ -369,7 +366,9 @@ const styles = StyleSheet.create({
     backgroundColor: colors.bgPanel,
     borderRadius: 12,
     overflow: 'hidden',
-    marginBottom: spacing.lg
+    marginBottom: spacing.lg,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.borderSubtle
   },
   separator: {
     height: StyleSheet.hairlineWidth,

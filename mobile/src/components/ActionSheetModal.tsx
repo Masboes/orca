@@ -161,7 +161,9 @@ const styles = StyleSheet.create({
   actionGroup: {
     backgroundColor: colors.bgPanel,
     borderRadius: 12,
-    overflow: 'hidden'
+    overflow: 'hidden',
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.borderSubtle
   },
   separator: {
     height: StyleSheet.hairlineWidth,

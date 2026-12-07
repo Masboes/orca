@@ -9,9 +9,10 @@ export const bottomDrawerStyles = StyleSheet.create({
   root: {
     flex: 1
   },
+  // A warm, light scrim: the page dims like paper in shade, not like a modal going dark.
   backdrop: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(0,0,0,0.5)'
+    backgroundColor: 'rgba(38,33,26,0.28)'
   },
   backdropPressable: {
     ...StyleSheet.absoluteFillObject
@@ -23,19 +24,23 @@ export const bottomDrawerStyles = StyleSheet.create({
   anchorWide: {
     alignItems: 'center'
   },
+  // A sheet of paper laid on the page: a hairline edge and the faintest lift, no dark halo.
   drawer: {
     backgroundColor: colors.bgBase,
-    borderTopLeftRadius: 16,
-    borderTopRightRadius: 16,
+    borderTopLeftRadius: 20,
+    borderTopRightRadius: 20,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderBottomWidth: 0,
+    borderColor: colors.borderSubtle,
     paddingHorizontal: spacing.md,
     ...Platform.select({
       ios: {
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: -2 },
-        shadowOpacity: 0.2,
-        shadowRadius: 10
+        shadowColor: '#2a2318',
+        shadowOffset: { width: 0, height: -1 },
+        shadowOpacity: 0.06,
+        shadowRadius: 8
       },
-      android: { elevation: 8 }
+      android: { elevation: 0 }
     })
   },
   drawerFill: {
@@ -50,7 +55,7 @@ export const bottomDrawerStyles = StyleSheet.create({
     height: 4,
     borderRadius: 2,
     backgroundColor: colors.textMuted,
-    opacity: 0.4
+    opacity: 0.3
   },
   handleHitArea: {
     alignItems: 'center',

@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native'
 import type { HostProfile } from '../transport/types'
 import { hostEndpointLabel } from '../transport/host-endpoint-label'
 import { colors, radii, spacing } from '../theme/mobile-theme'
+import { typeStyles } from '../theme/mobile-type-styles'
 import { PickerModal } from './PickerModal'
 
 type Props = {
@@ -112,14 +113,10 @@ export function MobileHomeQuickActions(props: Props) {
 
 const styles = StyleSheet.create({
   sectionHeading: {
+    ...typeStyles.sectionLabel,
     marginTop: spacing.xl,
     marginBottom: spacing.sm,
-    paddingHorizontal: spacing.xs,
-    color: colors.textMuted,
-    fontSize: 11,
-    fontWeight: '600',
-    textTransform: 'uppercase',
-    letterSpacing: 0.6
+    paddingHorizontal: spacing.xs
   },
   quickActions: {
     flexDirection: 'row',

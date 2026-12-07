@@ -6,6 +6,7 @@ import Svg, { Path } from 'react-native-svg'
 import Constants from 'expo-constants'
 import { OrcaLogo } from '../src/components/OrcaLogo'
 import { colors, spacing, typography } from '../src/theme/mobile-theme'
+import { typeStyles } from '../src/theme/mobile-type-styles'
 
 // Why: read version + native build identifier from expo-constants at
 // runtime so the About screen never drifts out of sync with app.json.
@@ -105,11 +106,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginRight: spacing.sm
   },
-  heading: {
-    fontSize: 20,
-    fontWeight: '700',
-    color: colors.textPrimary
-  },
+  heading: typeStyles.screenTitle,
   brand: {
     alignItems: 'center',
     paddingVertical: spacing.xl,
@@ -129,7 +126,9 @@ const styles = StyleSheet.create({
   section: {
     backgroundColor: colors.bgPanel,
     borderRadius: 12,
-    overflow: 'hidden'
+    overflow: 'hidden',
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.borderSubtle
   },
   row: {
     flexDirection: 'row',

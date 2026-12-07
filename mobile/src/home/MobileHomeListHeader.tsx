@@ -1,6 +1,7 @@
 import { StyleSheet, Text, View } from 'react-native'
 import type { HomeStatsSummary } from '../stats/home-stats-total'
-import { colors, spacing } from '../theme/mobile-theme'
+import { colors, spacing, typography } from '../theme/mobile-theme'
+import { typeStyles } from '../theme/mobile-type-styles'
 
 function formatDuration(ms: number): string {
   const totalMinutes = Math.floor(ms / 60_000)
@@ -42,18 +43,14 @@ export function MobileHomeListHeader({ stats }: { stats: HomeStatsSummary | null
 }
 
 const styles = StyleSheet.create({
-  hero: { paddingTop: spacing.xs, paddingBottom: spacing.md },
-  heroTitle: {
-    color: colors.textPrimary,
-    fontSize: 24,
-    fontWeight: '800',
-    letterSpacing: -0.3
-  },
+  // Generous air above and below the greeting: the page opens like a letter, not a dashboard.
+  hero: { paddingTop: spacing.md, paddingBottom: spacing.xl },
+  heroTitle: typeStyles.display,
   statsRow: { flexDirection: 'row', gap: 10, marginBottom: spacing.lg },
   statCard: {
     flex: 1,
-    backgroundColor: colors.surfaceTranslucent,
-    borderWidth: 1,
+    backgroundColor: colors.bgPanel,
+    borderWidth: StyleSheet.hairlineWidth,
     borderColor: colors.borderSubtle,
     borderRadius: 10,
     paddingVertical: 8,
@@ -61,17 +58,12 @@ const styles = StyleSheet.create({
   },
   statValue: {
     color: colors.textPrimary,
-    fontSize: 18,
-    fontWeight: '700',
-    letterSpacing: -0.3
+    fontSize: 20,
+    fontFamily: typography.serifMediumFamily
   },
   statLabel: { color: colors.textMuted, fontSize: 11, fontWeight: '500', marginTop: 2 },
   sectionHeading: {
-    fontSize: 11,
-    fontWeight: '600',
-    color: colors.textMuted,
-    textTransform: 'uppercase',
-    letterSpacing: 0.6,
+    ...typeStyles.sectionLabel,
     marginBottom: spacing.sm,
     paddingHorizontal: spacing.xs
   }

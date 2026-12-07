@@ -1,5 +1,6 @@
 import { StyleSheet } from 'react-native'
 import { colors, radii, spacing, typography } from '../theme/mobile-theme'
+import { typeStyles } from '../theme/mobile-type-styles'
 
 export const terminalSettingsScreenStyles = StyleSheet.create({
   container: {
@@ -22,19 +23,12 @@ export const terminalSettingsScreenStyles = StyleSheet.create({
     justifyContent: 'center',
     marginRight: spacing.sm
   },
-  heading: {
-    fontSize: 20,
-    fontWeight: '700',
-    color: colors.textPrimary
-  },
+  heading: typeStyles.screenTitle,
   scrollContent: {
     paddingBottom: spacing.xl
   },
   groupHeading: {
-    fontSize: 11,
-    fontWeight: '600',
-    color: colors.textMuted,
-    letterSpacing: 0.5,
+    ...typeStyles.sectionLabel,
     marginBottom: spacing.xs,
     paddingHorizontal: spacing.xs
   },
@@ -47,7 +41,9 @@ export const terminalSettingsScreenStyles = StyleSheet.create({
   section: {
     backgroundColor: colors.bgPanel,
     borderRadius: radii.card,
-    overflow: 'hidden'
+    overflow: 'hidden',
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.borderSubtle
   },
   sectionTopGap: {
     marginTop: spacing.sm

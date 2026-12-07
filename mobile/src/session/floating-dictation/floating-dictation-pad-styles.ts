@@ -28,17 +28,17 @@ const offset = (dx: number, dy: number) => ({
   top: SIZE / 2 + dy - BUTTON / 2
 })
 
-// The app's paper tones rather than pure white, so the pad reads as part of the warm theme.
+// Paper beads: card stock with a warm rim, lit from inside (PadKeyFill), barely lifted off the page.
 const raised = {
   backgroundColor: colors.bgPanel,
   borderWidth: 1,
   borderColor: colors.borderSubtle,
-  shadowColor: '#000',
+  shadowColor: '#2a2318',
   // A faint lift off the terminal, not a dark halo.
-  shadowOpacity: 0.06,
-  shadowRadius: 4,
+  shadowOpacity: 0.05,
+  shadowRadius: 3,
   shadowOffset: { width: 0, height: 1 },
-  elevation: 2
+  elevation: 1
 } as const
 
 export const padStyles = StyleSheet.create({
@@ -66,12 +66,12 @@ export const padStyles = StyleSheet.create({
   cornerTopLeft: offset(-REACH, -REACH),
   cornerBottomLeft: offset(-REACH, REACH),
   cornerBottomRight: offset(REACH, REACH),
-  escText: { fontSize: 13, fontWeight: '700', color: colors.textSecondary, letterSpacing: 0.3 },
+  escText: { fontSize: 13, fontWeight: '600', color: colors.textSecondary, letterSpacing: 0.4 },
   up: offset(0, -REACH),
   down: offset(0, REACH),
   left: offset(-REACH, 0),
   right: offset(REACH, 0),
-  // A light tint marks Enter without making it the heaviest key; the mic stays the main action.
+  // A deeper paper marks Enter without making it the heaviest key; the mic stays the main action.
   enter: { backgroundColor: colors.bgRaised, borderColor: colors.textMuted },
   centre: {
     position: 'absolute',
@@ -91,6 +91,9 @@ export const padStyles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center'
   },
-  micRecording: { borderColor: colors.statusRed, borderWidth: 2 },
+  // Clay, the app's one live colour: a calm edge and wash, still unmistakable when you are silent.
+  micRecording: { borderColor: colors.accentClay, borderWidth: 1.5 },
+  // Paper keys only: a glass key must stay see-through.
+  micRecordingPaper: { backgroundColor: colors.accentClaySoft },
   micDragging: { transform: [{ scale: 1.08 }], borderColor: colors.textSecondary }
 })

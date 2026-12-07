@@ -15,6 +15,7 @@ import type { AnimatedRef, SharedValue } from 'react-native-reanimated'
 import { CustomKeyModal, loadCustomKeys, saveCustomKeys, type CustomKey } from './CustomKeyModal'
 import { DragReorderList } from './DragReorderList'
 import { colors, radii, spacing, typography } from '../theme/mobile-theme'
+import { typeStyles } from '../theme/mobile-type-styles'
 import {
   TERMINAL_ACCESSORY_KEYS,
   type TerminalAccessoryKey
@@ -329,10 +330,7 @@ export function TerminalShortcutSettings({
 
 const styles = StyleSheet.create({
   groupHeading: {
-    fontSize: 11,
-    fontWeight: '600',
-    color: colors.textMuted,
-    letterSpacing: 0.5,
+    ...typeStyles.sectionLabel,
     marginBottom: spacing.xs,
     paddingHorizontal: spacing.xs
   },
@@ -348,7 +346,9 @@ const styles = StyleSheet.create({
   section: {
     backgroundColor: colors.bgPanel,
     borderRadius: radii.card,
-    overflow: 'hidden'
+    overflow: 'hidden',
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.borderSubtle
   },
   sectionTopGap: {
     marginTop: spacing.sm

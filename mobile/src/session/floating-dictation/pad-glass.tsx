@@ -8,21 +8,34 @@ import { LinearGradient } from 'expo-linear-gradient'
  */
 export const PadGlassContext = createContext(false)
 
-/** A glass key's highlight: brighter at the top, like light on a curved glass bead. Nothing when glass is off. */
-export function GlassFill() {
-  if (!useContext(PadGlassContext)) {
-    return null
-  }
-  // A glass bead: bright light on the top curve, clear middle, a faint dark edge underneath.
+// Light from above on a paper bead: a bright top curve fading to a warm shade at the bottom edge.
+const PAPER_BEAD = [
+  'rgba(255,255,255,0.85)',
+  'rgba(255,255,255,0)',
+  'rgba(110,90,60,0.07)'
+] as const
+// A glass bead: bright light on the top curve, clear middle, a faint dark edge underneath.
+const GLASS_BEAD = [
+  'rgba(255,255,255,0.7)',
+  'rgba(255,255,255,0.05)',
+  'rgba(60,55,48,0.1)'
+] as const
+
+/** The light inside a pad key: a paper bead, or a glass highlight while glass is on. */
+export function PadKeyFill() {
+  const glass = useContext(PadGlassContext)
   return (
     <LinearGradient
       pointerEvents="none"
-      style={StyleSheet.absoluteFill}
-      colors={['rgba(255,255,255,0.7)', 'rgba(255,255,255,0.05)', 'rgba(60,55,48,0.1)']}
-      locations={[0, 0.5, 1]}
+      style={styles.fill}
+      colors={glass ? GLASS_BEAD : PAPER_BEAD}
+      locations={glass ? [0, 0.5, 1] : [0, 0.55, 1]}
     />
   )
 }
+
+// Its own radius, because a paper key does not clip its children and the corners would show.
+const styles = StyleSheet.create({ fill: { ...StyleSheet.absoluteFillObject, borderRadius: 999 } })
 
 /** Key style while glass is on: see-through body, bright rim, content clipped to the circle. */
 // No elevation: under a see-through body Android's shadow shows through as a grey disc.

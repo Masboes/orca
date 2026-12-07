@@ -43,6 +43,10 @@ export const darkColors = {
   // Text/icon color on a filled accent (accentBlue) button, where the muted
   // textPrimary would lack contrast against the saturated fill.
   onAccent: '#ffffff',
+  // Terracotta for the one live state (recording). Rare by design: if clay is everywhere it marks nothing.
+  accentClay: '#d08a6e',
+  // Solid, not alpha: it fills keys that float over the terminal, which must not show through.
+  accentClaySoft: '#3a2a24',
 
   statusGreen: '#22c55e',
   statusAmber: '#f59e0b',
@@ -81,40 +85,45 @@ export type ThemeName = 'light' | 'dark'
 // and syntax hues darken rather than carry over — the dark tints are picked for
 // #111111 and wash out on white. Syntax follows VS Code Light+.
 export const lightColors: ThemeColors = {
-  // Warm off-white rather than pure white: a paper tone is easier to read for
-  // long stretches and keeps the greys from going blue.
-  bgBase: '#faf9f5',
-  bgPanel: '#f5f4ee',
-  bgRaised: '#ebe9e1',
-  borderSubtle: '#e0ded4',
+  // Paper on paper: a parchment page with lighter card stock on top, edged by warm hairlines rather
+  // than shadows. Pure white would read as a screen; these read as a page.
+  bgBase: '#f6f4ee',
+  bgPanel: '#fcfbf8',
+  bgRaised: '#ebe8df',
+  borderSubtle: '#e3dfd3',
   editorSurface: '#fdfcfa',
 
-  surfaceTranslucent: 'rgba(0,0,0,0.04)',
-  bubbleUser: '#efede5',
-  surfaceElevated: '#ffffff',
-  bgBaseFade: 'rgba(250,249,245,0)',
+  surfaceTranslucent: 'rgba(60,50,30,0.04)',
+  bubbleUser: '#edeae1',
+  surfaceElevated: '#fefdfb',
+  bgBaseFade: 'rgba(246,244,238,0)',
 
-  textPrimary: '#1a1a1a',
-  textSecondary: '#4a4a4a',
-  textMuted: '#5f5f5f',
+  // Warm ink, never pure black: the greys keep a little brown so they sit on the paper.
+  textPrimary: '#1f1e1b',
+  textSecondary: '#4d4a43',
+  textMuted: '#69655c',
 
   // The dark counterpart is a near-white fill on a dark screen; here the same
   // "solid primary action" role needs a near-black fill instead.
-  surfaceBright: '#1a1a1a',
+  surfaceBright: '#262420',
 
-  accentBlue: '#2563eb',
+  // A dusty sky blue: links and focus still read as blue without the screen-blue glare.
+  accentBlue: '#3a6896',
   onAccent: '#ffffff',
+  accentClay: '#b0603f',
+  accentClaySoft: '#f3e5dc',
 
-  statusGreen: '#15803d',
-  statusAmber: '#b45309',
-  statusRed: '#dc2626',
-  mergeGreen: '#15803d',
+  // Earth tones (olive, ochre, brick) instead of traffic-light hues, so a status reads without shouting.
+  statusGreen: '#4d7337',
+  statusAmber: '#94600f',
+  statusRed: '#ad3b2a',
+  mergeGreen: '#4d7337',
   onMergeGreen: '#ffffff',
-  statusPurple: '#7c3aed',
-  gitDecorationAdded: '#2e7d32',
-  gitDecorationDeleted: '#b3261e',
-  diffAddedBg: 'rgba(46, 125, 50, 0.12)',
-  diffDeletedBg: 'rgba(179, 38, 30, 0.12)',
+  statusPurple: '#765596',
+  gitDecorationAdded: '#4d7337',
+  gitDecorationDeleted: '#ad3b2a',
+  diffAddedBg: 'rgba(77, 115, 55, 0.11)',
+  diffDeletedBg: 'rgba(173, 59, 42, 0.10)',
 
   syntaxComment: '#008000',
   syntaxKeyword: '#0000ff',
@@ -128,7 +137,7 @@ export const lightColors: ThemeColors = {
   // Matches the page rather than staying dark. In terminal mode the terminal is
   // the whole screen, so a dark pane under a light app reads as a bug, not as
   // the convention it is when the terminal is one pane among several.
-  terminalBg: '#faf9f5'
+  terminalBg: '#f6f4ee'
 }
 
 const palettes: Record<ThemeName, ThemeColors> = {
@@ -175,11 +184,11 @@ export const typography = {
   bodySize: 14,
   metaSize: 12,
   monoFamily: 'monospace' as const,
-  // Agent prose only. UI chrome stays on the system sans — mixing a serif into
-  // buttons and tabs reads as costume rather than design. Registered in
-  // app/_layout.tsx; these names must match the useFonts keys.
-  serifFamily: 'TiemposText_Regular' as const,
-  serifItalicFamily: 'TiemposText_RegularItalic' as const,
-  serifSemiBoldFamily: 'TiemposText_Semibold' as const,
-  serifBoldFamily: 'TiemposText_Bold' as const
+  // Lora, registered in app/_layout.tsx; these names must match the useFonts keys. Agent prose and
+  // display titles only: a serif in buttons and tabs reads as costume rather than design.
+  serifFamily: 'Lora_400Regular' as const,
+  serifItalicFamily: 'Lora_400Regular_Italic' as const,
+  serifMediumFamily: 'Lora_500Medium' as const,
+  serifSemiBoldFamily: 'Lora_600SemiBold' as const,
+  serifBoldFamily: 'Lora_700Bold' as const
 } as const

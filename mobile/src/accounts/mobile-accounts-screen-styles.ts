@@ -1,5 +1,6 @@
 import { StyleSheet } from 'react-native'
 import { colors, spacing, typography, radii } from '../theme/mobile-theme'
+import { typeStyles } from '../theme/mobile-type-styles'
 
 export const styles = StyleSheet.create({
   container: {
@@ -31,11 +32,7 @@ export const styles = StyleSheet.create({
   titleWrap: {
     flex: 1
   },
-  heading: {
-    fontSize: 20,
-    fontWeight: '700',
-    color: colors.textPrimary
-  },
+  heading: typeStyles.screenTitle,
   subheading: {
     fontSize: typography.metaSize,
     color: colors.textSecondary,
@@ -64,7 +61,9 @@ export const styles = StyleSheet.create({
   card: {
     backgroundColor: colors.bgPanel,
     borderRadius: radii.card,
-    overflow: 'hidden'
+    overflow: 'hidden',
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.borderSubtle
   },
   row: {
     flexDirection: 'row',

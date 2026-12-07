@@ -7,6 +7,7 @@ import { ActionSheetContent, type ActionSheetAction } from '../components/Action
 import { MobileAgentIcon } from '../components/MobileAgentIcon'
 import { triggerMediumImpact } from '../platform/haptics'
 import { colors, radii, spacing, typography } from '../theme/mobile-theme'
+import { typeStyles } from '../theme/mobile-type-styles'
 import {
   getMobileSessionTabTitle,
   resolveMobileTerminalTabAgentId
@@ -189,12 +190,14 @@ const styles = StyleSheet.create({
     minHeight: 30,
     paddingHorizontal: 8,
     borderRadius: radii.button,
-    backgroundColor: colors.bgRaised
+    backgroundColor: colors.bgPanel,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.borderSubtle
   },
   chipTitle: { flexShrink: 1, fontSize: 12, fontWeight: '600', color: colors.textPrimary },
   chipMeta: { fontSize: 11, color: colors.textSecondary },
   header: { paddingHorizontal: spacing.xs, paddingBottom: spacing.sm },
-  title: { fontSize: 15, fontWeight: '600', color: colors.textPrimary },
+  title: typeStyles.sheetTitle,
   summary: { fontSize: typography.metaSize, color: colors.textSecondary, marginTop: 2 },
   retry: { color: colors.statusAmber },
   tabs: {

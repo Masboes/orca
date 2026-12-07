@@ -1,5 +1,6 @@
 import { StyleSheet } from 'react-native'
 import { colors, spacing, typography } from '../theme/mobile-theme'
+import { typeStyles } from '../theme/mobile-type-styles'
 
 export const hostScreenSecondaryStyles = StyleSheet.create({
   errorText: {
@@ -23,11 +24,7 @@ export const hostScreenSecondaryStyles = StyleSheet.create({
     marginRight: spacing.xs
   },
   sectionTitle: {
-    fontSize: 11,
-    fontWeight: '600',
-    color: colors.textMuted,
-    textTransform: 'uppercase',
-    letterSpacing: 0.5
+    ...typeStyles.sectionLabel
   },
   sectionCount: {
     fontSize: 11,
@@ -57,11 +54,7 @@ export const hostScreenSecondaryStyles = StyleSheet.create({
     color: colors.textSecondary
   },
   filterSectionLabel: {
-    fontSize: 11,
-    fontWeight: '600',
-    color: colors.textMuted,
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
+    ...typeStyles.sectionLabel,
     marginBottom: spacing.xs,
     paddingHorizontal: spacing.xs
   },

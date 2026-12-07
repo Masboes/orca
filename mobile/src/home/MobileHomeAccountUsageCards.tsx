@@ -9,6 +9,7 @@ import {
   type ProviderKey
 } from '../components/AccountUsage'
 import { colors, radii, spacing } from '../theme/mobile-theme'
+import { typeStyles } from '../theme/mobile-type-styles'
 import type { HostProfile } from '../transport/types'
 
 export function MobileHomeAccountUsageCards(props: {
@@ -91,11 +92,7 @@ export function MobileHomeAccountUsageCards(props: {
 
 const styles = StyleSheet.create({
   sectionHeading: {
-    fontSize: 11,
-    fontWeight: '600',
-    color: colors.textMuted,
-    textTransform: 'uppercase',
-    letterSpacing: 0.6,
+    ...typeStyles.sectionLabel,
     marginTop: spacing.xl,
     marginBottom: spacing.sm,
     paddingHorizontal: spacing.xs

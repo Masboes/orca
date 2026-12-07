@@ -7,6 +7,7 @@ import * as SystemUI from 'expo-system-ui'
 import { useFonts } from 'expo-font'
 import { Lora_400Regular } from '@expo-google-fonts/lora/400Regular'
 import { Lora_400Regular_Italic } from '@expo-google-fonts/lora/400Regular_Italic'
+import { Lora_500Medium } from '@expo-google-fonts/lora/500Medium'
 import { Lora_600SemiBold } from '@expo-google-fonts/lora/600SemiBold'
 import { Lora_700Bold } from '@expo-google-fonts/lora/700Bold'
 import * as Notifications from 'expo-notifications'
@@ -186,6 +187,7 @@ export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({
     Lora_400Regular,
     Lora_400Regular_Italic,
+    Lora_500Medium,
     Lora_600SemiBold,
     Lora_700Bold
   })
