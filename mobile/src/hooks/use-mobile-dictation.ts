@@ -22,8 +22,8 @@ import {
   finishMobileDictation,
   startMobileDictationDesktopSession
 } from './mobile-dictation-desktop-start'
-import { resolveElevenLabsDictation } from '../dictation/elevenlabs-dictation-settings'
-import { ElevenLabsRecording } from '../dictation/elevenlabs-recording'
+import { resolveCloudDictation } from '../dictation/cloud-dictation-settings'
+import { CloudDictationRecording } from '../dictation/cloud-dictation-recording'
 import type {
   DictationStatus,
   UseMobileDictationOptions,
@@ -47,8 +47,8 @@ export function useMobileDictation(options: UseMobileDictationOptions): UseMobil
   const acceptingChunksRef = useRef(false)
   const generationRef = useRef(0)
   const finishingIdRef = useRef<string | null>(null)
-  // Set while a dictation records for ElevenLabs: audio stays on the phone instead of streaming to the desktop.
-  const localRecordingRef = useRef<ElevenLabsRecording | null>(null)
+  // Set while a dictation records for a cloud model: audio stays on the phone instead of streaming to the desktop.
+  const localRecordingRef = useRef<CloudDictationRecording | null>(null)
 
   useLayoutEffect(() => {
     // Native audio events can arrive before passive Effects flush, but refs
@@ -69,7 +69,7 @@ export function useMobileDictation(options: UseMobileDictationOptions): UseMobil
   const closeDictationAudio = useCallback(
     (dictationId?: string | null) => {
       acceptingChunksRef.current = false
-      // Cancel, failure and teardown also abort an ElevenLabs upload in flight.
+      // Cancel, failure and teardown also abort a cloud upload in flight.
       localRecordingRef.current?.abort()
       localRecordingRef.current = null
       pendingChunksRef.current.clear()
@@ -112,7 +112,7 @@ export function useMobileDictation(options: UseMobileDictationOptions): UseMobil
     setError(null)
     setStatus('starting')
     // Decided only once the saved choice is known, so audio never goes to the wrong side.
-    const elevenLabs = await resolveElevenLabsDictation().catch((err: unknown) => {
+    const cloudDictation = await resolveCloudDictation().catch((err: unknown) => {
       if (generationRef.current !== generation) {
         return undefined
       }
@@ -121,7 +121,7 @@ export function useMobileDictation(options: UseMobileDictationOptions): UseMobil
     })
     // A release or cancel while settings loaded must not reach the permission prompt.
     // Only the desktop provider needs a client; a phone recording starts without one.
-    if (elevenLabs === undefined || (!elevenLabs && !client) || isStale()) {
+    if (cloudDictation === undefined || (!cloudDictation && !client) || isStale()) {
       if (generationRef.current === generation) {
         setStatus('idle')
       }
@@ -155,9 +155,9 @@ export function useMobileDictation(options: UseMobileDictationOptions): UseMobil
     const dictationId = createMobileDictationId()
     activeIdRef.current = dictationId
 
-    if (elevenLabs) {
-      // No desktop session: record locally, transcribe with ElevenLabs on stop.
-      localRecordingRef.current = new ElevenLabsRecording(dictationId, elevenLabs)
+    if (cloudDictation) {
+      // No desktop session: record locally, transcribe with the cloud model on stop.
+      localRecordingRef.current = new CloudDictationRecording(dictationId, cloudDictation)
       void keepAwakeOwner.acquire(dictationId).catch(() => undefined)
       acceptingChunksRef.current = true
       if (!startMicrophone()) {

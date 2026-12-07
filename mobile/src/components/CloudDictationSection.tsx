@@ -2,25 +2,42 @@ import { useState } from 'react'
 import { Pressable, StyleSheet, Switch, Text, TextInput, View } from 'react-native'
 import { colors, radii, spacing, typography } from '../theme/mobile-theme'
 import {
-  saveElevenLabsApiKey,
-  setElevenLabsDictationOptions,
-  useElevenLabsDictation
-} from '../dictation/elevenlabs-dictation-settings'
-import type { ElevenLabsDictationLanguage } from '../dictation/elevenlabs-transcription'
+  CLOUD_DICTATION_PROVIDER_NAMES,
+  CLOUD_DICTATION_PROVIDERS,
+  saveCloudDictationApiKey,
+  setCloudDictationOptions,
+  useCloudDictation,
+  type CloudDictationProvider
+} from '../dictation/cloud-dictation-settings'
+import type { CloudDictationLanguage } from '../dictation/cloud-dictation-language'
 
-const LANGUAGES: { value: ElevenLabsDictationLanguage; label: string }[] = [
+const LANGUAGES: { value: CloudDictationLanguage; label: string }[] = [
   { value: 'auto', label: 'Auto' },
   { value: 'nl+en', label: 'NL + EN' },
   { value: 'en+nl', label: 'EN + NL' }
 ]
 
 function isPlausibleKey(value: string): boolean {
-  return /^[A-Za-z0-9_-]{16,200}$/.test(value)
+  return /^[A-Za-z0-9_-]{16,300}$/.test(value)
 }
 
-/** Dictation through ElevenLabs Scribe with the user's own key; works without a desktop connection. */
-export function ElevenLabsDictationSection() {
-  const settings = useElevenLabsDictation()
+const PROVIDER_TEXT: Record<CloudDictationProvider, { about: string; keyHelp: string }> = {
+  elevenlabs: {
+    about:
+      'Your recording (up to 5 minutes) is sent to ElevenLabs Scribe when you stop and comes back without filler words.',
+    keyHelp: 'Paste an ElevenLabs API key with speech-to-text access.'
+  },
+  openai: {
+    about:
+      'Your recording (up to 5 minutes) is sent to OpenAI GPT-Transcribe when you stop and comes back word for word.',
+    keyHelp: 'Paste an OpenAI API key (platform.openai.com → API keys).'
+  }
+}
+
+/** Dictation through a cloud speech model with the user's own key; works without a desktop connection. */
+export function CloudDictationSection() {
+  const settings = useCloudDictation()
+  const name = CLOUD_DICTATION_PROVIDER_NAMES[settings.provider]
   const [draftKey, setDraftKey] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -39,25 +56,55 @@ export function ElevenLabsDictationSection() {
 
   return (
     <View style={styles.wrap}>
-      <Text style={styles.groupHeading}>ELEVENLABS</Text>
+      <Text style={styles.groupHeading}>CLOUD DICTATION</Text>
       <View style={styles.section}>
+        <View style={styles.row}>
+          <Text style={[styles.rowLabel, styles.rowContent]}>Model</Text>
+          <View style={styles.segmented}>
+            {CLOUD_DICTATION_PROVIDERS.map((provider) => {
+              const active = settings.provider === provider
+              return (
+                <Pressable
+                  key={provider}
+                  disabled={busy}
+                  style={[styles.segment, active && styles.segmentActive]}
+                  onPress={() =>
+                    void run(() =>
+                      // Keep dictating in the cloud when the other model already has a key.
+                      setCloudDictationOptions({
+                        provider,
+                        enabled: settings.enabled || settings.keys[provider]
+                      })
+                    )
+                  }
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: active }}
+                >
+                  <Text style={[styles.segmentText, active && styles.segmentTextActive]}>
+                    {CLOUD_DICTATION_PROVIDER_NAMES[provider]}
+                  </Text>
+                </Pressable>
+              )
+            })}
+          </View>
+        </View>
+        <View style={styles.separator} />
         {settings.hasKey ? (
           <>
             <View style={styles.row}>
               <View style={styles.rowContent}>
-                <Text style={styles.rowLabel}>Dictate with ElevenLabs</Text>
+                <Text style={styles.rowLabel}>Dictate with {name}</Text>
                 <Text style={styles.rowSublabel}>
-                  Your recording (up to 5 minutes) is sent to ElevenLabs Scribe when you stop and
-                  comes back without filler words. Used instead of the desktop model.
+                  {PROVIDER_TEXT[settings.provider].about} Used instead of the desktop model.
                 </Text>
               </View>
               <Switch
                 value={settings.enabled}
                 disabled={busy}
-                onValueChange={(v) => void run(() => setElevenLabsDictationOptions({ enabled: v }))}
+                onValueChange={(v) => void run(() => setCloudDictationOptions({ enabled: v }))}
                 trackColor={{ false: colors.bgRaised, true: colors.textSecondary }}
                 thumbColor={colors.textPrimary}
-                accessibilityLabel="Dictate with ElevenLabs"
+                accessibilityLabel={`Dictate with ${name}`}
               />
             </View>
             <View style={styles.separator} />
@@ -72,7 +119,7 @@ export function ElevenLabsDictationSection() {
                       disabled={busy}
                       style={[styles.segment, active && styles.segmentActive]}
                       onPress={() =>
-                        void run(() => setElevenLabsDictationOptions({ language: option.value }))
+                        void run(() => setCloudDictationOptions({ language: option.value }))
                       }
                       accessibilityRole="button"
                       accessibilityState={{ selected: active }}
@@ -88,17 +135,17 @@ export function ElevenLabsDictationSection() {
             <View style={styles.separator} />
             <Pressable
               style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
-              onPress={() => void run(() => saveElevenLabsApiKey(null))}
+              onPress={() => void run(() => saveCloudDictationApiKey(settings.provider, null))}
               accessibilityRole="button"
             >
-              <Text style={styles.removeText}>Remove API key</Text>
+              <Text style={styles.removeText}>Remove {name} API key</Text>
             </Pressable>
           </>
         ) : (
           <View style={styles.keyEntry}>
             <Text style={styles.rowSublabel}>
-              Paste an ElevenLabs API key with speech-to-text access. The key stays in this phone’s
-              secure storage; the key and your recordings go only to ElevenLabs.
+              {PROVIDER_TEXT[settings.provider].keyHelp} The key stays in this phone’s secure
+              storage; the key and your recordings go only to {name}.
             </Text>
             <TextInput
               style={styles.input}
@@ -113,7 +160,7 @@ export function ElevenLabsDictationSection() {
               autoCorrect={false}
               autoComplete="off"
               secureTextEntry
-              accessibilityLabel="ElevenLabs API key"
+              accessibilityLabel={`${name} API key`}
             />
             <Pressable
               style={({ pressed }) => [
@@ -123,8 +170,8 @@ export function ElevenLabsDictationSection() {
               disabled={!isPlausibleKey(draftKey.trim()) || busy}
               onPress={() =>
                 void run(async () => {
-                  await saveElevenLabsApiKey(draftKey)
-                  await setElevenLabsDictationOptions({ enabled: true })
+                  await saveCloudDictationApiKey(settings.provider, draftKey)
+                  await setCloudDictationOptions({ enabled: true })
                   setDraftKey('')
                 })
               }
@@ -133,14 +180,14 @@ export function ElevenLabsDictationSection() {
               <Text style={styles.saveText}>Save key</Text>
             </Pressable>
             {settings.enabled ? (
-              // ElevenLabs is on but its key is gone or unreadable: dictation stops until a key or "off" is chosen.
+              // The model is on but its key is gone or unreadable: dictation stops until a key or "off" is chosen.
               <Pressable
                 style={({ pressed }) => [styles.offButton, pressed && styles.rowPressed]}
                 disabled={busy}
-                onPress={() => void run(() => setElevenLabsDictationOptions({ enabled: false }))}
+                onPress={() => void run(() => setCloudDictationOptions({ enabled: false }))}
                 accessibilityRole="button"
               >
-                <Text style={styles.removeText}>Turn off ElevenLabs (use the desktop model)</Text>
+                <Text style={styles.removeText}>Turn off {name} (use the desktop model)</Text>
               </Pressable>
             ) : null}
           </View>

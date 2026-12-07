@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import { addExpoTwoWayAudioEventListener, toggleRecording } from '@orca/expo-two-way-audio'
 import { enqueueMobileDictationAudioChunk } from './mobile-dictation-audio-chunk'
 import type { MobileDictationPendingAudioBudget } from './mobile-dictation-pending-audio-budget'
-import type { ElevenLabsRecording } from '../dictation/elevenlabs-recording'
+import type { CloudDictationRecording } from '../dictation/cloud-dictation-recording'
 import type { RpcClient } from '../transport/rpc-client'
 
 type Ref<T> = { current: T }
@@ -13,12 +13,12 @@ export type MobileDictationMicrophoneRefs = {
   enabledRef: Ref<boolean>
   acceptingChunksRef: Ref<boolean>
   finishingIdRef: Ref<string | null>
-  localRecordingRef: Ref<ElevenLabsRecording | null>
+  localRecordingRef: Ref<CloudDictationRecording | null>
   pendingChunksRef: Ref<Set<Promise<void>>>
   pendingAudioBudgetRef: Ref<MobileDictationPendingAudioBudget>
 }
 
-/** Routes each microphone chunk: into the phone-side ElevenLabs recording, or onto the desktop upload queue. */
+/** Routes each microphone chunk: into the phone-side cloud recording, or onto the desktop upload queue. */
 export function useMobileDictationMicrophoneRouting(
   refs: MobileDictationMicrophoneRefs,
   failActiveDictation: (dictationId: string, err: unknown) => void,

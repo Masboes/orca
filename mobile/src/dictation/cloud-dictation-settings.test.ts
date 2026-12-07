@@ -36,10 +36,10 @@ vi.mock('../transport/pairing-keychain', () => ({
 
 async function freshModule() {
   vi.resetModules()
-  return import('./elevenlabs-dictation-settings')
+  return import('./cloud-dictation-settings')
 }
 
-describe('ElevenLabs dictation settings', () => {
+describe('cloud dictation settings', () => {
   beforeEach(() => {
     store.async.clear()
     store.keychain.clear()
@@ -54,7 +54,8 @@ describe('ElevenLabs dictation settings', () => {
       JSON.stringify({ enabled: true, language: 'nl+en' })
     )
     const settings = await freshModule()
-    await expect(settings.resolveElevenLabsDictation()).resolves.toEqual({
+    await expect(settings.resolveCloudDictation()).resolves.toEqual({
+      provider: 'elevenlabs',
       apiKey: 'sk_test',
       language: 'nl+en'
     })
@@ -64,10 +65,10 @@ describe('ElevenLabs dictation settings', () => {
     store.keychain.set('orca.elevenlabs-api-key', 'sk_test')
     store.async.set('orca:elevenlabs-dictation', '{not json')
     const settings = await freshModule()
-    await settings.loadElevenLabsDictation()
-    await expect(settings.resolveElevenLabsDictation()).resolves.toBeNull()
-    await settings.setElevenLabsDictationOptions({ enabled: true })
-    await expect(settings.resolveElevenLabsDictation()).resolves.toMatchObject({
+    await settings.loadCloudDictation()
+    await expect(settings.resolveCloudDictation()).resolves.toBeNull()
+    await settings.setCloudDictationOptions({ enabled: true })
+    await expect(settings.resolveCloudDictation()).resolves.toMatchObject({
       apiKey: 'sk_test'
     })
   })
@@ -76,10 +77,10 @@ describe('ElevenLabs dictation settings', () => {
     store.async.set('orca:elevenlabs-dictation', JSON.stringify({ enabled: true }))
     store.failKeychainRead = true
     const settings = await freshModule()
-    await expect(settings.resolveElevenLabsDictation()).rejects.toThrow('could not be read')
+    await expect(settings.resolveCloudDictation()).rejects.toThrow('could not be read')
     store.failKeychainRead = false
     store.keychain.set('orca.elevenlabs-api-key', 'sk_test')
-    await expect(settings.resolveElevenLabsDictation()).resolves.toMatchObject({
+    await expect(settings.resolveCloudDictation()).resolves.toMatchObject({
       apiKey: 'sk_test'
     })
   })
@@ -87,31 +88,68 @@ describe('ElevenLabs dictation settings', () => {
   it('keeps desktop dictation working when only the keychain is locked', async () => {
     store.failKeychainRead = true
     const settings = await freshModule()
-    await expect(settings.resolveElevenLabsDictation()).resolves.toBeNull()
+    await expect(settings.resolveCloudDictation()).resolves.toBeNull()
   })
 
   it('fails closed when ElevenLabs is on but the stored key is gone', async () => {
     store.async.set('orca:elevenlabs-dictation', JSON.stringify({ enabled: true }))
     const settings = await freshModule()
-    await expect(settings.resolveElevenLabsDictation()).rejects.toThrow('could not be read')
+    await expect(settings.resolveCloudDictation()).rejects.toThrow('could not be read')
   })
 
   it('fails closed after a key removal whose "off" write failed', async () => {
     store.keychain.set('orca.elevenlabs-api-key', 'sk_test')
     store.async.set('orca:elevenlabs-dictation', JSON.stringify({ enabled: true }))
     const settings = await freshModule()
-    await settings.loadElevenLabsDictation()
+    await settings.loadCloudDictation()
     store.failWrite = true
-    await expect(settings.saveElevenLabsApiKey(null)).rejects.toThrow()
-    await expect(settings.resolveElevenLabsDictation()).rejects.toThrow('could not be read')
+    await expect(settings.saveCloudDictationApiKey('elevenlabs', null)).rejects.toThrow()
+    await expect(settings.resolveCloudDictation()).rejects.toThrow('could not be read')
   })
 
   it('changes the switch only after it is stored', async () => {
     store.keychain.set('orca.elevenlabs-api-key', 'sk_test')
     const settings = await freshModule()
-    await settings.loadElevenLabsDictation()
+    await settings.loadCloudDictation()
     store.failWrite = true
-    await expect(settings.setElevenLabsDictationOptions({ enabled: true })).rejects.toThrow()
-    await expect(settings.resolveElevenLabsDictation()).resolves.toBeNull()
+    await expect(settings.setCloudDictationOptions({ enabled: true })).rejects.toThrow()
+    await expect(settings.resolveCloudDictation()).resolves.toBeNull()
+  })
+
+  it('sends dictation to OpenAI with its own key once that model is chosen', async () => {
+    store.keychain.set('orca.elevenlabs-api-key', 'el_key')
+    store.keychain.set('orca.openai-api-key', 'sk-proj-test')
+    store.async.set('orca:elevenlabs-dictation', JSON.stringify({ enabled: true }))
+    const settings = await freshModule()
+    await settings.setCloudDictationOptions({ provider: 'openai' })
+    await expect(settings.resolveCloudDictation()).resolves.toEqual({
+      provider: 'openai',
+      apiKey: 'sk-proj-test',
+      language: 'auto'
+    })
+    expect(JSON.parse(store.async.get('orca:elevenlabs-dictation')!)).toMatchObject({
+      provider: 'openai',
+      enabled: true
+    })
+  })
+
+  it('falls back to the desktop when the chosen model has no key yet', async () => {
+    store.keychain.set('orca.elevenlabs-api-key', 'el_key')
+    store.async.set('orca:elevenlabs-dictation', JSON.stringify({ enabled: true }))
+    const settings = await freshModule()
+    await settings.setCloudDictationOptions({ provider: 'openai', enabled: true })
+    await expect(settings.resolveCloudDictation()).resolves.toBeNull()
+    await settings.saveCloudDictationApiKey('openai', 'sk-proj-test')
+    await settings.setCloudDictationOptions({ enabled: true })
+    await expect(settings.resolveCloudDictation()).resolves.toMatchObject({ provider: 'openai' })
+  })
+
+  it('removing one model’s key leaves the other key in place', async () => {
+    store.keychain.set('orca.elevenlabs-api-key', 'el_key')
+    store.keychain.set('orca.openai-api-key', 'sk-proj-test')
+    const settings = await freshModule()
+    await settings.saveCloudDictationApiKey('openai', null)
+    expect(store.keychain.get('orca.elevenlabs-api-key')).toBe('el_key')
+    expect(store.keychain.has('orca.openai-api-key')).toBe(false)
   })
 })

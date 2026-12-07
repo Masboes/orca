@@ -121,10 +121,10 @@ describe('useMobileDictation source invariants', () => {
     )
     const acquireIndex = startBody.indexOf('.acquire(dictationId)')
     const desktopSessionIndex = hookStartBody.indexOf('await startMobileDictationDesktopSession')
-    // The ElevenLabs branch records locally and returns before the desktop session is ever asked.
-    const elevenLabsIndex = hookStartBody.indexOf('if (elevenLabs) {')
-    expect(elevenLabsIndex).toBeGreaterThanOrEqual(0)
-    expect(hookStartBody.slice(elevenLabsIndex, desktopSessionIndex)).toContain('return\n')
+    // The cloud dictation branch records locally and returns before the desktop session is ever asked.
+    const cloudIndex = hookStartBody.indexOf('if (cloudDictation) {')
+    expect(cloudIndex).toBeGreaterThanOrEqual(0)
+    expect(hookStartBody.slice(cloudIndex, desktopSessionIndex)).toContain('return\n')
     const toggleRecordingIndex = hookStartBody.indexOf('toggleRecording(true)', desktopSessionIndex)
 
     expect(desktopStartIndex).toBeGreaterThanOrEqual(0)

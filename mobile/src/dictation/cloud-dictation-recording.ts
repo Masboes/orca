@@ -1,16 +1,15 @@
 import { Directory, File as FsFile, Paths } from 'expo-file-system'
 import { markLocalDictation } from './local-dictation-ids'
-import {
-  transcribeWithElevenLabs,
-  type ElevenLabsDictationLanguage
-} from './elevenlabs-transcription'
+import type { ResolvedCloudDictation } from './cloud-dictation-settings'
+import { transcribeWithElevenLabs } from './elevenlabs-transcription'
+import { transcribeWithOpenAI, wavHeader } from './openai-transcription'
 
 // Five minutes of 16 kHz 16-bit mono (~9.6 MB); the recording stops itself here so memory and upload stay bounded.
 export const MAX_RECORDING_BYTES = 16_000 * 2 * 300
 const CLIP_PREFIX = 'orca-dictation-'
 
-/** One dictation's PCM, kept on the phone and sent to ElevenLabs in one request when it stops. */
-export class ElevenLabsRecording {
+/** One dictation's PCM, kept on the phone and sent to the chosen cloud model in one request when it stops. */
+export class CloudDictationRecording {
   private readonly chunks: Uint8Array[] = []
   private size = 0
   private readonly aborter = new AbortController()
@@ -18,7 +17,7 @@ export class ElevenLabsRecording {
 
   constructor(
     readonly dictationId: string,
-    private readonly settings: { apiKey: string; language: ElevenLabsDictationLanguage }
+    private readonly settings: ResolvedCloudDictation
   ) {
     markLocalDictation(dictationId)
   }
@@ -44,27 +43,36 @@ export class ElevenLabsRecording {
   }
 
   async transcribe(): Promise<string> {
-    // ElevenLabs needs at least 100 ms of audio.
+    // Both models need at least 100 ms of audio.
     if (this.size < 3_200 || this.aborter.signal.aborted) {
       return ''
     }
-    const file = new FsFile(Paths.cache, `${CLIP_PREFIX}${Date.now()}.pcm`)
+    // ElevenLabs takes raw PCM; OpenAI needs a container, so the same samples go up as WAV.
+    const wav = this.settings.provider === 'openai'
+    const header = wav ? wavHeader(this.size) : new Uint8Array(0)
+    const file = new FsFile(Paths.cache, `${CLIP_PREFIX}${Date.now()}.${wav ? 'wav' : 'pcm'}`)
     file.create({ overwrite: true })
     try {
       // Chunks leave the list as they are copied, so peak memory stays near one copy of the clip.
-      const pcm = new Uint8Array(this.size)
-      let offset = 0
+      const bytes = new Uint8Array(header.byteLength + this.size)
+      bytes.set(header, 0)
+      let offset = header.byteLength
       for (const chunk of this.chunks.splice(0)) {
-        pcm.set(chunk, offset)
+        bytes.set(chunk, offset)
         offset += chunk.byteLength
       }
-      file.write(pcm)
-      return await transcribeWithElevenLabs({
-        ...this.settings,
-        audio: { uri: file.uri, name: 'dictation.pcm', type: 'application/octet-stream' },
-        audioBytes: offset,
-        signal: this.aborter.signal
-      })
+      file.write(bytes)
+      const { provider, apiKey, language } = this.settings
+      const upload = { apiKey, language, audioBytes: offset, signal: this.aborter.signal }
+      return provider === 'openai'
+        ? await transcribeWithOpenAI({
+            ...upload,
+            audio: { uri: file.uri, name: 'dictation.wav', type: 'audio/wav' }
+          })
+        : await transcribeWithElevenLabs({
+            ...upload,
+            audio: { uri: file.uri, name: 'dictation.pcm', type: 'application/octet-stream' }
+          })
     } finally {
       deleteQuietly(file)
     }

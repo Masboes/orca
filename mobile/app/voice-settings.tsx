@@ -17,7 +17,7 @@ import type { HostProfile } from '../src/transport/types'
 import { useFocusedSettingsHostClients } from '../src/transport/settings-host-client-connections'
 import type { RpcClient } from '../src/transport/rpc-client'
 import { BottomDrawer } from '../src/components/BottomDrawer'
-import { ElevenLabsDictationSection } from '../src/components/ElevenLabsDictationSection'
+import { CloudDictationSection } from '../src/components/CloudDictationSection'
 import { DictationPadSettings } from '../src/components/DictationPadSettings'
 import { VoiceModelList } from '../src/components/VoiceModelList'
 import { useDictationSetupPoller } from '../src/dictation/use-dictation-setup-poller'
@@ -200,7 +200,7 @@ export default function VoiceSettingsScreen(): React.JSX.Element {
         <Text style={styles.heading}>Voice</Text>
       </View>
 
-      <ElevenLabsDictationSection />
+      <CloudDictationSection />
       <DictationPadSettings />
 
       {!client ? (

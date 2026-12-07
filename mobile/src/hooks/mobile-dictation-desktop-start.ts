@@ -6,7 +6,7 @@ import {
 import type { MobileDictationKeepAwakeOwner } from './mobile-dictation-keep-awake'
 import type { RpcClient } from '../transport/rpc-client'
 import { isLocalDictation } from '../dictation/local-dictation-ids'
-import type { ElevenLabsRecording } from '../dictation/elevenlabs-recording'
+import type { CloudDictationRecording } from '../dictation/cloud-dictation-recording'
 
 type StartMobileDictationDesktopSessionOptions = {
   client: RpcClient
@@ -170,9 +170,9 @@ export async function finishMobileDictationDesktopSession(
   return typeof result.text === 'string' ? result.text.trim() : ''
 }
 
-/** The transcript from wherever this dictation went: ElevenLabs for a phone recording, else the desktop. */
+/** The transcript from wherever this dictation went: the cloud model for a phone recording, else the desktop. */
 export function finishMobileDictation(options: {
-  local: ElevenLabsRecording | null
+  local: CloudDictationRecording | null
   client: RpcClient | null
   dictationId: string
   pendingChunks: Promise<void>[]

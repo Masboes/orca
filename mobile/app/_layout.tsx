@@ -21,8 +21,8 @@ import { extractPairingCodeFromUrl } from '../src/transport/pairing'
 import { recoverMobileRelayPairing } from '../src/transport/mobile-relay-pairing-recovery'
 import { loadFullscreenMode, useFullscreenMode } from '../src/layout/fullscreen-mode'
 import { useFullscreenNavigationBar } from '../src/layout/use-fullscreen-navigation-bar'
-import { loadElevenLabsDictation } from '../src/dictation/elevenlabs-dictation-settings'
-import { sweepLeftoverDictationClips } from '../src/dictation/elevenlabs-recording'
+import { loadCloudDictation } from '../src/dictation/cloud-dictation-settings'
+import { sweepLeftoverDictationClips } from '../src/dictation/cloud-dictation-recording'
 import { loadHostPictures } from '../src/home/host-pictures'
 import { loadDictationAutoSend } from '../src/dictation/dictation-auto-send'
 import { loadPadOpacity } from '../src/session/floating-dictation/pad-opacity'
@@ -187,7 +187,7 @@ export default function RootLayout() {
   useFullscreenNavigationBar(fullscreen)
   useEffect(() => {
     void loadFullscreenMode()
-    void loadElevenLabsDictation()
+    void loadCloudDictation()
     sweepLeftoverDictationClips()
     void loadHostPictures()
     void loadDictationAutoSend()
