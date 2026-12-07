@@ -1,3 +1,4 @@
+import { cloudflareAccessHeaders } from './cloudflare-access-headers'
 // After an Android phone wakes, its Tailscale tunnel can drop traffic for ~15s
 // (tailscale#21650), and the client's dial sits in SYN backoff past the moment
 // it recovers. React Native cannot cancel a WebSocket that has not opened
@@ -133,7 +134,8 @@ export class RpcReachabilityBurst {
     this.probes++
     const timeout = setTimeout(() => controller.abort(), REACHABILITY_PROBE_TIMEOUT_MS)
     const doFetch = this.options.fetchImpl ?? ((u: string, init: RequestInit) => fetch(u, init))
-    doFetch(url, { method: 'HEAD', signal: controller.signal })
+    const headers = cloudflareAccessHeaders(this.options.endpoint)
+    doFetch(url, { method: 'HEAD', signal: controller.signal, ...(headers ? { headers } : {}) })
       .then((response) => {
         if (
           controller.signal.aborted ||

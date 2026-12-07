@@ -1,4 +1,5 @@
 import { isTailscaleEndpoint } from '../../../src/shared/remote-runtime-tailscale-hint'
+import { openWebSocket } from '../transport/cloudflare-access-headers'
 
 const HOST_REACHABILITY_TIMEOUT_MS = 4000
 
@@ -8,7 +9,7 @@ export async function testHostReachability(endpoint: string): Promise<boolean> {
   return new Promise((resolve) => {
     let ws: WebSocket
     try {
-      ws = new WebSocket(endpoint)
+      ws = openWebSocket(endpoint)
     } catch {
       resolve(false)
       return

@@ -196,7 +196,13 @@ function normalizeSchemeUrl(input: string, fallbackPort: string): NormalizeHostE
   if (resolvedPort.kind === 'invalid') {
     return { ok: false, error: 'Port must be 1–65535.' }
   }
-  const port = resolvedPort.kind === 'valid' ? resolvedPort.port : fallbackPort
+  // A bare wss:// address is a TLS proxy or tunnel on 443, never the desktop's own port.
+  const port =
+    resolvedPort.kind === 'valid'
+      ? resolvedPort.port
+      : url.protocol === 'wss:'
+        ? '443'
+        : fallbackPort
 
   // Why: rebuild so accidental whitespace never reaches the WebSocket constructor.
   return { ok: true, endpoint: `${url.protocol}//${formatHostForUrl(hostname)}:${port}` }

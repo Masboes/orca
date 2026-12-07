@@ -8,6 +8,17 @@ function persistedAfterEdit(stored: string, input = displayHostEndpoint(stored))
 }
 
 describe('resolveHostEndpointEdit', () => {
+  it('gives a bare wss:// address port 443, not the desktop port', () => {
+    expect(resolveHostEndpointEdit('ws://100.65.65.123:6769', 'wss://dev.boezer.ai')).toEqual({
+      kind: 'changed',
+      endpoint: 'wss://dev.boezer.ai:443'
+    })
+    expect(resolveHostEndpointEdit('ws://100.65.65.123:6769', 'dev.box:7000')).toEqual({
+      kind: 'changed',
+      endpoint: 'ws://dev.box:7000'
+    })
+  })
+
   it.each([
     ['implicit secure DNS proxy', 'wss://desk.example.com'],
     ['explicit secure default', 'wss://desk.example.com:443'],

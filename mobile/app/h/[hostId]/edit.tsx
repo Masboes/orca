@@ -19,6 +19,9 @@ import { displayHostEndpoint } from '../../../src/transport/host-endpoint'
 import { resolveHostEndpointEdit } from '../../../src/transport/host-endpoint-edit'
 import { useForceReconnect, usePrimeHosts } from '../../../src/transport/client-context'
 import type { HostProfile } from '../../../src/transport/types'
+import { getCachedCloudflareAccess } from '../../../src/transport/cloudflare-access-headers'
+import { saveCloudflareAccessCredentials } from '../../../src/transport/cloudflare-access-credentials'
+import { HostCloudflareAccessFields } from '../../../src/components/HostCloudflareAccessFields'
 
 export default function EditHostScreen() {
   const router = useRouter()
@@ -32,6 +35,10 @@ export default function EditHostScreen() {
   const [name, setName] = useState('')
   const [address, setAddress] = useState('')
   const [saveError, setSaveError] = useState<string | null>(null)
+  // Cloudflare Access service token for an address behind Access (e.g. a tunnel hostname); both or neither.
+  const [cfClientId, setCfClientId] = useState('')
+  const [cfClientSecret, setCfClientSecret] = useState('')
+  const [storedCf, setStoredCf] = useState({ clientId: '', clientSecret: '' })
   const [saving, setSaving] = useState(false)
   // Why: setSaving is async, so a second trigger before the re-render could
   // still read stale state and re-enter handleSave; the ref closes that race.
@@ -53,6 +60,11 @@ export default function EditHostScreen() {
       setHost(found)
       setName(found.name)
       setAddress(displayHostEndpoint(found.endpoint))
+      const cf = getCachedCloudflareAccess(found.endpoint)
+      const loadedCf = { clientId: cf?.clientId ?? '', clientSecret: cf?.clientSecret ?? '' }
+      setStoredCf(loadedCf)
+      setCfClientId(loadedCf.clientId)
+      setCfClientSecret(loadedCf.clientSecret)
       setLoadError(null)
     } catch (err) {
       setLoadError(err instanceof Error ? err.message : 'Failed to load host.')
@@ -72,12 +84,17 @@ export default function EditHostScreen() {
   const nameTrimmed = name.trim()
   const nameChanged = host != null && nameTrimmed.length > 0 && nameTrimmed !== host.name
   const endpointChanged = endpointEdit?.kind === 'changed'
+  const cfId = cfClientId.trim()
+  const cfSecret = cfClientSecret.trim()
+  const cfChanged = cfId !== storedCf.clientId || cfSecret !== storedCf.clientSecret
+  const cfIncomplete = cfId.length > 0 !== cfSecret.length > 0
   const canSave =
     host != null &&
     endpointEdit != null &&
     nameTrimmed.length > 0 &&
     endpointEdit.kind !== 'invalid' &&
-    (nameChanged || endpointChanged) &&
+    !cfIncomplete &&
+    (nameChanged || endpointChanged || cfChanged) &&
     !saving
 
   async function handleSave() {
@@ -94,9 +111,14 @@ export default function EditHostScreen() {
       return
     }
 
+    if (cfIncomplete) {
+      setSaveError('Enter both the Cloudflare client ID and secret, or clear both.')
+      return
+    }
+
     const willRename = nextName !== host.name
     const nextEndpoint = endpointEdit.kind === 'changed' ? endpointEdit.endpoint : undefined
-    if (!willRename && nextEndpoint === undefined) {
+    if (!willRename && nextEndpoint === undefined && !cfChanged) {
       router.back()
       return
     }
@@ -108,10 +130,20 @@ export default function EditHostScreen() {
       // Why: a single mutateStoredHosts pass so name + endpoint commit
       // atomically — a mid-save failure can never persist one without the
       // other, and a host removed mid-edit throws instead of no-oping.
-      await updateHostNameAndEndpoint(host.id, {
-        ...(willRename ? { name: nextName } : {}),
-        ...(nextEndpoint !== undefined ? { endpoint: nextEndpoint } : {})
-      })
+      // A new address gets the token too: it is keyed by hostname, and the form shows it as this host's.
+      if (cfChanged || (nextEndpoint !== undefined && cfId.length > 0)) {
+        // Saved first: a later dial to the new address must already carry the token.
+        await saveCloudflareAccessCredentials(
+          nextEndpoint ?? host.endpoint,
+          cfId ? { clientId: cfId, clientSecret: cfSecret } : null
+        )
+      }
+      if (willRename || nextEndpoint !== undefined) {
+        await updateHostNameAndEndpoint(host.id, {
+          ...(willRename ? { name: nextName } : {}),
+          ...(nextEndpoint !== undefined ? { endpoint: nextEndpoint } : {})
+        })
+      }
     } catch (err) {
       setSaveError(err instanceof Error ? err.message : 'Failed to save host.')
       savingRef.current = false
@@ -133,7 +165,7 @@ export default function EditHostScreen() {
     setSaving(false)
     router.back()
 
-    if (nextEndpoint !== undefined) {
+    if (nextEndpoint !== undefined || cfChanged) {
       // Why: reconnect is a follow-on side effect of a save that already
       // committed — its failure or a hang must not be reported as a save
       // failure or block navigating back.
@@ -237,7 +269,7 @@ export default function EditHostScreen() {
             />
             <Text style={styles.hint}>
               Accepts IP, host:port, or ws:// / wss://. Missing port defaults to the current port
-              (or 6768).
+              (or 6768); a wss:// address without a port uses 443.
             </Text>
 
             {endpointEdit == null ? null : endpointEdit.kind !== 'invalid' ? (
@@ -247,6 +279,22 @@ export default function EditHostScreen() {
             ) : address.trim().length > 0 ? (
               <Text style={styles.previewError}>{endpointEdit.error}</Text>
             ) : null}
+
+            <HostCloudflareAccessFields
+              clientId={cfClientId}
+              clientSecret={cfClientSecret}
+              onChangeClientId={(value) => {
+                setCfClientId(value)
+                setSaveError(null)
+              }}
+              onChangeClientSecret={(value) => {
+                setCfClientSecret(value)
+                setSaveError(null)
+              }}
+              labelStyle={styles.label}
+              inputStyle={styles.input}
+              hintStyle={styles.hint}
+            />
 
             {saveError ? <Text style={styles.errorText}>{saveError}</Text> : null}
           </ScrollView>

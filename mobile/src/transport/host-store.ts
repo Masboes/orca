@@ -5,6 +5,7 @@ import * as hostListLoads from './host-list-load-sharing'
 import { joinHostCatalogCredentials } from './host-catalog-credential-join'
 import { resetPairingKeychainForTests } from './pairing-keychain'
 import { readHostDeviceToken, writeHostDeviceToken } from './host-device-token-store'
+import { ensureCloudflareAccessLoaded } from './cloudflare-access-credentials'
 import {
   cancelPendingHostCredentialCleanup,
   recordHostCredentialCleanupIntent,
@@ -49,7 +50,8 @@ export const loadHostCatalog = async (): Promise<HostCatalogEntry[]> =>
 
 async function loadHostListSnapshot(): Promise<hostListLoads.HostListSnapshot> {
   // Why: writers hold the mutation chain across their full RMW; wait so a load doesn't race a half-written list.
-  await hostListMutation
+  // Dials read Cloudflare Access tokens synchronously; load them before any host is handed out.
+  await Promise.all([hostListMutation, ensureCloudflareAccessLoaded()])
   // Why: deduplicate concurrent loadHosts() calls so simultaneously mounting screens share one Keychain read pass.
   return hostListLoads.shareHostListLoad(doLoadHostListSnapshot)
 }

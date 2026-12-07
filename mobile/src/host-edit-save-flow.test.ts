@@ -9,6 +9,7 @@ const dependencies = vi.hoisted(() => ({
   loadHosts: vi.fn(),
   primeHosts: vi.fn(),
   updateHostNameAndEndpoint: vi.fn(),
+  saveCloudflareAccessCredentials: vi.fn(),
   hostId: 'host-1' as string | undefined
 }))
 
@@ -42,6 +43,10 @@ vi.mock('./transport/host-store', () => ({
   updateHostNameAndEndpoint: dependencies.updateHostNameAndEndpoint
 }))
 
+vi.mock('./transport/cloudflare-access-credentials', () => ({
+  saveCloudflareAccessCredentials: dependencies.saveCloudflareAccessCredentials
+}))
+
 vi.mock('./transport/client-context', () => ({
   useForceReconnect: () => dependencies.forceReconnectHost,
   usePrimeHosts: () => dependencies.primeHosts
@@ -70,7 +75,11 @@ async function renderEditHostRoute(): Promise<ReactTestRenderer> {
 
 function setFieldValue(
   renderer: ReactTestRenderer,
-  accessibilityLabel: 'Name' | 'Address',
+  accessibilityLabel:
+    | 'Name'
+    | 'Address'
+    | 'Cloudflare Access client ID'
+    | 'Cloudflare Access client secret',
   value: string
 ): void {
   const input = renderer.root
@@ -124,6 +133,7 @@ describe('edit host handleSave', () => {
     dependencies.loadHosts.mockReset().mockResolvedValue([HOST_FIXTURE])
     dependencies.primeHosts.mockReset()
     dependencies.updateHostNameAndEndpoint.mockReset().mockResolvedValue(undefined)
+    dependencies.saveCloudflareAccessCredentials.mockReset().mockResolvedValue(undefined)
   })
 
   afterEach(() => {
@@ -160,6 +170,36 @@ describe('edit host handleSave', () => {
     expect(dependencies.forceReconnectHost).toHaveBeenCalledWith('host-1')
     expect(dependencies.back).toHaveBeenCalledTimes(1)
 
+    act(() => renderer.unmount())
+  })
+
+  it('moves to a Cloudflare address with its token, saved before the endpoint, then reconnects', async () => {
+    const order: string[] = []
+    dependencies.saveCloudflareAccessCredentials.mockImplementation(async () => {
+      order.push('token')
+    })
+    dependencies.updateHostNameAndEndpoint.mockImplementation(async () => {
+      order.push('endpoint')
+    })
+    const renderer = await renderEditHostRoute()
+    setFieldValue(renderer, 'Address', 'wss://dev.boezer.ai')
+    setFieldValue(renderer, 'Cloudflare Access client ID', ' id.access ')
+    setFieldValue(renderer, 'Cloudflare Access client secret', 'secret')
+    await pressSave(renderer)
+
+    expect(dependencies.saveCloudflareAccessCredentials).toHaveBeenCalledWith(
+      'wss://dev.boezer.ai:443',
+      { clientId: 'id.access', clientSecret: 'secret' }
+    )
+    expect(order).toEqual(['token', 'endpoint'])
+    expect(dependencies.forceReconnectHost).toHaveBeenCalledWith('host-1')
+    act(() => renderer.unmount())
+  })
+
+  it('will not save half a Cloudflare token', async () => {
+    const renderer = await renderEditHostRoute()
+    setFieldValue(renderer, 'Cloudflare Access client ID', 'id.access')
+    expect(findSaveButton(renderer).props.disabled).toBe(true)
     act(() => renderer.unmount())
   })
 

@@ -41,6 +41,10 @@ vi.mock('./transport/host-store', () => ({
   updateHostNameAndEndpoint: dependencies.updateHostNameAndEndpoint
 }))
 
+vi.mock('./transport/cloudflare-access-credentials', () => ({
+  saveCloudflareAccessCredentials: vi.fn()
+}))
+
 vi.mock('./transport/client-context', () => ({
   useForceReconnect: () => dependencies.forceReconnectHost,
   usePrimeHosts: () => dependencies.primeHosts
@@ -76,12 +80,16 @@ describe('edit host route accessibility', () => {
     vi.restoreAllMocks()
   })
 
-  it('exposes stable accessible names for both editable fields', async () => {
+  it('exposes stable accessible names for every editable field', async () => {
     const renderer = await renderEditHostRoute()
 
     const inputs = renderer.root.findAllByType('TextInput')
-    expect(inputs).toHaveLength(2)
-    expect(inputs.map((input) => input.props.accessibilityLabel)).toEqual(['Name', 'Address'])
+    expect(inputs.map((input) => input.props.accessibilityLabel)).toEqual([
+      'Name',
+      'Address',
+      'Cloudflare Access client ID',
+      'Cloudflare Access client secret'
+    ])
 
     act(() => renderer.unmount())
   })
