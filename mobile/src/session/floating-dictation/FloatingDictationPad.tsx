@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { ActivityIndicator, PanResponder, StyleSheet, View } from 'react-native'
+import { ActivityIndicator, Animated, PanResponder, StyleSheet, View } from 'react-native'
 import { useFocusEffect } from 'expo-router'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Check, Mic } from 'lucide-react-native'
@@ -13,7 +13,7 @@ import { FluidOrb, fluidIconColor } from './fluid-orb'
 import { GlassFill, useGlassKey } from './pad-glass'
 import { FLUID_LOOK_PALETTES, useVoiceLook } from './voice-look'
 import { usePadDeliveryFeedback } from './use-pad-delivery-feedback'
-import { usePadOpacity } from './pad-opacity'
+import { usePadOpacity, usePadScrollOpacity } from './pad-opacity'
 import { isLiveDictationDeliveryInFlight } from '../live-dictation-delivery'
 import {
   DEFAULT_PAD_POSITION,
@@ -28,6 +28,8 @@ import type { PadGlassCircle } from '../../terminal/terminal-webview-contract'
 import { DictationCornerArrows, DictationRing, keyInput } from './floating-pad-rings'
 
 type Props = {
+  // True while the user scrolls the terminal: the pad fades to the "while scrolling" opacity.
+  scrolling?: boolean
   /** Live terminal input that can send; otherwise Back leaves the session as usual. */
   readonly enabled: boolean
   readonly activeHandle: string | null
@@ -79,7 +81,9 @@ export function FloatingDictationPad(props: Props) {
   const [drag, setDrag] = useState<{ x: number; y: number } | null>(null)
   // One direct Enter at a time.
   const sendingEnterRef = useRef(false)
-  const opacity = usePadOpacity()
+  const restOpacity = usePadOpacity()
+  const scrollOpacity = usePadScrollOpacity()
+  const fade = useRef(new Animated.Value(restOpacity)).current
   const discardRef = useRef<() => void>(() => {})
   const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const live = useRef({ props, open, busy, isStarting, isRecording, pane, insets, layout })
@@ -316,6 +320,20 @@ export function FloatingDictationPad(props: Props) {
     stopRepeat: props.stopRepeat
   }
 
+  // Solid while moved (the drag target stays clear); faded while the terminal scrolls, but never mid-recording.
+  const targetOpacity = drag
+    ? 1
+    : props.scrolling && !busy
+      ? Math.min(restOpacity, scrollOpacity)
+      : restOpacity
+  useEffect(() => {
+    Animated.timing(fade, {
+      toValue: targetOpacity,
+      duration: targetOpacity < restOpacity ? 140 : 220,
+      useNativeDriver: true
+    }).start()
+  }, [fade, restOpacity, targetOpacity])
+
   return (
     <View
       style={StyleSheet.absoluteFill}
@@ -323,15 +341,14 @@ export function FloatingDictationPad(props: Props) {
       onLayout={(event) => setPane(event.nativeEvent.layout)}
     >
       {open && enabled && pane.width > 0 ? (
-        <View
+        <Animated.View
           ref={padRef}
           pointerEvents="box-none"
           accessibilityViewIsModal={false}
           style={[
             styles.pad,
             { left: centre.x - PAD.size / 2, top: centre.y - PAD.size / 2 },
-            // Solid while moved, so the drag target stays clear.
-            { opacity: drag ? 1 : opacity }
+            { opacity: fade }
           ]}
         >
           {isRecording ? (
@@ -400,7 +417,7 @@ export function FloatingDictationPad(props: Props) {
               )}
             </View>
           </View>
-        </View>
+        </Animated.View>
       ) : null}
     </View>
   )

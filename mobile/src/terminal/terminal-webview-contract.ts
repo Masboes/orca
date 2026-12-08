@@ -56,6 +56,8 @@ export type TerminalSelectionEvents = {
   onTerminalTap?: () => void
   // Tap in the floating pad's zone (top two-thirds, right half) while that zone is on; nothing else ran.
   onPadZoneTap?: () => void
+  // True while the user scrolls the terminal, false after a short pause.
+  onScrollActivity?: (active: boolean) => void
   // Tap landed on a detected file path; RN resolves + opens it.
   onFileTap?: (pathText: string, line: number | null, column: number | null) => void
   // WebView-detected URL tap; RN chooses the mobile routing destination.

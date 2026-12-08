@@ -55,6 +55,8 @@ export function dispatchTerminalWebViewNotification(
     handlers.onTerminalTap?.()
   } else if (msg.type === 'pad-zone-tap') {
     handlers.onPadZoneTap?.()
+  } else if (msg.type === 'scroll-activity') {
+    handlers.onScrollActivity?.(msg.active === true)
   } else if (msg.type === 'terminal-file-tap') {
     const pathText = typeof msg.pathText === 'string' ? msg.pathText : ''
     if (pathText.length > 0) {

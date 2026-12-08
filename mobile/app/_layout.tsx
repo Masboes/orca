@@ -33,7 +33,8 @@ import { loadDictationAutoSend } from '../src/dictation/dictation-auto-send'
 import {
   loadPadGlass,
   loadPadOpacity,
-  loadPadRightKey
+  loadPadRightKey,
+  loadPadScrollOpacity
 } from '../src/session/floating-dictation/pad-opacity'
 import { loadTalkTimerShown, loadVoiceLook } from '../src/session/floating-dictation/voice-look'
 import { loadDictationCues } from '../src/dictation/dictation-cues'
@@ -208,6 +209,7 @@ export default function RootLayout() {
     void loadPadOpacity()
     void loadPadGlass()
     void loadPadRightKey()
+    void loadPadScrollOpacity()
     void loadVoiceLook()
     void loadTalkTimerShown()
     void loadDictationCues()

@@ -934,6 +934,8 @@ export default function SessionScreen() {
   > | null>(null)
   const sessionTabActionSheetRequestSeqRef = useRef(0)
   const dictationRouteContextRef = useRef<DictationRouteContext>(null)
+  // True while the active terminal scrolls; the pad fades out of the way.
+  const [terminalScrolling, setTerminalScrolling] = useState(false)
   const dictationPadBackRef = useRef<() => boolean>(() => false)
   const terminalUnsubsRef = useRef<Map<string, () => void>>(new Map())
   const subscribingHandlesRef = useRef<Set<string>>(new Set())
@@ -2165,13 +2167,12 @@ export default function SessionScreen() {
     setLeaveDrafts(dirtyDrafts)
   }, [getDirtyMarkdownDrafts, leaveSession])
 
-  // The one Back handler, only while this session is on top: the dictation pad takes the gesture first.
+  // The one Back handler, only while this session is on top: Back leaves the session (Mathijs's choice); the
+  // pad opens and closes with a tap in the terminal's top-right zone.
   useFocusEffect(
     useCallback(() => {
       const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
-        if (!dictationPadBackRef.current()) {
-          requestLeaveSession()
-        }
+        requestLeaveSession()
         return true
       })
       return () => subscription.remove()
@@ -4599,7 +4600,8 @@ export default function SessionScreen() {
                     onTerminalQueryReply={handleTerminalQueryReply}
                     onTerminalTap={handleTerminalTap}
                     padTapZone={liveInputEnabled && canSend && !showNativeChat}
-                    padGlassCircles={padGlass ? padGlassCircles : null}
+                    padGlassCircles={padGlass && !terminalScrolling ? padGlassCircles : null}
+                    onScrollActivity={setTerminalScrolling}
                     onPadZoneTap={() => {
                       // A stray tap or short scroll must never stop (and maybe send) a recording.
                       if (
@@ -4915,6 +4917,7 @@ export default function SessionScreen() {
       <PadGlassContext.Provider value={padGlass}>
         <FloatingDictationPad
           enabled={liveInputEnabled && canSend && !showNativeChat}
+          scrolling={terminalScrolling}
           activeHandle={activeHandle}
           dictation={dictation}
           onToggleDictation={handleDictationToggle}

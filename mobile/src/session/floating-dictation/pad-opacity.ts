@@ -30,3 +30,15 @@ const padRightKey = createStoredPreference<PadRightKey>('orca:pad-right-key', 't
 export const usePadRightKey = padRightKey.use
 export const loadPadRightKey = padRightKey.load
 export const setPadRightKey = padRightKey.set
+
+// How solid the pad is while the terminal scrolls (1 = no change), so it moves out of the way of what you read.
+export const PAD_SCROLL_OPACITY_CHOICES = [0.25, 0.5, 1] as const
+export type PadScrollOpacity = (typeof PAD_SCROLL_OPACITY_CHOICES)[number]
+const padScrollOpacity = createStoredPreference<PadScrollOpacity>(
+  'orca:pad-scroll-opacity',
+  0.5,
+  (raw) => PAD_SCROLL_OPACITY_CHOICES.find((choice) => String(choice) === raw)
+)
+export const usePadScrollOpacity = padScrollOpacity.use
+export const loadPadScrollOpacity = padScrollOpacity.load
+export const setPadScrollOpacity = padScrollOpacity.set

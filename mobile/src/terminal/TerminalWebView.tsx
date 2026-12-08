@@ -43,6 +43,7 @@ export const TerminalWebView = forwardRef<TerminalWebViewHandle, Props>(function
     onTerminalQueryReply,
     onTerminalTap,
     onPadZoneTap,
+    onScrollActivity,
     onFileTap,
     onOpenUrl,
     onTextScaleChange
@@ -154,10 +155,8 @@ export const TerminalWebView = forwardRef<TerminalWebViewHandle, Props>(function
       ) {
         confirmWebReady(false)
       } else if (msg.type === 'ready') {
-        // Why: the WebView's init() rAF chain has run — term is open,
-        // renderService is populated, first paint has happened. Resolve
-        // any pending awaitReady() so a queued measure can now safely
-        // read cell dims.
+        // Why: init()'s rAF chain has run (term open, renderService populated, first paint);
+        // resolve any pending awaitReady() so a queued measure can safely read cell dims.
         const resolve = readyResolveRef.current
         readyResolveRef.current = null
         readyPromiseRef.current = null
@@ -167,11 +166,9 @@ export const TerminalWebView = forwardRef<TerminalWebViewHandle, Props>(function
       } else if (msg.type === 'measure-result') {
         const resolve = measureResolveRef.current
         measureResolveRef.current = null
-        if (resolve) {
-          const cols = typeof msg.cols === 'number' ? msg.cols : null
-          const rows = typeof msg.rows === 'number' ? msg.rows : null
-          resolve(cols && rows && cols >= 20 && rows >= 8 ? { cols, rows } : null)
-        }
+        const { cols, rows } = msg
+        const fits = typeof cols === 'number' && typeof rows === 'number' && cols >= 20 && rows >= 8
+        resolve?.(fits ? { cols, rows } : null)
       } else {
         dispatchTerminalWebViewNotification(msg, {
           reportEngineError,
@@ -184,6 +181,7 @@ export const TerminalWebView = forwardRef<TerminalWebViewHandle, Props>(function
           onTerminalInput,
           onTerminalTap,
           onPadZoneTap,
+          onScrollActivity,
           onFileTap,
           onOpenUrl,
           onTextScaleChange
@@ -204,6 +202,7 @@ export const TerminalWebView = forwardRef<TerminalWebViewHandle, Props>(function
       onTerminalQueryReply,
       onTerminalTap,
       onPadZoneTap,
+      onScrollActivity,
       onFileTap,
       onOpenUrl,
       onTextScaleChange

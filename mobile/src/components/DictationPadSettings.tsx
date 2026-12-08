@@ -15,12 +15,15 @@ import {
 import {
   PAD_OPACITY_CHOICES,
   PAD_RIGHT_KEYS,
+  PAD_SCROLL_OPACITY_CHOICES,
   setPadGlass,
   setPadRightKey,
+  setPadScrollOpacity,
   setPadOpacity,
   usePadGlass,
   usePadOpacity,
-  usePadRightKey
+  usePadRightKey,
+  usePadScrollOpacity
 } from '../session/floating-dictation/pad-opacity'
 
 /** Settings → Voice: how the floating dictation pad looks and what happens after a dictation. */
@@ -29,6 +32,7 @@ export function DictationPadSettings() {
   const opacity = usePadOpacity()
   const glass = usePadGlass()
   const rightKey = usePadRightKey()
+  const scrollOpacity = usePadScrollOpacity()
   const voiceLook = useVoiceLook()
   const cues = useDictationCues()
   const marker = useDictationMarker()
@@ -84,6 +88,32 @@ export function DictationPadSettings() {
             </View>
           </View>
         </View>
+        <View style={styles.divider} />
+        <View style={styles.row}>
+          <View style={styles.rowContent}>
+            <Text style={styles.rowLabel}>Pad while scrolling</Text>
+            <Text style={styles.rowSublabel}>
+              The pad fades while you scroll the terminal. 100% keeps it as it is.
+            </Text>
+          </View>
+          <View style={styles.segments}>
+            {PAD_SCROLL_OPACITY_CHOICES.map((choice) => (
+              <Pressable
+                key={choice}
+                style={[styles.segment, scrollOpacity === choice && styles.segmentOn]}
+                onPress={() => void setPadScrollOpacity(choice).catch(() => {})}
+                accessibilityRole="button"
+                accessibilityState={{ selected: scrollOpacity === choice }}
+              >
+                <Text
+                  style={[styles.segmentText, scrollOpacity === choice && styles.segmentTextOn]}
+                >
+                  {Math.round(choice * 100)}%
+                </Text>
+              </Pressable>
+            ))}
+          </View>
+        </View>{' '}
         <View style={styles.divider} />
         <View style={styles.row}>
           <View style={styles.rowContent}>

@@ -28,6 +28,7 @@ type TerminalPaneViewProps = {
   onTerminalTap: (handle: string) => void
   padTapZone: boolean
   onPadZoneTap: () => void
+  onScrollActivity: (active: boolean) => void
   padGlassCircles: readonly PadGlassCircle[] | null
   onFileTap: (handle: string, pathText: string, line: number | null, column: number | null) => void
   onOpenUrl: (handle: string, url: string) => void
@@ -53,6 +54,7 @@ export function TerminalPaneView({
   onTerminalTap,
   padTapZone,
   onPadZoneTap,
+  onScrollActivity,
   padGlassCircles,
   onFileTap,
   onOpenUrl,
@@ -96,6 +98,7 @@ export function TerminalPaneView({
         padGlassCircles={active ? padGlassCircles : null}
         padGlassMeasureKey={keyboardLift}
         onPadZoneTap={onPadZoneTap}
+        onScrollActivity={onScrollActivity}
         onFileTap={(pathText, line, column) => onFileTap(handle, pathText, line, column)}
         onOpenUrl={(url) => onOpenUrl(handle, url)}
         onTextScaleChange={onTextScaleChange}
