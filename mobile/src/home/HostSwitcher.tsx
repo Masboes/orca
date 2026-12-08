@@ -1,4 +1,4 @@
-import { useFocusEffect, useRouter } from 'expo-router'
+import { useFocusEffect, usePathname, useRouter } from 'expo-router'
 import { Check, ChevronDown, House, Monitor, Settings } from 'lucide-react-native'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import {
@@ -56,6 +56,7 @@ export function HostSwitcherButton({
   verdict?: ConnectionVerdict
 }) {
   const router = useRouter()
+  const pathname = usePathname()
   const [hosts, setHosts] = useState<HostProfile[]>([])
   const [anchor, setAnchor] = useState<Anchor | null>(null)
   const rowRef = useRef<View>(null)
@@ -91,9 +92,12 @@ export function HostSwitcherButton({
       return
     }
     triggerSelection()
-    // Home stays the one page below a server, so Back from any server still reaches it.
-    router.dismissTo('/')
-    router.push(`/h/${id}`)
+    // Swap the server in place, without a slide: close this server's open pages, then replace its page. Only
+    // pop when this server's stack is deeper than its page, or the pop would reach the home page instead.
+    if (pathname !== `/h/${hostId}`) {
+      router.dismissAll()
+    }
+    router.replace(`/h/${id}`)
   }
 
   const openList = () => {
@@ -138,7 +142,7 @@ export function HostSwitcherButton({
               accessibilityLabel={`Switch to ${host.name}`}
               hitSlop={3}
             >
-              <HostPictureBadge hostId={host.id} size={26} />
+              <HostPictureBadge hostId={host.id} size={30} />
             </Pressable>
           )
         )}

@@ -42,7 +42,8 @@ function HostStack({ animation }: { animation: 'none' | 'default' }) {
         animation
       }}
     >
-      <Stack.Screen name="[hostId]/index" options={{ title: 'Host' }} />
+      {/* A server switch replaces this page; it swaps instantly, without a slide. */}
+      <Stack.Screen name="[hostId]/index" options={{ title: 'Host', animation: 'none' }} />
       <Stack.Screen name="[hostId]/edit" options={{ title: 'Edit host' }} />
       <Stack.Screen name="[hostId]/accounts" options={{ title: 'Accounts' }} />
       <Stack.Screen name="[hostId]/tasks" options={{ title: 'Tasks' }} />

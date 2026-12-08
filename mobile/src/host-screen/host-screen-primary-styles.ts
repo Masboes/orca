@@ -16,7 +16,7 @@ export const hostScreenPrimaryStyles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     minHeight: 34,
-    paddingTop: spacing.xs,
+    // No top padding: the row's own height leaves the same gap to the clock above as to the icons below.
     paddingHorizontal: spacing.md
   },
 
