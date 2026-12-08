@@ -2,6 +2,7 @@ import { useFocusEffect, useRouter } from 'expo-router'
 import { Check, ChevronDown, House, Monitor, Settings } from 'lucide-react-native'
 import { useCallback, useRef, useState } from 'react'
 import { Image, Modal, Pressable, StyleSheet, Text, View } from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { statusDotColor } from '../components/StatusDot'
 import { triggerSelection } from '../platform/haptics'
 import { colors, spacing } from '../theme/mobile-theme'
@@ -49,6 +50,8 @@ export function HostSwitcherButton({
   const [hosts, setHosts] = useState<HostProfile[]>([])
   const [anchor, setAnchor] = useState<Anchor | null>(null)
   const rowRef = useRef<View>(null)
+  // measureInWindow is below the status bar; the translucent modal starts at the screen's top.
+  const insets = useSafeAreaInsets()
 
   useFocusEffect(
     useCallback(() => {
@@ -146,7 +149,7 @@ export function HostSwitcherButton({
               styles.list,
               {
                 left: anchor.x,
-                top: anchor.y + anchor.height + 4,
+                top: anchor.y + anchor.height + 4 + insets.top,
                 minWidth: Math.max(anchor.width, 220)
               }
             ]}
