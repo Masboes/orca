@@ -98,6 +98,7 @@ export function MobileSessionSheet(props: Props) {
                 active && styles.tabActive,
                 pressed && styles.tabPressed
               ]}
+              hitSlop={TAB_HIT_SLOP}
               onPress={after(() => props.onSelectTab(tab))}
               onLongPress={() => {
                 triggerMediumImpact()
@@ -120,6 +121,7 @@ export function MobileSessionSheet(props: Props) {
             pressed && styles.tabPressed,
             !props.canCreate && styles.disabled
           ]}
+          hitSlop={TAB_HIT_SLOP}
           disabled={!props.canCreate}
           onPress={after(props.onNewTab)}
           accessibilityLabel="New tab"
@@ -132,6 +134,7 @@ export function MobileSessionSheet(props: Props) {
             pressed && styles.tabPressed,
             !props.canCreate && styles.disabled
           ]}
+          hitSlop={TAB_HIT_SLOP}
           disabled={!props.canCreate}
           onPress={after(props.onQuickCommands)}
           accessibilityLabel="Quick commands"
@@ -180,6 +183,9 @@ export function MobileSessionChip({
   )
 }
 
+// 34 dp pills reach a 44 dp target; 3 dp sideways stays inside the 6 dp gap.
+const TAB_HIT_SLOP = { top: 5, bottom: 5, left: 3, right: 3 }
+
 const styles = StyleSheet.create({
   chip: {
     flexDirection: 'row',
@@ -194,7 +200,8 @@ const styles = StyleSheet.create({
   },
   chipTitle: { flexShrink: 1, fontSize: 12, fontWeight: '600', color: colors.textPrimary },
   chipMeta: { fontSize: 11, color: colors.textSecondary },
-  header: { paddingHorizontal: spacing.xs, paddingBottom: spacing.md },
+  // The header gives the tab row 5 dp, so the pills' hit slop lands inside the row (Android clips to it).
+  header: { paddingHorizontal: spacing.xs, paddingBottom: spacing.md - TAB_HIT_SLOP.top },
   title: editorialText.barTitle,
   summary: { fontSize: typography.metaSize, color: colors.textSecondary, marginTop: 2 },
   retry: { color: colors.statusAmber },
@@ -203,6 +210,7 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     gap: 6,
     paddingHorizontal: spacing.xs,
+    paddingTop: TAB_HIT_SLOP.top,
     paddingBottom: spacing.md
   },
   tab: {

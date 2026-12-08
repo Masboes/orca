@@ -10,7 +10,7 @@ import type { TerminalLiveAccessoryInput } from '../../terminal/terminal-live-ac
 import { useVoiceLevelStream } from '../use-dictation-input-level'
 import { VoiceVisualizer } from './voice-visualizers'
 import { FluidOrb, fluidIconColor } from './fluid-orb'
-import { PadKeyFill, useGlassKey } from './pad-glass'
+import { GlassFill, useGlassKey } from './pad-glass'
 import { FLUID_LOOK_PALETTES, useVoiceLook } from './voice-look'
 import { usePadDeliveryFeedback } from './use-pad-delivery-feedback'
 import { usePadOpacity } from './pad-opacity'
@@ -377,7 +377,7 @@ export function FloatingDictationPad(props: Props) {
                 }
               }}
             >
-              <PadKeyFill />
+              <GlassFill />
               {fluidActive && fluidPalette ? (
                 <FluidOrb stream={voiceLevel} palette={fluidPalette} />
               ) : null}

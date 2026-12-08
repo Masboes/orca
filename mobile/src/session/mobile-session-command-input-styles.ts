@@ -75,9 +75,18 @@ export const mobileSessionCommandInputStyles = StyleSheet.create({
     alignItems: 'center',
     gap: 4,
     paddingLeft: spacing.sm,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: colors.borderSubtle,
+    // The original 1 dp stays reserved so the terminal keeps its rows; dockRule draws the hairline in it.
+    borderTopWidth: 1,
+    borderTopColor: colors.bgPanel,
     backgroundColor: colors.bgPanel
+  },
+  dockRule: {
+    position: 'absolute',
+    top: -1,
+    left: 0,
+    right: 0,
+    height: StyleSheet.hairlineWidth,
+    backgroundColor: colors.borderSubtle
   },
   chipOnlyBar: { paddingVertical: 4 },
   // The chip and the preview give way first, so the keys always keep room to scroll.
@@ -116,7 +125,10 @@ export const mobileSessionCommandInputStyles = StyleSheet.create({
     borderColor: colors.textPrimary
   },
   // Your own keys: a dashed edge, so they read as added rather than built in.
+  // Full padding on top of the edge, as before the restyle: these keys always had a 1 dp border.
   customAccessoryKey: {
+    paddingHorizontal: spacing.sm + 2,
+    paddingVertical: spacing.xs,
     borderStyle: 'dashed',
     borderColor: colors.textMuted
   },

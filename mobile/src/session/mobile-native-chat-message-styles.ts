@@ -23,8 +23,8 @@ export const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm
   },
+  // System sans, as before Lora loaded: the serif is for agent prose, not what you typed.
   userText: {
-    fontFamily: typography.serifFamily,
     color: colors.textSecondary,
     fontSize: TEXT_SIZE,
     lineHeight: TEXT_SIZE + 10

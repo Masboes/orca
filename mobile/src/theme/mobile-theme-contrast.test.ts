@@ -35,6 +35,12 @@ describe.each(palettes)('mobile text contrast (%s)', (_name, palette) => {
     }
   })
 
+  it('gives an off switch a visible edge against its thumb and the cards it sits on', () => {
+    for (const surface of [palette.surfaceElevated, palette.bgBase, palette.bgPanel]) {
+      expect(contrastRatio(palette.controlTrackOff, surface)).toBeGreaterThanOrEqual(3)
+    }
+  })
+
   it('keeps secondary text more prominent than muted text', () => {
     expect(contrastRatio(palette.textSecondary, palette.bgPanel)).toBeGreaterThan(
       contrastRatio(palette.textMuted, palette.bgPanel)

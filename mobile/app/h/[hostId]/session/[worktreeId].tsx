@@ -4613,7 +4613,10 @@ export default function SessionScreen() {
             {/* Files, notes, browser and chat have their own input: only the chip stays, so tabs and Back stay reachable. */}
             {(activeMarkdownTab || activeFileTab || activeBrowserTab || showNativeChat) && (
               <View style={[styles.commandDock, { paddingBottom: insets.bottom }]}>
-                <View style={[styles.accessoryBar, styles.chipOnlyBar]}>{sessionChip}</View>
+                <View style={[styles.accessoryBar, styles.chipOnlyBar]}>
+                  <View style={styles.dockRule} />
+                  {sessionChip}
+                </View>
               </View>
             )}
 
@@ -4627,6 +4630,7 @@ export default function SessionScreen() {
               >
                 {/* One row: the session chip, then keyboard and image in live mode, then the keys. */}
                 <View style={styles.accessoryBar}>
+                  <View style={styles.dockRule} />
                   {sessionChip}
                   {liveInputEnabled ? (
                     <>

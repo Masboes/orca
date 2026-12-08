@@ -17,7 +17,7 @@ import {
   type TerminalLiveAccessoryInput
 } from '../../terminal/terminal-live-accessory-input'
 import { padStyles as styles } from './floating-dictation-pad-styles'
-import { PadKeyFill, useGlassKey } from './pad-glass'
+import { GlassFill, useGlassKey } from './pad-glass'
 
 // xterm's Ctrl+End, the same bytes a hardware keyboard sends: jumps to the bottom of the output.
 const CTRL_END: TerminalLiveAccessoryInput = { bytes: '\x1b[1;5F' }
@@ -59,7 +59,7 @@ function RepeatKey({
       accessibilityActions={[{ name: 'activate' }]}
       onAccessibilityAction={() => actions.sendKey(keyInput(keyId))}
     >
-      <PadKeyFill />
+      <GlassFill />
       <Icon size={22} color={colors.textSecondary} strokeWidth={2.3} />
     </Pressable>
   )
@@ -89,7 +89,7 @@ export function DictationRing({
         accessibilityRole="button"
         accessibilityLabel="Escape: interrupt"
       >
-        <PadKeyFill />
+        <GlassFill />
         <Text style={styles.escText}>Esc</Text>
       </Pressable>
       <Pressable
@@ -98,7 +98,7 @@ export function DictationRing({
         accessibilityRole="button"
         accessibilityLabel="Enter"
       >
-        <PadKeyFill />
+        <GlassFill />
         <CornerDownLeft size={22} color={colors.textPrimary} strokeWidth={2.4} />
       </Pressable>
       <RepeatKey
@@ -120,7 +120,7 @@ export function DictationRing({
         accessibilityLabel="Hide the pad"
         accessibilityHint="Long press to discard the recording"
       >
-        <PadKeyFill />
+        <GlassFill />
         <X size={20} color={colors.textSecondary} strokeWidth={2.2} />
       </Pressable>
     </>
@@ -158,7 +158,7 @@ export function DictationCornerArrows({
           accessibilityActions={[{ name: 'activate' }]}
           onAccessibilityAction={() => actions.sendKey(keyInput(keyId))}
         >
-          <PadKeyFill />
+          <GlassFill />
           <Icon size={22} color={colors.textSecondary} strokeWidth={2.3} />
         </Pressable>
       ))}
@@ -172,7 +172,7 @@ export function DictationCornerArrows({
         accessibilityRole="button"
         accessibilityLabel="Scroll to my last message"
       >
-        <PadKeyFill />
+        <GlassFill />
         <ArrowUpToLine size={22} color={colors.textSecondary} strokeWidth={2.3} />
       </Pressable>
       <Pressable
@@ -185,7 +185,7 @@ export function DictationCornerArrows({
         accessibilityRole="button"
         accessibilityLabel="Ctrl+End: scroll to the bottom"
       >
-        <PadKeyFill />
+        <GlassFill />
         <ArrowDownToLine size={22} color={colors.textSecondary} strokeWidth={2.3} />
       </Pressable>
     </>

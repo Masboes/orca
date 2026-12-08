@@ -29,12 +29,10 @@ const offset = (dx: number, dy: number) => ({
 })
 
 // Paper beads: fresh paper with a hairline edge and a faint lift off the terminal, not a dark halo.
-// Clipped so the finish gradient (PadKeyFill) stays inside the circle.
 const raised = {
   backgroundColor: colors.surfaceElevated,
   borderWidth: 1,
   borderColor: colors.borderSubtle,
-  overflow: 'hidden',
   shadowColor: colors.textPrimary,
   shadowOpacity: 0.06,
   shadowRadius: 4,

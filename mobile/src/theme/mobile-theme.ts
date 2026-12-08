@@ -49,8 +49,8 @@ export const darkColors = {
   recordingTint: '#381e1e',
   // Dims the page under a sheet.
   scrim: 'rgba(0,0,0,0.5)',
-  // A switch's track while off: dark enough that a light thumb stands out on it.
-  controlTrackOff: '#3a3a3a',
+  // A switch's track while off: ≥3:1 against the thumb and the page (WCAG non-text).
+  controlTrackOff: '#7a7a7a',
   // Agent state dots, exactly the desktop sidebar's yellow / emerald / red.
   agentWorking: '#eab308',
   agentDone: '#10b981',
@@ -128,7 +128,8 @@ export const lightColors: ThemeColors = {
   recordingTint: '#f0e3d9',
   // A warm veil rather than a black one: the page stays legible under a sheet.
   scrim: 'rgba(31,30,27,0.3)',
-  controlTrackOff: '#c6bfae',
+  // ≥3:1 against the thumb and every card, so an off switch has a visible edge.
+  controlTrackOff: '#8a8273',
   // Same meaning as desktop (moving / done / needs you), in earth tones that sit on paper.
   agentWorking: '#c08a2e',
   agentDone: '#5e8a4a',

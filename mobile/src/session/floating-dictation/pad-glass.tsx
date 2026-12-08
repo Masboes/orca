@@ -8,31 +8,21 @@ import { LinearGradient } from 'expo-linear-gradient'
  */
 export const PadGlassContext = createContext(false)
 
-/** A key's finish: with glass on, a glass bead's highlight; otherwise the soft curve of a paper bead. */
-export function PadKeyFill() {
-  const glass = useContext(PadGlassContext)
+/** A glass key's highlight: brighter at the top, like light on a curved glass bead. Nothing when glass is off. */
+export function GlassFill() {
+  if (!useContext(PadGlassContext)) {
+    return null
+  }
+  // A glass bead: bright light on the top curve, clear middle, a faint dark edge underneath.
   return (
     <LinearGradient
       pointerEvents="none"
       style={StyleSheet.absoluteFill}
-      colors={glass ? GLASS_FINISH : PAPER_FINISH}
+      colors={['rgba(255,255,255,0.7)', 'rgba(255,255,255,0.05)', 'rgba(60,55,48,0.1)']}
       locations={[0, 0.5, 1]}
     />
   )
 }
-
-// Bright light on the top curve, clear middle, a faint dark edge underneath.
-const GLASS_FINISH = [
-  'rgba(255,255,255,0.7)',
-  'rgba(255,255,255,0.05)',
-  'rgba(60,55,48,0.1)'
-] as const
-// Paper catches less light: a lit top, then the faintest warm shade toward the bottom edge.
-const PAPER_FINISH = [
-  'rgba(255,255,255,0.75)',
-  'rgba(255,255,255,0)',
-  'rgba(110,96,76,0.07)'
-] as const
 
 /** Key style while glass is on: see-through body, bright rim, content clipped to the circle. */
 // No elevation: under a see-through body Android's shadow shows through as a grey disc.
