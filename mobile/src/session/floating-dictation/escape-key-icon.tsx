@@ -16,14 +16,14 @@ export function EscapeKeyIcon({
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
       <Path
-        d="M10.5 4.7a8 8 0 1 1-5.8 5.8"
+        d="M14 6.5a7.5 7.5 0 1 1-7.5 7.5"
         stroke={color}
         strokeWidth={strokeWidth}
         strokeLinecap="round"
         strokeLinejoin="round"
       />
       <Path
-        d="M11.5 11.5L4 4M4 9V4h5"
+        d="M13 13L3.5 3.5M3.5 9V3.5H9"
         stroke={color}
         strokeWidth={strokeWidth}
         strokeLinecap="round"
