@@ -11,7 +11,6 @@ import {
   Layers,
   ChevronDown,
   ChevronRight,
-  ChevronLeft,
   Plus,
   Moon,
   Filter,
@@ -56,7 +55,8 @@ import { useNow } from '../../../src/hooks/use-now'
 import { useActiveWorktreeScroll } from '../../../src/hooks/use-active-worktree-scroll'
 import type { RepoIcon } from '../../../../src/shared/repo-icon'
 import { PickerModal } from '../../../src/components/PickerModal'
-import { ActionSheetContent } from '../../../src/components/ActionSheetModal'
+import { ActionSheetContent, ActionSheetModal } from '../../../src/components/ActionSheetModal'
+import { HostSwitcherButton } from '../../../src/home/HostSwitcher'
 import { buildWorktreeNavigationActions } from '../../../src/agent-history/worktree-navigation-actions'
 import { floatingWorkspaceSessionPath } from '../../../src/session/floating-workspace'
 import { ConfirmModal } from '../../../src/components/ConfirmModal'
@@ -195,6 +195,8 @@ export function HostScreen({
   const [showSortPicker, setShowSortPicker] = useState(false)
   const [showGroupPicker, setShowGroupPicker] = useState(false)
   const [showFilterModal, setShowFilterModal] = useState(false)
+  // The sidebar's one button for filter, sort and group (they were a row of their own).
+  const [showViewMenu, setShowViewMenu] = useState(false)
   const [actionTarget, setActionTarget] = useState<Worktree | null>(null)
   const { hostCapabilities, floatingWorkspaceEnabled } = useHostProtocolGates()
   const [confirmDelete, setConfirmDelete] = useState<Worktree | null>(null)
@@ -786,15 +788,6 @@ export function HostScreen({
     <SafeAreaView style={styles.container} edges={[]}>
       <View style={[styles.topChrome, { paddingTop: insets.top }]}>
         <View style={styles.statusBar}>
-          <Pressable
-            style={styles.backButton}
-            onPress={leaveHost}
-            accessibilityRole="button"
-            accessibilityLabel="Back to hosts"
-            hitSlop={8}
-          >
-            <ChevronLeft size={22} color={colors.textPrimary} />
-          </Pressable>
           {(() => {
             const headerVerdict = classifyConnection({
               state: connState,
@@ -804,12 +797,11 @@ export function HostScreen({
             })
             return (
               <>
-                <View style={styles.hostIdentity}>
-                  <StatusDot state={connState} verdict={headerVerdict} />
-                  <Text style={styles.hostNameText} numberOfLines={1}>
-                    {hostName || 'Host'}
-                  </Text>
-                </View>
+                <HostSwitcherButton
+                  hostId={String(hostId)}
+                  hostName={hostName}
+                  statusDot={<StatusDot state={connState} verdict={headerVerdict} />}
+                />
                 {connState !== 'connected' &&
                   (() => {
                     // Why: auth-failed has its own banner, so suppress the Reconnect button for that verdict.
@@ -866,63 +858,6 @@ export function HostScreen({
         {/* Filter/sort/group toolbar */}
         {embedded ? (
           <View style={styles.embeddedToolbar}>
-            <View style={styles.embeddedToolbarRow}>
-              <Pressable
-                style={[
-                  styles.filterChip,
-                  styles.embeddedFilterChip,
-                  activeFilterCount > 0 && styles.filterChipActive
-                ]}
-                onPress={() => setShowFilterModal(true)}
-                accessibilityRole="button"
-                accessibilityLabel={`Filter workspaces${activeFilterCount > 0 ? `, ${activeFilterCount} active` : ''}`}
-              >
-                <Filter
-                  size={12}
-                  color={activeFilterCount > 0 ? colors.textPrimary : colors.textSecondary}
-                />
-                <Text
-                  style={[
-                    styles.filterChipText,
-                    activeFilterCount > 0 && styles.filterChipTextActive
-                  ]}
-                  numberOfLines={1}
-                >
-                  Filter{activeFilterCount > 0 ? ` ${activeFilterCount}` : ''}
-                </Text>
-              </Pressable>
-
-              <Pressable
-                style={[styles.modeButton, styles.embeddedModeButton]}
-                onPress={() => setShowSortPicker(true)}
-                accessibilityRole="button"
-                accessibilityLabel={`Sort by ${selectedSortLabel}`}
-              >
-                <SlidersHorizontal size={14} color={colors.textSecondary} />
-                <Text style={styles.sortLabel} numberOfLines={1}>
-                  {selectedSortLabel}
-                </Text>
-              </Pressable>
-
-              <Pressable
-                style={[styles.modeButton, styles.embeddedModeButton]}
-                onPress={() => setShowGroupPicker(true)}
-                accessibilityRole="button"
-                accessibilityLabel="Group workspaces"
-              >
-                <Layers size={14} color={colors.textSecondary} />
-                <Text style={styles.sortLabel} numberOfLines={1}>
-                  {groupMode === 'none'
-                    ? 'Group'
-                    : groupMode === 'workspaceStatus'
-                      ? 'Status'
-                      : groupMode === 'repo'
-                        ? 'Repo'
-                        : 'PR'}
-                </Text>
-              </Pressable>
-            </View>
-
             <View style={styles.embeddedToolbarRow}>
               <Pressable
                 style={[
@@ -987,6 +922,18 @@ export function HostScreen({
                 <Plus
                   size={16}
                   color={connState === 'connected' ? colors.textPrimary : colors.textMuted}
+                />
+              </Pressable>
+
+              <Pressable
+                style={styles.embeddedToolbarIconButton}
+                onPress={() => setShowViewMenu(true)}
+                accessibilityRole="button"
+                accessibilityLabel={`Filter, sort and group${activeFilterCount > 0 ? `, ${activeFilterCount} filters on` : ''}`}
+              >
+                <SlidersHorizontal
+                  size={16}
+                  color={activeFilterCount > 0 ? colors.textPrimary : colors.textSecondary}
                 />
               </Pressable>
 
@@ -1216,6 +1163,32 @@ export function HostScreen({
       {!embedded && (
         <NewWorkspaceFab onPress={openNewWorktreeModal} disabled={connState !== 'connected'} />
       )}
+
+      <ActionSheetModal
+        visible={showViewMenu}
+        title="Workspaces"
+        actions={[
+          {
+            label: activeFilterCount > 0 ? `Filter (${activeFilterCount} on)` : 'Filter',
+            icon: Filter,
+            closeBeforePress: true,
+            onPress: () => setShowFilterModal(true)
+          },
+          {
+            label: `Sort: ${selectedSortLabel}`,
+            icon: SlidersHorizontal,
+            closeBeforePress: true,
+            onPress: () => setShowSortPicker(true)
+          },
+          {
+            label: `Group: ${GROUP_OPTIONS.find((option) => option.value === groupMode)?.label ?? 'None'}`,
+            icon: Layers,
+            closeBeforePress: true,
+            onPress: () => setShowGroupPicker(true)
+          }
+        ]}
+        onClose={() => setShowViewMenu(false)}
+      />
 
       <PickerModal
         visible={showSortPicker}

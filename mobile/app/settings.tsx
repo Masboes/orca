@@ -13,6 +13,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useFocusEffect, useRouter } from 'expo-router'
 import {
   ChevronLeft,
+  House,
   Maximize2,
   ChevronRight,
   Info,
@@ -29,6 +30,7 @@ import {
   Sun
 } from 'lucide-react-native'
 import { colors, radii, spacing, typography } from '../src/theme/mobile-theme'
+import { setOpenLastServer, useOpenLastServer } from '../src/home/open-last-server'
 import { setFullscreenMode, useFullscreenMode } from '../src/layout/fullscreen-mode'
 import {
   setAwakeWhileAgentWorks,
@@ -46,6 +48,7 @@ export default function SettingsScreen() {
   const router = useRouter()
   const insets = useSafeAreaInsets()
   const fullscreen = useFullscreenMode()
+  const openLastServer = useOpenLastServer()
   const hideGestureLine = useHideGestureLine()
   const awakeWhileAgentWorks = useAwakeWhileAgentWorks()
   const [pendingCredentialIds, setPendingCredentialIds] = useState<string[]>([])
@@ -120,6 +123,18 @@ export default function SettingsScreen() {
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.section}>
+          <View style={styles.row}>
+            <House size={16} color={colors.textSecondary} />
+            <Text style={styles.rowLabel}>Open last server on start</Text>
+            <Switch
+              value={openLastServer}
+              onValueChange={(next) => void setOpenLastServer(next).catch(() => {})}
+              accessibilityLabel="Open last server on start, skipping the all-servers page"
+              trackColor={{ false: colors.bgRaised, true: colors.textSecondary }}
+              thumbColor={colors.textPrimary}
+            />
+          </View>
+          <View style={styles.separator} />
           <View style={styles.row}>
             <Maximize2 size={16} color={colors.textSecondary} />
             <Text style={styles.rowLabel}>Full screen</Text>

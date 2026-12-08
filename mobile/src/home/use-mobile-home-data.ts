@@ -17,6 +17,7 @@ import {
   sortHostsByName
 } from '../transport/host-catalog-selection'
 import { loadHostCatalog } from '../transport/host-store'
+import { takeLaunchServer } from './open-last-server'
 import type { HostCatalogEntry, HostProfile } from '../transport/types'
 import { fetchHomeHostWorktreeInfo } from '../worktree/home-host-worktree-fetch'
 import type { HomeWorktreeSummary, HostWorktreeInfo } from '../worktree/home-worktree-info'
@@ -105,6 +106,11 @@ export function useMobileHomeData() {
         const steps = await loadMobileOnboardingSteps()
         if (!stale && steps.length > 0) {
           router.replace(mobileOnboardingDestination(steps))
+          return
+        }
+        const launchHostId = await takeLaunchServer(catalog)
+        if (!stale && launchHostId) {
+          router.push(`/h/${launchHostId}`)
         }
       })
       void AsyncStorage.getItem(LAST_VISITED_WORKTREE_STORAGE_KEY).then((raw) => {

@@ -30,6 +30,7 @@ import { loadCloudDictation } from '../src/dictation/cloud-dictation-settings'
 import { sweepLeftoverDictationClips } from '../src/dictation/cloud-dictation-recording'
 import { loadHostPictures } from '../src/home/host-pictures'
 import { loadDictationAutoSend } from '../src/dictation/dictation-auto-send'
+import { loadOpenLastServer } from '../src/home/open-last-server'
 import {
   loadPadGlass,
   loadPadOpacity,
@@ -210,6 +211,7 @@ export default function RootLayout() {
     void loadPadGlass()
     void loadPadRightKey()
     void loadPadScrollOpacity()
+    void loadOpenLastServer()
     void loadVoiceLook()
     void loadTalkTimerShown()
     void loadDictationCues()
