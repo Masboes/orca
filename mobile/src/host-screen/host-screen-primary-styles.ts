@@ -17,36 +17,9 @@ export const hostScreenPrimaryStyles = StyleSheet.create({
     justifyContent: 'space-between',
     minHeight: 34,
     paddingTop: spacing.xs,
-    paddingHorizontal: spacing.lg
+    paddingHorizontal: spacing.md
   },
-  backButton: {
-    width: 32,
-    height: 32,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: spacing.xs
-  },
-  sidebarCollapseButton: {
-    width: 24,
-    height: 24,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: radii.button,
-    marginLeft: spacing.xs
-  },
-  hostIdentity: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    minWidth: 0,
-    marginRight: spacing.md
-  },
-  hostNameText: {
-    flex: 1,
-    fontSize: 15,
-    fontWeight: '600',
-    color: colors.textPrimary
-  },
+
   reconnectButton: {
     paddingVertical: 4,
     paddingHorizontal: spacing.sm,

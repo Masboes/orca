@@ -114,7 +114,6 @@ export default function HostGroupLayout() {
   // Portrait on a tablet canvas is wide enough to host the sidebar but too
   // narrow to give it a permanent column, so it floats over the detail instead.
   const overlaySidebar = showSidebar && !isLandscape
-  const canCollapseSidebar = showSidebar && (overlaySidebar || detailHasContent)
 
   // Rotation sets the sidebar: open in landscape, closed in portrait. Keyed on
   // the transition, not the value, so a manual toggle survives until the next
@@ -174,12 +173,7 @@ export default function HostGroupLayout() {
       <View style={styles.row}>
         {showSidebar && sidebarOpen && !overlaySidebar ? (
           <View style={[styles.sidebar, { width: sidebarWidth }]}>
-            <HostScreen
-              embedded
-              hostId={hostId}
-              action={action}
-              onHideSidebar={canCollapseSidebar ? hideSidebar : undefined}
-            />
+            <HostScreen embedded hostId={hostId} action={action} />
             {/* Dedicated drag handle straddling the right border — see resizer note. */}
             {widthLocked ? null : <View style={styles.resizeHandle} {...resizer.panHandlers} />}
           </View>
@@ -198,7 +192,7 @@ export default function HostGroupLayout() {
               accessibilityLabel="Close the sidebar"
             />
             <View style={[styles.sidebarOverlay, { width: sidebarWidth }]}>
-              <HostScreen embedded hostId={hostId} action={action} onHideSidebar={hideSidebar} />
+              <HostScreen embedded hostId={hostId} action={action} />
               {widthLocked ? null : <View style={styles.resizeHandle} {...resizer.panHandlers} />}
             </View>
           </>

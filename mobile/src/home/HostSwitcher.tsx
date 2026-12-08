@@ -1,13 +1,14 @@
-import { useRouter } from 'expo-router'
-import { ChevronDown, House, Monitor, Settings } from 'lucide-react-native'
-import { useState, type ReactNode } from 'react'
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native'
-import { ActionSheetModal, type ActionSheetAction } from '../components/ActionSheetModal'
+import { useFocusEffect, useRouter } from 'expo-router'
+import { Check, ChevronDown, House, Monitor, Settings } from 'lucide-react-native'
+import { useCallback, useRef, useState } from 'react'
+import { Image, Modal, Pressable, StyleSheet, Text, View } from 'react-native'
+import { statusDotColor } from '../components/StatusDot'
 import { triggerSelection } from '../platform/haptics'
 import { colors, spacing } from '../theme/mobile-theme'
+import type { ConnectionVerdict } from '../transport/connection-health'
 import { sortHostsByName } from '../transport/host-catalog-selection'
 import { loadHosts } from '../transport/host-store'
-import type { HostProfile } from '../transport/types'
+import type { ConnectionState, HostProfile } from '../transport/types'
 import { useHostPicture } from './host-pictures'
 
 /** A host's picture, or the monitor icon when it has none (or it no longer loads). */
@@ -26,77 +27,171 @@ export function HostPictureBadge({ hostId, size }: { hostId: string; size: numbe
   )
 }
 
+type Anchor = { x: number; y: number; width: number; height: number }
+
 /**
- * The host screen's title: picture, status and name. A tap lists every server (fixed order, by name) to switch
- * to, plus All servers (the home page) and Settings.
+ * The host screen's title. Every server shows as a small picture in a fixed order (by name): tap another one
+ * to switch at once; the current one carries the connection status. The name opens a small list in place with
+ * full names, All servers (the home page) and Settings.
  */
 export function HostSwitcherButton({
   hostId,
   hostName,
-  statusDot
+  connState,
+  verdict
 }: {
   hostId: string
   hostName: string
-  statusDot: ReactNode
+  connState: ConnectionState
+  verdict?: ConnectionVerdict
 }) {
   const router = useRouter()
-  const [open, setOpen] = useState(false)
   const [hosts, setHosts] = useState<HostProfile[]>([])
+  const [anchor, setAnchor] = useState<Anchor | null>(null)
+  const rowRef = useRef<View>(null)
 
-  const show = () => {
+  useFocusEffect(
+    useCallback(() => {
+      let stale = false
+      void loadHosts()
+        .then((profiles) => {
+          if (!stale) {
+            setHosts(sortHostsByName(profiles))
+          }
+        })
+        .catch(() => {})
+      return () => {
+        stale = true
+      }
+    }, [])
+  )
+
+  const switchTo = (id: string) => {
+    setAnchor(null)
+    if (id === hostId) {
+      return
+    }
     triggerSelection()
-    // Open at once; the list fills when the stored servers are read.
-    setOpen(true)
-    void loadHosts()
-      .then((profiles) => setHosts(sortHostsByName(profiles)))
-      .catch(() => setHosts([]))
+    // Home stays the one page below a server, so Back from any server still reaches it.
+    router.dismissTo('/')
+    router.push(`/h/${id}`)
   }
 
-  const actions: ActionSheetAction[] = [
-    ...hosts.map((host) => ({
-      label: host.name,
-      hint: host.id === hostId ? 'Open now' : undefined,
-      renderIcon: () => <HostPictureBadge hostId={host.id} size={28} />,
-      onPress: () => {
-        if (host.id !== hostId) {
-          // Home stays the one page below a server, so Back from any server still reaches it.
-          router.dismissTo('/')
-          router.push(`/h/${host.id}`)
-        }
-      }
-    })),
-    {
-      label: 'All servers',
-      hint: 'The home page',
-      icon: House,
-      onPress: () => router.dismissTo('/')
-    },
-    { label: 'Settings', icon: Settings, onPress: () => router.push('/settings') }
-  ]
+  const openList = () => {
+    triggerSelection()
+    rowRef.current?.measureInWindow((x, y, width, height) => setAnchor({ x, y, width, height }))
+  }
+
+  // Before the stored list loads, the current server still shows.
+  const pictures = hosts.some((host) => host.id === hostId)
+    ? hosts
+    : [{ id: hostId, name: hostName || 'Host' }]
+  const dot = statusDotColor(connState, verdict)
 
   return (
-    <>
+    <View ref={rowRef} style={styles.row} collapsable={false}>
+      <View style={styles.pictures}>
+        {pictures.map((host) =>
+          host.id === hostId ? (
+            <Pressable
+              key={host.id}
+              onPress={openList}
+              accessibilityRole="button"
+              accessibilityLabel={`${host.name}, open now: list servers`}
+              hitSlop={4}
+            >
+              <View style={styles.current}>
+                <HostPictureBadge hostId={host.id} size={30} />
+                <View style={[styles.statusBadge, { backgroundColor: dot }]} />
+              </View>
+            </Pressable>
+          ) : (
+            <Pressable
+              key={host.id}
+              style={({ pressed }) => [styles.other, pressed && styles.pressed]}
+              onPress={() => switchTo(host.id)}
+              accessibilityRole="button"
+              accessibilityLabel={`Switch to ${host.name}`}
+              hitSlop={4}
+            >
+              <HostPictureBadge hostId={host.id} size={26} />
+            </Pressable>
+          )
+        )}
+      </View>
       <Pressable
-        style={({ pressed }) => [styles.button, pressed && styles.pressed]}
-        onPress={show}
+        style={({ pressed }) => [styles.nameButton, pressed && styles.pressed]}
+        onPress={openList}
         accessibilityRole="button"
-        accessibilityLabel={`${hostName || 'Host'}: switch server`}
+        accessibilityLabel={`${hostName || 'Host'}: list servers`}
         hitSlop={6}
       >
-        <HostPictureBadge hostId={hostId} size={30} />
-        {statusDot}
         <Text style={styles.name} numberOfLines={1}>
           {hostName || 'Host'}
         </Text>
-        <ChevronDown size={16} color={colors.textSecondary} />
+        <ChevronDown size={14} color={colors.textMuted} />
       </Pressable>
-      <ActionSheetModal
-        visible={open}
-        title="Servers"
-        actions={actions}
-        onClose={() => setOpen(false)}
-      />
-    </>
+
+      <Modal
+        visible={anchor !== null}
+        transparent
+        animationType="fade"
+        statusBarTranslucent
+        onRequestClose={() => setAnchor(null)}
+      >
+        <Pressable style={StyleSheet.absoluteFill} onPress={() => setAnchor(null)} />
+        {anchor ? (
+          <View
+            style={[
+              styles.list,
+              {
+                left: anchor.x,
+                top: anchor.y + anchor.height + 4,
+                minWidth: Math.max(anchor.width, 220)
+              }
+            ]}
+          >
+            {pictures.map((host) => (
+              <Pressable
+                key={host.id}
+                style={({ pressed }) => [styles.item, pressed && styles.pressed]}
+                onPress={() => switchTo(host.id)}
+                accessibilityRole="menuitem"
+              >
+                <HostPictureBadge hostId={host.id} size={24} />
+                <Text style={styles.itemText} numberOfLines={1}>
+                  {host.name}
+                </Text>
+                {host.id === hostId ? <Check size={16} color={colors.textSecondary} /> : null}
+              </Pressable>
+            ))}
+            <View style={styles.divider} />
+            <Pressable
+              style={({ pressed }) => [styles.item, pressed && styles.pressed]}
+              onPress={() => {
+                setAnchor(null)
+                router.dismissTo('/')
+              }}
+              accessibilityRole="menuitem"
+            >
+              <House size={18} color={colors.textSecondary} />
+              <Text style={styles.itemText}>All servers</Text>
+            </Pressable>
+            <Pressable
+              style={({ pressed }) => [styles.item, pressed && styles.pressed]}
+              onPress={() => {
+                setAnchor(null)
+                router.push('/settings')
+              }}
+              accessibilityRole="menuitem"
+            >
+              <Settings size={18} color={colors.textSecondary} />
+              <Text style={styles.itemText}>Settings</Text>
+            </Pressable>
+          </View>
+        ) : null}
+      </Modal>
+    </View>
   )
 }
 
@@ -107,18 +202,63 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     backgroundColor: colors.bgRaised
   },
-  button: {
+  row: {
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.sm,
     minWidth: 0,
+    marginRight: spacing.sm
+  },
+  pictures: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  current: { width: 30, height: 30 },
+  // The connection status as a small badge on the current server's picture.
+  statusBadge: {
+    position: 'absolute',
+    right: -2,
+    bottom: -2,
+    width: 11,
+    height: 11,
+    borderRadius: 6,
+    borderWidth: 2,
+    borderColor: colors.bgPanel
+  },
+  other: { borderRadius: 8, opacity: 0.85 },
+  nameButton: {
+    flexShrink: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 2,
     minHeight: 40,
-    marginRight: spacing.md,
-    marginLeft: -spacing.xs,
+    marginLeft: spacing.xs,
     paddingHorizontal: spacing.xs,
-    borderRadius: 10
+    borderRadius: 8
   },
   pressed: { backgroundColor: colors.bgRaised },
-  name: { flexShrink: 1, fontSize: 15, fontWeight: '600', color: colors.textPrimary }
+  name: { flexShrink: 1, fontSize: 15, fontWeight: '600', color: colors.textPrimary },
+  list: {
+    position: 'absolute',
+    paddingVertical: spacing.xs,
+    borderRadius: 12,
+    backgroundColor: colors.bgPanel,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.borderSubtle,
+    shadowColor: '#000',
+    shadowOpacity: 0.08,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 3 },
+    elevation: 4
+  },
+  item: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    minHeight: 44,
+    paddingHorizontal: spacing.md
+  },
+  itemText: { flexShrink: 1, flexGrow: 1, fontSize: 15, color: colors.textPrimary },
+  divider: {
+    height: StyleSheet.hairlineWidth,
+    backgroundColor: colors.borderSubtle,
+    marginVertical: spacing.xs
+  }
 })

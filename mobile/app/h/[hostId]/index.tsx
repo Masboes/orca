@@ -16,7 +16,6 @@ import {
   Filter,
   Check,
   UserCircle,
-  PanelLeftClose,
   SquareTerminal
 } from 'lucide-react-native'
 import type { RpcClient } from '../../../src/transport/rpc-client'
@@ -46,7 +45,6 @@ import {
   type ConnectionVerdict
 } from '../../../src/transport/connection-health'
 import type { RpcSuccess } from '../../../src/transport/types'
-import { StatusDot } from '../../../src/components/StatusDot'
 import { NewWorktreeModalController } from '../../../src/components/NewWorktreeModalController'
 import { NewWorkspaceFab, FAB_SIZE } from '../../../src/components/NewWorkspaceFab'
 import { MobileRepoIcon } from '../../../src/components/MobileRepoIcon'
@@ -121,14 +119,12 @@ type HostScreenProps = {
   // Route params aren't in scope when rendered from the layout, so the caller passes these explicitly.
   hostId?: string
   action?: string
-  onHideSidebar?: () => void
 }
 
 export function HostScreen({
   embedded = false,
   hostId: hostIdProp,
-  action: actionProp,
-  onHideSidebar
+  action: actionProp
 }: HostScreenProps = {}) {
   const params = useLocalSearchParams<{ hostId: string; action?: string; notice?: string }>()
   const hostId = hostIdProp ?? params.hostId
@@ -800,7 +796,8 @@ export function HostScreen({
                 <HostSwitcherButton
                   hostId={String(hostId)}
                   hostName={hostName}
-                  statusDot={<StatusDot state={connState} verdict={headerVerdict} />}
+                  connState={connState}
+                  verdict={headerVerdict}
                 />
                 {connState !== 'connected' &&
                   (() => {
@@ -840,17 +837,6 @@ export function HostScreen({
                 size={18}
                 color={connState === 'connected' ? colors.textPrimary : colors.textMuted}
               />
-            </Pressable>
-          ) : null}
-          {embedded && onHideSidebar ? (
-            <Pressable
-              style={styles.sidebarCollapseButton}
-              onPress={onHideSidebar}
-              accessibilityRole="button"
-              accessibilityLabel="Hide sidebar"
-              hitSlop={8}
-            >
-              <PanelLeftClose size={14} color={colors.textSecondary} />
             </Pressable>
           ) : null}
         </View>
