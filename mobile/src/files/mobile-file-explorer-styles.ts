@@ -1,6 +1,8 @@
 import { StyleSheet } from 'react-native'
-import { colors, radii, spacing, typography } from '../theme/mobile-theme'
+import { colors, spacing, typography } from '../theme/mobile-theme'
+import { shape } from '../theme/material-expressive-tokens'
 import { materialTopAppBarStyles as appBar } from '../theme/material-top-app-bar-styles'
+import { materialButtonStyles as button } from '../theme/material-button-styles'
 
 export const fileExplorerStyles = StyleSheet.create({
   container: {
@@ -18,15 +20,18 @@ export const fileExplorerStyles = StyleSheet.create({
   listContent: {
     paddingVertical: spacing.sm
   },
+  // M3 list items, inset so the pressed state is a rounded indicator.
   row: {
-    minHeight: 44,
+    minHeight: 48,
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
-    paddingRight: spacing.md
+    marginHorizontal: spacing.sm,
+    paddingRight: spacing.md,
+    borderRadius: shape.medium
   },
   rowPressed: {
-    backgroundColor: colors.bgRaised
+    backgroundColor: colors.pressedLayer
   },
   rowDisabled: {
     opacity: 0.58
@@ -39,16 +44,18 @@ export const fileExplorerStyles = StyleSheet.create({
     minWidth: 0
   },
   rowTitle: {
-    color: colors.textPrimary,
-    fontSize: typography.bodySize
+    color: colors.onSurface,
+    fontSize: 15,
+    lineHeight: 22,
+    letterSpacing: 0.2
   },
   rowTitleDisabled: {
     color: colors.textMuted
   },
   rowMeta: {
-    marginTop: 1,
-    color: colors.textMuted,
-    fontSize: 11
+    color: colors.onSurfaceVariant,
+    fontSize: 12,
+    lineHeight: 16
   },
   inlineStatusRow: {
     minHeight: 36,
@@ -68,12 +75,12 @@ export const fileExplorerStyles = StyleSheet.create({
     fontSize: typography.metaSize
   },
   inlineRetryButton: {
-    minHeight: 28,
+    minHeight: 32,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: radii.button,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.borderSubtle,
+    borderRadius: shape.full,
+    borderWidth: 1,
+    borderColor: colors.outlineVariant,
     paddingHorizontal: spacing.md
   },
   inlineRetryText: {
@@ -97,18 +104,6 @@ export const fileExplorerStyles = StyleSheet.create({
     fontSize: typography.bodySize,
     textAlign: 'center'
   },
-  retryButton: {
-    minHeight: 36,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: radii.button,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.borderSubtle,
-    paddingHorizontal: spacing.lg
-  },
-  retryText: {
-    color: colors.textPrimary,
-    fontSize: typography.bodySize,
-    fontWeight: '600'
-  }
+  retryButton: button.outlined,
+  retryText: button.outlinedLabel
 })

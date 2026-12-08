@@ -13753,21 +13753,22 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: colors.bgBase
   },
+  // M3 top app bar on the page surface, no rule.
   topChrome: {
-    backgroundColor: colors.bgPanel,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.borderSubtle
+    backgroundColor: colors.bgBase
   },
   statusBar: {
-    minHeight: 38,
+    minHeight: 56,
     paddingTop: spacing.xs,
-    paddingHorizontal: spacing.lg,
+    paddingLeft: spacing.xs,
+    paddingRight: spacing.sm,
     flexDirection: 'row',
     alignItems: 'center'
   },
   backButton: {
-    width: 32,
-    height: 32,
+    width: 48,
+    height: 48,
+    borderRadius: 24,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: spacing.xs
@@ -13779,13 +13780,14 @@ const styles = StyleSheet.create({
     minWidth: 0
   },
   title: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: colors.textPrimary
+    fontSize: 20,
+    fontWeight: '500',
+    color: colors.onSurface
   },
   iconButton: {
-    width: 32,
-    height: 32,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
     alignItems: 'center',
     justifyContent: 'center'
   },
@@ -13796,37 +13798,34 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.xs + 2
   },
-  toolbarScroll: {
-    borderTopWidth: 1,
-    borderTopColor: colors.borderSubtle
-  },
+  toolbarScroll: {},
   segmentButton: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.xs,
+    height: 32,
     borderWidth: 1,
-    borderColor: colors.borderSubtle,
-    borderRadius: radii.button,
-    paddingHorizontal: spacing.sm + 2,
-    paddingVertical: spacing.xs
+    borderColor: colors.outlineVariant,
+    borderRadius: 8,
+    paddingHorizontal: spacing.md
   },
   segmentIconButton: {
-    width: 32,
-    height: 30,
+    width: 36,
+    height: 32,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: colors.borderSubtle,
-    borderRadius: radii.button
+    borderColor: colors.outlineVariant,
+    borderRadius: 8
   },
   segmentCountPill: {
     minWidth: 32,
-    height: 30,
+    height: 32,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: colors.borderSubtle,
-    borderRadius: radii.button,
+    borderColor: colors.outlineVariant,
+    borderRadius: 8,
     paddingHorizontal: spacing.sm
   },
   segmentRepoDot: {
@@ -13835,19 +13834,18 @@ const styles = StyleSheet.create({
     borderRadius: 4
   },
   segmentButtonText: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: colors.textPrimary
+    fontSize: 14,
+    fontWeight: '500',
+    letterSpacing: 0.1,
+    color: colors.onSurfaceVariant
   },
   segmentSecondaryText: {
-    fontSize: 12,
-    color: colors.textSecondary
+    fontSize: 14,
+    color: colors.onSurfaceVariant
   },
   searchBar: {
     paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: colors.borderSubtle
+    paddingVertical: spacing.sm
   },
   errorBanner: {
     paddingHorizontal: spacing.lg,

@@ -1,5 +1,6 @@
 import { StyleSheet } from 'react-native'
-import { colors, radii, spacing, typography } from '../theme/mobile-theme'
+import { colors, spacing, typography } from '../theme/mobile-theme'
+import { shape, typeScale } from '../theme/material-expressive-tokens'
 
 export const mobileOnboardingStyles = StyleSheet.create({
   container: {
@@ -30,11 +31,12 @@ export const mobileOnboardingStyles = StyleSheet.create({
     width: 7,
     height: 7,
     borderRadius: 999,
-    backgroundColor: colors.borderSubtle
+    backgroundColor: colors.outlineVariant
   },
+  // The active step stretches into a pill in primary, as an M3 page indicator.
   progressDotActive: {
     width: 22,
-    backgroundColor: colors.textPrimary
+    backgroundColor: colors.primary
   },
   carouselViewport: {
     flex: 1,
@@ -59,28 +61,29 @@ export const mobileOnboardingStyles = StyleSheet.create({
     justifyContent: 'center',
     paddingVertical: spacing.xl
   },
+  // An Expressive large shape in primaryContainer holds the page's icon.
   iconSurface: {
-    width: 64,
-    height: 64,
-    borderRadius: radii.card,
+    width: 88,
+    height: 88,
+    borderRadius: shape.extraLarge,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.bgRaised,
+    backgroundColor: colors.primaryContainer,
     marginBottom: spacing.xl
   },
+  // headlineMedium, emphasized: the page title.
   title: {
     maxWidth: 420,
-    color: colors.textPrimary,
-    fontSize: 26,
-    fontWeight: '700',
-    letterSpacing: -0.3,
+    color: colors.onSurface,
+    fontSize: 28,
+    lineHeight: 36,
+    fontWeight: '500',
     textAlign: 'center'
   },
   body: {
+    ...typeScale.bodyLarge,
     maxWidth: 420,
-    color: colors.textSecondary,
-    fontSize: typography.bodySize,
-    lineHeight: 21,
+    color: colors.onSurfaceVariant,
     textAlign: 'center',
     marginTop: spacing.md
   },
@@ -90,34 +93,35 @@ export const mobileOnboardingStyles = StyleSheet.create({
     alignSelf: 'center',
     paddingBottom: spacing.lg
   },
+  // Full-width M3 filled and text buttons at the medium (56 dp) size: the
+  // onboarding decision is the whole screen's one action.
   primaryButton: {
-    minHeight: 44,
+    minHeight: 56,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: radii.button,
-    backgroundColor: colors.surfaceBright,
+    borderRadius: shape.full,
+    backgroundColor: colors.primary,
     paddingVertical: spacing.sm
   },
   primaryButtonText: {
-    color: colors.bgBase,
-    fontSize: typography.bodySize,
-    fontWeight: '600'
+    ...typeScale.titleMedium,
+    color: colors.onPrimary
   },
   secondaryButton: {
-    minHeight: 44,
+    minHeight: 48,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: radii.button,
+    borderRadius: shape.full,
     marginTop: spacing.xs,
     paddingVertical: spacing.sm
   },
   secondaryButtonText: {
-    color: colors.textSecondary,
-    fontSize: typography.bodySize,
-    fontWeight: '500'
+    ...typeScale.labelLarge,
+    color: colors.primary
   },
   buttonPressed: {
-    opacity: 0.72
+    opacity: 0.85,
+    borderRadius: shape.large
   },
   buttonDisabled: {
     opacity: 0.58

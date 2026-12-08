@@ -41,9 +41,9 @@ export function MobileOnboardingPage({
       <View style={styles.content}>
         <View style={styles.iconSurface}>
           {isSessionView ? (
-            <MessageSquare size={30} color={colors.textPrimary} />
+            <MessageSquare size={36} color={colors.onPrimaryContainer} />
           ) : (
-            <BellRing size={30} color={colors.textPrimary} />
+            <BellRing size={36} color={colors.onPrimaryContainer} />
           )}
         </View>
         <Text style={styles.title}>

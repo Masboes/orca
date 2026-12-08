@@ -1050,9 +1050,10 @@ export function HostScreen({
               style={styles.searchToggle}
               onPress={() => navigateFromHostList(`/h/${hostId}/accounts`)}
               disabled={connState !== 'connected'}
+              accessibilityLabel="Accounts"
             >
               <UserCircle
-                size={16}
+                size={20}
                 color={connState === 'connected' ? colors.textSecondary : colors.textMuted}
               />
             </Pressable>
@@ -1061,18 +1062,23 @@ export function HostScreen({
               style={styles.searchToggle}
               onPress={() => navigateFromHostList(`/h/${hostId}/tasks`)}
               disabled={connState !== 'connected'}
+              accessibilityLabel="Tasks"
             >
               <List
-                size={16}
+                size={20}
                 color={connState === 'connected' ? colors.textSecondary : colors.textMuted}
               />
             </Pressable>
 
-            <Pressable style={styles.searchToggle} onPress={() => setShowSearch((s) => !s)}>
+            <Pressable
+              style={styles.searchToggle}
+              onPress={() => setShowSearch((s) => !s)}
+              accessibilityLabel={showSearch ? 'Close search' : 'Search'}
+            >
               {showSearch ? (
-                <X size={16} color={colors.textSecondary} />
+                <X size={20} color={colors.textSecondary} />
               ) : (
-                <Search size={16} color={colors.textSecondary} />
+                <Search size={20} color={colors.textSecondary} />
               )}
             </Pressable>
           </View>

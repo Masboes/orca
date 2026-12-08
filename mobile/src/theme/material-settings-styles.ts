@@ -46,10 +46,14 @@ export const materialSettingsStyles = StyleSheet.create({
     borderRadius: segmented.outer,
     overflow: 'hidden'
   },
+  // Wraps on narrow phones: a trailing choice group drops below its label
+  // instead of squeezing the label into a thin column.
   row: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
-    gap: spacing.lg,
+    columnGap: spacing.lg,
+    rowGap: spacing.sm,
     minHeight: 60,
     paddingVertical: spacing.md,
     paddingHorizontal: spacing.lg
@@ -57,7 +61,7 @@ export const materialSettingsStyles = StyleSheet.create({
   rowPressed: {
     backgroundColor: colors.surfaceContainerHigh
   },
-  rowContent: { flex: 1 },
+  rowContent: { flex: 1, minWidth: 120 },
   rowLabel: {
     ...typeScale.bodyLarge,
     letterSpacing: 0.2,

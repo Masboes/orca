@@ -10,7 +10,7 @@ import {
 } from '../src/transport/pre-profile-pairing-coordinator'
 import type { ConnectionLogEntry } from '../src/transport/types'
 import { useRefreshHostClient } from '../src/transport/client-context'
-import { colors, spacing, radii, typography } from '../src/theme/mobile-theme'
+import { colors, spacing, typography } from '../src/theme/mobile-theme'
 import { ConnectionLog } from '../src/components/ConnectionLog'
 import {
   loadMobileOnboardingSteps,
@@ -144,7 +144,7 @@ export default function PairConfirmScreen() {
   return (
     <View ref={setPairConfirmRootRef} style={[styles.container, containerPadding]}>
       <Pressable style={styles.backButton} onPress={cancel}>
-        <ChevronLeft size={22} color={colors.textSecondary} />
+        <ChevronLeft size={24} color={colors.onSurface} />
       </Pressable>
 
       <View style={styles.content}>
@@ -202,11 +202,12 @@ const styles = StyleSheet.create({
     padding: spacing.lg
   },
   backButton: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
+    width: 48,
+    height: 48,
+    borderRadius: 24,
     alignItems: 'center',
     justifyContent: 'center',
+    marginLeft: -spacing.sm,
     marginBottom: spacing.sm
   },
   content: {
@@ -218,17 +219,18 @@ const styles = StyleSheet.create({
     // indicator / nav bar.
     paddingBottom: spacing.xl * 2
   },
+  // headlineSmall: the screen's question.
   title: {
-    fontSize: typography.titleSize,
-    fontWeight: '600',
-    color: colors.textPrimary,
+    fontSize: 24,
+    lineHeight: 32,
+    color: colors.onSurface,
     marginBottom: spacing.sm,
     textAlign: 'center'
   },
   subtitle: {
-    fontSize: typography.bodySize,
-    color: colors.textSecondary,
-    lineHeight: 20,
+    fontSize: 16,
+    color: colors.onSurfaceVariant,
+    lineHeight: 24,
     marginBottom: spacing.xl,
     textAlign: 'center',
     maxWidth: 520,
@@ -239,31 +241,36 @@ const styles = StyleSheet.create({
     maxWidth: 360,
     alignSelf: 'center'
   },
+  // M3 filled and text buttons at the medium (56 dp) size: confirming is the screen's one decision.
   primaryButton: {
     width: '100%',
-    backgroundColor: colors.textPrimary,
+    minHeight: 56,
+    justifyContent: 'center',
+    backgroundColor: colors.primary,
     paddingHorizontal: spacing.xl,
-    paddingVertical: spacing.sm + 2,
-    borderRadius: radii.button,
+    borderRadius: 28,
     alignItems: 'center',
     marginBottom: spacing.sm
   },
   primaryButtonText: {
-    color: colors.bgBase,
-    fontSize: typography.bodySize,
-    fontWeight: '600'
+    color: colors.onPrimary,
+    fontSize: 16,
+    fontWeight: '500',
+    letterSpacing: 0.15
   },
   secondaryButton: {
     width: '100%',
+    minHeight: 48,
+    justifyContent: 'center',
     paddingHorizontal: spacing.xl,
-    paddingVertical: spacing.sm + 2,
-    borderRadius: radii.button,
+    borderRadius: 24,
     alignItems: 'center'
   },
   secondaryButtonText: {
-    color: colors.textSecondary,
-    fontSize: typography.bodySize,
-    fontWeight: '500'
+    color: colors.primary,
+    fontSize: 14,
+    fontWeight: '500',
+    letterSpacing: 0.1
   },
   connectingText: {
     color: colors.textSecondary,

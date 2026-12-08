@@ -1,5 +1,7 @@
 import { StyleSheet } from 'react-native'
-import { colors, spacing, radii, typography } from '../src/theme/mobile-theme'
+import { colors, spacing, typography } from '../src/theme/mobile-theme'
+import { shape, typeScale } from '../src/theme/material-expressive-tokens'
+import { materialButtonStyles as button } from './theme/material-button-styles'
 
 export const pairScanStyles = StyleSheet.create({
   container: {
@@ -8,11 +10,12 @@ export const pairScanStyles = StyleSheet.create({
     padding: spacing.lg
   },
   backButton: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
+    width: 48,
+    height: 48,
+    borderRadius: 24,
     alignItems: 'center',
     justifyContent: 'center',
+    marginLeft: -spacing.sm,
     marginBottom: spacing.sm
   },
   steps: {
@@ -29,22 +32,23 @@ export const pairScanStyles = StyleSheet.create({
     width: 22,
     height: 22,
     borderRadius: 11,
-    backgroundColor: colors.bgRaised,
+    backgroundColor: colors.secondaryContainer,
     alignItems: 'center',
     justifyContent: 'center'
   },
   stepNumber: {
     fontSize: 12,
     fontWeight: '700',
-    color: colors.textSecondary
+    color: colors.onSecondaryContainer
   },
   stepText: {
     fontSize: typography.bodySize,
     color: colors.textSecondary
   },
+  // The viewfinder as an M3 extra-large shape.
   cameraWrap: {
     flex: 1,
-    borderRadius: radii.camera,
+    borderRadius: shape.extraLarge,
     overflow: 'hidden'
   },
   // Why: holds the layout slot while the camera is unmounted during
@@ -52,8 +56,8 @@ export const pairScanStyles = StyleSheet.create({
   // empty space.
   cameraPlaceholder: {
     flex: 1,
-    backgroundColor: colors.bgPanel,
-    borderRadius: radii.camera
+    backgroundColor: colors.surfaceContainer,
+    borderRadius: shape.extraLarge
   },
   camera: {
     ...StyleSheet.absoluteFillObject
@@ -106,9 +110,8 @@ export const pairScanStyles = StyleSheet.create({
     justifyContent: 'center'
   },
   title: {
-    fontSize: typography.titleSize,
-    fontWeight: '600',
-    color: colors.textPrimary,
+    ...typeScale.titleLarge,
+    color: colors.onSurface,
     marginBottom: spacing.sm
   },
   subtitle: {
@@ -136,21 +139,8 @@ export const pairScanStyles = StyleSheet.create({
     marginBottom: spacing.xl,
     lineHeight: 20
   },
-  primaryButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: spacing.xs,
-    backgroundColor: colors.textPrimary,
-    paddingHorizontal: spacing.xl,
-    paddingVertical: spacing.sm + 2,
-    borderRadius: radii.button
-  },
-  primaryButtonText: {
-    color: colors.bgBase,
-    fontSize: typography.bodySize,
-    fontWeight: '600'
-  },
+  primaryButton: button.filled,
+  primaryButtonText: button.filledLabel,
   pasteButton: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -158,13 +148,13 @@ export const pairScanStyles = StyleSheet.create({
     gap: spacing.xs,
     marginTop: spacing.md,
     paddingVertical: spacing.sm,
-    borderRadius: radii.button
+    borderRadius: shape.full
   },
   pasteButtonPressed: {
     opacity: 0.6
   },
   pasteButtonText: {
-    color: colors.textSecondary,
+    color: colors.primary,
     fontSize: typography.bodySize,
     fontWeight: '500'
   },
@@ -172,14 +162,6 @@ export const pairScanStyles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.sm
   },
-  secondaryButton: {
-    paddingHorizontal: spacing.xl,
-    paddingVertical: spacing.sm,
-    borderRadius: radii.button
-  },
-  secondaryButtonText: {
-    color: colors.textSecondary,
-    fontSize: typography.bodySize,
-    fontWeight: '500'
-  }
+  secondaryButton: button.text,
+  secondaryButtonText: button.textLabel
 })

@@ -68,7 +68,7 @@ export const hostScreenPrimaryStyles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: spacing.sm,
     paddingHorizontal: spacing.md,
-    gap: spacing.sm
+    gap: spacing.xs + 2
   },
   embeddedToolbar: {
     paddingTop: spacing.xs,
@@ -101,9 +101,9 @@ export const hostScreenPrimaryStyles = StyleSheet.create({
   filterChip: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: spacing.xs,
     height: 32,
-    paddingHorizontal: spacing.md,
+    paddingHorizontal: 10,
     borderRadius: shape.small,
     borderWidth: 1,
     borderColor: colors.outlineVariant
@@ -126,9 +126,9 @@ export const hostScreenPrimaryStyles = StyleSheet.create({
     justifyContent: 'center',
     flexShrink: 1,
     minWidth: 0,
-    gap: 6,
+    gap: spacing.xs,
     height: 32,
-    paddingHorizontal: spacing.md,
+    paddingHorizontal: 10,
     borderRadius: shape.small,
     borderWidth: 1,
     borderColor: colors.outlineVariant
@@ -159,8 +159,13 @@ export const hostScreenPrimaryStyles = StyleSheet.create({
   toolbarIconDisabled: {
     opacity: 0.6
   },
+  // 40 dp M3 icon buttons in the toolbar.
   searchToggle: {
-    padding: spacing.xs
+    width: 36,
+    height: 40,
+    borderRadius: shape.full,
+    alignItems: 'center',
+    justifyContent: 'center'
   },
   searchBar: {
     paddingHorizontal: spacing.md,

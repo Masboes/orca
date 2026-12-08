@@ -1,45 +1,35 @@
 import { StyleSheet } from 'react-native'
-import { colors, spacing, typography, radii } from '../theme/mobile-theme'
+import { colors, spacing, typography } from '../theme/mobile-theme'
+import { materialSettingsStyles as settings } from '../theme/material-settings-styles'
 
 export const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: colors.bgBase
-  },
+  // Accounts reads as a settings page: grouped cards on surfaceContainer.
+  container: { ...settings.container, paddingHorizontal: 0 },
   topRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: spacing.md,
-    paddingTop: spacing.sm,
-    paddingBottom: spacing.sm,
-    gap: spacing.sm
+    minHeight: 64,
+    paddingLeft: spacing.xs,
+    paddingRight: spacing.xs,
+    gap: spacing.xs
   },
-  backButton: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    alignItems: 'center',
-    justifyContent: 'center'
-  },
+  backButton: settings.backButton,
   iconButton: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
+    width: 48,
+    height: 48,
+    borderRadius: 24,
     alignItems: 'center',
     justifyContent: 'center'
   },
   titleWrap: {
     flex: 1
   },
-  heading: {
-    fontSize: 20,
-    fontWeight: '700',
-    color: colors.textPrimary
-  },
+  heading: settings.heading,
   subheading: {
-    fontSize: typography.metaSize,
-    color: colors.textSecondary,
-    marginTop: 1
+    fontSize: 14,
+    lineHeight: 20,
+    letterSpacing: 0.25,
+    color: colors.onSurfaceVariant
   },
   scroll: {
     paddingHorizontal: spacing.lg,
@@ -55,26 +45,13 @@ export const styles = StyleSheet.create({
     marginBottom: spacing.sm
   },
   sectionHeading: {
-    fontSize: typography.metaSize,
-    fontWeight: '600',
-    color: colors.textSecondary,
-    textTransform: 'uppercase',
-    letterSpacing: 0.5
+    ...settings.groupHeading,
+    marginTop: 0,
+    marginBottom: 0
   },
-  card: {
-    backgroundColor: colors.bgPanel,
-    borderRadius: radii.card,
-    overflow: 'hidden'
-  },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingVertical: spacing.md,
-    paddingHorizontal: spacing.md + 2
-  },
-  rowPressed: {
-    backgroundColor: colors.bgRaised
-  },
+  card: settings.section,
+  row: settings.row,
+  rowPressed: settings.rowPressed,
   rowMain: {
     flex: 1,
     gap: 4
@@ -89,20 +66,9 @@ export const styles = StyleSheet.create({
     justifyContent: 'center',
     marginLeft: spacing.sm
   },
-  rowTitle: {
-    fontSize: typography.bodySize,
-    fontWeight: '500',
-    color: colors.textPrimary
-  },
-  rowSubtitle: {
-    fontSize: typography.metaSize,
-    color: colors.textSecondary
-  },
-  separator: {
-    height: StyleSheet.hairlineWidth,
-    backgroundColor: colors.borderSubtle,
-    marginHorizontal: spacing.md
-  },
+  rowTitle: settings.rowLabel,
+  rowSubtitle: settings.rowSublabel,
+  separator: settings.separator,
   usageRow: {
     flexDirection: 'row',
     gap: spacing.md,

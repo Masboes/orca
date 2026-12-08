@@ -1,5 +1,6 @@
 import { StyleSheet } from 'react-native'
 import { colors, radii, spacing, typography } from '../theme/mobile-theme'
+import { shape, typeScale } from '../theme/material-expressive-tokens'
 
 // Changed-files list, section headers, file rows, and the commit bar. Split
 // from the main source-control stylesheet to stay under the line limit.
@@ -16,15 +17,12 @@ export const listStyles = StyleSheet.create({
     paddingBottom: spacing.xs
   },
   sectionTitle: {
-    color: colors.textSecondary,
-    fontSize: 11,
-    fontWeight: '700',
-    textTransform: 'uppercase'
+    ...typeScale.titleSmall,
+    color: colors.primary
   },
   sectionCount: {
-    color: colors.textMuted,
-    fontSize: typography.metaSize,
-    fontWeight: '600'
+    ...typeScale.labelMedium,
+    color: colors.onSurfaceVariant
   },
   branchCompareBlock: {
     paddingBottom: spacing.sm
@@ -102,18 +100,19 @@ export const listStyles = StyleSheet.create({
     gap: spacing.xs
   },
   iconButton: {
-    width: 32,
-    height: 32,
-    borderRadius: radii.button,
+    width: 40,
+    height: 40,
+    borderRadius: shape.full,
     alignItems: 'center',
     justifyContent: 'center'
   },
   iconButtonPressed: {
-    backgroundColor: colors.bgRaised
+    backgroundColor: colors.pressedLayer
   },
   iconButtonDisabled: {
     opacity: 0.45
   },
+  // A docked M3 bottom bar: surfaceContainer, no rule.
   commitBar: {
     position: 'absolute',
     left: 0,
@@ -121,9 +120,7 @@ export const listStyles = StyleSheet.create({
     gap: spacing.xs,
     padding: spacing.lg,
     paddingTop: spacing.md,
-    backgroundColor: colors.bgPanel,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: colors.borderSubtle
+    backgroundColor: colors.surfaceContainer
   },
   commitRow: {
     flexDirection: 'row',
@@ -131,17 +128,17 @@ export const listStyles = StyleSheet.create({
   },
   commitInput: {
     flex: 1,
-    minHeight: 42,
-    borderRadius: radii.input,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.borderSubtle,
-    backgroundColor: colors.bgBase,
+    minHeight: 48,
+    borderRadius: shape.large,
+    borderWidth: 1,
+    borderColor: colors.outlineVariant,
+    backgroundColor: colors.surfaceContainerLowest,
     color: colors.textPrimary,
     paddingHorizontal: spacing.md,
     fontSize: typography.bodySize
   },
   commitInputDisabled: {
-    backgroundColor: colors.bgPanel,
+    backgroundColor: colors.surfaceContainerHigh,
     borderColor: colors.borderSubtle,
     borderStyle: 'dashed',
     alignItems: 'center',
@@ -154,23 +151,23 @@ export const listStyles = StyleSheet.create({
   },
   commitButton: {
     minWidth: 88,
-    minHeight: 42,
-    borderRadius: radii.button,
-    backgroundColor: colors.textPrimary,
+    minHeight: 48,
+    borderRadius: shape.full,
+    backgroundColor: colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: spacing.md
   },
   commitButtonSecondary: {
     backgroundColor: 'transparent',
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.borderSubtle
+    borderWidth: 1,
+    borderColor: colors.outlineVariant
   },
   generateButton: {
-    width: 42,
-    minHeight: 42,
-    borderRadius: radii.button,
-    backgroundColor: colors.bgRaised,
+    width: 48,
+    minHeight: 48,
+    borderRadius: shape.full,
+    backgroundColor: colors.secondaryContainer,
     alignItems: 'center',
     justifyContent: 'center'
   },
@@ -181,9 +178,8 @@ export const listStyles = StyleSheet.create({
     opacity: 0.75
   },
   commitButtonText: {
-    color: colors.bgBase,
-    fontSize: typography.bodySize,
-    fontWeight: '700'
+    ...typeScale.labelLarge,
+    color: colors.onPrimary
   },
   commitButtonSecondaryText: {
     color: colors.textPrimary

@@ -1,5 +1,6 @@
 import { StyleSheet } from 'react-native'
-import { colors, radii, spacing, typography } from '../theme/mobile-theme'
+import { colors, spacing, typography } from '../theme/mobile-theme'
+import { shape, typeScale } from '../theme/material-expressive-tokens'
 import { diffStyles } from './mobile-source-control-diff-styles'
 import { listStyles } from './mobile-source-control-list-styles'
 import { materialTopAppBarStyles as appBar } from '../theme/material-top-app-bar-styles'
@@ -27,10 +28,9 @@ const baseStyles = StyleSheet.create({
     margin: spacing.lg,
     marginBottom: spacing.sm,
     padding: spacing.md,
-    borderRadius: radii.card,
-    backgroundColor: colors.bgPanel,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.borderSubtle
+    // An M3 filled card: tone, not a rule, sets it off the page.
+    borderRadius: shape.large,
+    backgroundColor: colors.surfaceContainer
   },
   summaryHeader: {
     flexDirection: 'row',
@@ -85,10 +85,9 @@ const baseStyles = StyleSheet.create({
     minHeight: 32,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.xs,
-    borderRadius: radii.button,
+    borderRadius: shape.full,
     borderWidth: 1,
     borderColor: colors.statusAmber,
-    backgroundColor: colors.bgRaised,
     alignItems: 'center',
     justifyContent: 'center',
     flexShrink: 0
@@ -114,8 +113,8 @@ const baseStyles = StyleSheet.create({
     marginBottom: -spacing.sm,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
-    borderRadius: radii.button,
-    backgroundColor: colors.bgRaised,
+    borderRadius: shape.medium,
+    backgroundColor: colors.surfaceContainerHigh,
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: colors.statusAmber
   },
@@ -127,13 +126,12 @@ const baseStyles = StyleSheet.create({
     marginTop: spacing.sm,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
-    borderRadius: radii.button,
-    backgroundColor: colors.bgRaised,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.statusRed
+    borderRadius: shape.medium,
+    backgroundColor: colors.errorContainer,
+    borderWidth: 0
   },
   actionErrorText: {
-    color: colors.textPrimary,
+    color: colors.onErrorContainer,
     fontSize: typography.metaSize,
     lineHeight: 16
   },
@@ -142,21 +140,22 @@ const baseStyles = StyleSheet.create({
     gap: spacing.sm,
     marginTop: spacing.md
   },
+  // Tonal M3 buttons: the stage and unstage actions are strong but not the main one.
   bulkButton: {
     flex: 1,
-    minHeight: 36,
-    borderRadius: radii.button,
-    backgroundColor: colors.bgRaised,
+    minHeight: 40,
+    borderRadius: shape.full,
+    backgroundColor: colors.secondaryContainer,
     alignItems: 'center',
     justifyContent: 'center',
     flexDirection: 'row',
     gap: spacing.xs
   },
   bulkMenuButton: {
-    width: 42,
-    minHeight: 36,
-    borderRadius: radii.button,
-    backgroundColor: colors.bgRaised,
+    width: 48,
+    minHeight: 40,
+    borderRadius: shape.full,
+    backgroundColor: colors.secondaryContainer,
     alignItems: 'center',
     justifyContent: 'center'
   },
@@ -167,17 +166,17 @@ const baseStyles = StyleSheet.create({
     opacity: 0.75
   },
   bulkButtonText: {
-    color: colors.textPrimary,
-    fontSize: typography.bodySize,
-    fontWeight: '600'
+    ...typeScale.labelLarge,
+    color: colors.onSecondaryContainer
   },
   createPrBlock: {
     marginTop: spacing.md
   },
+  // The card's main action: an M3 filled button.
   createPrButton: {
-    height: 42,
-    borderRadius: radii.button,
-    backgroundColor: colors.textPrimary,
+    height: 48,
+    borderRadius: shape.full,
+    backgroundColor: colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
     flexDirection: 'row',
@@ -185,17 +184,14 @@ const baseStyles = StyleSheet.create({
     paddingHorizontal: spacing.md
   },
   createPrButtonDisabled: {
-    backgroundColor: colors.bgRaised,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.borderSubtle
+    backgroundColor: colors.surfaceContainerHighest
   },
   createPrButtonPressed: {
     opacity: 0.78
   },
   createPrButtonText: {
-    color: colors.bgBase,
-    fontSize: typography.bodySize,
-    fontWeight: '700'
+    ...typeScale.labelLarge,
+    color: colors.onPrimary
   },
   createPrButtonTextDisabled: {
     color: colors.textSecondary

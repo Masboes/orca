@@ -1,5 +1,6 @@
 import { StyleSheet } from 'react-native'
 import { colors, radii, spacing, typography } from '../theme/mobile-theme'
+import { typeScale } from '../theme/material-expressive-tokens'
 
 // Styles for the hub's segmented control and the branch-card PR chip. Split from
 // mobile-source-control-styles.ts so neither file crosses the line limit.
@@ -7,37 +8,38 @@ export const hubStyles = StyleSheet.create({
   // Full-width tab bar under the hub header. Edge-to-edge, no inset track and no
   // inner padding — segments share height evenly so the control doesn't float in a
   // pill frame with gaps above/below the active cell.
+  // M3 primary tabs: on the page surface over a hairline, a 3 dp primary
+  // indicator under the active label.
   segments: {
     flexDirection: 'row',
     alignItems: 'stretch',
     width: '100%',
-    backgroundColor: colors.bgPanel,
+    backgroundColor: colors.bgBase,
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: colors.borderSubtle
+    borderBottomColor: colors.outlineVariant
   },
   segment: {
     flex: 1,
-    minHeight: 40,
+    minHeight: 48,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: spacing.xs,
     // Reserved so active underline doesn't change layout height.
-    borderBottomWidth: 2,
+    borderBottomWidth: 3,
     borderBottomColor: 'transparent'
   },
   segmentActive: {
-    borderBottomColor: colors.textPrimary
+    borderBottomColor: colors.primary
   },
   segmentPressed: {
     opacity: 0.7
   },
   segmentText: {
-    color: colors.textSecondary,
-    fontSize: typography.bodySize,
-    fontWeight: '600'
+    ...typeScale.titleSmall,
+    color: colors.onSurfaceVariant
   },
   segmentTextActive: {
-    color: colors.textPrimary
+    color: colors.primary
   },
   // The PR chip sits below the count row inside the branch card, separated by a
   // hairline so it reads as a distinct, tappable status line.
