@@ -240,7 +240,7 @@ const styles = StyleSheet.create({
     borderRadius: radii.capsule,
     paddingHorizontal: spacing.lg
   },
-  saveDisabled: { opacity: 0.25 },
+  saveDisabled: { opacity: 0.35 },
   saveText: { color: colors.bgBase, fontWeight: '600', fontSize: typography.bodySize },
   offButton: { alignSelf: 'flex-start', paddingVertical: spacing.xs },
   removeText: { color: colors.statusRed, fontSize: typography.bodySize, fontWeight: '500' },
