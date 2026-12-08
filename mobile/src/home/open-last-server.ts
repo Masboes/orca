@@ -17,10 +17,18 @@ export const setOpenLastServer = openLastServer.set
 
 // Once per app run: going back to the home page later must not bounce into a server again.
 let launchHandled = false
+// Set when the launch got another destination (deep link, notification, pairing), also mid-lookup.
+let destinationOpened = false
 
-/** A server route opened (deep link, notification, a tap): the launch has a destination, so never auto-open. */
+/** The launch has a destination of its own, so never auto-open. */
 export function markLaunchHandled(): void {
   launchHandled = true
+  destinationOpened = true
+}
+
+/** True once another destination opened; checked again right before the auto-open push. */
+export function launchDestinationOpened(): boolean {
+  return destinationOpened
 }
 
 /** The server to open at launch, or null (already handled, switched off, or no paired server). */
@@ -31,7 +39,7 @@ export async function takeLaunchServer(
     return null
   }
   launchHandled = true
-  if (!(await openLastServer.load().then(openLastServer.get))) {
+  if (destinationOpened || !(await openLastServer.load().then(openLastServer.get))) {
     return null
   }
   return sortHostsByLastConnected(selectConnectableHostProfiles(catalog))[0]?.id ?? null

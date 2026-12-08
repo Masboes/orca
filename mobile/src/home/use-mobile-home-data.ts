@@ -17,7 +17,7 @@ import {
   sortHostsByName
 } from '../transport/host-catalog-selection'
 import { loadHostCatalog } from '../transport/host-store'
-import { takeLaunchServer } from './open-last-server'
+import { launchDestinationOpened, takeLaunchServer } from './open-last-server'
 import type { HostCatalogEntry, HostProfile } from '../transport/types'
 import { fetchHomeHostWorktreeInfo } from '../worktree/home-host-worktree-fetch'
 import type { HomeWorktreeSummary, HostWorktreeInfo } from '../worktree/home-worktree-info'
@@ -109,7 +109,7 @@ export function useMobileHomeData() {
           return
         }
         const launchHostId = await takeLaunchServer(catalog)
-        if (!stale && launchHostId) {
+        if (!stale && launchHostId && !launchDestinationOpened()) {
           router.push(`/h/${launchHostId}`)
         }
       })

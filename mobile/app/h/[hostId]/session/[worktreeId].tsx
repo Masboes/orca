@@ -2188,9 +2188,13 @@ export default function SessionScreen() {
 
   // The one Back handler, only while this session is on top: Back leaves the session (the pad has its own tap
   // zone). Mid-dictation it acts on the dictation first: a starting mic is cancelled, a recording stops and
-  // inserts. While transcribing it leaves; an undelivered transcript goes to the clipboard.
-  const dictationStateRef = useRef({ starting: false, recording: false })
-  dictationStateRef.current = { starting: dictation.isStarting, recording: dictation.isRecording }
+  // inserts, and while transcribing Back waits (leaving would drop the transcript).
+  const dictationStateRef = useRef({ starting: false, recording: false, processing: false })
+  dictationStateRef.current = {
+    starting: dictation.isStarting,
+    recording: dictation.isRecording,
+    processing: dictation.isProcessing
+  }
   const dictationBackRef = useRef({ stop: handleDictationToggle, cancel: cancelDictation })
   dictationBackRef.current = { stop: handleDictationToggle, cancel: cancelDictation }
   useFocusEffect(
@@ -2202,6 +2206,9 @@ export default function SessionScreen() {
         }
         if (dictationStateRef.current.recording) {
           dictationBackRef.current.stop()
+          return true
+        }
+        if (dictationStateRef.current.processing) {
           return true
         }
         requestLeaveSession()

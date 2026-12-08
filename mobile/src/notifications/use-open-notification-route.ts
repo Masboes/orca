@@ -1,5 +1,6 @@
 import { useCallback } from 'react'
 import { useRouter } from 'expo-router'
+import { markLaunchHandled } from '../home/open-last-server'
 import { hostStackHostRoute } from '../navigation/host-stack-navigation'
 import { useOpenHostStackRoute } from '../navigation/use-open-host-stack-route'
 import {
@@ -13,6 +14,8 @@ export function useOpenNotificationRoute(): (target: NotificationNavigationTarge
 
   return useCallback(
     (target) => {
+      // A notification is the launch's destination, recovery pages included: no launch auto-open after it.
+      markLaunchHandled()
       const recoveryRoute = notificationCredentialRecoveryRoute(target)
       if (recoveryRoute) {
         router.push(recoveryRoute)

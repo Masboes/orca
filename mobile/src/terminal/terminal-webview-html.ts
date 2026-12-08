@@ -1549,6 +1549,7 @@ ${TERMINAL_SCROLL_ACTIVITY_JS}
     edgeScrollTimer = setInterval(function() {
       if (!term || edgeScrollDir === 0) return;
       var beforeY = term.buffer.active.viewportY;
+      markScrollActivity();
       term.scrollLines(edgeScrollDir);
       var afterY = term.buffer.active.viewportY;
       if (beforeY === afterY) {
