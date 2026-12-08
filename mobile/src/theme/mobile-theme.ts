@@ -182,7 +182,8 @@ export const lightColors: ThemeColors = {
   onSecondaryContainer: '#4b463b',
   tertiaryContainer: '#dbe5d7',
   onTertiaryContainer: '#40493f',
-  errorContainer: '#ffdad4',
+  // Hue 32 at chroma 7: an error notice reads warm, not pink.
+  errorContainer: '#f3ded9',
   onErrorContainer: '#71352b',
   // Recording: a desaturated terracotta (hue 32, chroma 30), clear but calm.
   recording: '#975b4c',
