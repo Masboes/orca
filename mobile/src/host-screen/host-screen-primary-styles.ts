@@ -99,7 +99,7 @@ export const hostScreenPrimaryStyles = StyleSheet.create({
   embeddedFilterChip: {
     flex: 1,
     minWidth: 0,
-    height: 30,
+    height: 32,
     justifyContent: 'center',
     paddingHorizontal: spacing.xs,
     paddingVertical: 0
@@ -107,7 +107,7 @@ export const hostScreenPrimaryStyles = StyleSheet.create({
   embeddedModeButton: {
     flex: 1,
     minWidth: 0,
-    height: 30,
+    height: 32,
     justifyContent: 'center',
     paddingHorizontal: spacing.xs,
     paddingVertical: 0

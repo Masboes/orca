@@ -79,7 +79,7 @@ export const darkColors = {
   // a hairline rim and a light top edge.
   glassFill: 'rgba(40,40,38,0.88)',
   glassFillClear: 'rgba(40,40,38,0)',
-  glassFillDense: 'rgba(30,30,29,0.97)',
+  glassFillDense: '#1e1e1d',
   glassRim: 'rgba(255,255,255,0.10)',
   glassHighlight: 'rgba(255,255,255,0.08)',
   glassHighlightFade: 'rgba(255,255,255,0)',
@@ -167,8 +167,8 @@ export const lightColors: ThemeColors = {
   glassFill: 'rgba(255,254,251,0.86)',
   // The fill at zero alpha: a fade into glass must not pass through grey.
   glassFillClear: 'rgba(255,254,251,0)',
-  // Sheets: a shade under the cards they hold, so white rows lift off it.
-  glassFillDense: 'rgba(246,244,238,0.98)',
+  // Sheets: a shade under the cards they hold, so white rows lift off it. Opaque: no toolbar ghosts through.
+  glassFillDense: '#f6f4ee',
   glassRim: 'rgba(84,70,44,0.13)',
   glassHighlight: 'rgba(255,255,255,0.95)',
   glassHighlightFade: 'rgba(255,255,255,0)',
