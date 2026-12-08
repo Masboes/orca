@@ -1,7 +1,7 @@
-import { Pressable, Text, View } from 'react-native'
-import { ChevronLeft, ExternalLink, RefreshCw, X } from 'lucide-react-native'
+import { ExternalLink, RefreshCw } from 'lucide-react-native'
+import { CompactNavBar } from '../components/CompactNavBar'
+import { GlassCircleButton } from '../theme/glass-circle-button'
 import { colors } from '../theme/mobile-theme'
-import { styles } from './mobile-source-control-styles'
 
 type Props = {
   embedded: boolean
@@ -25,55 +25,36 @@ export function MobileSourceControlHeader({
   prNumber = null
 }: Props) {
   return (
-    <View style={styles.topBar}>
-      <Pressable
-        style={({ pressed }) => [styles.backButton, pressed && styles.backButtonPressed]}
-        onPress={onBack}
-        hitSlop={8}
-        accessibilityLabel={embedded ? 'Close source control' : 'Back to session'}
-      >
-        {embedded ? (
-          <X size={22} color={colors.textSecondary} strokeWidth={2.2} />
-        ) : (
-          <ChevronLeft size={22} color={colors.textSecondary} strokeWidth={2.2} />
-        )}
-      </Pressable>
-      <View style={styles.titleBlock}>
-        <Text style={styles.title} numberOfLines={1}>
-          Source Control
-        </Text>
-        <Text style={styles.meta} numberOfLines={1}>
-          {worktreeLabel}
-        </Text>
-      </View>
-      {onOpenPrWeb ? (
-        <Pressable
-          style={({ pressed }) => [styles.refreshButton, pressed && styles.refreshButtonPressed]}
-          onPress={onOpenPrWeb}
-          hitSlop={8}
-          accessibilityRole="link"
-          accessibilityLabel={
-            prNumber != null
-              ? `Open pull request #${prNumber} on the web`
-              : 'Open pull request on the web'
-          }
-        >
-          <ExternalLink size={18} color={colors.textSecondary} strokeWidth={2.1} />
-        </Pressable>
-      ) : null}
-      <Pressable
-        style={({ pressed }) => [
-          styles.refreshButton,
-          ioBusy && styles.refreshButtonDisabled,
-          pressed && styles.refreshButtonPressed
-        ]}
-        onPress={onRefresh}
-        disabled={ioBusy}
-        hitSlop={8}
-        accessibilityLabel="Refresh source control"
-      >
-        <RefreshCw size={18} color={colors.textSecondary} strokeWidth={2.1} />
-      </Pressable>
-    </View>
+    <CompactNavBar
+      title="Source control"
+      subtitle={worktreeLabel}
+      onBack={onBack}
+      close={embedded}
+      backLabel={embedded ? 'Close source control' : 'Back to session'}
+      trailing={
+        <>
+          {onOpenPrWeb ? (
+            <GlassCircleButton
+              onPress={onOpenPrWeb}
+              accessibilityRole="link"
+              accessibilityLabel={
+                prNumber != null
+                  ? `Open pull request #${prNumber} on the web`
+                  : 'Open pull request on the web'
+              }
+            >
+              <ExternalLink size={18} color={colors.textPrimary} strokeWidth={1.9} />
+            </GlassCircleButton>
+          ) : null}
+          <GlassCircleButton
+            onPress={onRefresh}
+            disabled={ioBusy}
+            accessibilityLabel="Refresh source control"
+          >
+            <RefreshCw size={18} color={colors.textPrimary} strokeWidth={1.9} />
+          </GlassCircleButton>
+        </>
+      }
+    />
   )
 }

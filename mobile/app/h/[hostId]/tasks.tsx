@@ -114,6 +114,8 @@ import {
   wasSetupHookPreviouslyApproved
 } from '../../../src/tasks/setup-hook-trust'
 import { colors, radii, spacing, typography } from '../../../src/theme/mobile-theme'
+import { CompactNavBar } from '../../../src/components/CompactNavBar'
+import { GlassCircleButton } from '../../../src/theme/glass-circle-button'
 import { triggerMediumImpact } from '../../../src/platform/haptics'
 import {
   groupRows,
@@ -8693,54 +8695,62 @@ export default function MobileTasksScreen() {
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
       <View ref={setTaskCopyFeedbackRootRef} style={styles.topChrome}>
-        <View style={styles.statusBar}>
-          <Pressable style={styles.backButton} onPress={() => router.back()}>
-            <ChevronLeft size={22} color={colors.textPrimary} />
-          </Pressable>
-          <View style={styles.titleWrap}>
-            <StatusDot state={connState} verdict={headerVerdict} />
-            <Text style={styles.title}>Tasks</Text>
-          </View>
-          <Pressable
-            style={styles.iconButton}
-            disabled={!taskUiReady || loading || refreshing || githubProjectLoading}
-            onPress={() => {
-              if (!taskUiReady) {
-                return
-              }
-              if (provider === 'github' && githubMode === 'project') {
-                refreshGitHubProject()
-                return
-              }
-              refreshTasks()
-            }}
-          >
-            <RefreshCw size={16} color={taskUiReady ? colors.textSecondary : colors.textMuted} />
-          </Pressable>
-          {showHeaderCreateTask ? (
-            <Pressable
-              style={styles.iconButton}
-              disabled={!taskUiReady}
-              onPress={() => {
-                if (!taskUiReady) {
-                  return
-                }
-                if (provider === 'linear' && !linearConnected) {
-                  setLinearApiKeyDraft('')
-                  setLinearConnectState('idle')
-                  setLinearConnectError('')
-                  setShowLinearConnect(true)
-                  return
-                }
-                setCreateTitle('')
-                setCreateBody('')
-                setShowCreateTask(true)
-              }}
-            >
-              <Plus size={16} color={taskUiReady ? colors.textSecondary : colors.textMuted} />
-            </Pressable>
-          ) : null}
-        </View>
+        <CompactNavBar
+          title="Tasks"
+          onBack={() => router.back()}
+          leading={<StatusDot state={connState} verdict={headerVerdict} />}
+          trailing={
+            <>
+              <GlassCircleButton
+                accessibilityLabel="Refresh tasks"
+                disabled={!taskUiReady || loading || refreshing || githubProjectLoading}
+                onPress={() => {
+                  if (!taskUiReady) {
+                    return
+                  }
+                  if (provider === 'github' && githubMode === 'project') {
+                    refreshGitHubProject()
+                    return
+                  }
+                  refreshTasks()
+                }}
+              >
+                <RefreshCw
+                  size={17}
+                  strokeWidth={1.9}
+                  color={taskUiReady ? colors.textPrimary : colors.textMuted}
+                />
+              </GlassCircleButton>
+              {showHeaderCreateTask ? (
+                <GlassCircleButton
+                  accessibilityLabel="New task"
+                  disabled={!taskUiReady}
+                  onPress={() => {
+                    if (!taskUiReady) {
+                      return
+                    }
+                    if (provider === 'linear' && !linearConnected) {
+                      setLinearApiKeyDraft('')
+                      setLinearConnectState('idle')
+                      setLinearConnectError('')
+                      setShowLinearConnect(true)
+                      return
+                    }
+                    setCreateTitle('')
+                    setCreateBody('')
+                    setShowCreateTask(true)
+                  }}
+                >
+                  <Plus
+                    size={19}
+                    strokeWidth={1.9}
+                    color={taskUiReady ? colors.textPrimary : colors.textMuted}
+                  />
+                </GlassCircleButton>
+              ) : null}
+            </>
+          }
+        />
 
         <ScrollView
           horizontal
@@ -13751,43 +13761,11 @@ export default function MobileTasksScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.bgBase
+    backgroundColor: colors.groupedBg
   },
+  // The grouped ground runs up under the bar; no fill, no rules.
   topChrome: {
-    backgroundColor: colors.bgPanel,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.borderSubtle
-  },
-  statusBar: {
-    minHeight: 38,
-    paddingTop: spacing.xs,
-    paddingHorizontal: spacing.lg,
-    flexDirection: 'row',
-    alignItems: 'center'
-  },
-  backButton: {
-    width: 32,
-    height: 32,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: spacing.xs
-  },
-  titleWrap: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    minWidth: 0
-  },
-  title: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: colors.textPrimary
-  },
-  iconButton: {
-    width: 32,
-    height: 32,
-    alignItems: 'center',
-    justifyContent: 'center'
+    backgroundColor: colors.groupedBg
   },
   toolbar: {
     flexDirection: 'row',
@@ -13796,37 +13774,38 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.xs + 2
   },
-  toolbarScroll: {
-    borderTopWidth: 1,
-    borderTopColor: colors.borderSubtle
+  toolbarScroll: {},
+  iconButton: {
+    width: 32,
+    height: 32,
+    alignItems: 'center',
+    justifyContent: 'center'
   },
+  // Quiet capsules; the provider and filters read as one family with the host list's chips.
   segmentButton: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.xs,
-    borderWidth: 1,
-    borderColor: colors.borderSubtle,
-    borderRadius: radii.button,
-    paddingHorizontal: spacing.sm + 2,
-    paddingVertical: spacing.xs
+    gap: spacing.xs + 1,
+    borderRadius: 16,
+    backgroundColor: colors.glassPressed,
+    paddingHorizontal: spacing.md,
+    paddingVertical: 7
   },
   segmentIconButton: {
-    width: 32,
-    height: 30,
+    width: 34,
+    height: 32,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1,
-    borderColor: colors.borderSubtle,
-    borderRadius: radii.button
+    borderRadius: 16,
+    backgroundColor: colors.glassPressed
   },
   segmentCountPill: {
-    minWidth: 32,
-    height: 30,
+    minWidth: 34,
+    height: 32,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1,
-    borderColor: colors.borderSubtle,
-    borderRadius: radii.button,
+    borderRadius: 16,
+    backgroundColor: colors.glassPressed,
     paddingHorizontal: spacing.sm
   },
   segmentRepoDot: {
@@ -13835,19 +13814,17 @@ const styles = StyleSheet.create({
     borderRadius: 4
   },
   segmentButtonText: {
-    fontSize: 12,
+    fontSize: typography.footnoteSize,
     fontWeight: '600',
     color: colors.textPrimary
   },
   segmentSecondaryText: {
-    fontSize: 12,
+    fontSize: typography.footnoteSize,
     color: colors.textSecondary
   },
   searchBar: {
     paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: colors.borderSubtle
+    paddingVertical: spacing.sm
   },
   errorBanner: {
     paddingHorizontal: spacing.lg,

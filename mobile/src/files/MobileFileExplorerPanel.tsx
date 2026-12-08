@@ -9,7 +9,7 @@ import {
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useRouter } from 'expo-router'
-import { ChevronLeft, X } from 'lucide-react-native'
+import { CompactNavBar } from '../components/CompactNavBar'
 import { useHostClient, useForceReconnect } from '../transport/client-context'
 import { getWorktreeLabel } from '../session/worktree-label'
 import {
@@ -287,36 +287,13 @@ export function MobileFileExplorerPanel(props: {
   }
 
   const headerBar = (
-    <View style={styles.topBar}>
-      {embedded ? (
-        <Pressable
-          style={({ pressed }) => [styles.backButton, pressed && styles.backButtonPressed]}
-          onPress={() => onRequestClose?.()}
-          hitSlop={8}
-          accessibilityLabel="Close files"
-        >
-          <X size={20} color={colors.textSecondary} strokeWidth={2.2} />
-        </Pressable>
-      ) : (
-        <Pressable
-          style={({ pressed }) => [styles.backButton, pressed && styles.backButtonPressed]}
-          onPress={() => router.back()}
-          hitSlop={8}
-          accessibilityLabel="Back to session"
-        >
-          <ChevronLeft size={22} color={colors.textSecondary} strokeWidth={2.2} />
-        </Pressable>
-      )}
-      <View style={styles.titleBlock}>
-        <Text style={styles.title} numberOfLines={1}>
-          Files
-        </Text>
-        <Text style={styles.meta} numberOfLines={1}>
-          {worktreeLabel}
-          {legacyListTruncated ? ' - Showing first 5000' : ''}
-        </Text>
-      </View>
-    </View>
+    <CompactNavBar
+      title="Files"
+      subtitle={`${worktreeLabel}${legacyListTruncated ? ' - Showing first 5000' : ''}`}
+      onBack={embedded ? () => onRequestClose?.() : () => router.back()}
+      close={embedded}
+      backLabel={embedded ? 'Close files' : 'Back to session'}
+    />
   )
 
   const body = loading ? (

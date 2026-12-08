@@ -26,7 +26,7 @@ export function makeRenderFileRow(
 > {
   const { busyAction, openingPath, openingBranchPath, openFile, runGitAction, setDiscardTarget } =
     state
-  return function FileRow({ item }) {
+  return function FileRow({ item, index, section }) {
     const rowBusy =
       busyAction === item.stageActionId ||
       busyAction === item.unstageActionId ||
@@ -36,102 +36,112 @@ export function makeRenderFileRow(
       !item.canOpen || busyAction !== null || openingPath !== null || openingBranchPath !== null
     const ioBusy = busyAction !== null || openingPath !== null || openingBranchPath !== null
     return (
-      <Pressable
-        style={({ pressed }) => [
-          styles.fileRow,
-          pressed && item.canOpen && styles.fileRowPressed,
-          rowDisabled && styles.fileRowDisabled,
-          !item.canOpen && styles.fileRowUnavailable
+      // Each section reads as one inset card: the first and last rows carry its round corners.
+      <View
+        style={[
+          styles.cardRow,
+          index === 0 && styles.cardRowFirst,
+          index === section.data.length - 1 && styles.cardRowLast
         ]}
-        onPress={() => void openFile(item)}
-        disabled={rowDisabled}
-        accessibilityLabel={`Open changed file ${item.path}`}
       >
-        <View style={styles.statusBadge}>
-          <Text style={[styles.statusBadgeText, { color: statusColor(item.status) }]}>
-            {MOBILE_GIT_STATUS_LABELS[item.status]}
-          </Text>
-        </View>
-        <FileText
-          size={16}
-          color={item.canOpen ? colors.textSecondary : colors.textMuted}
-          strokeWidth={2.1}
-        />
-        <View style={styles.fileTextBlock}>
-          <Text
-            style={[styles.filePath, !item.canOpen && styles.filePathDisabled]}
-            numberOfLines={1}
-          >
-            {item.path}
-          </Text>
-          {item.oldPath ? (
-            <Text style={styles.fileMeta} numberOfLines={1}>
-              from {item.oldPath}
+        {index > 0 ? <View style={styles.cardSeparator} /> : null}
+        <Pressable
+          style={({ pressed }) => [
+            styles.fileRow,
+            pressed && item.canOpen && styles.fileRowPressed,
+            rowDisabled && styles.fileRowDisabled,
+            !item.canOpen && styles.fileRowUnavailable
+          ]}
+          onPress={() => void openFile(item)}
+          disabled={rowDisabled}
+          accessibilityLabel={`Open changed file ${item.path}`}
+        >
+          <View style={styles.statusBadge}>
+            <Text style={[styles.statusBadgeText, { color: statusColor(item.status) }]}>
+              {MOBILE_GIT_STATUS_LABELS[item.status]}
             </Text>
-          ) : item.conflictStatus === 'unresolved' ? (
-            <Text style={styles.fileMeta} numberOfLines={1}>
-              Unresolved conflict
+          </View>
+          <FileText
+            size={16}
+            color={item.canOpen ? colors.textSecondary : colors.textMuted}
+            strokeWidth={2.1}
+          />
+          <View style={styles.fileTextBlock}>
+            <Text
+              style={[styles.filePath, !item.canOpen && styles.filePathDisabled]}
+              numberOfLines={1}
+            >
+              {item.path}
             </Text>
-          ) : null}
-        </View>
-        {rowBusy ? (
-          <ActivityIndicator size="small" color={colors.textSecondary} />
-        ) : item.area === 'staged' ? (
-          <Pressable
-            style={({ pressed }) => [
-              styles.iconButton,
-              ioBusy && styles.iconButtonDisabled,
-              pressed && styles.iconButtonPressed
-            ]}
-            disabled={ioBusy}
-            onPress={() =>
-              void runGitAction(item.unstageActionId, 'git.unstage', { filePath: item.path })
-            }
-            hitSlop={8}
-            accessibilityLabel={`Unstage ${item.path}`}
-          >
-            <Minus size={16} color={colors.textSecondary} strokeWidth={2.2} />
-          </Pressable>
-        ) : item.canStage || item.canDiscard ? (
-          <View style={styles.rowActions}>
-            {item.canStage ? (
-              <Pressable
-                style={({ pressed }) => [
-                  styles.iconButton,
-                  ioBusy && styles.iconButtonDisabled,
-                  pressed && styles.iconButtonPressed
-                ]}
-                disabled={ioBusy}
-                onPress={() =>
-                  void runGitAction(item.stageActionId, 'git.stage', { filePath: item.path })
-                }
-                hitSlop={8}
-                accessibilityLabel={`Stage ${item.path}`}
-              >
-                <Plus size={16} color={colors.textSecondary} strokeWidth={2.2} />
-              </Pressable>
-            ) : null}
-            {item.canDiscard ? (
-              <Pressable
-                style={({ pressed }) => [
-                  styles.iconButton,
-                  ioBusy && styles.iconButtonDisabled,
-                  pressed && styles.iconButtonPressed
-                ]}
-                disabled={ioBusy}
-                onPress={() => setDiscardTarget(item)}
-                hitSlop={8}
-                accessibilityLabel={`Discard ${item.path}`}
-              >
-                <Trash2 size={16} color={colors.statusRed} strokeWidth={2.1} />
-              </Pressable>
+            {item.oldPath ? (
+              <Text style={styles.fileMeta} numberOfLines={1}>
+                from {item.oldPath}
+              </Text>
+            ) : item.conflictStatus === 'unresolved' ? (
+              <Text style={styles.fileMeta} numberOfLines={1}>
+                Unresolved conflict
+              </Text>
             ) : null}
           </View>
-        ) : null}
-        {!rowBusy && item.canOpen ? (
-          <ChevronRight size={16} color={colors.textMuted} strokeWidth={2.1} />
-        ) : null}
-      </Pressable>
+          {rowBusy ? (
+            <ActivityIndicator size="small" color={colors.textSecondary} />
+          ) : item.area === 'staged' ? (
+            <Pressable
+              style={({ pressed }) => [
+                styles.iconButton,
+                ioBusy && styles.iconButtonDisabled,
+                pressed && styles.iconButtonPressed
+              ]}
+              disabled={ioBusy}
+              onPress={() =>
+                void runGitAction(item.unstageActionId, 'git.unstage', { filePath: item.path })
+              }
+              hitSlop={8}
+              accessibilityLabel={`Unstage ${item.path}`}
+            >
+              <Minus size={16} color={colors.textSecondary} strokeWidth={2.2} />
+            </Pressable>
+          ) : item.canStage || item.canDiscard ? (
+            <View style={styles.rowActions}>
+              {item.canStage ? (
+                <Pressable
+                  style={({ pressed }) => [
+                    styles.iconButton,
+                    ioBusy && styles.iconButtonDisabled,
+                    pressed && styles.iconButtonPressed
+                  ]}
+                  disabled={ioBusy}
+                  onPress={() =>
+                    void runGitAction(item.stageActionId, 'git.stage', { filePath: item.path })
+                  }
+                  hitSlop={8}
+                  accessibilityLabel={`Stage ${item.path}`}
+                >
+                  <Plus size={16} color={colors.textSecondary} strokeWidth={2.2} />
+                </Pressable>
+              ) : null}
+              {item.canDiscard ? (
+                <Pressable
+                  style={({ pressed }) => [
+                    styles.iconButton,
+                    ioBusy && styles.iconButtonDisabled,
+                    pressed && styles.iconButtonPressed
+                  ]}
+                  disabled={ioBusy}
+                  onPress={() => setDiscardTarget(item)}
+                  hitSlop={8}
+                  accessibilityLabel={`Discard ${item.path}`}
+                >
+                  <Trash2 size={16} color={colors.statusRed} strokeWidth={2.1} />
+                </Pressable>
+              ) : null}
+            </View>
+          ) : null}
+          {!rowBusy && item.canOpen ? (
+            <ChevronRight size={16} color={colors.textMuted} strokeWidth={2.1} />
+          ) : null}
+        </Pressable>
+      </View>
     )
   }
 }
@@ -194,7 +204,7 @@ export function BranchCompareFooter({ state }: { state: FooterState }) {
           </Text>
         </View>
       ) : (
-        branchEntries.map((entry) => {
+        branchEntries.map((entry, index) => {
           const rowBusy = openingBranchPath === entry.path
           const rowDisabled =
             !entry.canOpen ||
@@ -203,47 +213,56 @@ export function BranchCompareFooter({ state }: { state: FooterState }) {
             openingBranchPath !== null
           const meta = formatMobileBranchEntryMeta(entry)
           return (
-            <Pressable
+            <View
               key={`${entry.path}:${entry.oldPath ?? ''}`}
-              style={({ pressed }) => [
-                styles.fileRow,
-                pressed && entry.canOpen && styles.fileRowPressed,
-                rowDisabled && styles.fileRowDisabled,
-                !entry.canOpen && styles.fileRowUnavailable
+              style={[
+                styles.cardRow,
+                index === 0 && styles.cardRowFirst,
+                index === branchEntries.length - 1 && styles.cardRowLast
               ]}
-              onPress={() => void openBranchDiff(entry)}
-              disabled={rowDisabled}
-              accessibilityLabel={`Open committed change ${entry.path}`}
             >
-              <View style={styles.statusBadge}>
-                <Text style={[styles.statusBadgeText, { color: statusColor(entry.status) }]}>
-                  {MOBILE_GIT_STATUS_LABELS[entry.status]}
-                </Text>
-              </View>
-              <FileText
-                size={16}
-                color={entry.canOpen ? colors.textSecondary : colors.textMuted}
-                strokeWidth={2.1}
-              />
-              <View style={styles.fileTextBlock}>
-                <Text
-                  style={[styles.filePath, !entry.canOpen && styles.filePathDisabled]}
-                  numberOfLines={1}
-                >
-                  {entry.path}
-                </Text>
-                {meta ? (
-                  <Text style={styles.fileMeta} numberOfLines={1}>
-                    {meta}
+              {index > 0 ? <View style={styles.cardSeparator} /> : null}
+              <Pressable
+                style={({ pressed }) => [
+                  styles.fileRow,
+                  pressed && entry.canOpen && styles.fileRowPressed,
+                  rowDisabled && styles.fileRowDisabled,
+                  !entry.canOpen && styles.fileRowUnavailable
+                ]}
+                onPress={() => void openBranchDiff(entry)}
+                disabled={rowDisabled}
+                accessibilityLabel={`Open committed change ${entry.path}`}
+              >
+                <View style={styles.statusBadge}>
+                  <Text style={[styles.statusBadgeText, { color: statusColor(entry.status) }]}>
+                    {MOBILE_GIT_STATUS_LABELS[entry.status]}
                   </Text>
+                </View>
+                <FileText
+                  size={16}
+                  color={entry.canOpen ? colors.textSecondary : colors.textMuted}
+                  strokeWidth={2.1}
+                />
+                <View style={styles.fileTextBlock}>
+                  <Text
+                    style={[styles.filePath, !entry.canOpen && styles.filePathDisabled]}
+                    numberOfLines={1}
+                  >
+                    {entry.path}
+                  </Text>
+                  {meta ? (
+                    <Text style={styles.fileMeta} numberOfLines={1}>
+                      {meta}
+                    </Text>
+                  ) : null}
+                </View>
+                {rowBusy ? (
+                  <ActivityIndicator size="small" color={colors.textSecondary} />
+                ) : entry.canOpen ? (
+                  <ChevronRight size={16} color={colors.textMuted} strokeWidth={2.1} />
                 ) : null}
-              </View>
-              {rowBusy ? (
-                <ActivityIndicator size="small" color={colors.textSecondary} />
-              ) : entry.canOpen ? (
-                <ChevronRight size={16} color={colors.textMuted} strokeWidth={2.1} />
-              ) : null}
-            </Pressable>
+              </Pressable>
+            </View>
           )
         })
       )}

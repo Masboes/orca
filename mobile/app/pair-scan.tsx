@@ -19,6 +19,7 @@ import {
 import type { ConnectionLogEntry, PairingOffer } from '../src/transport/types'
 import { useRefreshHostClient } from '../src/transport/client-context'
 import { colors, spacing } from '../src/theme/mobile-theme'
+import { GlassCircleButton } from '../src/theme/glass-circle-button'
 import { TextInputModal } from '../src/components/TextInputModal'
 import { ConnectionLog } from '../src/components/ConnectionLog'
 import {
@@ -218,9 +219,11 @@ export default function PairScanScreen() {
     const canAskAgain = permission.canAskAgain !== false
     return (
       <View ref={setPairScanRootRef} style={[styles.container, containerPadding]}>
-        <Pressable style={styles.backButton} onPress={() => router.back()}>
-          <ChevronLeft size={22} color={colors.textSecondary} />
-        </Pressable>
+        <View style={styles.backButton}>
+          <GlassCircleButton onPress={() => router.back()} accessibilityLabel="Back">
+            <ChevronLeft size={22} color={colors.textPrimary} strokeWidth={2} />
+          </GlassCircleButton>
+        </View>
         <View style={styles.centered}>
           <Text style={styles.title}>
             {canAskAgain ? 'Pair with desktop' : 'Camera Access Disabled'}
@@ -261,9 +264,11 @@ export default function PairScanScreen() {
 
   return (
     <View ref={setPairScanRootRef} style={[styles.container, containerPadding]}>
-      <Pressable style={styles.backButton} onPress={() => router.back()}>
-        <ChevronLeft size={22} color={colors.textSecondary} />
-      </Pressable>
+      <View style={styles.backButton}>
+        <GlassCircleButton onPress={() => router.back()} accessibilityLabel="Back">
+          <ChevronLeft size={22} color={colors.textPrimary} strokeWidth={2} />
+        </GlassCircleButton>
+      </View>
 
       <View style={styles.steps}>
         <Step number={1} text="Open Orca on your computer" />

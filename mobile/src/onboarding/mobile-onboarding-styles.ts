@@ -1,5 +1,6 @@
 import { StyleSheet } from 'react-native'
 import { colors, radii, spacing, typography } from '../theme/mobile-theme'
+import { capsuleButtonStyles } from '../theme/capsule-button-styles'
 
 export const mobileOnboardingStyles = StyleSheet.create({
   container: {
@@ -91,30 +92,17 @@ export const mobileOnboardingStyles = StyleSheet.create({
     paddingBottom: spacing.lg
   },
   primaryButton: {
-    minHeight: 44,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: radii.button,
-    backgroundColor: colors.surfaceBright,
-    paddingVertical: spacing.sm
+    ...capsuleButtonStyles.primary
   },
   primaryButtonText: {
-    color: colors.bgBase,
-    fontSize: typography.bodySize,
-    fontWeight: '600'
+    ...capsuleButtonStyles.primaryText
   },
   secondaryButton: {
-    minHeight: 44,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: radii.button,
-    marginTop: spacing.xs,
-    paddingVertical: spacing.sm
+    ...capsuleButtonStyles.secondary,
+    marginTop: spacing.xs
   },
   secondaryButtonText: {
-    color: colors.textSecondary,
-    fontSize: typography.bodySize,
-    fontWeight: '500'
+    ...capsuleButtonStyles.secondaryText
   },
   buttonPressed: {
     opacity: 0.72

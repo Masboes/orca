@@ -6,66 +6,18 @@ import { listStyles } from './mobile-source-control-list-styles'
 const baseStyles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.bgBase
+    backgroundColor: colors.groupedBg
   },
   header: {
-    backgroundColor: colors.bgPanel,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: colors.borderSubtle
-  },
-  topBar: {
-    minHeight: 58,
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: spacing.sm
-  },
-  backButton: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: spacing.xs
-  },
-  backButtonPressed: {
-    backgroundColor: colors.bgRaised
-  },
-  titleBlock: {
-    flex: 1,
-    minWidth: 0
-  },
-  title: {
-    color: colors.textPrimary,
-    fontSize: 16,
-    fontWeight: '700'
-  },
-  meta: {
-    color: colors.textSecondary,
-    fontSize: typography.metaSize,
-    marginTop: 2
-  },
-  refreshButton: {
-    width: 36,
-    height: 36,
-    borderRadius: radii.button,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginLeft: spacing.xs
-  },
-  refreshButtonPressed: {
-    backgroundColor: colors.bgRaised
-  },
-  refreshButtonDisabled: {
-    opacity: 0.45
+    backgroundColor: colors.groupedBg,
+    paddingBottom: spacing.xs
   },
   summaryCard: {
     margin: spacing.lg,
     marginBottom: spacing.sm,
     padding: spacing.md,
-    borderRadius: radii.card,
-    backgroundColor: colors.bgPanel,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.borderSubtle
+    borderRadius: radii.group,
+    backgroundColor: colors.groupedCard
   },
   summaryHeader: {
     flexDirection: 'row',
@@ -179,19 +131,19 @@ const baseStyles = StyleSheet.create({
   },
   bulkButton: {
     flex: 1,
-    minHeight: 36,
-    borderRadius: radii.button,
-    backgroundColor: colors.bgRaised,
+    minHeight: 38,
+    borderRadius: 19,
+    backgroundColor: colors.glassPressed,
     alignItems: 'center',
     justifyContent: 'center',
     flexDirection: 'row',
     gap: spacing.xs
   },
   bulkMenuButton: {
-    width: 42,
-    minHeight: 36,
-    borderRadius: radii.button,
-    backgroundColor: colors.bgRaised,
+    width: 44,
+    minHeight: 38,
+    borderRadius: 19,
+    backgroundColor: colors.glassPressed,
     alignItems: 'center',
     justifyContent: 'center'
   },
@@ -210,9 +162,9 @@ const baseStyles = StyleSheet.create({
     marginTop: spacing.md
   },
   createPrButton: {
-    height: 42,
-    borderRadius: radii.button,
-    backgroundColor: colors.textPrimary,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: colors.surfaceBright,
     alignItems: 'center',
     justifyContent: 'center',
     flexDirection: 'row',
@@ -220,9 +172,7 @@ const baseStyles = StyleSheet.create({
     paddingHorizontal: spacing.md
   },
   createPrButtonDisabled: {
-    backgroundColor: colors.bgRaised,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.borderSubtle
+    backgroundColor: colors.glassPressed
   },
   createPrButtonPressed: {
     opacity: 0.78

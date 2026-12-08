@@ -1,43 +1,42 @@
 import { StyleSheet } from 'react-native'
-import { colors, radii, spacing, typography } from '../theme/mobile-theme'
+import { colors, depth, radii, spacing, typography } from '../theme/mobile-theme'
 
 // Styles for the hub's segmented control and the branch-card PR chip. Split from
 // mobile-source-control-styles.ts so neither file crosses the line limit.
 export const hubStyles = StyleSheet.create({
-  // Full-width tab bar under the hub header. Edge-to-edge, no inset track and no
-  // inner padding — segments share height evenly so the control doesn't float in a
-  // pill frame with gaps above/below the active cell.
+  // A segmented control under the bar: a quiet track, the open segment a white pill with a faint lift.
   segments: {
     flexDirection: 'row',
     alignItems: 'stretch',
-    width: '100%',
-    backgroundColor: colors.bgPanel,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: colors.borderSubtle
+    marginHorizontal: spacing.lg,
+    marginTop: spacing.xs,
+    padding: 2,
+    borderRadius: 11,
+    backgroundColor: colors.glassPressed
   },
   segment: {
     flex: 1,
-    minHeight: 40,
+    minHeight: 34,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: spacing.xs,
-    // Reserved so active underline doesn't change layout height.
-    borderBottomWidth: 2,
-    borderBottomColor: 'transparent'
+    borderRadius: 9
   },
   segmentActive: {
-    borderBottomColor: colors.textPrimary
+    backgroundColor: colors.groupedCard,
+    boxShadow: depth.low
   },
   segmentPressed: {
     opacity: 0.7
   },
   segmentText: {
     color: colors.textSecondary,
-    fontSize: typography.bodySize,
-    fontWeight: '600'
+    fontSize: typography.footnoteSize + 1,
+    fontWeight: '500'
   },
   segmentTextActive: {
-    color: colors.textPrimary
+    color: colors.textPrimary,
+    fontWeight: '600'
   },
   // The PR chip sits below the count row inside the branch card, separated by a
   // hairline so it reads as a distinct, tappable status line.
@@ -48,7 +47,7 @@ export const hubStyles = StyleSheet.create({
     marginTop: spacing.md,
     paddingTop: spacing.md,
     borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: colors.borderSubtle
+    borderTopColor: colors.separator
   },
   chipPressed: {
     opacity: 0.7

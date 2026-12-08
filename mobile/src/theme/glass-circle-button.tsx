@@ -9,19 +9,29 @@ const SIZE = 40
 export function GlassCircleButton({
   onPress,
   accessibilityLabel,
+  accessibilityRole = 'button',
+  disabled = false,
   children
 }: {
   onPress: () => void
   accessibilityLabel: string
+  accessibilityRole?: 'button' | 'link'
+  disabled?: boolean
   children: ReactNode
 }) {
   return (
     <Pressable
       onPress={onPress}
+      disabled={disabled}
       hitSlop={4}
-      accessibilityRole="button"
+      accessibilityRole={accessibilityRole}
       accessibilityLabel={accessibilityLabel}
-      style={({ pressed }) => [styles.button, pressed && styles.pressed]}
+      accessibilityState={{ disabled }}
+      style={({ pressed }) => [
+        styles.button,
+        pressed && styles.pressed,
+        disabled && styles.disabled
+      ]}
     >
       <View style={styles.glyph}>{children}</View>
       <GlassSpecular radius={SIZE / 2} />
@@ -41,5 +51,6 @@ const styles = StyleSheet.create({
   },
   // Glass lifts toward the finger rather than greying out.
   pressed: { transform: [{ scale: 1.06 }], backgroundColor: colors.groupedCard },
+  disabled: { opacity: 0.45 },
   glyph: { flex: 1, alignItems: 'center', justifyContent: 'center' }
 })

@@ -1,5 +1,6 @@
 import { StyleSheet } from 'react-native'
 import { colors, spacing, radii, typography } from '../src/theme/mobile-theme'
+import { capsuleButtonStyles } from './theme/capsule-button-styles'
 
 export const pairScanStyles = StyleSheet.create({
   container: {
@@ -8,11 +9,7 @@ export const pairScanStyles = StyleSheet.create({
     padding: spacing.lg
   },
   backButton: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignSelf: 'flex-start',
     marginBottom: spacing.sm
   },
   steps: {
@@ -137,19 +134,12 @@ export const pairScanStyles = StyleSheet.create({
     lineHeight: 20
   },
   primaryButton: {
+    ...capsuleButtonStyles.primary,
     flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: spacing.xs,
-    backgroundColor: colors.textPrimary,
-    paddingHorizontal: spacing.xl,
-    paddingVertical: spacing.sm + 2,
-    borderRadius: radii.button
+    gap: spacing.xs
   },
   primaryButtonText: {
-    color: colors.bgBase,
-    fontSize: typography.bodySize,
-    fontWeight: '600'
+    ...capsuleButtonStyles.primaryText
   },
   pasteButton: {
     flexDirection: 'row',
@@ -173,13 +163,9 @@ export const pairScanStyles = StyleSheet.create({
     gap: spacing.sm
   },
   secondaryButton: {
-    paddingHorizontal: spacing.xl,
-    paddingVertical: spacing.sm,
-    borderRadius: radii.button
+    ...capsuleButtonStyles.secondary
   },
   secondaryButtonText: {
-    color: colors.textSecondary,
-    fontSize: typography.bodySize,
-    fontWeight: '500'
+    ...capsuleButtonStyles.secondaryText
   }
 })

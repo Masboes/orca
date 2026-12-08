@@ -10,7 +10,9 @@ import {
 } from 'react-native'
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router'
-import { ChevronLeft, Check, RefreshCw, User } from 'lucide-react-native'
+import { Check, RefreshCw, User } from 'lucide-react-native'
+import { CompactNavBar } from '../../../src/components/CompactNavBar'
+import { GlassCircleButton } from '../../../src/theme/glass-circle-button'
 import { loadHosts } from '../../../src/transport/host-store'
 import { useHostClient } from '../../../src/transport/client-context'
 import { colors, spacing } from '../../../src/theme/mobile-theme'
@@ -244,7 +246,7 @@ export default function AccountsScreen() {
             </View>
             <View style={styles.rowTrailing}>
               {activeAccountId === null ? (
-                <Check size={16} color={colors.accentBlue} />
+                <Check size={17} color={colors.textPrimary} strokeWidth={2.4} />
               ) : busyAccountId === `${provider}:default` ? (
                 <ActivityIndicator size="small" color={colors.textSecondary} />
               ) : null}
@@ -303,7 +305,7 @@ export default function AccountsScreen() {
                   </View>
                   <View style={styles.rowTrailing}>
                     {isActive ? (
-                      <Check size={16} color={colors.accentBlue} />
+                      <Check size={17} color={colors.textPrimary} strokeWidth={2.4} />
                     ) : busyAccountId === account.id ? (
                       <ActivityIndicator size="small" color={colors.textSecondary} />
                     ) : null}
@@ -328,30 +330,24 @@ export default function AccountsScreen() {
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
-      <View style={styles.topRow}>
-        <Pressable style={styles.backButton} onPress={() => router.back()}>
-          <ChevronLeft size={22} color={colors.textPrimary} />
-        </Pressable>
-        <View style={styles.titleWrap}>
-          <Text style={styles.heading}>Accounts</Text>
-          {hostName ? (
-            <Text style={styles.subheading} numberOfLines={1}>
-              {hostName}
-            </Text>
-          ) : null}
-        </View>
-        <Pressable
-          style={styles.iconButton}
-          onPress={refresh}
-          disabled={!client || refreshing || connState !== 'connected'}
-        >
-          {refreshing ? (
-            <ActivityIndicator size="small" color={colors.textSecondary} />
-          ) : (
-            <RefreshCw size={18} color={colors.textSecondary} />
-          )}
-        </Pressable>
-      </View>
+      <CompactNavBar
+        title="Accounts"
+        subtitle={hostName}
+        onBack={() => router.back()}
+        trailing={
+          <GlassCircleButton
+            onPress={refresh}
+            disabled={!client || refreshing || connState !== 'connected'}
+            accessibilityLabel="Refresh accounts"
+          >
+            {refreshing ? (
+              <ActivityIndicator size="small" color={colors.textSecondary} />
+            ) : (
+              <RefreshCw size={18} color={colors.textPrimary} strokeWidth={1.9} />
+            )}
+          </GlassCircleButton>
+        }
+      />
 
       <ScrollView
         contentContainerStyle={[styles.scroll, { paddingBottom: insets.bottom + spacing.xl }]}

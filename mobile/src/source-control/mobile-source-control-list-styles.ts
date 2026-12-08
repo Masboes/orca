@@ -12,14 +12,33 @@ export const listStyles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingTop: spacing.md,
-    paddingBottom: spacing.xs
+    paddingHorizontal: spacing.md,
+    paddingTop: spacing.lg,
+    paddingBottom: spacing.sm
+  },
+  // A file row inside its section's inset card.
+  cardRow: {
+    backgroundColor: colors.groupedCard,
+    overflow: 'hidden'
+  },
+  cardRowFirst: {
+    borderTopLeftRadius: radii.group,
+    borderTopRightRadius: radii.group
+  },
+  cardRowLast: {
+    borderBottomLeftRadius: radii.group,
+    borderBottomRightRadius: radii.group
+  },
+  // Starts at the file name, past the status letter and the file icon.
+  cardSeparator: {
+    height: StyleSheet.hairlineWidth,
+    backgroundColor: colors.separator,
+    marginLeft: spacing.md + 18 + spacing.sm + 16 + spacing.sm
   },
   sectionTitle: {
     color: colors.textSecondary,
-    fontSize: 11,
-    fontWeight: '700',
-    textTransform: 'uppercase'
+    fontSize: typography.subheadSize,
+    fontWeight: '600'
   },
   sectionCount: {
     color: colors.textMuted,
@@ -59,11 +78,10 @@ export const listStyles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.sm,
     paddingVertical: spacing.sm,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: colors.borderSubtle
+    paddingHorizontal: spacing.md
   },
   fileRowPressed: {
-    backgroundColor: colors.bgPanel
+    backgroundColor: colors.glassPressed
   },
   fileRowDisabled: {
     opacity: 0.78
@@ -121,9 +139,9 @@ export const listStyles = StyleSheet.create({
     gap: spacing.xs,
     padding: spacing.lg,
     paddingTop: spacing.md,
-    backgroundColor: colors.bgPanel,
+    backgroundColor: colors.groupedBg,
     borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: colors.borderSubtle
+    borderTopColor: colors.separator
   },
   commitRow: {
     flexDirection: 'row',
@@ -131,18 +149,19 @@ export const listStyles = StyleSheet.create({
   },
   commitInput: {
     flex: 1,
-    minHeight: 42,
-    borderRadius: radii.input,
+    minHeight: 44,
+    borderRadius: 22,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.borderSubtle,
-    backgroundColor: colors.bgBase,
+    borderColor: colors.glassEdge,
+    backgroundColor: colors.groupedCard,
+    paddingLeft: spacing.lg,
     color: colors.textPrimary,
     paddingHorizontal: spacing.md,
     fontSize: typography.bodySize
   },
   commitInputDisabled: {
-    backgroundColor: colors.bgPanel,
-    borderColor: colors.borderSubtle,
+    backgroundColor: colors.glassPressed,
+    borderColor: colors.glassEdge,
     borderStyle: 'dashed',
     alignItems: 'center',
     justifyContent: 'center'
@@ -154,9 +173,9 @@ export const listStyles = StyleSheet.create({
   },
   commitButton: {
     minWidth: 88,
-    minHeight: 42,
-    borderRadius: radii.button,
-    backgroundColor: colors.textPrimary,
+    minHeight: 44,
+    borderRadius: 22,
+    backgroundColor: colors.surfaceBright,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: spacing.md
@@ -164,13 +183,13 @@ export const listStyles = StyleSheet.create({
   commitButtonSecondary: {
     backgroundColor: 'transparent',
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.borderSubtle
+    borderColor: colors.glassEdge
   },
   generateButton: {
-    width: 42,
-    minHeight: 42,
-    borderRadius: radii.button,
-    backgroundColor: colors.bgRaised,
+    width: 44,
+    minHeight: 44,
+    borderRadius: 22,
+    backgroundColor: colors.glassPressed,
     alignItems: 'center',
     justifyContent: 'center'
   },

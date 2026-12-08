@@ -4,42 +4,7 @@ import { colors, spacing, typography, radii } from '../theme/mobile-theme'
 export const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.bgBase
-  },
-  topRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: spacing.md,
-    paddingTop: spacing.sm,
-    paddingBottom: spacing.sm,
-    gap: spacing.sm
-  },
-  backButton: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    alignItems: 'center',
-    justifyContent: 'center'
-  },
-  iconButton: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    alignItems: 'center',
-    justifyContent: 'center'
-  },
-  titleWrap: {
-    flex: 1
-  },
-  heading: {
-    fontSize: 20,
-    fontWeight: '700',
-    color: colors.textPrimary
-  },
-  subheading: {
-    fontSize: typography.metaSize,
-    color: colors.textSecondary,
-    marginTop: 1
+    backgroundColor: colors.groupedBg
   },
   scroll: {
     paddingHorizontal: spacing.lg,
@@ -52,28 +17,27 @@ export const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
+    paddingHorizontal: spacing.lg,
     marginBottom: spacing.sm
   },
   sectionHeading: {
-    fontSize: typography.metaSize,
+    fontSize: typography.subheadSize,
     fontWeight: '600',
-    color: colors.textSecondary,
-    textTransform: 'uppercase',
-    letterSpacing: 0.5
+    color: colors.textSecondary
   },
   card: {
-    backgroundColor: colors.bgPanel,
-    borderRadius: radii.card,
+    backgroundColor: colors.groupedCard,
+    borderRadius: radii.group,
     overflow: 'hidden'
   },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
     paddingVertical: spacing.md,
-    paddingHorizontal: spacing.md + 2
+    paddingHorizontal: spacing.lg
   },
   rowPressed: {
-    backgroundColor: colors.bgRaised
+    backgroundColor: colors.glassPressed
   },
   rowMain: {
     flex: 1,
@@ -90,7 +54,7 @@ export const styles = StyleSheet.create({
     marginLeft: spacing.sm
   },
   rowTitle: {
-    fontSize: typography.bodySize,
+    fontSize: typography.subheadSize + 1,
     fontWeight: '500',
     color: colors.textPrimary
   },
@@ -100,8 +64,8 @@ export const styles = StyleSheet.create({
   },
   separator: {
     height: StyleSheet.hairlineWidth,
-    backgroundColor: colors.borderSubtle,
-    marginHorizontal: spacing.md
+    backgroundColor: colors.separator,
+    marginLeft: spacing.lg
   },
   usageRow: {
     flexDirection: 'row',
@@ -125,7 +89,7 @@ export const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'flex-start',
     gap: spacing.sm,
-    paddingHorizontal: spacing.sm,
+    paddingHorizontal: spacing.lg,
     paddingTop: spacing.sm
   },
   footerHintText: {

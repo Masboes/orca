@@ -10,7 +10,9 @@ import {
 } from '../src/transport/pre-profile-pairing-coordinator'
 import type { ConnectionLogEntry } from '../src/transport/types'
 import { useRefreshHostClient } from '../src/transport/client-context'
-import { colors, spacing, radii, typography } from '../src/theme/mobile-theme'
+import { colors, spacing, typography } from '../src/theme/mobile-theme'
+import { GlassCircleButton } from '../src/theme/glass-circle-button'
+import { capsuleButtonStyles } from '../src/theme/capsule-button-styles'
 import { ConnectionLog } from '../src/components/ConnectionLog'
 import {
   loadMobileOnboardingSteps,
@@ -143,9 +145,11 @@ export default function PairConfirmScreen() {
 
   return (
     <View ref={setPairConfirmRootRef} style={[styles.container, containerPadding]}>
-      <Pressable style={styles.backButton} onPress={cancel}>
-        <ChevronLeft size={22} color={colors.textSecondary} />
-      </Pressable>
+      <View style={styles.backButton}>
+        <GlassCircleButton onPress={cancel} accessibilityLabel="Back">
+          <ChevronLeft size={22} color={colors.textPrimary} strokeWidth={2} />
+        </GlassCircleButton>
+      </View>
 
       <View style={styles.content}>
         {offer && resolvedStatus === 'awaiting-confirm' && (
@@ -202,11 +206,7 @@ const styles = StyleSheet.create({
     padding: spacing.lg
   },
   backButton: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignSelf: 'flex-start',
     marginBottom: spacing.sm
   },
   content: {
@@ -240,30 +240,19 @@ const styles = StyleSheet.create({
     alignSelf: 'center'
   },
   primaryButton: {
+    ...capsuleButtonStyles.primary,
     width: '100%',
-    backgroundColor: colors.textPrimary,
-    paddingHorizontal: spacing.xl,
-    paddingVertical: spacing.sm + 2,
-    borderRadius: radii.button,
-    alignItems: 'center',
     marginBottom: spacing.sm
   },
   primaryButtonText: {
-    color: colors.bgBase,
-    fontSize: typography.bodySize,
-    fontWeight: '600'
+    ...capsuleButtonStyles.primaryText
   },
   secondaryButton: {
-    width: '100%',
-    paddingHorizontal: spacing.xl,
-    paddingVertical: spacing.sm + 2,
-    borderRadius: radii.button,
-    alignItems: 'center'
+    ...capsuleButtonStyles.secondary,
+    width: '100%'
   },
   secondaryButtonText: {
-    color: colors.textSecondary,
-    fontSize: typography.bodySize,
-    fontWeight: '500'
+    ...capsuleButtonStyles.secondaryText
   },
   connectingText: {
     color: colors.textSecondary,
