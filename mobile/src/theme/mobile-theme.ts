@@ -55,6 +55,10 @@ export const darkColors = {
   agentWorking: '#eab308',
   agentDone: '#10b981',
   agentAttention: '#ef4444',
+  // "Info" in status cues (renamed files, open issues): kept apart from the accent so it never reads as red.
+  statusBlue: '#3b82f6',
+  // The focused worktree's left bar.
+  focusMark: '#a1a1a1',
 
   statusGreen: '#22c55e',
   statusAmber: '#f59e0b',
@@ -124,11 +128,14 @@ export const lightColors: ThemeColors = {
   recordingTint: '#f0e3d9',
   // A warm veil rather than a black one: the page stays legible under a sheet.
   scrim: 'rgba(31,30,27,0.3)',
-  controlTrackOff: '#d9d4c8',
+  controlTrackOff: '#c6bfae',
   // Same meaning as desktop (moving / done / needs you), in earth tones that sit on paper.
   agentWorking: '#c08a2e',
   agentDone: '#5e8a4a',
   agentAttention: '#b84a36',
+  // A slate blue, so renamed and open read apart from deleted and urgent now that the accent is clay.
+  statusBlue: '#46637f',
+  focusMark: '#ad5434',
 
   statusGreen: '#4d7a3e',
   statusAmber: '#a3621a',
@@ -141,7 +148,7 @@ export const lightColors: ThemeColors = {
   diffAddedBg: 'rgba(77, 122, 62, 0.11)',
   diffDeletedBg: 'rgba(180, 65, 47, 0.1)',
 
-  syntaxComment: '#7a8a63',
+  syntaxComment: '#5a6a45',
   syntaxKeyword: '#8a4a6e',
   syntaxString: '#9a4f2f',
   syntaxNumber: '#4d7a5e',

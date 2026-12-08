@@ -40,10 +40,13 @@ export const paperSegments = {
     borderRadius: 999,
     padding: 3
   },
-  segment: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 999 },
-  segmentOn: {
-    backgroundColor: colors.surfaceElevated,
+  // Every segment reserves the edge, so choosing one never shifts its neighbours.
+  segment: {
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 999,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.borderSubtle
-  }
+    borderColor: 'transparent'
+  },
+  segmentOn: { backgroundColor: colors.surfaceElevated, borderColor: colors.borderSubtle }
 } as const satisfies Record<string, ViewStyle>

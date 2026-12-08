@@ -356,6 +356,7 @@ export function FloatingDictationPad(props: Props) {
                 glassKey,
                 // After the glass rim: a clay edge while recording, in every look, so silence is still obvious.
                 isRecording && styles.micRecording,
+                isRecording && !glassKey && styles.micRecordingWash,
                 drag && styles.micDragging
               ]}
               accessible

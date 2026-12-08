@@ -92,11 +92,8 @@ export const padStyles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center'
   },
-  // Restrained clay: an edge and a faint wash, never a red alarm.
-  micRecording: {
-    borderColor: colors.recordingAccent,
-    borderWidth: 2,
-    backgroundColor: colors.recordingTint
-  },
+  // Restrained clay: an edge, plus a faint wash on the solid pad (glass stays frosted).
+  micRecording: { borderColor: colors.recordingAccent, borderWidth: 2 },
+  micRecordingWash: { backgroundColor: colors.recordingTint },
   micDragging: { transform: [{ scale: 1.08 }], borderColor: colors.textSecondary }
 })

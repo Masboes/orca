@@ -1451,20 +1451,20 @@ function getLinearIssueGroup(
     return {
       key: `assignee:${issue.assignee?.id ?? issue.assignee?.displayName ?? 'unassigned'}`,
       label: issue.assignee?.displayName ?? 'Unassigned',
-      color: colors.accentBlue
+      color: colors.statusBlue
     }
   }
   if (groupBy === 'priority') {
     return {
       key: `priority:${issue.priority}`,
       label: getLinearPriorityLabel(issue.priority),
-      color: issue.priority === 1 ? colors.statusRed : colors.accentBlue
+      color: issue.priority === 1 ? colors.statusRed : colors.statusBlue
     }
   }
   if (groupBy === 'team') {
     return { key: `team:${issue.team.id}`, label: issue.team.name, color: issue.state.color }
   }
-  return { key: 'all', label: 'Issues', color: colors.accentBlue }
+  return { key: 'all', label: 'Issues', color: colors.statusBlue }
 }
 
 function groupLinearIssues(
@@ -1474,7 +1474,7 @@ function groupLinearIssues(
 ): LinearIssueSection[] {
   const sorted = [...issues].sort((a, b) => compareLinearIssues(a, b, orderBy))
   if (groupBy === 'none') {
-    return [{ key: 'all', label: 'Issues', color: colors.accentBlue, issues: sorted }]
+    return [{ key: 'all', label: 'Issues', color: colors.statusBlue, issues: sorted }]
   }
   const sections = new Map<
     string,
@@ -2048,7 +2048,7 @@ function taskRepositoryMeta(
   return {
     key: item.source.team.id,
     label: item.source.team.name,
-    color: item.source.state.color || colors.accentBlue
+    color: item.source.state.color || colors.statusBlue
   }
 }
 
@@ -8094,7 +8094,7 @@ export default function MobileTasksScreen() {
             title: result.title ?? title,
             description: createBody.trim(),
             url: result.url ?? '',
-            state: { name: 'Open', type: 'unstarted', color: colors.accentBlue },
+            state: { name: 'Open', type: 'unstarted', color: colors.statusBlue },
             team,
             labels: [],
             priority: 0,

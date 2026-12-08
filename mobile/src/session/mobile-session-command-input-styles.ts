@@ -73,9 +73,8 @@ export const mobileSessionCommandInputStyles = StyleSheet.create({
   accessoryBar: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: 4,
     paddingLeft: spacing.sm,
-    paddingVertical: 3,
     borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: colors.borderSubtle,
     backgroundColor: colors.bgPanel
@@ -96,14 +95,15 @@ export const mobileSessionCommandInputStyles = StyleSheet.create({
   accessoryContent: {
     paddingHorizontal: spacing.sm,
     paddingVertical: spacing.xs,
-    gap: 6
+    gap: spacing.xs
   },
   // A paper bead: fresh paper on the parchment bar, a hairline edge, fully round ends.
+  // Padding gives back the edge's 1 dp, so the dock keeps its height and the terminal its rows.
   accessoryKey: {
     ...paperBead,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.xs + 1,
-    minWidth: 40,
+    paddingHorizontal: spacing.sm + 1,
+    paddingVertical: spacing.xs - 1,
+    minWidth: 36,
     alignItems: 'center'
   },
   // The keyboard and image buttons match the chip's height, so the row reads as one line.
@@ -126,8 +126,7 @@ export const mobileSessionCommandInputStyles = StyleSheet.create({
   accessoryKeyText: {
     color: colors.textSecondary,
     fontSize: 12,
-    fontWeight: '500',
-    letterSpacing: 0.2
+    fontFamily: typography.monoFamily
   },
   accessoryKeyTextActive: {
     color: colors.bgBase,
@@ -144,8 +143,8 @@ export const mobileSessionCommandInputStyles = StyleSheet.create({
     ...paperBead,
     paddingHorizontal: spacing.sm + 2,
     paddingVertical: 0,
-    minWidth: 40,
-    height: 30
+    minWidth: 36,
+    height: 28
   },
   keyboardDismissGlyph: {
     alignItems: 'center',

@@ -142,7 +142,7 @@ export function statusColor(status: MobileGitFileStatus): string {
     case 'deleted':
       return colors.statusRed
     case 'renamed':
-      return colors.accentBlue
+      return colors.statusBlue
     case 'untracked':
       return colors.statusAmber
     case 'modified':

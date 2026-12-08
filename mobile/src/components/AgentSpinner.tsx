@@ -6,7 +6,7 @@ import type { AgentWorkingMode } from '../../../src/shared/agent-status-types'
 
 type WorktreeStatus = 'working' | 'active' | 'permission' | 'done' | 'inactive'
 
-// Why: colors and sizing are 1:1 with the desktop StatusIndicator
+// Why: meaning and sizing are 1:1 with the desktop StatusIndicator (dark uses its exact hues)
 // (src/renderer/src/components/sidebar/StatusIndicator.tsx) so the mobile
 // worktree list reads identically to the sidebar — same yellow spinner for
 // 'working', same emerald dot for 'active'/'done', same neutral-500 @ 40%

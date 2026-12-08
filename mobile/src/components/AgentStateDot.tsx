@@ -4,7 +4,7 @@ import { Animated, Easing, StyleSheet, View } from 'react-native'
 import { colors } from '../theme/mobile-theme'
 import type { AgentDotState } from '../worktree/agent-row-display'
 
-// Per-agent state indicator, 1:1 with desktop AgentStateDot
+// Per-agent state indicator, same meaning as desktop AgentStateDot (dark uses its exact hues)
 // (src/renderer/src/components/AgentStateDot.tsx): yellow spinner for 'working',
 // emerald for 'done', red for blocked/waiting/interrupted (attention), neutral
 // for idle. Distinct from the worktree-level AgentSpinner, which collapses the

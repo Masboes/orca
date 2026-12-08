@@ -218,9 +218,8 @@ const styles = StyleSheet.create({
   // desktop sidebar's selected-card treatment (raised fill + left accent).
   worktreeRowActive: {
     backgroundColor: colors.bgPanel,
-    // The theme accent (clay in light): one of the few places it shows, so the
-    // focused worktree is found at a glance without a loud fill.
-    borderLeftColor: colors.accentBlue
+    // Clay in light, one of the few places the accent shows; neutral grey in dark.
+    borderLeftColor: colors.focusMark
   },
   indicatorCol: {
     width: 20,
