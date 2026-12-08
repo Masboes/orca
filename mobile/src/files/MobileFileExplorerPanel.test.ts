@@ -49,6 +49,8 @@ vi.mock('react-native', async () => {
   }
 })
 
+// Glass rims draw with react-native-svg and expo-linear-gradient, which need the real native modules.
+vi.mock('../theme/glass-surface', () => ({ GlassSpecular: () => null, GlassEndFade: () => null }))
 vi.mock('react-native-safe-area-context', () => ({
   SafeAreaView: 'SafeAreaView'
 }))
