@@ -104,11 +104,12 @@ describe('session route offline-compose wiring', () => {
   })
 
   it('keeps the live/buffered mode toggle reachable offline', () => {
+    // The toggle lives in the session sheet; it stays usable whenever composing is possible, offline included.
     const modeToggle = routeSlice(
-      'liveInputEnabled && styles.accessoryKeyActive',
-      'onPress={toggleLiveInput}'
+      "label: liveInputEnabled ? 'Type a line first'",
+      'onPress: toggleLiveInput'
     )
-    expect(modeToggle).toContain('disabled={!canCompose}')
+    expect(modeToggle).toContain('disabled: !canCompose')
   })
 
   it('tells the live-input commit hook about connection loss so stale mirror state resets', () => {

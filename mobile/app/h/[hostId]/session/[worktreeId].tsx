@@ -4707,63 +4707,6 @@ export default function SessionScreen() {
                     contentContainerStyle={styles.accessoryContent}
                     keyboardShouldPersistTaps="always"
                   >
-                    <Pressable
-                      style={({ pressed }) => [
-                        styles.accessoryKey,
-                        pressed && styles.accessoryKeyPressed,
-                        !canSend && styles.accessoryKeyDisabled
-                      ]}
-                      disabled={!canSend}
-                      onPress={() => {
-                        if (activeHandle) {
-                          void toggleDisplayMode(activeHandle)
-                        }
-                      }}
-                      accessibilityLabel={
-                        isTerminalPhoneDisplayMode(activeHandle, terminalModes)
-                          ? 'Switch to desktop mode'
-                          : 'Switch to phone mode'
-                      }
-                    >
-                      {isTerminalPhoneDisplayMode(activeHandle, terminalModes) ? (
-                        <Monitor
-                          size={14}
-                          color={canSend ? colors.textSecondary : colors.textMuted}
-                        />
-                      ) : (
-                        <Smartphone
-                          size={14}
-                          color={canSend ? colors.textSecondary : colors.textMuted}
-                        />
-                      )}
-                    </Pressable>
-                    <Pressable
-                      style={({ pressed }) => [
-                        styles.accessoryKey,
-                        liveInputEnabled && styles.accessoryKeyActive,
-                        pressed && styles.accessoryKeyPressed,
-                        !canCompose && styles.accessoryKeyDisabled
-                      ]}
-                      // Why: offline, live mode is dead but the buffered box still composes — keep the escape hatch tappable (#6713).
-                      disabled={!canCompose}
-                      onPress={toggleLiveInput}
-                      accessibilityLabel={
-                        liveInputEnabled
-                          ? 'Switch to buffered command input'
-                          : 'Switch to live terminal input'
-                      }
-                    >
-                      <ChevronsRight
-                        size={14}
-                        color={
-                          liveInputEnabled
-                            ? colors.bgBase
-                            : canCompose
-                              ? colors.textSecondary
-                              : colors.textMuted
-                        }
-                      />
-                    </Pressable>
                     {canPaste && (
                       <Pressable
                         style={({ pressed }) => [
@@ -5008,6 +4951,39 @@ export default function SessionScreen() {
                   onPress: () => handlePanelTap('sourceControl')
                 }
               ]),
+          // Rarely used terminal modes live here, off the key row: a stray tap on buffered input hid the pad.
+          ...(activeHandle &&
+          !activeMarkdownTab &&
+          !activeFileTab &&
+          !activeBrowserTab &&
+          !showNativeChat
+            ? [
+                isTerminalPhoneDisplayMode(activeHandle, terminalModes)
+                  ? {
+                      label: 'Desktop size',
+                      hint: 'Show the terminal at the desktop width, scaled down',
+                      icon: Monitor,
+                      disabled: !canSend,
+                      onPress: () => void toggleDisplayMode(activeHandle)
+                    }
+                  : {
+                      label: 'Phone size',
+                      hint: 'Fit the terminal to this screen',
+                      icon: Smartphone,
+                      disabled: !canSend,
+                      onPress: () => void toggleDisplayMode(activeHandle)
+                    },
+                {
+                  label: liveInputEnabled ? 'Type a line first' : 'Live input',
+                  hint: liveInputEnabled
+                    ? 'Compose a whole line, then send it (hides the pad)'
+                    : 'Every key goes straight to the terminal',
+                  icon: ChevronsRight,
+                  disabled: !canCompose,
+                  onPress: toggleLiveInput
+                }
+              ]
+            : []),
           {
             label: 'More',
             icon: MoreHorizontal,
