@@ -23,8 +23,8 @@ const AREA_ORDER: MobileGitStagingArea[] = ['unstaged', 'untracked', 'staged']
 
 const AREA_TITLES: Record<MobileGitStagingArea, string> = {
   unstaged: 'Changes',
-  untracked: 'Untracked Files',
-  staged: 'Staged Changes'
+  untracked: 'Untracked files',
+  staged: 'Staged changes'
 }
 
 export const MOBILE_GIT_STATUS_LABELS: Record<MobileGitFileStatus, string> = {

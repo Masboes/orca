@@ -155,7 +155,7 @@ export function MobileSourceControlContent({ state }: Props) {
         </View>
       ) : sections.length === 0 ? (
         // Why: RN SectionList with empty `sections` often skips ListFooterComponent,
-        // which hid "Committed on Branch" when only branch files remain.
+        // which hid "Committed on branch" when only branch files remain.
         <ScrollView style={hubStyles.tabBody} contentContainerStyle={styles.listContent}>
           {branchCompareFooter}
         </ScrollView>

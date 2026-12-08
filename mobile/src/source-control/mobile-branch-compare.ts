@@ -11,7 +11,7 @@ export type MobileGitBranchCompareResult = GitBranchCompareResult
 export type MobileBranchCompareSection<
   TEntry extends MobileGitBranchChangeEntry = MobileGitBranchChangeEntry
 > = {
-  title: 'Committed on Branch'
+  title: 'Committed on branch'
   data: TEntry[]
 }
 
@@ -29,7 +29,7 @@ export function buildMobileBranchCompareSection<TEntry extends MobileGitBranchCh
     return null
   }
   return {
-    title: 'Committed on Branch',
+    title: 'Committed on branch',
     data: [...entries].sort(compareBranchEntries)
   }
 }

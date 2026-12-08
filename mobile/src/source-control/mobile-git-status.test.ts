@@ -31,8 +31,8 @@ describe('mobile source control status helpers', () => {
 
     expect(sections.map((section) => section.title)).toEqual([
       'Changes',
-      'Untracked Files',
-      'Staged Changes'
+      'Untracked files',
+      'Staged changes'
     ])
   })
 

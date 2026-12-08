@@ -18,7 +18,7 @@ describe('mobile branch compare helpers', () => {
       { path: 'alpha.ts', status: 'added' }
     ])
 
-    expect(section?.title).toBe('Committed on Branch')
+    expect(section?.title).toBe('Committed on branch')
     expect(section?.data.map((entry) => entry.path)).toEqual(['alpha.ts', 'zeta.ts'])
   })
 

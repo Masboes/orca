@@ -9,7 +9,7 @@ import {
   type TextInputProps
 } from 'react-native'
 import { Search, X } from 'lucide-react-native'
-import { colors, radii, spacing, typography } from '../theme/mobile-theme'
+import { colors, spacing, typography } from '../theme/mobile-theme'
 
 // Why: toolbar/list chrome paints and settles after the open tap; native
 // autoFocus alone often fails to raise the soft keyboard on iOS/Android.
@@ -149,11 +149,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
-    // Keep search visually distinct from surrounding panels.
-    backgroundColor: colors.bgRaised,
-    borderWidth: 1,
-    borderColor: colors.borderSubtle,
-    borderRadius: radii.input,
+    // A quiet capsule, the way a search field sits in a bar; a hairline appears only on focus.
+    backgroundColor: colors.glassPressed,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: 'transparent',
+    borderRadius: 21,
     paddingLeft: spacing.md,
     paddingRight: spacing.xs,
     paddingVertical: Platform.OS === 'ios' ? spacing.sm : spacing.xs + 2
