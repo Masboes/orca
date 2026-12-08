@@ -1177,7 +1177,8 @@ export function HostScreen({
                 {section.icon === 'pin' && (
                   <Pin size={13} color={colors.textMuted} style={styles.sectionIcon} />
                 )}
-                {groupMode === 'repo' ? (
+                {/* Pinned is not a repo: its pin alone, no fallback folder beside it. */}
+                {groupMode === 'repo' && section.icon !== 'pin' ? (
                   <View style={styles.sectionRepoIcon}>
                     <MobileRepoIcon
                       repoIcon={repoSectionIcon}

@@ -221,12 +221,12 @@ const styles = StyleSheet.create({
   segmentActive: insetGroupedRules.segmentActive,
   segmentText: insetGroupedRules.segmentText,
   segmentTextActive: insetGroupedRules.segmentTextActive,
-  keyEntry: { padding: spacing.md + 2, gap: spacing.sm },
+  keyEntry: { paddingHorizontal: spacing.lg, paddingVertical: spacing.md, gap: spacing.sm },
+  // A recessed well in the white card, no outline; the button below is the one ink capsule.
   input: {
-    backgroundColor: colors.bgBase,
-    borderWidth: 1,
-    borderColor: colors.borderSubtle,
-    borderRadius: radii.row,
+    backgroundColor: colors.groupedBg,
+    borderRadius: radii.control,
+    minHeight: 44,
     color: colors.textPrimary,
     fontSize: typography.bodySize,
     paddingHorizontal: spacing.md,
@@ -234,12 +234,13 @@ const styles = StyleSheet.create({
   },
   saveButton: {
     alignSelf: 'flex-start',
-    backgroundColor: colors.surfaceBright,
-    borderRadius: radii.button,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm
+    justifyContent: 'center',
+    minHeight: 40,
+    backgroundColor: colors.textPrimary,
+    borderRadius: radii.capsule,
+    paddingHorizontal: spacing.lg
   },
-  saveDisabled: { opacity: 0.4 },
+  saveDisabled: { opacity: 0.25 },
   saveText: { color: colors.bgBase, fontWeight: '600', fontSize: typography.bodySize },
   offButton: { alignSelf: 'flex-start', paddingVertical: spacing.xs },
   removeText: { color: colors.statusRed, fontSize: typography.bodySize, fontWeight: '500' },
