@@ -1,6 +1,6 @@
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native'
 import { RotateCcw } from 'lucide-react-native'
-import { colors, radii, spacing, typography } from '../theme/mobile-theme'
+import { colors, spacing, typography } from '../theme/mobile-theme'
 import type { CodexResetCreditSummary } from './codex-reset-credit'
 
 export function CodexResetCreditAction({
@@ -83,28 +83,29 @@ const styles = StyleSheet.create({
     fontSize: typography.metaSize,
     color: colors.textSecondary
   },
+  // An M3 tonal button: a real action, but not the screen's main one.
   button: {
-    minHeight: 44,
-    width: 104,
+    minHeight: 40,
+    minWidth: 104,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: spacing.sm,
-    paddingHorizontal: spacing.md,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.borderSubtle,
-    borderRadius: radii.button,
-    backgroundColor: colors.bgRaised
+    paddingHorizontal: spacing.lg,
+    borderRadius: 20,
+    backgroundColor: colors.secondaryContainer
   },
   buttonPressed: {
-    opacity: 0.72
+    opacity: 0.85,
+    borderRadius: 12
   },
   buttonDisabled: {
-    opacity: 0.5
+    opacity: 0.38
   },
   buttonText: {
-    fontSize: typography.metaSize,
-    fontWeight: '600',
-    color: colors.textPrimary
+    fontSize: 14,
+    fontWeight: '500',
+    letterSpacing: 0.1,
+    color: colors.onSecondaryContainer
   }
 })

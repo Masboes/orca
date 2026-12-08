@@ -1,5 +1,13 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
-import { View, Text, SectionList, Pressable, Alert, RefreshControl } from 'react-native'
+import {
+  View,
+  Text,
+  SectionList,
+  Pressable,
+  Alert,
+  RefreshControl,
+  useWindowDimensions
+} from 'react-native'
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useFocusEffect, useLocalSearchParams, usePathname, useRouter } from 'expo-router'
 import {
@@ -141,6 +149,8 @@ export function HostScreen({
   const insets = useSafeAreaInsets()
   // Why: cap and center the list on wide/tablet canvases; on phones isWideLayout is false so it stays edge-to-edge.
   const { isWideLayout, contentMaxWidth } = useResponsiveLayout()
+  // Below ~380 dp the sort and group chips drop their icons so their labels still fit.
+  const compactToolbar = useWindowDimensions().width < 380
   const [initialCache] = useState(() =>
     hostId ? (getCachedWorktrees(hostId) as Worktree[] | null) : null
   )
@@ -1025,14 +1035,14 @@ export function HostScreen({
             </Pressable>
 
             <Pressable style={styles.modeButton} onPress={() => setShowSortPicker(true)}>
-              <SlidersHorizontal size={14} color={colors.textSecondary} />
+              {compactToolbar ? null : <SlidersHorizontal size={14} color={colors.textSecondary} />}
               <Text style={styles.sortLabel} numberOfLines={1}>
                 {selectedSortLabel}
               </Text>
             </Pressable>
 
             <Pressable style={styles.modeButton} onPress={() => setShowGroupPicker(true)}>
-              <Layers size={14} color={colors.textSecondary} />
+              {compactToolbar ? null : <Layers size={14} color={colors.textSecondary} />}
               <Text style={styles.sortLabel} numberOfLines={1}>
                 {groupMode === 'none'
                   ? 'Group'

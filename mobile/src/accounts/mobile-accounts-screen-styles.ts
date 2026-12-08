@@ -42,12 +42,14 @@ export const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
+    paddingHorizontal: spacing.lg,
     marginBottom: spacing.sm
   },
   sectionHeading: {
     ...settings.groupHeading,
     marginTop: 0,
-    marginBottom: 0
+    marginBottom: 0,
+    paddingHorizontal: 0
   },
   card: settings.section,
   row: settings.row,

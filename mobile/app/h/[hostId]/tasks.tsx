@@ -13847,26 +13847,30 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm
   },
+  // An inset tonal notice rather than a ruled band.
   errorBanner: {
+    marginHorizontal: spacing.md,
+    marginBottom: spacing.sm,
     paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.sm,
-    backgroundColor: colors.bgPanel,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.borderSubtle
+    paddingVertical: spacing.md,
+    borderRadius: 12,
+    backgroundColor: colors.errorContainer
   },
   errorText: {
-    color: colors.statusRed,
-    fontSize: 13
+    color: colors.onErrorContainer,
+    fontSize: 14,
+    lineHeight: 20
   },
   sourceErrorBanner: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
+    marginHorizontal: spacing.md,
+    marginBottom: spacing.sm,
     paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.sm,
-    backgroundColor: colors.bgPanel,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.borderSubtle
+    paddingVertical: spacing.md,
+    borderRadius: 12,
+    backgroundColor: colors.surfaceContainerHigh
   },
   sourceErrorCopy: {
     flex: 1,
