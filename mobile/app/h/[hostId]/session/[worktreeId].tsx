@@ -2464,9 +2464,10 @@ export default function SessionScreen() {
   }, [])
 
   const pendingForegroundRecoveryRef = useRef(false)
+  // Why: a ref, so an effect rebind while away keeps the departure time; null = unknown, no resync.
+  const leftActiveAtRef = useRef<number | null>(null)
   useEffect(() => {
     let previousAppState: AppStateStatus | null = AppState.currentState
-    let leftActiveAt = 0
     const sub = AppState.addEventListener('change', (nextAppState: AppStateStatus) => {
       const shouldRecover = shouldRecoverTerminalOnAppStateChange(
         previousAppState,
@@ -2477,10 +2478,12 @@ export default function SessionScreen() {
         previousAppState,
         nextAppState,
         Platform.OS,
-        Date.now() - leftActiveAt
+        leftActiveAtRef.current === null ? 0 : Date.now() - leftActiveAtRef.current
       )
-      if (previousAppState === 'active' && nextAppState !== 'active') {
-        leftActiveAt = Date.now()
+      if (nextAppState === 'active') {
+        leftActiveAtRef.current = null
+      } else if (previousAppState === 'active') {
+        leftActiveAtRef.current = Date.now()
       }
       previousAppState = nextAppState
       if (shouldResync) {

@@ -246,13 +246,17 @@ describe('android foreground resync', () => {
     expect(harness.subscribeToTerminal).not.toHaveBeenCalled()
   })
 
-  it('is wired to AppState with the time away measured from the last active state', () => {
+  it('is wired to AppState with the time away kept across listener rebinds', () => {
     const handler = sliceSessionSource(
       'const shouldResync = shouldResyncTerminalOnAndroidForeground(',
       'if (!shouldRecover) {'
     )
-    expect(handler).toContain('Date.now() - leftActiveAt')
-    expect(handler).toContain("previousAppState === 'active' && nextAppState !== 'active'")
+    // Why this matters: an unknown departure (listener bound while away) must not count as a long absence.
+    expect(handler).toContain(
+      'leftActiveAtRef.current === null ? 0 : Date.now() - leftActiveAtRef.current'
+    )
+    expect(handler).toContain("} else if (previousAppState === 'active') {")
+    expect(sessionSource).toContain('const leftActiveAtRef = useRef<number | null>(null)')
     expect(handler).toContain('resyncActiveTerminalAfterForeground({')
   })
 })
