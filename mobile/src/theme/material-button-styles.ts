@@ -2,7 +2,7 @@ import { StyleSheet } from 'react-native'
 import { colors, spacing } from './mobile-theme'
 import { shape, typeScale } from './material-expressive-tokens'
 
-// M3 common buttons at the small (40 dp) size: pill shaped, labelLarge text.
+// M3 common buttons with a 44 dp minimum target: pill shaped, labelLarge text.
 // Filled is the one main action on a screen, tonal a strong second, outlined
 // and text buttons the quiet alternatives.
 const base = {
@@ -10,7 +10,7 @@ const base = {
   alignItems: 'center',
   justifyContent: 'center',
   gap: spacing.sm,
-  minHeight: 40,
+  minHeight: 44,
   paddingHorizontal: spacing.xl,
   borderRadius: shape.full
 } as const
@@ -24,7 +24,7 @@ export const materialButtonStyles = StyleSheet.create({
   outlinedLabel: { ...typeScale.labelLarge, color: colors.onSurfaceVariant },
   text: { ...base, paddingHorizontal: spacing.md },
   textLabel: { ...typeScale.labelLarge, color: colors.primary },
-  // Pressed: the corners tighten (the Expressive shape morph) under a state layer.
-  pressed: { borderRadius: shape.medium, opacity: 0.88 },
+  // Pressed: the corners tighten (the Expressive shape morph); no fade, so labels keep their contrast.
+  pressed: { borderRadius: shape.medium },
   disabled: { opacity: 0.38 }
 })

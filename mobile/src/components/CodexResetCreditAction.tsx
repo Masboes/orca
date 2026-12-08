@@ -86,7 +86,8 @@ const styles = StyleSheet.create({
   // An M3 tonal button: a real action, but not the screen's main one.
   button: {
     minHeight: 44,
-    minWidth: 104,
+    // Fixed so the busy label does not reflow the text beside it.
+    width: 112,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',

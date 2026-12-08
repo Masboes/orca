@@ -162,8 +162,9 @@ const baseStyles = StyleSheet.create({
   bulkButtonDisabled: {
     opacity: 0.45
   },
+  // Shape morph instead of a fade, so the label keeps its contrast.
   bulkButtonPressed: {
-    opacity: 0.75
+    borderRadius: shape.medium
   },
   bulkButtonText: {
     ...typeScale.labelLarge,
@@ -186,8 +187,9 @@ const baseStyles = StyleSheet.create({
   createPrButtonDisabled: {
     backgroundColor: colors.surfaceContainerHighest
   },
+  // Shape morph instead of a fade, so the label keeps its contrast.
   createPrButtonPressed: {
-    opacity: 0.78
+    borderRadius: shape.medium
   },
   createPrButtonText: {
     ...typeScale.labelLarge,

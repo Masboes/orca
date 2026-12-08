@@ -1034,14 +1034,22 @@ export function HostScreen({
               </Text>
             </Pressable>
 
-            <Pressable style={styles.modeButton} onPress={() => setShowSortPicker(true)}>
+            <Pressable
+              style={styles.modeButton}
+              onPress={() => setShowSortPicker(true)}
+              accessibilityLabel={`Sort: ${selectedSortLabel}`}
+            >
               {compactToolbar ? null : <SlidersHorizontal size={14} color={colors.textSecondary} />}
               <Text style={styles.sortLabel} numberOfLines={1}>
                 {selectedSortLabel}
               </Text>
             </Pressable>
 
-            <Pressable style={styles.modeButton} onPress={() => setShowGroupPicker(true)}>
+            <Pressable
+              style={styles.modeButton}
+              onPress={() => setShowGroupPicker(true)}
+              accessibilityLabel="Group workspaces"
+            >
               {compactToolbar ? null : <Layers size={14} color={colors.textSecondary} />}
               <Text style={styles.sortLabel} numberOfLines={1}>
                 {groupMode === 'none'
@@ -1061,6 +1069,7 @@ export function HostScreen({
               onPress={() => navigateFromHostList(`/h/${hostId}/accounts`)}
               disabled={connState !== 'connected'}
               accessibilityLabel="Accounts"
+              hitSlop={TOOLBAR_HIT_SLOP}
             >
               <UserCircle
                 size={20}
@@ -1073,6 +1082,7 @@ export function HostScreen({
               onPress={() => navigateFromHostList(`/h/${hostId}/tasks`)}
               disabled={connState !== 'connected'}
               accessibilityLabel="Tasks"
+              hitSlop={TOOLBAR_HIT_SLOP}
             >
               <List
                 size={20}
@@ -1084,6 +1094,7 @@ export function HostScreen({
               style={styles.searchToggle}
               onPress={() => setShowSearch((s) => !s)}
               accessibilityLabel={showSearch ? 'Close search' : 'Search'}
+              hitSlop={TOOLBAR_HIT_SLOP}
             >
               {showSearch ? (
                 <X size={20} color={colors.textSecondary} />
@@ -1425,6 +1436,9 @@ export function HostScreen({
 }
 
 // On wide layouts the sidebar hosts the list, so this route is just the empty detail pane.
+// 36 × 40 dp toolbar buttons reach a 44 dp target without overlapping their 6 dp-apart neighbours.
+const TOOLBAR_HIT_SLOP = { top: 4, bottom: 4, left: 3, right: 3 }
+
 export default function HostWorktreeRoute() {
   const { isWideLayout } = useResponsiveLayout()
   if (isWideLayout) {

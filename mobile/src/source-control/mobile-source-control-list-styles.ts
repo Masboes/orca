@@ -175,7 +175,7 @@ export const listStyles = StyleSheet.create({
     opacity: 0.45
   },
   commitButtonPressed: {
-    opacity: 0.75
+    borderRadius: shape.medium
   },
   commitButtonText: {
     ...typeScale.labelLarge,

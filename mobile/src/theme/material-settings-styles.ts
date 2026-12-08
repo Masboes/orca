@@ -52,6 +52,7 @@ export const materialSettingsStyles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     alignItems: 'center',
+    alignContent: 'center',
     columnGap: spacing.lg,
     rowGap: spacing.sm,
     minHeight: 60,

@@ -354,7 +354,8 @@ const styles = StyleSheet.create({
     gap: spacing.sm + 2,
     paddingLeft: spacing.md + 2
   },
-  rowContent: settings.rowContent,
+  // Not the shared minimum width: reorder rows never wrap, so the label must give way to the controls.
+  rowContent: { flex: 1, minWidth: 0 },
   rowLabel: settings.rowLabel,
   rowSublabel: settings.rowSublabel,
   keycap: {
