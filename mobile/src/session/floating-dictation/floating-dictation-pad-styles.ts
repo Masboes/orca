@@ -66,7 +66,6 @@ export const padStyles = StyleSheet.create({
   cornerTopLeft: offset(-REACH, -REACH),
   cornerBottomLeft: offset(-REACH, REACH),
   cornerBottomRight: offset(REACH, REACH),
-  escText: { fontSize: 13, fontWeight: '700', color: colors.textSecondary, letterSpacing: 0.3 },
   up: offset(0, -REACH),
   down: offset(0, REACH),
   left: offset(-REACH, 0),

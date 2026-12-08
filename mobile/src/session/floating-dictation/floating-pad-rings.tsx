@@ -1,6 +1,7 @@
-import { Pressable, Text } from 'react-native'
+import { Pressable } from 'react-native'
 import {
   ArrowDownToLine,
+  ArrowRightToLine,
   ArrowUpToLine,
   ChevronDown,
   ChevronUp,
@@ -18,6 +19,7 @@ import {
 } from '../../terminal/terminal-live-accessory-input'
 import { padStyles as styles } from './floating-dictation-pad-styles'
 import { GlassFill, useGlassKey } from './pad-glass'
+import { EscapeKeyIcon } from './escape-key-icon'
 import { usePadRightKey } from './pad-opacity'
 
 // xterm's Ctrl+End, the same bytes a hardware keyboard sends: jumps to the bottom of the output.
@@ -94,7 +96,7 @@ export function DictationRing({
         accessibilityLabel="Escape: interrupt"
       >
         <GlassFill />
-        <Text style={styles.escText}>Esc</Text>
+        <EscapeKeyIcon color={colors.textSecondary} />
       </Pressable>
       <Pressable
         style={[styles.satellite, styles.left, styles.enter, glass]}
@@ -123,7 +125,7 @@ export function DictationRing({
           accessibilityLabel="Tab: accept the suggestion"
         >
           <GlassFill />
-          <Text style={styles.escText}>Tab</Text>
+          <ArrowRightToLine size={22} color={colors.textSecondary} strokeWidth={2.3} />
         </Pressable>
       ) : (
         <Pressable
