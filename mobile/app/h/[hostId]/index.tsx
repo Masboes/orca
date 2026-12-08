@@ -13,6 +13,7 @@ import {
   ChevronRight,
   Plus,
   Moon,
+  Pencil,
   Filter,
   Check,
   UserCircle,
@@ -59,6 +60,7 @@ import { buildWorktreeNavigationActions } from '../../../src/agent-history/workt
 import { floatingWorkspaceSessionPath } from '../../../src/session/floating-workspace'
 import { ConfirmModal } from '../../../src/components/ConfirmModal'
 import { BottomDrawer } from '../../../src/components/BottomDrawer'
+import { TextInputModal } from '../../../src/components/TextInputModal'
 import { useHostProtocolGates } from '../../../src/components/HostProtocolGate'
 import { AuthFailedBanner } from '../../../src/components/AuthFailedBanner'
 import { HostDiagnosticsLink } from '../../../src/components/HostDiagnosticsLink'
@@ -191,6 +193,8 @@ export function HostScreen({
   const [showSortPicker, setShowSortPicker] = useState(false)
   const [showGroupPicker, setShowGroupPicker] = useState(false)
   const [showFilterModal, setShowFilterModal] = useState(false)
+  const [renameWorktree, setRenameWorktree] = useState<Worktree | null>(null)
+  const pendingRenameRef = useRef<Worktree | null>(null)
   // The sidebar's one button for filter, sort and group (they were a row of their own).
   const [showViewMenu, setShowViewMenu] = useState(false)
   const [actionTarget, setActionTarget] = useState<Worktree | null>(null)
@@ -765,6 +769,30 @@ export function HostScreen({
     collapsedGroups,
     workspaceStatuses
   })
+  const handleRenameWorktree = async (value: string) => {
+    const target = renameWorktree
+    setRenameWorktree(null)
+    const displayName = value.trim()
+    if (!client || !target || !displayName || displayName === target.displayName) {
+      return
+    }
+    // Shown at once; the refresh below brings back the server's name if the rename failed.
+    setWorktrees((prev) =>
+      prev.map((worktree) =>
+        worktree.worktreeId === target.worktreeId ? { ...worktree, displayName } : worktree
+      )
+    )
+    try {
+      await client.sendRequest('worktree.set', {
+        worktree: `id:${target.worktreeId}`,
+        displayName
+      })
+    } catch {
+      // The refresh restores the server's name.
+    }
+    void fetchWorktrees({ allowDuringModal: true })
+  }
+
   const existingWorktreePaths = useMemo(() => worktrees.map((w) => w.path), [worktrees])
 
   const { sectionListRef, onScrollToIndexFailed } = useActiveWorktreeScroll(sections)
@@ -1247,6 +1275,14 @@ export function HostScreen({
           setConfirmDelete(null)
           setActionTarget(null)
         }}
+        onAfterClose={() => {
+          // The rename dialog opens once the sheet's own window is gone (two native modals race).
+          const target = pendingRenameRef.current
+          pendingRenameRef.current = null
+          if (target) {
+            setRenameWorktree(target)
+          }
+        }}
       >
         {confirmDelete ? (
           <View>
@@ -1318,6 +1354,15 @@ export function HostScreen({
                       }
                     },
                     {
+                      label: 'Rename',
+                      icon: Pencil,
+                      disabled: connState !== 'connected',
+                      onPress: () => {
+                        pendingRenameRef.current = actionTarget
+                        setActionTarget(null)
+                      }
+                    },
+                    {
                       label: isWorktreePinned(actionTarget, pinnedIds) ? 'Unpin' : 'Pin',
                       onPress: () => {
                         togglePin(actionTarget.worktreeId)
@@ -1335,6 +1380,16 @@ export function HostScreen({
           />
         )}
       </BottomDrawer>
+
+      <TextInputModal
+        visible={renameWorktree != null}
+        title="Rename"
+        message="The name Orca shows for this workspace, here and on the desktop."
+        defaultValue={renameWorktree?.displayName || renameWorktree?.branch || ''}
+        placeholder="Workspace name"
+        onSubmit={(value) => void handleRenameWorktree(value)}
+        onCancel={() => setRenameWorktree(null)}
+      />
 
       {/* Host remove confirmation */}
       <ConfirmModal

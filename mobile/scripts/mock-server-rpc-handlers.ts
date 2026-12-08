@@ -161,6 +161,18 @@ export function handleRequest(
       )
       break
 
+    case 'worktree.set': {
+      // Display-name renames only; other metadata is ignored by the mock.
+      const params = (request.params ?? {}) as { worktree?: string; displayName?: string }
+      const id = params.worktree?.replace(/^id:/, '')
+      const target = fakeWorktrees.find((worktree) => worktree.worktreeId === id)
+      if (target && typeof params.displayName === 'string') {
+        target.displayName = params.displayName
+      }
+      respond(success(request.id, { worktree: target ?? null }))
+      break
+    }
+
     case 'repo.list':
       respond(success(request.id, { repos: FAKE_REPOS }))
       break
