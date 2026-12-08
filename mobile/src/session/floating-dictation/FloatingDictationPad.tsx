@@ -338,7 +338,7 @@ export function FloatingDictationPad(props: Props) {
       duration: targetOpacity < restOpacity ? 140 : 220,
       useNativeDriver: true
     }).start()
-  }, [drag, fade, restOpacity, targetOpacity])
+  }, [drag, fade, open, restOpacity, targetOpacity])
 
   return (
     <View

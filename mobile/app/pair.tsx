@@ -2,12 +2,15 @@ import { useCallback, useEffect, useState } from 'react'
 import { ActivityIndicator, Linking, Pressable, StyleSheet, Text, View } from 'react-native'
 import { useLocalSearchParams, useRouter } from 'expo-router'
 import { colors, radii, spacing, typography } from '../src/theme/mobile-theme'
+import { markLaunchHandled } from '../src/home/open-last-server'
 import { extractPairingCodeFromUrl } from '../src/transport/pairing'
 
 export default function PairRedirectScreen() {
   const router = useRouter()
   const params = useLocalSearchParams<{ code?: string }>()
   const [missingCode, setMissingCode] = useState(false)
+  // A pairing link is the launch's destination; backing out of it must not jump into a server.
+  useEffect(markLaunchHandled, [])
 
   const goHome = useCallback(() => {
     router.replace('/')

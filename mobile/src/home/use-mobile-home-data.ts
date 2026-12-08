@@ -17,7 +17,7 @@ import {
   sortHostsByName
 } from '../transport/host-catalog-selection'
 import { loadHostCatalog } from '../transport/host-store'
-import { launchDestinationOpened, takeLaunchServer } from './open-last-server'
+import { launchDestinationOpened, markLaunchHandled, takeLaunchServer } from './open-last-server'
 import type { HostCatalogEntry, HostProfile } from '../transport/types'
 import { fetchHomeHostWorktreeInfo } from '../worktree/home-host-worktree-fetch'
 import type { HomeWorktreeSummary, HostWorktreeInfo } from '../worktree/home-worktree-info'
@@ -133,6 +133,8 @@ export function useMobileHomeData() {
       }
       return () => {
         stale = true
+        // Leaving home before the launch check finished (Settings, pairing, a tap) ends it: no late jump.
+        markLaunchHandled()
       }
     }, [router])
   )
