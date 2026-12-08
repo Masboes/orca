@@ -1,8 +1,10 @@
-import type { ComponentProps, ReactNode } from 'react'
+import { useState, type ComponentProps, type ReactNode } from 'react'
 import { StyleSheet, Text, View } from 'react-native'
 import Animated, {
   Extrapolation,
   interpolate,
+  runOnJS,
+  useAnimatedReaction,
   useAnimatedScrollHandler,
   useAnimatedStyle,
   useSharedValue,
@@ -41,6 +43,16 @@ export function LargeTitleNavBar({
   scrollY?: SharedValue<number>
   trailing?: ReactNode
 }) {
+  // The compact title becomes the page's heading for TalkBack only once it has taken over from the large one.
+  const [isCollapsed, setCollapsed] = useState(false)
+  useAnimatedReaction(
+    () => (scrollY ? scrollY.value >= COLLAPSE_END : false),
+    (next, previous) => {
+      if (next !== previous) {
+        runOnJS(setCollapsed)(next)
+      }
+    }
+  )
   const collapsed = useAnimatedStyle(() => ({
     opacity: scrollY
       ? interpolate(scrollY.value, [COLLAPSE_START, COLLAPSE_END], [0, 1], Extrapolation.CLAMP)
@@ -50,7 +62,13 @@ export function LargeTitleNavBar({
     <View style={[insetGroupedStyles.readable, insetGroupedStyles.navRow, styles.bar]}>
       {scrollY ? (
         <Animated.View style={[styles.compact, collapsed]} pointerEvents="none">
-          <Text style={styles.compactTitle} numberOfLines={1} importantForAccessibility="no">
+          <Text
+            style={styles.compactTitle}
+            numberOfLines={1}
+            accessibilityRole="header"
+            importantForAccessibility={isCollapsed ? 'yes' : 'no'}
+            accessibilityElementsHidden={!isCollapsed}
+          >
             {title}
           </Text>
         </Animated.View>

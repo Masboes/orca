@@ -5,7 +5,7 @@ import { colors, depth } from './mobile-theme'
 
 const SIZE = 40
 
-/** A round glass button for the bar above a page: Back, Settings. 40 round with a 48 touch area. */
+/** A round glass button for the bar above a page: Back, Settings, Refresh. 40 round with a 56 touch area. */
 export function GlassCircleButton({
   onPress,
   accessibilityLabel,
@@ -23,7 +23,8 @@ export function GlassCircleButton({
     <Pressable
       onPress={onPress}
       disabled={disabled}
-      hitSlop={4}
+      // 40 round plus 8 on every side: the same reach as the 36 + 8 buttons these replaced, and more.
+      hitSlop={8}
       accessibilityRole={accessibilityRole}
       accessibilityLabel={accessibilityLabel}
       accessibilityState={{ disabled }}

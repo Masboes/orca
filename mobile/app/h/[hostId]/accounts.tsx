@@ -336,8 +336,13 @@ export default function AccountsScreen() {
         onBack={() => router.back()}
         trailing={
           <GlassCircleButton
-            onPress={refresh}
-            disabled={!client || refreshing || connState !== 'connected'}
+            // Busy, not disabled, while refreshing: a disabled button would dim its own spinner.
+            onPress={() => {
+              if (!refreshing) {
+                void refresh()
+              }
+            }}
+            disabled={!client || connState !== 'connected'}
             accessibilityLabel="Refresh accounts"
           >
             {refreshing ? (

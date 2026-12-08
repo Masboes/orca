@@ -33,10 +33,7 @@ type MobileSearchFieldProps = {
   accessibilityLabel?: string
 }
 
-/**
- * Raised search field used on list screens. Sits above the base/panel canvas
- * so it reads as a tappable control instead of chrome that blends into the list.
- */
+/** Search field for list screens: a quiet capsule that gains a clear edge on focus. */
 export function MobileSearchField({
   value,
   onChangeText,
@@ -104,7 +101,7 @@ export function MobileSearchField({
         value={value}
         onChangeText={onChangeText}
         placeholder={placeholder}
-        // Why: textSecondary keeps the hint readable on bgRaised; textMuted
+        // Why: textSecondary keeps the hint readable on the capsule's tint; textMuted
         // disappears against the raised shell and makes the field look empty.
         placeholderTextColor={colors.textSecondary}
         autoCapitalize="none"
@@ -160,7 +157,8 @@ const styles = StyleSheet.create({
   },
   shellFocused: {
     // Why: monochrome focus cue without burning the blue accent token
-    // (reserved for state/selection). textMuted reads clearly on bgRaised.
+    // (reserved for state/selection). textMuted reads clearly on the capsule's tint.
+    borderWidth: 1,
     borderColor: colors.textMuted
   },
   shellDisabled: {
@@ -193,7 +191,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
-    // Why: textMuted reads as a solid chip on bgRaised; borderSubtle was nearly
+    // Why: textMuted reads as a solid chip on the capsule's tint; borderSubtle was nearly
     // invisible and made the clear control feel like decorative chrome.
     backgroundColor: colors.textMuted
   }
