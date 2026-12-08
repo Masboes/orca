@@ -31,6 +31,7 @@ import { sweepLeftoverDictationClips } from '../src/dictation/cloud-dictation-re
 import { loadHostPictures } from '../src/home/host-pictures'
 import { loadDictationAutoSend } from '../src/dictation/dictation-auto-send'
 import { loadOpenLastServer } from '../src/home/open-last-server'
+import { loadSidebarWidthLocked } from '../src/layout/sidebar-width-lock'
 import {
   loadPadGlass,
   loadPadOpacity,
@@ -212,6 +213,7 @@ export default function RootLayout() {
     void loadPadRightKey()
     void loadPadScrollOpacity()
     void loadOpenLastServer()
+    void loadSidebarWidthLocked()
     void loadVoiceLook()
     void loadTalkTimerShown()
     void loadDictationCues()

@@ -14,6 +14,7 @@ import { useFocusEffect, useRouter } from 'expo-router'
 import {
   ChevronLeft,
   House,
+  Lock,
   Maximize2,
   ChevronRight,
   Info,
@@ -32,6 +33,7 @@ import {
 import { colors, radii, spacing, typography } from '../src/theme/mobile-theme'
 import { setOpenLastServer, useOpenLastServer } from '../src/home/open-last-server'
 import { setFullscreenMode, useFullscreenMode } from '../src/layout/fullscreen-mode'
+import { setSidebarWidthLocked, useSidebarWidthLocked } from '../src/layout/sidebar-width-lock'
 import {
   setAwakeWhileAgentWorks,
   setHideGestureLine,
@@ -49,6 +51,7 @@ export default function SettingsScreen() {
   const insets = useSafeAreaInsets()
   const fullscreen = useFullscreenMode()
   const openLastServer = useOpenLastServer()
+  const sidebarLocked = useSidebarWidthLocked()
   const hideGestureLine = useHideGestureLine()
   const awakeWhileAgentWorks = useAwakeWhileAgentWorks()
   const [pendingCredentialIds, setPendingCredentialIds] = useState<string[]>([])
@@ -134,6 +137,18 @@ export default function SettingsScreen() {
               thumbColor={colors.textPrimary}
             />
           </View>
+          <View style={styles.separator} />
+          <View style={styles.row}>
+            <Lock size={16} color={colors.textSecondary} />
+            <Text style={styles.rowLabel}>Lock sidebar width</Text>
+            <Switch
+              value={sidebarLocked}
+              onValueChange={(next) => void setSidebarWidthLocked(next).catch(() => {})}
+              accessibilityLabel="Lock sidebar width: its edge can no longer be dragged"
+              trackColor={{ false: colors.bgRaised, true: colors.textSecondary }}
+              thumbColor={colors.textPrimary}
+            />
+          </View>{' '}
           <View style={styles.separator} />
           <View style={styles.row}>
             <Maximize2 size={16} color={colors.textSecondary} />

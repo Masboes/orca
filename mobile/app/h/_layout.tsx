@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { View, StyleSheet, PanResponder, Pressable } from 'react-native'
+import { useSidebarWidthLocked } from '../../src/layout/sidebar-width-lock'
 import { Stack, useGlobalSearchParams, usePathname } from 'expo-router'
 import { colors } from '../../src/theme/mobile-theme'
 import { useResponsiveLayout } from '../../src/layout/responsive-layout'
@@ -68,6 +69,7 @@ export default function HostGroupLayout() {
   const pathname = usePathname()
   const [sidebarOpen, setSidebarOpen] = useState(true)
   const [sidebarWidth, setSidebarWidth] = useState(HOST_SIDEBAR_DEFAULT_WIDTH)
+  const widthLocked = useSidebarWidthLocked()
 
   // Refs keep the once-created PanResponder reading live values without
   // re-creating its handlers on every width/window change.
@@ -169,7 +171,7 @@ export default function HostGroupLayout() {
               onHideSidebar={canCollapseSidebar ? hideSidebar : undefined}
             />
             {/* Dedicated drag handle straddling the right border — see resizer note. */}
-            <View style={styles.resizeHandle} {...resizer.panHandlers} />
+            {widthLocked ? null : <View style={styles.resizeHandle} {...resizer.panHandlers} />}
           </View>
         ) : null}
         <View style={styles.detail}>
@@ -187,7 +189,7 @@ export default function HostGroupLayout() {
             />
             <View style={[styles.sidebarOverlay, { width: sidebarWidth }]}>
               <HostScreen embedded hostId={hostId} action={action} onHideSidebar={hideSidebar} />
-              <View style={styles.resizeHandle} {...resizer.panHandlers} />
+              {widthLocked ? null : <View style={styles.resizeHandle} {...resizer.panHandlers} />}
             </View>
           </>
         ) : null}

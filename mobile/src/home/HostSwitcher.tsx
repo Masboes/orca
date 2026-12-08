@@ -5,8 +5,8 @@ import { Image, Pressable, StyleSheet, Text, View } from 'react-native'
 import { ActionSheetModal, type ActionSheetAction } from '../components/ActionSheetModal'
 import { triggerSelection } from '../platform/haptics'
 import { colors, spacing } from '../theme/mobile-theme'
-import { selectConnectableHostProfiles, sortHostsByName } from '../transport/host-catalog-selection'
-import { loadHostCatalog } from '../transport/host-store'
+import { sortHostsByName } from '../transport/host-catalog-selection'
+import { loadHosts } from '../transport/host-store'
 import type { HostProfile } from '../transport/types'
 import { useHostPicture } from './host-pictures'
 
@@ -40,17 +40,20 @@ export function HostSwitcherButton({
   statusDot: ReactNode
 }) {
   const router = useRouter()
-  const [hosts, setHosts] = useState<HostProfile[] | null>(null)
+  const [open, setOpen] = useState(false)
+  const [hosts, setHosts] = useState<HostProfile[]>([])
 
-  const open = () => {
+  const show = () => {
     triggerSelection()
-    void loadHostCatalog()
-      .then((catalog) => setHosts(sortHostsByName(selectConnectableHostProfiles(catalog))))
+    // Open at once; the list fills when the stored servers are read.
+    setOpen(true)
+    void loadHosts()
+      .then((profiles) => setHosts(sortHostsByName(profiles)))
       .catch(() => setHosts([]))
   }
 
   const actions: ActionSheetAction[] = [
-    ...(hosts ?? []).map((host) => ({
+    ...hosts.map((host) => ({
       label: host.name,
       hint: host.id === hostId ? 'Open now' : undefined,
       renderIcon: () => <HostPictureBadge hostId={host.id} size={28} />,
@@ -75,7 +78,7 @@ export function HostSwitcherButton({
     <>
       <Pressable
         style={({ pressed }) => [styles.button, pressed && styles.pressed]}
-        onPress={open}
+        onPress={show}
         accessibilityRole="button"
         accessibilityLabel={`${hostName || 'Host'}: switch server`}
         hitSlop={6}
@@ -88,10 +91,10 @@ export function HostSwitcherButton({
         <ChevronDown size={16} color={colors.textSecondary} />
       </Pressable>
       <ActionSheetModal
-        visible={hosts !== null}
+        visible={open}
         title="Servers"
         actions={actions}
-        onClose={() => setHosts(null)}
+        onClose={() => setOpen(false)}
       />
     </>
   )
