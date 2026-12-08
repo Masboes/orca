@@ -1,4 +1,5 @@
-import { useState, useRef, useCallback } from 'react'
+import { markLaunchHandled } from '../src/home/open-last-server'
+import { useState, useRef, useCallback, useEffect } from 'react'
 import {
   View,
   Text,
@@ -46,6 +47,8 @@ function Step({ number, text }: { number: number; text: string }) {
 }
 
 export default function PairScanScreen() {
+  // A pairing flow is the launch's destination; backing out of it must not jump into a server.
+  useEffect(markLaunchHandled, [])
   const router = useRouter()
   const refreshHostClient = useRefreshHostClient()
   const insets = useSafeAreaInsets()

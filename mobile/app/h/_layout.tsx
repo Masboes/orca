@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { View, StyleSheet, PanResponder, Pressable } from 'react-native'
 import { markLaunchHandled } from '../../src/home/open-last-server'
+import { updateLastConnected } from '../../src/transport/host-store'
 import { useSidebarWidthLocked } from '../../src/layout/sidebar-width-lock'
 import { Stack, useGlobalSearchParams, usePathname } from 'expo-router'
 import { colors } from '../../src/theme/mobile-theme'
@@ -67,11 +68,18 @@ export default function HostGroupLayout() {
     hostId?: string
     action?: string
   }>()
+  // A server opened by any path (deep link, notification, a tap) is the one to start in next time, and it
+  // cancels this run's launch auto-open.
+  useEffect(() => {
+    markLaunchHandled()
+    if (typeof hostId === 'string' && hostId) {
+      void updateLastConnected(hostId).catch(() => {})
+    }
+  }, [hostId])
   const pathname = usePathname()
   const [sidebarOpen, setSidebarOpen] = useState(true)
   const [sidebarWidth, setSidebarWidth] = useState(HOST_SIDEBAR_DEFAULT_WIDTH)
   const widthLocked = useSidebarWidthLocked()
-  useEffect(markLaunchHandled, [])
 
   // Refs keep the once-created PanResponder reading live values without
   // re-creating its handlers on every width/window change.

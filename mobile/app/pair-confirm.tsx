@@ -1,4 +1,5 @@
-import { useCallback, useRef, useState } from 'react'
+import { markLaunchHandled } from '../src/home/open-last-server'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { View, Text, StyleSheet, Pressable, ActivityIndicator, BackHandler } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router'
@@ -27,6 +28,8 @@ type Status = 'awaiting-confirm' | 'connecting' | 'error'
 const PAIRING_OVERALL_TIMEOUT_MS = 25_000
 
 export default function PairConfirmScreen() {
+  // A pairing flow is the launch's destination; backing out of it must not jump into a server.
+  useEffect(markLaunchHandled, [])
   const router = useRouter()
   const refreshHostClient = useRefreshHostClient()
   const insets = useSafeAreaInsets()

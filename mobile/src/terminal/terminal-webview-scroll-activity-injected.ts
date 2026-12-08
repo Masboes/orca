@@ -3,10 +3,14 @@
 export const TERMINAL_SCROLL_ACTIVITY_JS = String.raw`
   var scrollActive = false;
   var scrollActivityTimer = null;
+  var scrollActiveSentAt = 0;
 
   function markScrollActivity() {
-    if (!scrollActive) {
+    var now = Date.now();
+    // Repeated every 500 ms while scrolling, so the app's fallback timeout never ends a long scroll early.
+    if (!scrollActive || now - scrollActiveSentAt > 500) {
       scrollActive = true;
+      scrollActiveSentAt = now;
       notify({ type: 'scroll-activity', active: true });
     }
     if (scrollActivityTimer) clearTimeout(scrollActivityTimer);

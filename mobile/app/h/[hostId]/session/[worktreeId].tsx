@@ -953,6 +953,7 @@ export default function SessionScreen() {
   }, [])
   useEffect(() => () => handleScrollActivity(false), [activeHandle, handleScrollActivity])
   const padScrollOpacity = usePadScrollOpacity()
+  const ignoreScrollActivity = useCallback(() => {}, [])
   const dictationPadBackRef = useRef<() => boolean>(() => false)
   const terminalUnsubsRef = useRef<Map<string, () => void>>(new Map())
   const subscribingHandlesRef = useRef<Set<string>>(new Set())
@@ -2186,20 +2187,21 @@ export default function SessionScreen() {
   }, [getDirtyMarkdownDrafts, leaveSession])
 
   // The one Back handler, only while this session is on top: Back leaves the session (the pad has its own tap
-  // zone), except mid-dictation, where it stops and inserts instead of dropping the recording.
-  const dictationBusyRef = useRef(false)
-  dictationBusyRef.current = dictationBusy
-  const dictationRecordingRef = useRef(false)
-  dictationRecordingRef.current = dictation.isRecording
-  const stopDictationRef = useRef(handleDictationToggle)
-  stopDictationRef.current = handleDictationToggle
+  // zone). Mid-dictation it acts on the dictation first: a starting mic is cancelled, a recording stops and
+  // inserts. While transcribing it leaves; an undelivered transcript goes to the clipboard.
+  const dictationStateRef = useRef({ starting: false, recording: false })
+  dictationStateRef.current = { starting: dictation.isStarting, recording: dictation.isRecording }
+  const dictationBackRef = useRef({ stop: handleDictationToggle, cancel: cancelDictation })
+  dictationBackRef.current = { stop: handleDictationToggle, cancel: cancelDictation }
   useFocusEffect(
     useCallback(() => {
       const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
-        if (dictationBusyRef.current) {
-          if (dictationRecordingRef.current) {
-            stopDictationRef.current()
-          }
+        if (dictationStateRef.current.starting) {
+          dictationBackRef.current.cancel()
+          return true
+        }
+        if (dictationStateRef.current.recording) {
+          dictationBackRef.current.stop()
           return true
         }
         requestLeaveSession()
@@ -4635,7 +4637,9 @@ export default function SessionScreen() {
                         ? padGlassCircles
                         : null
                     }
-                    onScrollActivity={handleScrollActivity}
+                    onScrollActivity={
+                      terminal.handle === activeHandle ? handleScrollActivity : ignoreScrollActivity
+                    }
                     onPadZoneTap={() => {
                       // A stray tap or short scroll must never stop (and maybe send) a recording.
                       if (
