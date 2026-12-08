@@ -327,12 +327,18 @@ export function FloatingDictationPad(props: Props) {
       ? Math.min(restOpacity, scrollOpacity)
       : restOpacity
   useEffect(() => {
+    if (drag) {
+      // Solid at once under the finger.
+      fade.stopAnimation()
+      fade.setValue(1)
+      return
+    }
     Animated.timing(fade, {
       toValue: targetOpacity,
       duration: targetOpacity < restOpacity ? 140 : 220,
       useNativeDriver: true
     }).start()
-  }, [fade, restOpacity, targetOpacity])
+  }, [drag, fade, restOpacity, targetOpacity])
 
   return (
     <View

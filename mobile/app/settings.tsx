@@ -148,7 +148,7 @@ export default function SettingsScreen() {
               trackColor={{ false: colors.bgRaised, true: colors.textSecondary }}
               thumbColor={colors.textPrimary}
             />
-          </View>{' '}
+          </View>
           <View style={styles.separator} />
           <View style={styles.row}>
             <Maximize2 size={16} color={colors.textSecondary} />

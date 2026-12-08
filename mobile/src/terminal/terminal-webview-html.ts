@@ -1298,6 +1298,7 @@ ${TERMINAL_SCROLL_ACTIVITY_JS}
   }
 
   function applyNormalBufferScrollDelta(deltaY) {
+    markScrollActivity();
     if (!term || deltaY === 0) return false;
     var effectiveCellH = getCellHeight() * getTotalScale();
     if (effectiveCellH <= 0) return false;

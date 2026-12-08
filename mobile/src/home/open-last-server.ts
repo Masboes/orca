@@ -18,6 +18,11 @@ export const setOpenLastServer = openLastServer.set
 // Once per app run: going back to the home page later must not bounce into a server again.
 let launchHandled = false
 
+/** A server route opened (deep link, notification, a tap): the launch has a destination, so never auto-open. */
+export function markLaunchHandled(): void {
+  launchHandled = true
+}
+
 /** The server to open at launch, or null (already handled, switched off, or no paired server). */
 export async function takeLaunchServer(
   catalog: readonly HostCatalogEntry[]

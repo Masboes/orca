@@ -61,7 +61,7 @@ export function ActionSheetContent({ title, message, actions, onClose }: Content
           const Icon = iconForAction(action.label, action.destructive, action.icon)
           const customIcon = action.renderIcon?.()
           return (
-            <View key={action.label}>
+            <View key={`${i}:${action.label}`}>
               {i > 0 && <View style={styles.separator} />}
               <Pressable
                 style={({ pressed }) => [

@@ -228,7 +228,10 @@ import { useCloudDictation } from '../../../../src/dictation/cloud-dictation-set
 import { useDictationCuePlayer } from '../../../../src/dictation/dictation-cues'
 import { PadGlassContext } from '../../../../src/session/floating-dictation/pad-glass'
 import type { PadGlassCircle } from '../../../../src/terminal/terminal-webview-contract'
-import { usePadGlass } from '../../../../src/session/floating-dictation/pad-opacity'
+import {
+  usePadGlass,
+  usePadScrollOpacity
+} from '../../../../src/session/floating-dictation/pad-opacity'
 import {
   agentWorkingUntil,
   useAgentWorkingKeepAwake
@@ -934,8 +937,22 @@ export default function SessionScreen() {
   > | null>(null)
   const sessionTabActionSheetRequestSeqRef = useRef(0)
   const dictationRouteContextRef = useRef<DictationRouteContext>(null)
-  // True while the active terminal scrolls; the pad fades out of the way.
+  // True while the active terminal scrolls; the pad fades out of the way. A native timeout backs up the page's
+  // "inactive" message, which a reload or tab change can swallow.
   const [terminalScrolling, setTerminalScrolling] = useState(false)
+  const scrollIdleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const handleScrollActivity = useCallback((active: boolean) => {
+    if (scrollIdleTimerRef.current) {
+      clearTimeout(scrollIdleTimerRef.current)
+      scrollIdleTimerRef.current = null
+    }
+    setTerminalScrolling(active)
+    if (active) {
+      scrollIdleTimerRef.current = setTimeout(() => setTerminalScrolling(false), 1500)
+    }
+  }, [])
+  useEffect(() => () => handleScrollActivity(false), [activeHandle, handleScrollActivity])
+  const padScrollOpacity = usePadScrollOpacity()
   const dictationPadBackRef = useRef<() => boolean>(() => false)
   const terminalUnsubsRef = useRef<Map<string, () => void>>(new Map())
   const subscribingHandlesRef = useRef<Set<string>>(new Set())
@@ -1202,6 +1219,7 @@ export default function SessionScreen() {
   useDictationCuePlayer(dictation.isRecording)
   // Experiment (Settings → Voice): the pad's keys as frosted glass; the active terminal draws the frosting.
   const padGlass = usePadGlass()
+  const dictationBusy = dictation.isStarting || dictation.isRecording || dictation.isProcessing
   const [padGlassCircles, setPadGlassCircles] = useState<PadGlassCircle[] | null>(null)
   useAgentWorkingKeepAwake(connState === 'connected' ? agentWorkingUntil(sessionTabs) : 0)
   useDictationTalkTimeTracker(
@@ -2167,11 +2185,23 @@ export default function SessionScreen() {
     setLeaveDrafts(dirtyDrafts)
   }, [getDirtyMarkdownDrafts, leaveSession])
 
-  // The one Back handler, only while this session is on top: Back leaves the session (Mathijs's choice); the
-  // pad opens and closes with a tap in the terminal's top-right zone.
+  // The one Back handler, only while this session is on top: Back leaves the session (the pad has its own tap
+  // zone), except mid-dictation, where it stops and inserts instead of dropping the recording.
+  const dictationBusyRef = useRef(false)
+  dictationBusyRef.current = dictationBusy
+  const dictationRecordingRef = useRef(false)
+  dictationRecordingRef.current = dictation.isRecording
+  const stopDictationRef = useRef(handleDictationToggle)
+  stopDictationRef.current = handleDictationToggle
   useFocusEffect(
     useCallback(() => {
       const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+        if (dictationBusyRef.current) {
+          if (dictationRecordingRef.current) {
+            stopDictationRef.current()
+          }
+          return true
+        }
         requestLeaveSession()
         return true
       })
@@ -4600,8 +4630,12 @@ export default function SessionScreen() {
                     onTerminalQueryReply={handleTerminalQueryReply}
                     onTerminalTap={handleTerminalTap}
                     padTapZone={liveInputEnabled && canSend && !showNativeChat}
-                    padGlassCircles={padGlass && !terminalScrolling ? padGlassCircles : null}
-                    onScrollActivity={setTerminalScrolling}
+                    padGlassCircles={
+                      padGlass && !(terminalScrolling && padScrollOpacity < 1 && !dictationBusy)
+                        ? padGlassCircles
+                        : null
+                    }
+                    onScrollActivity={handleScrollActivity}
                     onPadZoneTap={() => {
                       // A stray tap or short scroll must never stop (and maybe send) a recording.
                       if (

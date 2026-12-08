@@ -113,7 +113,7 @@ export function DictationPadSettings() {
               </Pressable>
             ))}
           </View>
-        </View>{' '}
+        </View>
         <View style={styles.divider} />
         <View style={styles.row}>
           <View style={styles.rowContent}>

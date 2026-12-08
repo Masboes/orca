@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { View, StyleSheet, PanResponder, Pressable } from 'react-native'
+import { markLaunchHandled } from '../../src/home/open-last-server'
 import { useSidebarWidthLocked } from '../../src/layout/sidebar-width-lock'
 import { Stack, useGlobalSearchParams, usePathname } from 'expo-router'
 import { colors } from '../../src/theme/mobile-theme'
@@ -70,6 +71,7 @@ export default function HostGroupLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(true)
   const [sidebarWidth, setSidebarWidth] = useState(HOST_SIDEBAR_DEFAULT_WIDTH)
   const widthLocked = useSidebarWidthLocked()
+  useEffect(markLaunchHandled, [])
 
   // Refs keep the once-created PanResponder reading live values without
   // re-creating its handlers on every width/window change.
