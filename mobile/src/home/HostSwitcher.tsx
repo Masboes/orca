@@ -1,7 +1,16 @@
 import { useFocusEffect, useRouter } from 'expo-router'
 import { Check, ChevronDown, House, Monitor, Settings } from 'lucide-react-native'
-import { useCallback, useRef, useState } from 'react'
-import { Image, Modal, Pressable, StyleSheet, Text, View } from 'react-native'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import {
+  Image,
+  Modal,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  useWindowDimensions,
+  View
+} from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { statusDotColor } from '../components/StatusDot'
 import { triggerSelection } from '../platform/haptics'
@@ -53,21 +62,28 @@ export function HostSwitcherButton({
   // measureInWindow is below the status bar; the translucent modal starts at the screen's top.
   const insets = useSafeAreaInsets()
 
+  const { width: windowWidth, height: windowHeight } = useWindowDimensions()
+  const refresh = useCallback((isStale: () => boolean) => {
+    void loadHosts()
+      .then((profiles) => {
+        if (!isStale()) {
+          setHosts(sortHostsByName(profiles))
+        }
+      })
+      .catch(() => {})
+  }, [])
+
   useFocusEffect(
     useCallback(() => {
       let stale = false
-      void loadHosts()
-        .then((profiles) => {
-          if (!stale) {
-            setHosts(sortHostsByName(profiles))
-          }
-        })
-        .catch(() => {})
+      refresh(() => stale)
       return () => {
         stale = true
       }
-    }, [])
+    }, [refresh])
   )
+  // A rotation or fold moves the header: close the dropdown rather than leave it misplaced.
+  useEffect(() => setAnchor(null), [windowWidth, windowHeight])
 
   const switchTo = (id: string) => {
     setAnchor(null)
@@ -82,6 +98,8 @@ export function HostSwitcherButton({
 
   const openList = () => {
     triggerSelection()
+    // Renames and removals elsewhere do not refocus this header, so the list reloads on open.
+    refresh(() => false)
     rowRef.current?.measureInWindow((x, y, width, height) => setAnchor({ x, y, width, height }))
   }
 
@@ -90,18 +108,21 @@ export function HostSwitcherButton({
     ? hosts
     : [{ id: hostId, name: hostName || 'Host' }]
   const dot = statusDotColor(connState, verdict)
+  // At most three pictures fit a narrow sidebar beside the name; the dropdown always lists every server.
+  const others = pictures.filter((host) => host.id !== hostId).slice(0, 2)
+  const strip = pictures.filter((host) => host.id === hostId || others.includes(host))
 
   return (
     <View ref={rowRef} style={styles.row} collapsable={false}>
       <View style={styles.pictures}>
-        {pictures.map((host) =>
+        {strip.map((host) =>
           host.id === hostId ? (
             <Pressable
               key={host.id}
               onPress={openList}
               accessibilityRole="button"
               accessibilityLabel={`${host.name}, open now: list servers`}
-              hitSlop={4}
+              hitSlop={3}
             >
               <View style={styles.current}>
                 <HostPictureBadge hostId={host.id} size={30} />
@@ -115,7 +136,7 @@ export function HostSwitcherButton({
               onPress={() => switchTo(host.id)}
               accessibilityRole="button"
               accessibilityLabel={`Switch to ${host.name}`}
-              hitSlop={4}
+              hitSlop={3}
             >
               <HostPictureBadge hostId={host.id} size={26} />
             </Pressable>
@@ -150,47 +171,52 @@ export function HostSwitcherButton({
               {
                 left: anchor.x,
                 top: anchor.y + anchor.height + 4 + insets.top,
-                minWidth: Math.max(anchor.width, 220)
+                minWidth: Math.min(Math.max(anchor.width, 220), windowWidth - anchor.x - 8),
+                maxWidth: windowWidth - anchor.x - 8,
+                maxHeight:
+                  windowHeight - (anchor.y + anchor.height + insets.top) - insets.bottom - 16
               }
             ]}
           >
-            {pictures.map((host) => (
+            <ScrollView bounces={false}>
+              {pictures.map((host) => (
+                <Pressable
+                  key={host.id}
+                  style={({ pressed }) => [styles.item, pressed && styles.pressed]}
+                  onPress={() => switchTo(host.id)}
+                  accessibilityRole="menuitem"
+                >
+                  <HostPictureBadge hostId={host.id} size={24} />
+                  <Text style={styles.itemText} numberOfLines={1}>
+                    {host.name}
+                  </Text>
+                  {host.id === hostId ? <Check size={16} color={colors.textSecondary} /> : null}
+                </Pressable>
+              ))}
+              <View style={styles.divider} />
               <Pressable
-                key={host.id}
                 style={({ pressed }) => [styles.item, pressed && styles.pressed]}
-                onPress={() => switchTo(host.id)}
+                onPress={() => {
+                  setAnchor(null)
+                  router.dismissTo('/')
+                }}
                 accessibilityRole="menuitem"
               >
-                <HostPictureBadge hostId={host.id} size={24} />
-                <Text style={styles.itemText} numberOfLines={1}>
-                  {host.name}
-                </Text>
-                {host.id === hostId ? <Check size={16} color={colors.textSecondary} /> : null}
+                <House size={18} color={colors.textSecondary} />
+                <Text style={styles.itemText}>All servers</Text>
               </Pressable>
-            ))}
-            <View style={styles.divider} />
-            <Pressable
-              style={({ pressed }) => [styles.item, pressed && styles.pressed]}
-              onPress={() => {
-                setAnchor(null)
-                router.dismissTo('/')
-              }}
-              accessibilityRole="menuitem"
-            >
-              <House size={18} color={colors.textSecondary} />
-              <Text style={styles.itemText}>All servers</Text>
-            </Pressable>
-            <Pressable
-              style={({ pressed }) => [styles.item, pressed && styles.pressed]}
-              onPress={() => {
-                setAnchor(null)
-                router.push('/settings')
-              }}
-              accessibilityRole="menuitem"
-            >
-              <Settings size={18} color={colors.textSecondary} />
-              <Text style={styles.itemText}>Settings</Text>
-            </Pressable>
+              <Pressable
+                style={({ pressed }) => [styles.item, pressed && styles.pressed]}
+                onPress={() => {
+                  setAnchor(null)
+                  router.push('/settings')
+                }}
+                accessibilityRole="menuitem"
+              >
+                <Settings size={18} color={colors.textSecondary} />
+                <Text style={styles.itemText}>Settings</Text>
+              </Pressable>
+            </ScrollView>
           </View>
         ) : null}
       </Modal>
@@ -212,7 +238,7 @@ const styles = StyleSheet.create({
     minWidth: 0,
     marginRight: spacing.sm
   },
-  pictures: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  pictures: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   current: { width: 30, height: 30 },
   // The connection status as a small badge on the current server's picture.
   statusBadge: {
