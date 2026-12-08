@@ -18,6 +18,7 @@ import {
 } from '../../terminal/terminal-live-accessory-input'
 import { padStyles as styles } from './floating-dictation-pad-styles'
 import { GlassFill, useGlassKey } from './pad-glass'
+import { usePadRightKey } from './pad-opacity'
 
 // xterm's Ctrl+End, the same bytes a hardware keyboard sends: jumps to the bottom of the output.
 const CTRL_END: TerminalLiveAccessoryInput = { bytes: '\x1b[1;5F' }
@@ -65,19 +66,22 @@ function RepeatKey({
   )
 }
 
-/** Dictation profile: Esc above, Enter left, Backspace below, Hide right. */
+/** Esc above, Enter left, Backspace below; right: Tab (or Hide, per setting), and Hide while recording. */
 export function DictationRing({
   actions,
   onEnter,
   onHide,
-  onDiscard
+  onDiscard,
+  recording
 }: {
   actions: KeyActions
   onEnter: () => void
   onHide: () => void
   onDiscard: () => void
+  recording: boolean
 }) {
   const glass = useGlassKey()
+  const rightKey = usePadRightKey()
   return (
     <>
       <Pressable
@@ -108,21 +112,36 @@ export function DictationRing({
         label="Backspace"
         actions={actions}
       />
-      <Pressable
-        style={[styles.satellite, styles.right, glass]}
-        onPress={onHide}
-        onLongPress={() => {
-          // An accidental recording: throw it away instead of inserting it.
-          triggerMediumImpact()
-          onDiscard()
-        }}
-        accessibilityRole="button"
-        accessibilityLabel="Hide the pad"
-        accessibilityHint="Long press to discard the recording"
-      >
-        <GlassFill />
-        <X size={20} color={colors.textSecondary} strokeWidth={2.2} />
-      </Pressable>
+      {rightKey === 'tab' && !recording ? (
+        <Pressable
+          style={[styles.satellite, styles.right, glass]}
+          onPress={() => {
+            triggerSelection()
+            actions.sendKey(keyInput('tab'))
+          }}
+          accessibilityRole="button"
+          accessibilityLabel="Tab: accept the suggestion"
+        >
+          <GlassFill />
+          <Text style={styles.escText}>Tab</Text>
+        </Pressable>
+      ) : (
+        <Pressable
+          style={[styles.satellite, styles.right, glass]}
+          onPress={onHide}
+          onLongPress={() => {
+            // An accidental recording: throw it away instead of inserting it.
+            triggerMediumImpact()
+            onDiscard()
+          }}
+          accessibilityRole="button"
+          accessibilityLabel="Hide the pad"
+          accessibilityHint="Long press to discard the recording"
+        >
+          <GlassFill />
+          <X size={20} color={colors.textSecondary} strokeWidth={2.2} />
+        </Pressable>
+      )}
     </>
   )
 }

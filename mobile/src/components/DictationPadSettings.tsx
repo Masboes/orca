@@ -14,10 +14,13 @@ import {
 } from '../session/floating-dictation/voice-look'
 import {
   PAD_OPACITY_CHOICES,
+  PAD_RIGHT_KEYS,
   setPadGlass,
+  setPadRightKey,
   setPadOpacity,
   usePadGlass,
-  usePadOpacity
+  usePadOpacity,
+  usePadRightKey
 } from '../session/floating-dictation/pad-opacity'
 
 /** Settings → Voice: how the floating dictation pad looks and what happens after a dictation. */
@@ -25,6 +28,7 @@ export function DictationPadSettings() {
   const enabled = useDictationAutoSend()
   const opacity = usePadOpacity()
   const glass = usePadGlass()
+  const rightKey = usePadRightKey()
   const voiceLook = useVoiceLook()
   const cues = useDictationCues()
   const marker = useDictationMarker()
@@ -78,6 +82,31 @@ export function DictationPadSettings() {
                 </Pressable>
               ))}
             </View>
+          </View>
+        </View>
+        <View style={styles.divider} />
+        <View style={styles.row}>
+          <View style={styles.rowContent}>
+            <Text style={styles.rowLabel}>Pad right key</Text>
+            <Text style={styles.rowSublabel}>
+              Tab accepts a suggested message; Hide closes the pad. While recording it is always
+              Hide.
+            </Text>
+          </View>
+          <View style={styles.segments}>
+            {PAD_RIGHT_KEYS.map((key) => (
+              <Pressable
+                key={key}
+                style={[styles.segment, rightKey === key && styles.segmentOn]}
+                onPress={() => void setPadRightKey(key).catch(() => {})}
+                accessibilityRole="button"
+                accessibilityState={{ selected: rightKey === key }}
+              >
+                <Text style={[styles.segmentText, rightKey === key && styles.segmentTextOn]}>
+                  {key === 'tab' ? 'Tab' : 'Hide'}
+                </Text>
+              </Pressable>
+            ))}
           </View>
         </View>
         <View style={styles.divider} />

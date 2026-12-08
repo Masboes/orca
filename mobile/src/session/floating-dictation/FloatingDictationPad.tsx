@@ -343,6 +343,7 @@ export function FloatingDictationPad(props: Props) {
             onEnter={pressEnter}
             onHide={() => close()}
             onDiscard={() => close(true)}
+            recording={isStarting || isRecording || isProcessing}
           />
           <DictationCornerArrows
             actions={keyActions}

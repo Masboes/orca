@@ -19,3 +19,14 @@ const padGlass = createStoredPreference('orca:pad-glass-webview', false, (raw) =
 export const usePadGlass = padGlass.use
 export const loadPadGlass = padGlass.load
 export const setPadGlass = padGlass.set
+
+// The pad's right key: Tab (default; accepts a suggested message) or the old Hide key. While recording it is
+// always Hide, whose long press discards the recording.
+export const PAD_RIGHT_KEYS = ['tab', 'hide'] as const
+export type PadRightKey = (typeof PAD_RIGHT_KEYS)[number]
+const padRightKey = createStoredPreference<PadRightKey>('orca:pad-right-key', 'tab', (raw) =>
+  PAD_RIGHT_KEYS.find((key) => key === raw)
+)
+export const usePadRightKey = padRightKey.use
+export const loadPadRightKey = padRightKey.load
+export const setPadRightKey = padRightKey.set
