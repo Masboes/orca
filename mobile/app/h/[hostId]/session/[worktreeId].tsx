@@ -148,7 +148,9 @@ import {
 import { countTerminalGestureInputSequences } from '../../../../src/terminal/terminal-gesture-input'
 import {
   recoverActiveTerminalAfterForeground,
-  shouldRecoverTerminalOnAppStateChange
+  resyncActiveTerminalAfterForeground,
+  shouldRecoverTerminalOnAppStateChange,
+  shouldResyncTerminalOnAndroidForeground
 } from '../../../../src/terminal/terminal-foreground-recovery'
 import { MobileBrowserPane } from '../../../../src/browser/MobileBrowserPane'
 import { normalizeBrowserUrl } from '../../../../src/browser/browser-url'
@@ -2464,13 +2466,34 @@ export default function SessionScreen() {
   const pendingForegroundRecoveryRef = useRef(false)
   useEffect(() => {
     let previousAppState: AppStateStatus | null = AppState.currentState
+    let leftActiveAt = 0
     const sub = AppState.addEventListener('change', (nextAppState: AppStateStatus) => {
       const shouldRecover = shouldRecoverTerminalOnAppStateChange(
         previousAppState,
         nextAppState,
         Platform.OS
       )
+      const shouldResync = shouldResyncTerminalOnAndroidForeground(
+        previousAppState,
+        nextAppState,
+        Platform.OS,
+        Date.now() - leftActiveAt
+      )
+      if (previousAppState === 'active' && nextAppState !== 'active') {
+        leftActiveAt = Date.now()
+      }
       previousAppState = nextAppState
+      if (shouldResync) {
+        resyncActiveTerminalAfterForeground({
+          activeHandleRef,
+          terminalRefs,
+          initializedHandlesRef,
+          connStateRef,
+          unsubscribeTerminal,
+          subscribeToTerminal,
+          schedule: scheduleDelayedAction
+        })
+      }
       if (!shouldRecover) {
         return
       }

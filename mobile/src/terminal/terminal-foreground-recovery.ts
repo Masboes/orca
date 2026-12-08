@@ -3,6 +3,8 @@ import type { ConnectionState } from '../transport/types'
 import type { TerminalWebViewHandle } from './TerminalWebView'
 
 export const TERMINAL_FOREGROUND_RECOVERY_DELAY_MS = 120
+// Why: a permission dialog or a quick app switch also pauses the activity; a resync for those only churns.
+export const ANDROID_FOREGROUND_RESYNC_MIN_AWAY_MS = 2000
 
 // 'deferred' = the socket wasn't connected at the foreground edge (it usually
 // dies after ~60-80s of background); the caller must re-run recovery once the
@@ -32,16 +34,46 @@ export function shouldRecoverTerminalOnAppStateChange(
   )
 }
 
-export function recoverActiveTerminalAfterForeground({
-  activeHandleRef,
-  terminalRefs,
-  initializedHandlesRef,
-  connStateRef,
-  unsubscribeTerminal,
-  subscribeToTerminal,
-  schedule,
-  delayMs = TERMINAL_FOREGROUND_RECOVERY_DELAY_MS
-}: TerminalForegroundRecoveryOptions): TerminalForegroundRecoveryOutcome {
+// Why: a desktop-driven PTY resize reaches the phone without a `resized` event, and the stream
+// that follows garbles xterm until a fresh snapshot; a return to the app is a cheap moment to take one.
+export function shouldResyncTerminalOnAndroidForeground(
+  previousState: string | null | undefined,
+  nextState: string,
+  platform: string,
+  awayMs: number
+): boolean {
+  return (
+    platform === 'android' &&
+    nextState === 'active' &&
+    (previousState === 'background' || previousState === 'inactive') &&
+    awayMs >= ANDROID_FOREGROUND_RESYNC_MIN_AWAY_MS
+  )
+}
+
+/** Android: resubscribe only the active terminal, the same path a session switch takes. */
+export function resyncActiveTerminalAfterForeground(
+  options: TerminalForegroundRecoveryOptions
+): 'resynced' | 'skipped' {
+  const { activeHandleRef, terminalRefs, initializedHandlesRef, connStateRef } = options
+  const handle = activeHandleRef.current
+  // Why: when not connected, the reconnect clears every initialized flag and brings its own snapshot.
+  if (
+    connStateRef.current !== 'connected' ||
+    !handle ||
+    !terminalRefs.current.has(handle) ||
+    !initializedHandlesRef.current.has(handle)
+  ) {
+    return 'skipped'
+  }
+  initializedHandlesRef.current.delete(handle)
+  resubscribeAfterDelay(handle, options)
+  return 'resynced'
+}
+
+export function recoverActiveTerminalAfterForeground(
+  options: TerminalForegroundRecoveryOptions
+): TerminalForegroundRecoveryOutcome {
+  const { activeHandleRef, terminalRefs, initializedHandlesRef, connStateRef } = options
   if (connStateRef.current !== 'connected') {
     return 'deferred'
   }
@@ -65,6 +97,22 @@ export function recoverActiveTerminalAfterForeground({
     return 'recovered'
   }
 
+  resubscribeAfterDelay(handle, options)
+  return 'recovered'
+}
+
+function resubscribeAfterDelay(
+  handle: string,
+  {
+    activeHandleRef,
+    terminalRefs,
+    connStateRef,
+    unsubscribeTerminal,
+    subscribeToTerminal,
+    schedule,
+    delayMs = TERMINAL_FOREGROUND_RECOVERY_DELAY_MS
+  }: TerminalForegroundRecoveryOptions
+): void {
   unsubscribeTerminal(handle)
   schedule(() => {
     if (connStateRef.current !== 'connected') {
@@ -75,5 +123,4 @@ export function recoverActiveTerminalAfterForeground({
     }
     subscribeToTerminal(handle)
   }, delayMs)
-  return 'recovered'
 }

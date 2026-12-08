@@ -4,9 +4,12 @@ import { describe, expect, it, vi } from 'vitest'
 import type { ConnectionState } from '../transport/types'
 import type { TerminalWebViewHandle } from './TerminalWebView'
 import {
+  ANDROID_FOREGROUND_RESYNC_MIN_AWAY_MS,
   TERMINAL_FOREGROUND_RECOVERY_DELAY_MS,
   recoverActiveTerminalAfterForeground,
-  shouldRecoverTerminalOnAppStateChange
+  resyncActiveTerminalAfterForeground,
+  shouldRecoverTerminalOnAppStateChange,
+  shouldResyncTerminalOnAndroidForeground
 } from './terminal-foreground-recovery'
 
 const sessionSource = readFileSync(
@@ -172,5 +175,84 @@ describe('terminal foreground recovery', () => {
     )
     expect(reconnectRetry).toContain('pendingForegroundRecoveryRef.current = false')
     expect(reconnectRetry).toContain("AppState.currentState !== 'active'")
+  })
+})
+
+describe('android foreground resync', () => {
+  const away = ANDROID_FOREGROUND_RESYNC_MIN_AWAY_MS
+
+  it('resyncs only on an Android return after the minimum time away', () => {
+    expect(shouldResyncTerminalOnAndroidForeground('background', 'active', 'android', away)).toBe(
+      true
+    )
+    expect(shouldResyncTerminalOnAndroidForeground('inactive', 'active', 'android', away)).toBe(
+      true
+    )
+    expect(
+      shouldResyncTerminalOnAndroidForeground('background', 'active', 'android', away - 1)
+    ).toBe(false)
+    expect(shouldResyncTerminalOnAndroidForeground('active', 'active', 'android', away)).toBe(false)
+    expect(shouldResyncTerminalOnAndroidForeground('active', 'background', 'android', away)).toBe(
+      false
+    )
+    expect(shouldResyncTerminalOnAndroidForeground('background', 'active', 'ios', away)).toBe(false)
+  })
+
+  it('takes a fresh snapshot for the active terminal after a desktop resize', () => {
+    const harness = createHarness()
+
+    expect(resyncActiveTerminalAfterForeground(harness)).toBe('resynced')
+    expect(harness.unsubscribeTerminal).toHaveBeenCalledWith('term-1')
+    // Why this matters: the subscribe handler drops scrollback for an initialized handle.
+    expect(harness.initializedHandlesRef.current.has('term-1')).toBe(false)
+    harness.runScheduled()
+    expect(harness.subscribeToTerminal).toHaveBeenCalledWith('term-1')
+  })
+
+  it('leaves inactive terminals alone', () => {
+    const harness = createHarness()
+    harness.terminalRefs.current.set('term-2', {} as TerminalWebViewHandle)
+    harness.initializedHandlesRef.current.add('term-2')
+
+    resyncActiveTerminalAfterForeground(harness)
+
+    expect(harness.initializedHandlesRef.current.has('term-2')).toBe(true)
+    expect(harness.unsubscribeTerminal).not.toHaveBeenCalledWith('term-2')
+  })
+
+  it('skips when the reconnect will bring the snapshot, or nothing is shown yet', () => {
+    const reconnecting = createHarness()
+    reconnecting.connStateRef.current = 'reconnecting'
+    expect(resyncActiveTerminalAfterForeground(reconnecting)).toBe('skipped')
+    expect(reconnecting.initializedHandlesRef.current.has('term-1')).toBe(true)
+
+    const uninitialized = createHarness()
+    uninitialized.initializedHandlesRef.current.clear()
+    expect(resyncActiveTerminalAfterForeground(uninitialized)).toBe('skipped')
+
+    for (const harness of [reconnecting, uninitialized]) {
+      expect(harness.unsubscribeTerminal).not.toHaveBeenCalled()
+      expect(harness.schedule).not.toHaveBeenCalled()
+    }
+  })
+
+  it('does not resubscribe a terminal that lost focus before the delayed subscribe', () => {
+    const harness = createHarness()
+
+    resyncActiveTerminalAfterForeground(harness)
+    harness.activeHandleRef.current = 'term-2'
+    harness.runScheduled()
+
+    expect(harness.subscribeToTerminal).not.toHaveBeenCalled()
+  })
+
+  it('is wired to AppState with the time away measured from the last active state', () => {
+    const handler = sliceSessionSource(
+      'const shouldResync = shouldResyncTerminalOnAndroidForeground(',
+      'if (!shouldRecover) {'
+    )
+    expect(handler).toContain('Date.now() - leftActiveAt')
+    expect(handler).toContain("previousAppState === 'active' && nextAppState !== 'active'")
+    expect(handler).toContain('resyncActiveTerminalAfterForeground({')
   })
 })
