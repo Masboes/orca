@@ -85,14 +85,14 @@ const styles = StyleSheet.create({
   },
   // An M3 tonal button: a real action, but not the screen's main one.
   button: {
-    minHeight: 40,
+    minHeight: 44,
     minWidth: 104,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: spacing.sm,
     paddingHorizontal: spacing.lg,
-    borderRadius: 20,
+    borderRadius: 22,
     backgroundColor: colors.secondaryContainer
   },
   buttonPressed: {
@@ -100,7 +100,7 @@ const styles = StyleSheet.create({
     borderRadius: 12
   },
   buttonDisabled: {
-    opacity: 0.38
+    opacity: 0.5
   },
   buttonText: {
     fontSize: 14,
