@@ -86,18 +86,52 @@ export function HostSwitcherButton({
   // A rotation or fold moves the header: close the dropdown rather than leave it misplaced.
   useEffect(() => setAnchor(null), [windowWidth, windowHeight])
 
+  const pendingSwitchRef = useRef<string | null>(null)
+  const pendingTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const finishPendingSwitch = useCallback(() => {
+    const id = pendingSwitchRef.current
+    pendingSwitchRef.current = null
+    if (pendingTimerRef.current) {
+      clearTimeout(pendingTimerRef.current)
+      pendingTimerRef.current = null
+    }
+    if (id) {
+      router.replace(`/h/${id}`)
+    }
+  }, [router])
+  useEffect(() => {
+    if (pendingSwitchRef.current && pathname === `/h/${hostId}`) {
+      finishPendingSwitch()
+    }
+  }, [finishPendingSwitch, hostId, pathname])
+  useEffect(
+    () => () => {
+      if (pendingTimerRef.current) {
+        clearTimeout(pendingTimerRef.current)
+      }
+    },
+    []
+  )
+
   const switchTo = (id: string) => {
     setAnchor(null)
     if (id === hostId) {
       return
     }
     triggerSelection()
-    // Swap the server in place, without a slide: close this server's open pages, then replace its page. Only
-    // pop when this server's stack is deeper than its page, or the pop would reach the home page instead.
-    if (pathname !== `/h/${hostId}`) {
-      router.dismissAll()
+    // Swap the server in place, without a slide: replace this server's page. When pages are open on top of it
+    // (a session), close them first and replace only once that landed; queued together, the replace would hit
+    // the session and leave the old server underneath. Popping from the page itself would reach home instead.
+    if (pathname === `/h/${hostId}`) {
+      router.replace(`/h/${id}`)
+      return
     }
-    router.replace(`/h/${id}`)
+    pendingSwitchRef.current = id
+    router.dismissAll()
+    if (pendingTimerRef.current) {
+      clearTimeout(pendingTimerRef.current)
+    }
+    pendingTimerRef.current = setTimeout(finishPendingSwitch, 1000)
   }
 
   const openList = () => {
