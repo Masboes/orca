@@ -30,11 +30,12 @@ export function useServerSwipe(enabled: boolean) {
   const responder = useMemo(
     () =>
       PanResponder.create({
+        // x0 is only set at grant; before it, the start is where the finger is minus how far it moved.
         onMoveShouldSetPanResponderCapture: (_event, g) =>
           enabled &&
           handler !== null &&
-          g.x0 > EDGE_ZONE &&
-          g.x0 < widthRef.current - EDGE_ZONE &&
+          g.moveX - g.dx > EDGE_ZONE &&
+          g.moveX - g.dx < widthRef.current - EDGE_ZONE &&
           Math.abs(g.dx) > CLAIM_DX &&
           Math.abs(g.dx) > SIDEWAYS_RATIO * Math.abs(g.dy),
         onPanResponderMove: (_event, g) => offset.setValue(g.dx * 0.35),
