@@ -270,6 +270,7 @@ describe('runTerminalViewportFitPass', () => {
       diagnostics,
       viewportRef: { current: overrides.viewport ?? null },
       viewportMeasuredRef: { current: overrides.viewportMeasured ?? false },
+      viewportFor: (_handle: string, base: { cols: number; rows: number }) => base,
       subscribeSeqRef: { current: new Map([[HANDLE, 1]]) },
       initializedHandlesRef: { current: new Set([HANDLE]) },
       terminalUnsubsRef,
@@ -325,6 +326,22 @@ describe('runTerminalViewportFitPass', () => {
       measured: PHONE,
       budget
     })
+    runTerminalViewportFitPass(h.args)
+    await settle()
+    expect(h.subscribeToTerminal).not.toHaveBeenCalled()
+    expect(h.budget.attempts(HANDLE)).toBe(0)
+  })
+
+  it('counts a host size that includes hidden agent footer rows as converged', async () => {
+    // The phone viewport is PHONE; this terminal asks for two rows more (an agent's footer below the edge).
+    const h = makeHarness({
+      hostCols: PHONE.cols,
+      hostRows: PHONE.rows + 2,
+      viewportMeasured: true,
+      viewport: PHONE,
+      measured: PHONE
+    })
+    h.args.viewportFor = (_handle, base) => ({ cols: base.cols, rows: base.rows + 2 })
     runTerminalViewportFitPass(h.args)
     await settle()
     expect(h.subscribeToTerminal).not.toHaveBeenCalled()

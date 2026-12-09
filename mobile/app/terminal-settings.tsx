@@ -17,6 +17,7 @@ import type { RpcClient } from '../src/transport/rpc-client'
 import { PickerModal, type PickerOption } from '../src/components/PickerModal'
 import { TerminalShortcutSettings } from '../src/components/TerminalShortcutSettings'
 import { setTerminalAutoRestoreFitMsForHost } from '../src/terminal/terminal-auto-restore-fit-state'
+import { setHideAgentFooter, useHideAgentFooter } from '../src/terminal/agent-footer-rows'
 import { terminalSettingsScreenStyles as styles } from '../src/terminal/terminal-settings-screen-styles'
 import {
   loadTerminalAutocompleteEnabled,
@@ -121,6 +122,7 @@ function HostFitRow({
 }
 
 export default function TerminalSettingsScreen() {
+  const hideAgentFooter = useHideAgentFooter()
   const router = useRouter()
   const insets = useSafeAreaInsets()
   const [hosts, setHosts] = useState<HostProfile[]>([])
@@ -334,6 +336,24 @@ export default function TerminalSettingsScreen() {
           Direct keyboard input (when keys go straight to the terminal) always sends raw keystrokes,
           so suggestions don&apos;t apply there.
         </Text>
+        <View style={[styles.section, styles.sectionTopGap]}>
+          <View style={styles.row}>
+            <View style={styles.rowContent}>
+              <Text style={styles.rowLabel}>Hide agent footer</Text>
+              <Text style={styles.rowSublabel}>
+                Claude's last two lines (the "auto mode" line) go below the edge, for two more lines
+                of conversation. Only while an agent runs full screen.
+              </Text>
+            </View>
+            <Switch
+              value={hideAgentFooter}
+              onValueChange={(next) => void setHideAgentFooter(next).catch(() => {})}
+              trackColor={{ false: colors.bgRaised, true: colors.textSecondary }}
+              thumbColor={colors.textPrimary}
+            />
+          </View>
+        </View>
+
         <View style={[styles.section, styles.sectionTopGap]}>
           <View style={styles.row}>
             <View style={styles.rowContent}>

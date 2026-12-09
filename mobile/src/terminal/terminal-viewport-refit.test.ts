@@ -202,7 +202,9 @@ describe('terminal viewport refit', () => {
 
   it('prefers the in-place updateViewport RPC over resubscribe', () => {
     const rpcIndex = hookSource.indexOf("sendRequest('terminal.updateViewport'")
-    const cacheUpdateIndex = hookSource.indexOf('updateTerminalSubscriptionViewport(handle, dims)')
+    const cacheUpdateIndex = hookSource.indexOf(
+      'updateTerminalSubscriptionViewport(handle, requested)'
+    )
     const resubscribeIndex = hookSource.indexOf('subscribeToTerminal(handle)')
     expect(rpcIndex).toBeGreaterThanOrEqual(0)
     expect(cacheUpdateIndex).toBeGreaterThan(rpcIndex)
@@ -250,8 +252,10 @@ describe('terminal viewport refit', () => {
     // desktop mode. Reflow local scrollback only after the server says it
     // actually applied phone-fit to the PTY.
     const appliedIndex = hookSource.indexOf('isTerminalUpdateViewportApplied(response)')
-    const reflowIndex = hookSource.indexOf('ref.reflow(dims.cols, dims.rows)')
-    const cacheUpdateIndex = hookSource.indexOf('updateTerminalSubscriptionViewport(handle, dims)')
+    const reflowIndex = hookSource.indexOf('ref.reflow(requested.cols, requested.rows)')
+    const cacheUpdateIndex = hookSource.indexOf(
+      'updateTerminalSubscriptionViewport(handle, requested)'
+    )
     // Assert each anchor exists before ordering: a missing marker yields -1 and would
     // let the ordering comparisons pass vacuously.
     expect(appliedIndex).toBeGreaterThanOrEqual(0)
@@ -266,7 +270,9 @@ describe('terminal viewport refit', () => {
     // response must not update the viewport cache or locally reflow the old dims.
     const responseIndex = hookSource.indexOf("sendRequest('terminal.updateViewport'")
     const postRpcCurrentIndex = hookSource.indexOf('if (!isCurrentTarget())', responseIndex)
-    const cacheUpdateIndex = hookSource.indexOf('updateTerminalSubscriptionViewport(handle, dims)')
+    const cacheUpdateIndex = hookSource.indexOf(
+      'updateTerminalSubscriptionViewport(handle, requested)'
+    )
     expect(postRpcCurrentIndex).toBeGreaterThan(responseIndex)
     expect(postRpcCurrentIndex).toBeLessThan(cacheUpdateIndex)
   })
