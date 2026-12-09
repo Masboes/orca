@@ -2,10 +2,10 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import {
   addExpoTwoWayAudioEventListener,
   initialize,
-  requestMicrophonePermissionsAsync,
   toggleRecording
 } from '@orca/expo-two-way-audio'
 import { retainDictationEngine } from './dictation-engine-lifetime'
+import { ensureMicrophonePermission } from './microphone-permission'
 import { MobileDictationPendingAudioBudget } from './mobile-dictation-pending-audio-budget'
 import {
   startMicrophone,
@@ -127,7 +127,7 @@ export function useMobileDictation(options: UseMobileDictationOptions): UseMobil
       }
       return
     }
-    const permission = await requestMicrophonePermissionsAsync()
+    const permission = await ensureMicrophonePermission()
     if (isStale()) {
       if (generationRef.current === generation) {
         setStatus('idle')

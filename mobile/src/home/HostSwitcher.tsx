@@ -14,6 +14,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { statusDotColor } from '../components/StatusDot'
 import { triggerSelection } from '../platform/haptics'
+import { useSidebarDockedRight } from '../layout/sidebar-side'
 import { colors, spacing } from '../theme/mobile-theme'
 import type { ConnectionVerdict } from '../transport/connection-health'
 import { sortHostsByName } from '../transport/host-catalog-selection'
@@ -60,6 +61,8 @@ export function HostSwitcherButton({
   const [hosts, setHosts] = useState<HostProfile[]>([])
   const [anchor, setAnchor] = useState<Anchor | null>(null)
   const rowRef = useRef<View>(null)
+  // Beside the camera (a right-hand sidebar's top-left corner) the pictures and name sit in the middle.
+  const dockedRight = useSidebarDockedRight()
   // measureInWindow is below the status bar; the translucent modal starts at the screen's top.
   const insets = useSafeAreaInsets()
 
@@ -151,7 +154,7 @@ export function HostSwitcherButton({
   const strip = pictures.filter((host) => host.id === hostId || others.includes(host))
 
   return (
-    <View ref={rowRef} style={styles.row} collapsable={false}>
+    <View ref={rowRef} style={[styles.row, dockedRight && styles.rowCentered]} collapsable={false}>
       <View style={styles.pictures}>
         {strip.map((host) =>
           host.id === hostId ? (
@@ -276,6 +279,7 @@ const styles = StyleSheet.create({
     minWidth: 0,
     marginRight: spacing.sm
   },
+  rowCentered: { justifyContent: 'center', marginLeft: spacing.sm },
   pictures: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   current: { width: 30, height: 30 },
   // The connection status as a small badge on the current server's picture.
