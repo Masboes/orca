@@ -1,0 +1,80 @@
+import { ChevronDown, ChevronUp } from 'lucide-react-native'
+import { Pressable, StyleSheet } from 'react-native'
+import { createStoredPreference } from '../storage/stored-preference'
+import { triggerSelection } from '../platform/haptics'
+import { colors, radii, spacing } from '../theme/mobile-theme'
+import { mobileSessionCommandInputStyles } from './mobile-session-command-input-styles'
+
+// Off by default. On: the session's bottom row (chip and keys) is gone and the terminal gets its rows back.
+const bottomBarHidden = createStoredPreference(
+  'orca:session-bottom-bar-hidden',
+  false,
+  (raw) => raw === 'true'
+)
+export const useSessionBottomBarHidden = bottomBarHidden.use
+export const setSessionBottomBarHidden = bottomBarHidden.set
+
+function toggle(hidden: boolean): void {
+  triggerSelection()
+  void setSessionBottomBarHidden(hidden).catch(() => {})
+}
+
+/** Last key of the bottom row: hides the row. */
+export function HideBottomBarKey() {
+  return (
+    <Pressable
+      style={({ pressed }) => [
+        mobileSessionCommandInputStyles.accessoryKey,
+        mobileSessionCommandInputStyles.rowButton,
+        styles.hideKey,
+        pressed && mobileSessionCommandInputStyles.accessoryKeyPressed
+      ]}
+      onPress={() => toggle(true)}
+      hitSlop={4}
+      accessibilityRole="button"
+      accessibilityLabel="Hide the bottom bar"
+    >
+      <ChevronDown size={15} color={colors.textSecondary} strokeWidth={2} />
+    </Pressable>
+  )
+}
+
+/** Floats just above the dock's bottom-right corner while the row is hidden; brings the row back. */
+export function ShowBottomBarButton() {
+  return (
+    <Pressable
+      style={({ pressed }) => [styles.showButton, pressed && styles.showButtonPressed]}
+      onPress={() => toggle(false)}
+      hitSlop={8}
+      accessibilityRole="button"
+      accessibilityLabel="Show the bottom bar"
+    >
+      <ChevronUp size={14} color={colors.textSecondary} strokeWidth={2} />
+    </Pressable>
+  )
+}
+
+export const sessionBottomBarStyles = StyleSheet.create({
+  // Collapsed, not unmounted: the row holds the hidden field that captures live typing.
+  hiddenBar: { height: 0, paddingVertical: 0, borderTopWidth: 0, overflow: 'hidden' }
+})
+
+const styles = StyleSheet.create({
+  hideKey: { marginRight: spacing.sm },
+  showButton: {
+    position: 'absolute',
+    right: spacing.sm,
+    bottom: '100%',
+    marginBottom: spacing.xs,
+    width: 30,
+    height: 30,
+    borderRadius: radii.button,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.bgPanel,
+    borderWidth: 1,
+    borderColor: colors.borderSubtle,
+    opacity: 0.85
+  },
+  showButtonPressed: { backgroundColor: colors.borderSubtle }
+})

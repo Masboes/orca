@@ -294,6 +294,12 @@ import {
   updateTerminalCwdFromStreamEvent
 } from '../../../../src/session/mobile-session-route-helpers'
 import { MobileSessionChip, MobileSessionSheet } from '../../../../src/session/MobileSessionSheet'
+import {
+  HideBottomBarKey,
+  ShowBottomBarButton,
+  sessionBottomBarStyles,
+  useSessionBottomBarHidden
+} from '../../../../src/session/session-bottom-bar'
 import { activateOpenedSourceControlDiffTab } from '../../../../src/session/opened-mobile-session-tab'
 import {
   createMobileSessionCreateWarningState,
@@ -4439,6 +4445,8 @@ export default function SessionScreen() {
   })
   const createTabBusy = creating || creatingBrowser || creatingMarkdown
 
+  const bottomBarHidden = useSessionBottomBarHidden()
+  const bottomBarToggle = bottomBarHidden ? <ShowBottomBarButton /> : <HideBottomBarKey />
   // Opens the session sheet: tabs, panels, more actions and Back. Shown on every tab type.
   const sessionChip = (
     <MobileSessionChip
@@ -4714,7 +4722,17 @@ export default function SessionScreen() {
             {/* Files, notes, browser and chat have their own input: only the chip stays, so tabs and Back stay reachable. */}
             {(activeMarkdownTab || activeFileTab || activeBrowserTab || showNativeChat) && (
               <View style={[styles.commandDock, { paddingBottom: insets.bottom }]}>
-                <View style={[styles.accessoryBar, styles.chipOnlyBar]}>{sessionChip}</View>
+                <View
+                  style={[
+                    styles.accessoryBar,
+                    styles.chipOnlyBar,
+                    bottomBarHidden && sessionBottomBarStyles.hiddenBar
+                  ]}
+                >
+                  {sessionChip}
+                  {bottomBarHidden ? null : bottomBarToggle}
+                </View>
+                {bottomBarHidden ? bottomBarToggle : null}
               </View>
             )}
 
@@ -4727,7 +4745,9 @@ export default function SessionScreen() {
                 ]}
               >
                 {/* One row: the session chip, then keyboard and image in live mode, then the keys. */}
-                <View style={styles.accessoryBar}>
+                <View
+                  style={[styles.accessoryBar, bottomBarHidden && sessionBottomBarStyles.hiddenBar]}
+                >
                   {sessionChip}
                   {liveInputEnabled ? (
                     <>
@@ -4907,7 +4927,9 @@ export default function SessionScreen() {
                       <Plus size={14} color={colors.textSecondary} strokeWidth={2.2} />
                     </Pressable>
                   </ScrollView>
+                  {bottomBarHidden ? null : bottomBarToggle}
                 </View>
+                {bottomBarHidden ? bottomBarToggle : null}
 
                 {/* Input bar */}
                 {liveInputEnabled ? null : (
