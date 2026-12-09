@@ -247,6 +247,33 @@ describe('terminal WebView tap routing', () => {
     expect(types()).not.toContain('pad-zone-tap')
   })
 
+  it('toggles the bottom bar from a tap in the bottom fifth only while that zone is on', async () => {
+    const { posted } = boot('interactive prompt', undefined, 'drag')
+    await settle()
+    const setZones = (bar: boolean) =>
+      window.dispatchEvent(
+        new MessageEvent('message', {
+          data: JSON.stringify({ type: 'set-pad-tap-zone', enabled: true, bar })
+        })
+      )
+    const tap = (x: number, y: number) => {
+      fireTouch('touchstart', [{ x, y }])
+      fireTouch('touchend', [])
+    }
+    const bottom = Math.round(window.innerHeight * 0.95)
+    const barTaps = () => posted.filter((m) => m.type === 'pad-zone-tap' && m.zone === 'bar').length
+
+    setZones(true)
+    tap(20, bottom)
+    expect(barTaps()).toBe(1)
+    tap(20, Math.round(window.innerHeight * 0.5)) // middle: not the bar zone
+    expect(barTaps()).toBe(1)
+
+    setZones(false)
+    tap(20, bottom)
+    expect(barTaps()).toBe(1)
+  })
+
   it('reports a non-mouse touch tap without terminal mouse bytes', async () => {
     const { posted } = boot('plain prompt')
     await settle()

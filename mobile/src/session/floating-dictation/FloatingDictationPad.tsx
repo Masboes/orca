@@ -45,6 +45,8 @@ type Props = {
   readonly onJumpToLastPrompt: () => void
   /** With the glass pad on: where the keys are on screen (window coordinates), or null when none show. */
   readonly onGlassGeometry?: (circles: PadGlassCircle[] | null) => void
+  /** Overrides which saved position the pad uses. */
+  readonly positionKey?: PadLayoutKey
 }
 
 const LONG_PRESS_MS = 350
@@ -56,7 +58,8 @@ export function FloatingDictationPad(props: Props) {
   const { isStarting, isRecording, isProcessing } = dictation
   const busy = isStarting || isRecording || isProcessing
   const insets = useSafeAreaInsets()
-  const layout: PadLayoutKey = useResponsiveLayout().isWideLayout ? 'wide' : 'narrow'
+  const wide = useResponsiveLayout().isWideLayout
+  const layout: PadLayoutKey = props.positionKey ?? (wide ? 'wide' : 'narrow')
   const voiceLevel = useVoiceLevelStream(isRecording)
   const voiceLook = useVoiceLook()
   const glassKey = useGlassKey()

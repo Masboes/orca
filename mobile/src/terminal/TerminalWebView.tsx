@@ -28,6 +28,7 @@ export const TerminalWebView = forwardRef<TerminalWebViewHandle, Props>(function
     terminalTheme,
     textScale = 1,
     padTapZone = false,
+    barTapZone = false,
     visible = true,
     padGlassCircles = null,
     padGlassMeasureKey = 0,
@@ -54,7 +55,7 @@ export const TerminalWebView = forwardRef<TerminalWebViewHandle, Props>(function
   const frameRef = useRef<View>(null)
   const { nudgeStyle, onFrameStall } = useTerminalFrameNudge()
   // Read on web-ready, which a reload can fire without the prop changing.
-  const padTapZoneRef = useRef(padTapZone)
+  const tapZonesRef = useRef({ enabled: padTapZone, bar: barTapZone })
   const isWebReadyRef = useRef(false)
   const pendingMessages = useMemo(() => createTerminalWebViewPendingMessages(), [])
   const messageIdRef = useRef(0)
@@ -123,7 +124,7 @@ export const TerminalWebView = forwardRef<TerminalWebViewHandle, Props>(function
       // Why: reload clears queued commands, so readiness must always restore the
       // native-selected theme even when its value did not change in React.
       sendToWebView({ type: 'set-theme', terminalTheme })
-      sendToWebView({ type: 'set-pad-tap-zone', enabled: padTapZoneRef.current })
+      sendToWebView({ type: 'set-pad-tap-zone', ...tapZonesRef.current })
       flushPendingMessages()
     },
     [
@@ -261,9 +262,9 @@ export const TerminalWebView = forwardRef<TerminalWebViewHandle, Props>(function
   useTerminalPadGlass(postMessage, frameRef, padGlassCircles, padGlassMeasureKey)
 
   useEffect(() => {
-    padTapZoneRef.current = padTapZone
-    postMessage({ type: 'set-pad-tap-zone', enabled: padTapZone })
-  }, [postMessage, padTapZone])
+    tapZonesRef.current = { enabled: padTapZone, bar: barTapZone }
+    postMessage({ type: 'set-pad-tap-zone', enabled: padTapZone, bar: barTapZone })
+  }, [postMessage, padTapZone, barTapZone])
 
   // Why: live-apply text-size changes to an already-mounted terminal (the pane
   // stays alive while the user visits Settings), so no terminal reload is needed.

@@ -2,7 +2,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage'
 
 // The pad's centre as fractions of the window, kept separately for the folded and unfolded screen.
 export type PadPosition = { x: number; y: number }
-export type PadLayoutKey = 'narrow' | 'wide'
+// 'wide-right': the pad floats over the whole screen beside a right-hand sidebar.
+export type PadLayoutKey = 'narrow' | 'wide' | 'wide-right'
 
 const KEY_PREFIX = 'orca:floating-dictation-pad:'
 // Under the right thumb: about a quarter from the top, close to the right edge (clamped to stay on screen).

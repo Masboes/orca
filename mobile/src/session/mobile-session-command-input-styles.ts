@@ -69,6 +69,9 @@ export const mobileSessionCommandInputStyles = StyleSheet.create({
     zIndex: 20,
     backgroundColor: colors.bgPanel
   },
+  // The terminal dock floats its key row over the terminal: only the row, the input bar and the inset are painted.
+  floatingDock: { backgroundColor: 'transparent' },
+  dockInset: { backgroundColor: colors.bgPanel },
   accessoryBar: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -87,10 +90,9 @@ export const mobileSessionCommandInputStyles = StyleSheet.create({
     fontFamily: typography.monoFamily,
     color: colors.textPrimary
   },
-  // Small enough that the bar toggle after it stays on screen in a 320 dp pane.
   accessoryScroll: {
     flex: 1,
-    minWidth: 72
+    minWidth: 120
   },
   accessoryContent: {
     paddingHorizontal: spacing.sm,

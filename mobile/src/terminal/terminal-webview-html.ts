@@ -938,6 +938,7 @@ ${TERMINAL_SCROLL_ACTIVITY_JS}
       repaintTerminalSurfaceSoon();
     } else if (msg.type === 'set-pad-tap-zone') {
       padTapZoneEnabled = !!msg.enabled;
+      barTapZoneEnabled = !!msg.bar;
     } else if (msg.type === 'cancel-select') {
       if (selMode === 'select') cancelSelect();
     } else if (msg.type === 'do-select-all') {

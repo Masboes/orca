@@ -294,12 +294,8 @@ import {
   updateTerminalCwdFromStreamEvent
 } from '../../../../src/session/mobile-session-route-helpers'
 import { MobileSessionChip, MobileSessionSheet } from '../../../../src/session/MobileSessionSheet'
-import {
-  BottomBarToggleKey,
-  ShowBottomBarButton,
-  sessionBottomBarStyles,
-  useSessionBottomBarHidden
-} from '../../../../src/session/session-bottom-bar'
+import { PadOverlayPortal } from '../../../../src/layout/pad-overlay'
+import { useSessionEdgeLayout } from '../../../../src/session/use-session-edge-layout'
 import { activateOpenedSourceControlDiffTab } from '../../../../src/session/opened-mobile-session-tab'
 import {
   createMobileSessionCreateWarningState,
@@ -4305,17 +4301,16 @@ export default function SessionScreen() {
         ? Math.max(0, keyboardHeight - insets.bottom)
         : keyboardHeight
       : 0
-  const bottomBarHidden = useSessionBottomBarHidden()
-  const bottomBarCollapsed = bottomBarHidden && keyboardHeight === 0
-  const [dockHeight, setDockHeight] = useState(0)
-  const [barHeight, setBarHeight] = useState(40)
-  // With the keyboard up a hidden bar floats over the terminal (no PTY resize); the terminal lifts past it.
-  const barOverlay = bottomBarHidden && keyboardHeight > 0 ? barHeight : 0
-  const activeTerminalKeyboardLift = computeActiveTerminalKeyboardLift({
-    keyboardLift: keyboardLift + barOverlay,
-    metrics: activeHandle ? terminalKeyboardMetrics.get(activeHandle) : undefined,
-    terminalFrameHeight: terminalFrameHeightRef.current
-  })
+  const edges = useSessionEdgeLayout(keyboardHeight)
+  const liftFor = (lift: number) =>
+    computeActiveTerminalKeyboardLift({
+      keyboardLift: lift,
+      metrics: activeHandle ? terminalKeyboardMetrics.get(activeHandle) : undefined,
+      terminalFrameHeight: terminalFrameHeightRef.current
+    })
+  // The keyboard part moves at once (as before); the bar's share slides, so a toggle never jumps or resizes.
+  const activeTerminalKeyboardLift = liftFor(keyboardLift)
+  const activeTerminalBarLift = liftFor(keyboardLift + edges.barCover) - activeTerminalKeyboardLift
   const toastAnimatedStyle = {
     opacity: toastOpacityRef.current,
     transform: [{ translateY: -keyboardLift }]
@@ -4503,7 +4498,7 @@ export default function SessionScreen() {
         {/* The top is all terminal: name, tabs and actions live in the bottom row's chip and sheet. */}
         <SafeAreaView
           style={styles.sessionChrome}
-          edges={['top']}
+          edges={edges.topEdges}
           pointerEvents="none"
           onLayout={(e) => setChromeHeight(e.nativeEvent.layout.height)}
         />
@@ -4660,6 +4655,7 @@ export default function SessionScreen() {
                     handle={terminal.handle}
                     active={terminal.handle === activeHandle}
                     keyboardLift={terminal.handle === activeHandle ? activeTerminalKeyboardLift : 0}
+                    barLift={terminal.handle === activeHandle ? activeTerminalBarLift : 0}
                     terminalTheme={terminal.terminalTheme}
                     textScale={terminalTextScale}
                     onTextScaleChange={(scale) => {
@@ -4679,6 +4675,8 @@ export default function SessionScreen() {
                     onTerminalQueryReply={handleTerminalQueryReply}
                     onTerminalTap={handleTerminalTap}
                     padTapZone={liveInputEnabled && canSend && !showNativeChat}
+                    barTapZone={!showNativeChat}
+                    onBarZoneTap={edges.toggleBar}
                     padGlassCircles={
                       padGlass && !(terminalScrolling && padScrollOpacity < 1 && !dictationBusy)
                         ? padGlassCircles
@@ -4736,27 +4734,17 @@ export default function SessionScreen() {
                 style={[
                   styles.commandDock,
                   {
-                    paddingBottom: insets.bottom,
-                    marginTop: -barOverlay,
+                    marginTop: -edges.barHeight,
                     transform: [{ translateY: -keyboardLift }]
-                  }
+                  },
+                  styles.floatingDock
                 ]}
-                onLayout={(e) => setDockHeight(e.nativeEvent.layout.height)}
               >
                 {/* One row: the session chip, then keyboard and image in live mode, then the keys. */}
-                <View
-                  style={[
-                    styles.accessoryBar,
-                    bottomBarCollapsed && sessionBottomBarStyles.hiddenBar,
-                    // Same number as the dock's negative margin, so the terminal frame stays put.
-                    barOverlay > 0 && { height: barOverlay }
-                  ]}
-                  onLayout={(e) => {
-                    const height = e.nativeEvent.layout.height
-                    if (height > 0 && barOverlay === 0) {
-                      setBarHeight(height)
-                    }
-                  }}
+                <Animated.View
+                  style={[styles.accessoryBar, edges.barStyle]}
+                  pointerEvents={edges.barPointerEvents}
+                  onLayout={edges.onBarLayout}
                 >
                   {sessionChip}
                   {liveInputEnabled ? (
@@ -4937,8 +4925,7 @@ export default function SessionScreen() {
                       <Plus size={14} color={colors.textSecondary} strokeWidth={2.2} />
                     </Pressable>
                   </ScrollView>
-                  <BottomBarToggleKey hidden={bottomBarHidden} />
-                </View>
+                </Animated.View>
 
                 {/* Input bar */}
                 {liveInputEnabled ? null : (
@@ -5000,16 +4987,9 @@ export default function SessionScreen() {
                     </Pressable>
                   </View>
                 )}
+                <View style={[styles.dockInset, { height: insets.bottom }]} />
               </View>
             )}
-            {/* Inside the content pane: never over a docked panel, and Android ignores taps outside a parent's box. */}
-            {bottomBarCollapsed &&
-            !activeMarkdownTab &&
-            !activeFileTab &&
-            !activeBrowserTab &&
-            !showNativeChat ? (
-              <ShowBottomBarButton bottom={dockHeight} />
-            ) : null}
           </View>
           {canDockPanel && activePanel !== null && (
             <SessionDockColumn
@@ -5026,26 +5006,30 @@ export default function SessionScreen() {
         </View>
       </View>
 
-      <PadGlassContext.Provider value={padGlass}>
-        <FloatingDictationPad
-          enabled={liveInputEnabled && canSend && !showNativeChat}
-          scrolling={terminalScrolling}
-          activeHandle={activeHandle}
-          dictation={dictation}
-          onToggleDictation={handleDictationToggle}
-          onCancelDictation={cancelDictation}
-          backRef={dictationPadBackRef}
-          sendKey={(input, handle) => handleAccessoryKey(input, handle)}
-          startRepeat={startAccessoryRepeat}
-          stopRepeat={stopAccessoryRepeat}
-          onGlassGeometry={padGlass ? setPadGlassCircles : undefined}
-          onJumpToLastPrompt={() => {
-            if (activeHandle) {
-              getTerminalRef(activeHandle)?.scrollToLastPrompt()
-            }
-          }}
-        />
-      </PadGlassContext.Provider>
+      {/* Beside a right-hand sidebar the pad lives in a layer over both panes, so it can sit over the sidebar. */}
+      <PadOverlayPortal active={edges.padOverSidebar}>
+        <PadGlassContext.Provider value={padGlass}>
+          <FloatingDictationPad
+            positionKey={edges.padOverSidebar ? 'wide-right' : undefined}
+            enabled={liveInputEnabled && canSend && !showNativeChat}
+            scrolling={terminalScrolling}
+            activeHandle={activeHandle}
+            dictation={dictation}
+            onToggleDictation={handleDictationToggle}
+            onCancelDictation={cancelDictation}
+            backRef={dictationPadBackRef}
+            sendKey={(input, handle) => handleAccessoryKey(input, handle)}
+            startRepeat={startAccessoryRepeat}
+            stopRepeat={stopAccessoryRepeat}
+            onGlassGeometry={padGlass ? setPadGlassCircles : undefined}
+            onJumpToLastPrompt={() => {
+              if (activeHandle) {
+                getTerminalRef(activeHandle)?.scrollToLastPrompt()
+              }
+            }}
+          />
+        </PadGlassContext.Provider>
+      </PadOverlayPortal>
 
       <MobileSessionSheet
         visible={showSessionSheet}

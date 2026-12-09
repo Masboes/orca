@@ -205,8 +205,10 @@ export const URL_TAP_WEBVIEW_JS = `
     } catch (e) { return 0; }
   }
 
-  // Set from React Native: taps in the top two-thirds, right half toggle the floating dictation pad.
+  // Set from React Native: taps in the top two-thirds, right half toggle the floating dictation pad;
+  // taps in the bottom fifth show or hide the session's bottom bar.
   var padTapZoneEnabled = false;
+  var barTapZoneEnabled = false;
 
   function notifyTerminalSurfaceTap(originX, originY, focusKeyboard) {
     var tappedOscLink = oscLinkAtViewportPoint(originX, originY);
@@ -245,7 +247,11 @@ export const URL_TAP_WEBVIEW_JS = `
       });
       return;
     }
-    // Links and paths above keep working; the zone only takes over the click and the keyboard.
+    // Links and paths above keep working; the zones only take over the click and the keyboard.
+    if (barTapZoneEnabled && originY > window.innerHeight * 0.8) {
+      notify({ type: 'pad-zone-tap', zone: 'bar' });
+      return;
+    }
     if (padTapZoneEnabled && originX > window.innerWidth / 2 && originY < (window.innerHeight * 2) / 3) {
       notify({ type: 'pad-zone-tap' });
       return;

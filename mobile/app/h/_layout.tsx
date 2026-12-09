@@ -3,6 +3,8 @@ import { View, StyleSheet, PanResponder, Pressable } from 'react-native'
 import { markLaunchHandled } from '../../src/home/open-last-server'
 import { updateLastConnected } from '../../src/transport/host-store'
 import { useSidebarWidthLocked } from '../../src/layout/sidebar-width-lock'
+import { SidebarDockedRightContext, useSidebarOnRight } from '../../src/layout/sidebar-side'
+import { PadOverlayHost } from '../../src/layout/pad-overlay'
 import { Stack, useGlobalSearchParams, usePathname } from 'expo-router'
 import { colors } from '../../src/theme/mobile-theme'
 import { useResponsiveLayout } from '../../src/layout/responsive-layout'
@@ -70,6 +72,9 @@ export default function HostGroupLayout() {
   const [preferredWidth, setPreferredWidth] = useState(HOST_SIDEBAR_DEFAULT_WIDTH)
   const sidebarWidth = clampSidebarToWindow(preferredWidth, windowWidth)
   const widthLocked = useSidebarWidthLocked()
+  const onRight = useSidebarOnRight()
+  const onRightRef = useRef(onRight)
+  onRightRef.current = onRight
 
   // Refs keep the once-created PanResponder reading live values without
   // re-creating its handlers on every width/window change.
@@ -146,9 +151,11 @@ export default function HostGroupLayout() {
         draggedRef.current = false
       },
       onPanResponderMove: (_evt, g) => {
-        const next = clampSidebarToWindow(dragStartRef.current + g.dx, windowWidthRef.current)
+        // On the right the edge is the sidebar's left side: dragging left widens it.
+        const dx = onRightRef.current ? -g.dx : g.dx
+        const next = clampSidebarToWindow(dragStartRef.current + dx, windowWidthRef.current)
         // A tap, a push against the window cap, or a window resize mid-gesture must not replace the saved width.
-        if (draggedRef.current || (Math.abs(g.dx) > 2 && next !== dragStartRef.current)) {
+        if (draggedRef.current || (Math.abs(dx) > 2 && next !== dragStartRef.current)) {
           draggedRef.current = true
           preferredRef.current = next
           setPreferredWidth(next)
@@ -162,36 +169,50 @@ export default function HostGroupLayout() {
   // The detail Stack stays at a stable position in the tree across width
   // changes so a fold/rotation doesn't remount the navigator and reset the
   // navigation stack — only the sidebar pane toggles in and out.
+  const dockedSidebar = showSidebar && sidebarOpen && !overlaySidebar
+  const handle = widthLocked ? null : (
+    <View style={[styles.resizeHandle, onRight && styles.handleLeft]} {...resizer.panHandlers} />
+  )
   return (
     <HostProtocolGate hostId={hostId}>
-      <View style={styles.row}>
-        {showSidebar && sidebarOpen && !overlaySidebar ? (
-          <View style={[styles.sidebar, { width: sidebarWidth }]}>
-            <HostScreen embedded hostId={hostId} action={action} />
-            {/* Dedicated drag handle straddling the right border — see resizer note. */}
-            {widthLocked ? null : <View style={styles.resizeHandle} {...resizer.panHandlers} />}
-          </View>
-        ) : null}
-        <View style={styles.detail}>
-          {/* Keyed on showSidebar alone: rotation must not change this, or the
+      <SidebarDockedRightContext.Provider value={dockedSidebar && onRight}>
+        {/* row-reverse, not a reorder: the detail Stack keeps its place in the tree. */}
+        <View style={[styles.row, onRight && styles.rowReverse]}>
+          {dockedSidebar ? (
+            <View style={[styles.sidebar, onRight && styles.sidebarRight, { width: sidebarWidth }]}>
+              <HostScreen embedded hostId={hostId} action={action} />
+              {/* Dedicated drag handle on the border next to the detail pane — see resizer note. */}
+              {handle}
+            </View>
+          ) : null}
+          <View style={styles.detail}>
+            {/* Keyed on showSidebar alone: rotation must not change this, or the
               native stack reconfigures mid-rotation and the detail pane blanks
               for a frame. The overlay floats, so this stays a split view. */}
-          <HostStack animation={showSidebar ? 'none' : 'default'} />
+            <HostStack animation={showSidebar ? 'none' : 'default'} />
+          </View>
+          {showSidebar && sidebarOpen && overlaySidebar ? (
+            <>
+              <Pressable
+                style={styles.backdrop}
+                onPress={hideSidebar}
+                accessibilityLabel="Close the sidebar"
+              />
+              <View
+                style={[
+                  styles.sidebarOverlay,
+                  onRight && styles.sidebarOverlayRight,
+                  { width: sidebarWidth }
+                ]}
+              >
+                <HostScreen embedded hostId={hostId} action={action} />
+                {handle}
+              </View>
+            </>
+          ) : null}
+          <PadOverlayHost />
         </View>
-        {showSidebar && sidebarOpen && overlaySidebar ? (
-          <>
-            <Pressable
-              style={styles.backdrop}
-              onPress={hideSidebar}
-              accessibilityLabel="Close the sidebar"
-            />
-            <View style={[styles.sidebarOverlay, { width: sidebarWidth }]}>
-              <HostScreen embedded hostId={hostId} action={action} />
-              {widthLocked ? null : <View style={styles.resizeHandle} {...resizer.panHandlers} />}
-            </View>
-          </>
-        ) : null}
-      </View>
+      </SidebarDockedRightContext.Provider>
     </HostProtocolGate>
   )
 }
@@ -202,10 +223,17 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     backgroundColor: colors.bgBase
   },
+  rowReverse: { flexDirection: 'row-reverse' },
   sidebar: {
     borderRightWidth: 1,
     borderRightColor: colors.borderSubtle
   },
+  sidebarRight: {
+    borderRightWidth: 0,
+    borderLeftWidth: 1,
+    borderLeftColor: colors.borderSubtle
+  },
+  handleLeft: { right: undefined, left: 0 },
   // Invisible grab strip over the sidebar's right edge. Absolute + elevated so it
   // sits above the worktree list and reliably owns the drag on Android.
   resizeHandle: {
@@ -244,5 +272,12 @@ const styles = StyleSheet.create({
     borderRightColor: colors.borderSubtle,
     zIndex: 31,
     elevation: 31
+  },
+  sidebarOverlayRight: {
+    left: undefined,
+    right: 0,
+    borderRightWidth: 0,
+    borderLeftWidth: 1,
+    borderLeftColor: colors.borderSubtle
   }
 })

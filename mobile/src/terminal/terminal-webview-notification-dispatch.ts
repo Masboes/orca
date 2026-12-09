@@ -54,7 +54,7 @@ export function dispatchTerminalWebViewNotification(
   } else if (msg.type === 'terminal-tap') {
     handlers.onTerminalTap?.()
   } else if (msg.type === 'pad-zone-tap') {
-    handlers.onPadZoneTap?.()
+    handlers.onPadZoneTap?.(msg.zone === 'bar' ? 'bar' : 'pad')
   } else if (msg.type === 'scroll-activity') {
     handlers.onScrollActivity?.(msg.active === true)
   } else if (msg.type === 'terminal-file-tap') {

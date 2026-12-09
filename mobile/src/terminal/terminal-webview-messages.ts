@@ -26,7 +26,7 @@ export type TerminalWebViewCommand =
   | { type: 'cancel-select'; id?: number }
   | { type: 'do-select-all'; id?: number }
   | { type: 'set-theme'; id?: number; terminalTheme?: RuntimeMobileTerminalTheme }
-  | { type: 'set-pad-tap-zone'; id?: number; enabled: boolean }
+  | { type: 'set-pad-tap-zone'; id?: number; enabled: boolean; bar?: boolean }
   | { type: 'repaint'; id?: number }
   | { type: 'scroll-to-last-prompt'; id?: number }
   | { type: 'set-host-visible'; id?: number; visible: boolean }

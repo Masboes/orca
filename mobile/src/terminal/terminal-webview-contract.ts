@@ -58,7 +58,8 @@ export type TerminalSelectionEvents = {
   onTerminalQueryReply?: (bytes: string) => void
   onTerminalTap?: () => void
   // Tap in the floating pad's zone (top two-thirds, right half) while that zone is on; nothing else ran.
-  onPadZoneTap?: () => void
+  // 'bar': a tap in the bottom fifth while the bar zone is on.
+  onPadZoneTap?: (zone: 'pad' | 'bar') => void
   // True while the user scrolls the terminal, false after a short pause.
   onScrollActivity?: (active: boolean) => void
   // Tap landed on a detected file path; RN resolves + opens it.
@@ -80,6 +81,8 @@ export type TerminalWebViewProps = {
   textScale?: number
   /** A tap in the top two-thirds, right half shows or hides the floating dictation pad instead. */
   padTapZone?: boolean
+  /** A tap in the bottom fifth shows or hides the session's bottom bar instead. */
+  barTapZone?: boolean
   /** Whether the pane is on screen; turning visible again repaints every row (Android keeps stale glyphs). */
   visible?: boolean
   /** Frosted circles under the dictation pad's keys, in window coordinates; null draws none. */

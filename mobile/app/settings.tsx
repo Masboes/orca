@@ -6,8 +6,7 @@ import {
   Pressable,
   Linking,
   ActivityIndicator,
-  ScrollView,
-  Switch
+  ScrollView
 } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useFocusEffect, useRouter } from 'expo-router'
@@ -28,12 +27,15 @@ import {
   Terminal as TerminalIcon,
   KeyRound,
   Smartphone,
+  PanelRight,
   Sun
 } from 'lucide-react-native'
 import { colors, radii, spacing, typography } from '../src/theme/mobile-theme'
 import { setOpenLastServer, useOpenLastServer } from '../src/home/open-last-server'
 import { setFullscreenMode, useFullscreenMode } from '../src/layout/fullscreen-mode'
 import { setSidebarWidthLocked, useSidebarWidthLocked } from '../src/layout/sidebar-width-lock'
+import { setSidebarOnRight, useSidebarOnRight } from '../src/layout/sidebar-side'
+import { SettingsSwitchRow } from '../src/components/SettingsSwitchRow'
 import {
   setAwakeWhileAgentWorks,
   setHideGestureLine,
@@ -52,6 +54,7 @@ export default function SettingsScreen() {
   const fullscreen = useFullscreenMode()
   const openLastServer = useOpenLastServer()
   const sidebarLocked = useSidebarWidthLocked()
+  const sidebarOnRight = useSidebarOnRight()
   const hideGestureLine = useHideGestureLine()
   const awakeWhileAgentWorks = useAwakeWhileAgentWorks()
   const [pendingCredentialIds, setPendingCredentialIds] = useState<string[]>([])
@@ -126,66 +129,54 @@ export default function SettingsScreen() {
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.section}>
-          <View style={styles.row}>
-            <House size={16} color={colors.textSecondary} />
-            <Text style={styles.rowLabel}>Open last server on start</Text>
-            <Switch
-              value={openLastServer}
-              onValueChange={(next) => void setOpenLastServer(next).catch(() => {})}
-              accessibilityLabel="Open last server on start, skipping the all-servers page"
-              trackColor={{ false: colors.bgRaised, true: colors.textSecondary }}
-              thumbColor={colors.textPrimary}
-            />
-          </View>
+          <SettingsSwitchRow
+            icon={House}
+            label="Open last server on start"
+            value={openLastServer}
+            onValueChange={(next) => void setOpenLastServer(next).catch(() => {})}
+            accessibilityLabel="Open last server on start, skipping the all-servers page"
+          />
           <View style={styles.separator} />
-          <View style={styles.row}>
-            <Lock size={16} color={colors.textSecondary} />
-            <Text style={styles.rowLabel}>Lock sidebar width</Text>
-            <Switch
-              value={sidebarLocked}
-              onValueChange={(next) => void setSidebarWidthLocked(next).catch(() => {})}
-              accessibilityLabel="Lock sidebar width: its edge can no longer be dragged"
-              trackColor={{ false: colors.bgRaised, true: colors.textSecondary }}
-              thumbColor={colors.textPrimary}
-            />
-          </View>
+          <SettingsSwitchRow
+            icon={Lock}
+            label="Lock sidebar width"
+            value={sidebarLocked}
+            onValueChange={(next) => void setSidebarWidthLocked(next).catch(() => {})}
+            accessibilityLabel="Lock sidebar width: its edge can no longer be dragged"
+          />
           <View style={styles.separator} />
-          <View style={styles.row}>
-            <Maximize2 size={16} color={colors.textSecondary} />
-            <Text style={styles.rowLabel}>Full screen</Text>
-            <Switch
-              value={fullscreen}
-              onValueChange={setFullscreenMode}
-              accessibilityLabel="Full screen: hide the status bar and gesture line"
-              trackColor={{ false: colors.bgRaised, true: colors.textSecondary }}
-              thumbColor={colors.textPrimary}
-            />
-          </View>
+          <SettingsSwitchRow
+            icon={PanelRight}
+            label="Sidebar on the right"
+            value={sidebarOnRight}
+            onValueChange={(next) => void setSidebarOnRight(next).catch(() => {})}
+            accessibilityLabel="Sidebar on the right: in full screen the terminal also uses the top edge, under the camera's side"
+          />
           <View style={styles.separator} />
-          <View style={styles.row}>
-            <Smartphone size={16} color={colors.textSecondary} />
-            <Text style={styles.rowLabel}>Hide gesture line</Text>
-            <Switch
-              value={fullscreen || hideGestureLine}
-              disabled={fullscreen}
-              onValueChange={(v) => void setHideGestureLine(v).catch(() => {})}
-              accessibilityLabel="Hide the gesture line and keep the status bar"
-              trackColor={{ false: colors.bgRaised, true: colors.textSecondary }}
-              thumbColor={colors.textPrimary}
-            />
-          </View>
+          <SettingsSwitchRow
+            icon={Maximize2}
+            label="Full screen"
+            value={fullscreen}
+            onValueChange={setFullscreenMode}
+            accessibilityLabel="Full screen: hide the status bar and gesture line"
+          />
           <View style={styles.separator} />
-          <View style={styles.row}>
-            <Sun size={16} color={colors.textSecondary} />
-            <Text style={styles.rowLabel}>Screen on while an agent works</Text>
-            <Switch
-              value={awakeWhileAgentWorks}
-              onValueChange={(v) => void setAwakeWhileAgentWorks(v).catch(() => {})}
-              accessibilityLabel="Keep the screen on while an agent in the open orca works"
-              trackColor={{ false: colors.bgRaised, true: colors.textSecondary }}
-              thumbColor={colors.textPrimary}
-            />
-          </View>
+          <SettingsSwitchRow
+            icon={Smartphone}
+            label="Hide gesture line"
+            value={fullscreen || hideGestureLine}
+            disabled={fullscreen}
+            onValueChange={(v) => void setHideGestureLine(v).catch(() => {})}
+            accessibilityLabel="Hide the gesture line and keep the status bar"
+          />
+          <View style={styles.separator} />
+          <SettingsSwitchRow
+            icon={Sun}
+            label="Screen on while an agent works"
+            value={awakeWhileAgentWorks}
+            onValueChange={(v) => void setAwakeWhileAgentWorks(v).catch(() => {})}
+            accessibilityLabel="Keep the screen on while an agent in the open orca works"
+          />
           <View style={styles.separator} />
           <Pressable
             style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}

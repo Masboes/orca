@@ -1,5 +1,6 @@
 import { useCallback } from 'react'
-import { StyleSheet, View } from 'react-native'
+import { Animated, StyleSheet, View } from 'react-native'
+import { useAnimatedBarLift } from './use-session-edge-layout'
 import { TerminalWebView } from '../terminal/TerminalWebView'
 import type {
   MobileTerminalTheme,
@@ -13,6 +14,8 @@ type TerminalPaneViewProps = {
   handle: string
   active: boolean
   keyboardLift: number
+  /** Extra slide up while the bottom row covers the terminal; animated, never a resize. */
+  barLift: number
   terminalTheme?: MobileTerminalTheme
   textScale: number
   onRef: (handle: string, ref: TerminalWebViewHandle | null) => void
@@ -28,6 +31,8 @@ type TerminalPaneViewProps = {
   onTerminalTap: (handle: string) => void
   padTapZone: boolean
   onPadZoneTap: () => void
+  barTapZone: boolean
+  onBarZoneTap: () => void
   onScrollActivity: (active: boolean) => void
   padGlassCircles: readonly PadGlassCircle[] | null
   onFileTap: (handle: string, pathText: string, line: number | null, column: number | null) => void
@@ -39,6 +44,7 @@ export function TerminalPaneView({
   handle,
   active,
   keyboardLift,
+  barLift,
   terminalTheme,
   textScale,
   onRef,
@@ -54,12 +60,15 @@ export function TerminalPaneView({
   onTerminalTap,
   padTapZone,
   onPadZoneTap,
+  barTapZone,
+  onBarZoneTap,
   onScrollActivity,
   padGlassCircles,
   onFileTap,
   onOpenUrl,
   onTextScaleChange
 }: TerminalPaneViewProps) {
+  const barSlide = useAnimatedBarLift(barLift)
   const setRef = useCallback(
     (ref: TerminalWebViewHandle | null) => {
       onRef(handle, ref)
@@ -78,31 +87,34 @@ export function TerminalPaneView({
         !active && styles.terminalPaneHidden
       ]}
     >
-      <TerminalWebView
-        ref={setRef}
-        style={styles.terminalWebView}
-        terminalTheme={terminalTheme}
-        textScale={textScale}
-        onWebReady={() => onWebReady(handle)}
-        onSelectionMode={(a) => onSelectionMode(handle, a)}
-        onSelectionCopy={(t) => onSelectionCopy(handle, t)}
-        onSelectionEvicted={() => onSelectionEvicted(handle)}
-        onModesChanged={(m) => onModesChanged(handle, m)}
-        onKeyboardAvoidanceMetrics={(m) => onKeyboardAvoidanceMetrics(handle, m)}
-        onHaptic={onHaptic}
-        onTerminalInput={(bytes) => onTerminalInput(handle, bytes)}
-        onTerminalQueryReply={(bytes) => onTerminalQueryReply(handle, bytes)}
-        onTerminalTap={() => onTerminalTap(handle)}
-        padTapZone={active && padTapZone}
-        visible={active}
-        padGlassCircles={active ? padGlassCircles : null}
-        padGlassMeasureKey={keyboardLift}
-        onPadZoneTap={onPadZoneTap}
-        onScrollActivity={onScrollActivity}
-        onFileTap={(pathText, line, column) => onFileTap(handle, pathText, line, column)}
-        onOpenUrl={(url) => onOpenUrl(handle, url)}
-        onTextScaleChange={onTextScaleChange}
-      />
+      <Animated.View style={[styles.terminalBarSlide, { transform: [{ translateY: barSlide }] }]}>
+        <TerminalWebView
+          ref={setRef}
+          style={styles.terminalWebView}
+          terminalTheme={terminalTheme}
+          textScale={textScale}
+          onWebReady={() => onWebReady(handle)}
+          onSelectionMode={(a) => onSelectionMode(handle, a)}
+          onSelectionCopy={(t) => onSelectionCopy(handle, t)}
+          onSelectionEvicted={() => onSelectionEvicted(handle)}
+          onModesChanged={(m) => onModesChanged(handle, m)}
+          onKeyboardAvoidanceMetrics={(m) => onKeyboardAvoidanceMetrics(handle, m)}
+          onHaptic={onHaptic}
+          onTerminalInput={(bytes) => onTerminalInput(handle, bytes)}
+          onTerminalQueryReply={(bytes) => onTerminalQueryReply(handle, bytes)}
+          onTerminalTap={() => onTerminalTap(handle)}
+          padTapZone={active && padTapZone}
+          barTapZone={active && barTapZone}
+          visible={active}
+          padGlassCircles={active ? padGlassCircles : null}
+          padGlassMeasureKey={keyboardLift * 1000 + barLift}
+          onPadZoneTap={(zone) => (zone === 'bar' ? onBarZoneTap() : onPadZoneTap())}
+          onScrollActivity={onScrollActivity}
+          onFileTap={(pathText, line, column) => onFileTap(handle, pathText, line, column)}
+          onOpenUrl={(url) => onOpenUrl(handle, url)}
+          onTextScaleChange={onTextScaleChange}
+        />
+      </Animated.View>
     </View>
   )
 }
@@ -116,5 +128,6 @@ const styles = StyleSheet.create({
   },
   terminalWebView: {
     flex: 1
-  }
+  },
+  terminalBarSlide: { flex: 1 }
 })
