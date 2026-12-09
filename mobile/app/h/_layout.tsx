@@ -79,9 +79,11 @@ export default function HostGroupLayout() {
   windowWidthRef.current = windowWidth
   const dragStartRef = useRef(sidebarWidth)
   const draggedRef = useRef(false)
+  const preferredRef = useRef(preferredWidth)
+  preferredRef.current = preferredWidth
   const saveDraggedWidth = () => {
     if (draggedRef.current) {
-      void saveHostSidebarWidth(widthRef.current)
+      void saveHostSidebarWidth(preferredRef.current)
     }
   }
 
@@ -145,9 +147,10 @@ export default function HostGroupLayout() {
       },
       onPanResponderMove: (_evt, g) => {
         const next = clampSidebarToWindow(dragStartRef.current + g.dx, windowWidthRef.current)
-        // A tap, or a push against the window cap, must not replace a wider saved width.
-        if (next !== dragStartRef.current || draggedRef.current) {
+        // A tap, a push against the window cap, or a window resize mid-gesture must not replace the saved width.
+        if (draggedRef.current || (Math.abs(g.dx) > 2 && next !== dragStartRef.current)) {
           draggedRef.current = true
+          preferredRef.current = next
           setPreferredWidth(next)
         }
       },

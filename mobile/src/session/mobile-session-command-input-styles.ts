@@ -87,9 +87,10 @@ export const mobileSessionCommandInputStyles = StyleSheet.create({
     fontFamily: typography.monoFamily,
     color: colors.textPrimary
   },
+  // Small enough that the bar toggle after it stays on screen in a 320 dp pane.
   accessoryScroll: {
     flex: 1,
-    minWidth: 120
+    minWidth: 72
   },
   accessoryContent: {
     paddingHorizontal: spacing.sm,

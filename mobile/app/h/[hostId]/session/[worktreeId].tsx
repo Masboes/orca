@@ -4308,7 +4308,7 @@ export default function SessionScreen() {
   const bottomBarHidden = useSessionBottomBarHidden()
   const bottomBarCollapsed = bottomBarHidden && keyboardHeight === 0
   const [dockHeight, setDockHeight] = useState(0)
-  const [barHeight, setBarHeight] = useState(44)
+  const [barHeight, setBarHeight] = useState(40)
   // With the keyboard up a hidden bar floats over the terminal (no PTY resize); the terminal lifts past it.
   const barOverlay = bottomBarHidden && keyboardHeight > 0 ? barHeight : 0
   const activeTerminalKeyboardLift = computeActiveTerminalKeyboardLift({
@@ -4747,11 +4747,13 @@ export default function SessionScreen() {
                 <View
                   style={[
                     styles.accessoryBar,
-                    bottomBarCollapsed && sessionBottomBarStyles.hiddenBar
+                    bottomBarCollapsed && sessionBottomBarStyles.hiddenBar,
+                    // Same number as the dock's negative margin, so the terminal frame stays put.
+                    barOverlay > 0 && { height: barOverlay }
                   ]}
                   onLayout={(e) => {
                     const height = e.nativeEvent.layout.height
-                    if (height > 0) {
+                    if (height > 0 && barOverlay === 0) {
                       setBarHeight(height)
                     }
                   }}
