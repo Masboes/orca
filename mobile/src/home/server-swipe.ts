@@ -1,0 +1,57 @@
+import { useMemo, useRef } from 'react'
+import { Animated, PanResponder, useWindowDimensions } from 'react-native'
+
+// A sideways swipe on the sidebar switches to the next or previous server. The header owns the switch (it
+// knows the servers and how to replace the page); the sidebar only reports the gesture.
+let handler: ((direction: 1 | -1) => void) | null = null
+
+export function setServerSwipeHandler(next: (direction: 1 | -1) => void): () => void {
+  handler = next
+  return () => {
+    if (handler === next) {
+      handler = null
+    }
+  }
+}
+
+// Strict: only a clearly sideways move claims the touch, so a vertical scroll that drifts never switches.
+const CLAIM_DX = 24
+const SIDEWAYS_RATIO = 2.5
+const SWITCH_DX = 90
+// Android's back gesture owns the screen edges.
+const EDGE_ZONE = 32
+
+/** Pan handlers and a follow-the-finger offset for the sidebar. */
+export function useServerSwipe(enabled: boolean) {
+  const offset = useRef(new Animated.Value(0)).current
+  const { width } = useWindowDimensions()
+  const widthRef = useRef(width)
+  widthRef.current = width
+  const responder = useMemo(
+    () =>
+      PanResponder.create({
+        onMoveShouldSetPanResponderCapture: (_event, g) =>
+          enabled &&
+          handler !== null &&
+          g.x0 > EDGE_ZONE &&
+          g.x0 < widthRef.current - EDGE_ZONE &&
+          Math.abs(g.dx) > CLAIM_DX &&
+          Math.abs(g.dx) > SIDEWAYS_RATIO * Math.abs(g.dy),
+        onPanResponderMove: (_event, g) => offset.setValue(g.dx * 0.35),
+        onPanResponderRelease: (_event, g) => {
+          Animated.spring(offset, { toValue: 0, useNativeDriver: true, bounciness: 4 }).start()
+          if (
+            Math.abs(g.dx) > SWITCH_DX ||
+            (Math.abs(g.vx) > 0.6 && Math.abs(g.dx) > CLAIM_DX * 2)
+          ) {
+            // Swipe left for the next server, right for the previous one, like turning pages.
+            handler?.(g.dx < 0 ? 1 : -1)
+          }
+        },
+        onPanResponderTerminate: () =>
+          Animated.spring(offset, { toValue: 0, useNativeDriver: true }).start()
+      }),
+    [enabled, offset]
+  )
+  return { panHandlers: responder.panHandlers, style: { transform: [{ translateX: offset }] } }
+}

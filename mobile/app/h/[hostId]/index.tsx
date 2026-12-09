@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
-import { View, Text, SectionList, Pressable, Alert, RefreshControl } from 'react-native'
+import { View, Text, SectionList, Pressable, Alert, RefreshControl, Animated } from 'react-native'
 import { reportSidebarScroll } from '../../../src/layout/sidebar-scroll'
+import { useServerSwipe } from '../../../src/home/server-swipe'
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import {
   useFocusEffect,
@@ -122,6 +123,7 @@ function isErrorVerdict(v: ConnectionVerdict): boolean {
 }
 
 const REPO_METADATA_REFRESH_MS = 60_000
+const SwipeableSafeArea = Animated.createAnimatedComponent(SafeAreaView)
 
 type HostScreenProps = {
   // When true, rendered as the persistent tablet sidebar by the host layout, not as its own routed screen.
@@ -149,6 +151,8 @@ export function HostScreen({
   const openWorktreeId =
     embedded && typeof routeWorktreeId === 'string' && routeWorktreeId ? routeWorktreeId : null
   const insets = useSafeAreaInsets()
+  // In the sidebar a sideways swipe switches servers.
+  const serverSwipe = useServerSwipe(embedded)
   // Why: cap and center the list on wide/tablet canvases; on phones isWideLayout is false so it stays edge-to-edge.
   const { isWideLayout, contentMaxWidth } = useResponsiveLayout()
   const [initialCache] = useState(() =>
@@ -832,7 +836,11 @@ export function HostScreen({
 
   return (
     // The header's own colour runs up under the status bar (clock, battery), so that strip matches the sidebar.
-    <SafeAreaView style={styles.container} edges={[]}>
+    <SwipeableSafeArea
+      style={[styles.container, serverSwipe.style]}
+      edges={[]}
+      {...serverSwipe.panHandlers}
+    >
       <View style={[styles.topChrome, { paddingTop: insets.top }]}>
         <View style={styles.statusBar}>
           {(() => {
@@ -1442,7 +1450,7 @@ export function HostScreen({
         }}
         onRouteVisibleChange={setShowNewWorktreeVisible}
       />
-    </SafeAreaView>
+    </SwipeableSafeArea>
   )
 }
 

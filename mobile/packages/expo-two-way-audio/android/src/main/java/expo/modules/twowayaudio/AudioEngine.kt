@@ -40,6 +40,11 @@ class AudioEngine (context: Context) {
     private var noiseSuppressor: NoiseSuppressor? = null
     // Built ahead (not started), so a start only has to call startRecording: building costs 100-250 ms.
     private var preparedRecord: AudioRecord? = null
+    // Recorder and effect ownership changes under this lock: a stop on the JS thread and a focus loss on the
+    // main thread must not both build or hand over a recorder.
+    private val recorderLock = Any()
+    private val executorServicePrepare = Executors.newSingleThreadExecutor()
+    @Volatile private var tornDown = false
     private val executorServiceMicrophone = Executors.newFixedThreadPool(1)
     private val executorServicePlayback = Executors.newFixedThreadPool(1)
     private var speakerDevice: AudioDeviceInfo? = null
@@ -51,7 +56,7 @@ class AudioEngine (context: Context) {
     private var playbackWrites = 0
     private var playbackWriteBytes = 0L
 
-    var isRecording = false
+    @Volatile var isRecording = false
     private var isRecordingBeforePause = false
     var isPlaying = false
 
@@ -280,35 +285,51 @@ class AudioEngine (context: Context) {
     }
 
     /** Builds the next recorder now, off the tap's path. A failure only means the next start builds its own. */
+    /** Off the caller's thread, so a stop returns at once. */
     fun prepareRecorder() {
-        if (isRecording || preparedRecord != null) return
         try {
-            preparedRecord = createRecorder()
+            executorServicePrepare.execute {
+                synchronized(recorderLock) {
+                    if (tornDown || isRecording || preparedRecord != null) return@synchronized
+                    try {
+                        preparedRecord = createRecorder()
+                    } catch (e: Exception) {
+                        Log.w("AudioEngine", "Could not prepare the recorder", e)
+                    }
+                }
+            }
         } catch (e: Exception) {
-            Log.w("AudioEngine", "Could not prepare the recorder", e)
+            Log.w("AudioEngine", "Recorder preparation not scheduled", e)
         }
     }
 
     private fun releasePreparedRecorder() {
-        preparedRecord?.release()
-        preparedRecord = null
+        synchronized(recorderLock) {
+            preparedRecord?.release()
+            preparedRecord = null
+        }
     }
 
     @RequiresApi(Build.VERSION_CODES.Q)
     private fun startRecording(){
-        audioRecord = preparedRecord ?: createRecorder()
-        preparedRecord = null
-        audioRecord.startRecording()
-        isRecording = true
-        startMicSampleTap()
+        val record = synchronized(recorderLock) {
+            val next = preparedRecord ?: createRecorder()
+            preparedRecord = null
+            audioRecord = next
+            next.startRecording()
+            isRecording = true
+            next
+        }
+        startMicSampleTap(record)
     }
 
-    private fun startMicSampleTap(){
+    // Bound to one recorder: a worker left from the previous recording never reads the next one.
+    private fun startMicSampleTap(record: AudioRecord){
         executorServiceMicrophone.execute {
             val buffer = ByteArray(1024)
             try {
-                while (isRecording) {
-                    val read = audioRecord.read(buffer, 0, buffer.size)
+                while (isRecording && audioRecord === record) {
+                    val read = record.read(buffer, 0, buffer.size)
                     if (read > 0) {
                         val data = buffer.copyOf(read)
                         micEvents += 1
@@ -330,26 +351,30 @@ class AudioEngine (context: Context) {
     }
 
     private fun stopRecording() {
-        if (!isRecording) return
-        isRecording = false
-        if (audioRecord.recordingState == AudioRecord.RECORDSTATE_RECORDING) {
-            audioRecord.stop()
-            audioRecord.release()
+        synchronized(recorderLock) {
+            if (!isRecording) return
+            isRecording = false
+            if (audioRecord.recordingState == AudioRecord.RECORDSTATE_RECORDING) {
+                audioRecord.stop()
+                audioRecord.release()
+            }
         }
         onInputVolumeCallback?.invoke(0.0F)
     }
 
     @RequiresApi(Build.VERSION_CODES.Q)
     fun toggleRecording(value: Boolean): Boolean {
-        if (value == isRecording) return isRecording
+        synchronized(recorderLock) {
+            if (value == isRecording) return isRecording
 
-        if (value) {
-            startRecording()
-        } else {
-            stopRecording()
+            if (value) {
+                startRecording()
+            } else {
+                stopRecording()
+            }
+
+            isRecording = value
         }
-
-        isRecording = value
         if (!value) {
             prepareRecorder()
         }
@@ -443,8 +468,10 @@ class AudioEngine (context: Context) {
 
     @SuppressLint("NewApi")
     fun tearDown() {
+        tornDown = true
         stopRecording()
         releasePreparedRecorder()
+        executorServicePrepare.shutdownNow()
         if (::audioTrack.isInitialized) {
             audioTrack.stop()
             audioTrack.release()

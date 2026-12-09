@@ -15,6 +15,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { statusDotColor } from '../components/StatusDot'
 import { triggerSelection } from '../platform/haptics'
 import { useSidebarDockedRight } from '../layout/sidebar-side'
+import { setServerSwipeHandler } from './server-swipe'
 import { colors, spacing } from '../theme/mobile-theme'
 import type { ConnectionVerdict } from '../transport/connection-health'
 import { sortHostsByName } from '../transport/host-catalog-selection'
@@ -136,6 +137,16 @@ export function HostSwitcherButton({
     }
     pendingTimerRef.current = setTimeout(finishPendingSwitch, 1000)
   }
+
+  // A sideways swipe on the sidebar steps through the servers in this order, wrapping around.
+  const swipeRef = useRef((_direction: 1 | -1) => {})
+  swipeRef.current = (direction) => {
+    const index = hosts.findIndex((host) => host.id === hostId)
+    if (hosts.length > 1 && index !== -1) {
+      switchTo(hosts[(index + direction + hosts.length) % hosts.length].id)
+    }
+  }
+  useEffect(() => setServerSwipeHandler((direction) => swipeRef.current(direction)), [])
 
   const openList = () => {
     triggerSelection()

@@ -41,7 +41,7 @@ export function useAgentFooterRows(sessionTabsRef: RefObject<MobileSessionTab[]>
   }, [])
   // After a subscribe the page first reports a screen still settling (empty, the old size, or rows the
   // resize cut off before Claude redraws): the rows asked at subscribe stand until a fresh report shows the
-  // footer (or 2 s pass), so a half-drawn screen cannot show them for a moment.
+  // footer (or 1.2 s pass), so a half-drawn screen cannot show them for a moment.
   const awaitingFreshRef = useRef(new Map<string, FooterWait>())
   // assumeFooter: decide before the page has seen fresh output (a subscribe), from the tab alone.
   const desiredFooterRows = useCallback((handle: string, assumeFooter = false) => {
@@ -100,7 +100,7 @@ export function useAgentFooterRows(sessionTabsRef: RefObject<MobileSessionTab[]>
       if (rows > 0) {
         awaitingFreshRef.current.set(handle, {
           metrics: footerInputsRef.current.metrics.get(handle),
-          until: Date.now() + 2000
+          until: Date.now() + 1200
         })
         // Looks again once the wait ends, in case nothing else re-renders.
         clearTimeout(waitTimersRef.current.get(handle))
@@ -109,7 +109,7 @@ export function useAgentFooterRows(sessionTabsRef: RefObject<MobileSessionTab[]>
           setTimeout(() => {
             waitTimersRef.current.delete(handle)
             bumpSentVersion()
-          }, 2100)
+          }, 1300)
         )
       }
       if ((sentFooterRowsRef.current.get(handle) ?? 0) !== rows) {

@@ -4,7 +4,7 @@ import {
   initialize,
   toggleRecording
 } from '@orca/expo-two-way-audio'
-import { retainDictationEngine } from './dictation-engine-lifetime'
+import { retainDictationEngine, tearDownDictationEngineIfUnused } from './dictation-engine-lifetime'
 import { ensureMicrophonePermission } from './microphone-permission'
 import { MobileDictationPendingAudioBudget } from './mobile-dictation-pending-audio-budget'
 import {
@@ -141,6 +141,7 @@ export function useMobileDictation(options: UseMobileDictationOptions): UseMobil
 
     const initialized = await initialize()
     if (isStale()) {
+      tearDownDictationEngineIfUnused()
       if (generationRef.current === generation) {
         setStatus('idle')
       }
