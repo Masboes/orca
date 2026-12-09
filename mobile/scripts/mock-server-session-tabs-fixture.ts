@@ -39,7 +39,8 @@ function createMockSessionTabs(worktreeId: string): RuntimeMobileSessionTabsResu
       {
         type: 'terminal',
         id: SURFACE_TAB_ID,
-        title: 'zsh',
+        // The Claude redraw scenario runs Claude Code here, which titles its terminal "✳ <task>".
+        title: process.env.MOCK_CLAUDE_REDRAW ? '✳ Refactor auth' : 'zsh',
         parentTabId: PARENT_TAB_ID,
         leafId: LEAF_ID,
         status: 'ready',

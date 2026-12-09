@@ -933,7 +933,8 @@ export default function SessionScreen() {
   const viewportMeasuredRef = useRef(false)
   // Claude's footer rows below the screen's edge (see use-agent-footer-rows).
   const agentFooter = useAgentFooterRows(sessionTabsRef)
-  const { viewportFor, subscribeViewportFor, requestViewportFor } = agentFooter
+  const { viewportFor, subscribeViewportFor, requestViewportFor, keepSentOnNextSubscribe } =
+    agentFooter
   const terminalRefs = useRef<Map<string, TerminalWebViewHandle>>(new Map())
   const liveInputRef = useRef<TextInput>(null)
   const commandInputRef = useRef<TextInput>(null)
@@ -2598,6 +2599,7 @@ export default function SessionScreen() {
   const { notifyTerminalFrameHeight, notifyKeyboardVisibility, refitActiveTerminal } =
     useTerminalViewportRefit({
       viewportFor: requestViewportFor,
+      keepSizeOnNextSubscribe: keepSentOnNextSubscribe,
       activeHandleRef,
       terminalRefs,
       terminalFrameHeightRef,

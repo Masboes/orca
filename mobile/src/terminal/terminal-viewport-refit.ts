@@ -38,6 +38,8 @@ type TerminalViewportRefitOptions = {
   subscribeToTerminal: (handle: string) => void
   // The size this terminal asks for from the measured phone viewport (adds an agent's hidden footer rows).
   viewportFor: (handle: string, base: TerminalViewportDims) => TerminalViewportDims
+  // Called before the legacy resubscribe fallback, so that subscribe keeps the size this refit asked for.
+  keepSizeOnNextSubscribe: (handle: string) => void
 }
 
 type TerminalViewportRefitNotifications = {
@@ -67,7 +69,8 @@ export function useTerminalViewportRefit(
     terminalFrameWidth,
     unsubscribeTerminal,
     subscribeToTerminal,
-    viewportFor
+    viewportFor,
+    keepSizeOnNextSubscribe
   } = options
 
   const refitTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -173,6 +176,7 @@ export function useTerminalViewportRefit(
           if (!isCurrentTarget()) {
             return
           }
+          keepSizeOnNextSubscribe(handle)
           unsubscribeTerminal(handle)
           initializedHandlesRef.current.delete(handle)
           subscribeToTerminal(handle)
