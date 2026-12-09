@@ -72,14 +72,20 @@ export function useSessionEdgeLayout(args: {
 }
 
 /** Slides a terminal pane up by `lift`, animated, so the bottom row can come and go without a resize. */
-export function useAnimatedBarLift(lift: number): Animated.Value {
+export function useAnimatedBarLift(lift: number): { slide: Animated.Value; settledLift: number } {
   const value = useRef(new Animated.Value(-lift)).current
+  // The lift once the slide ended: what the glass pad measures against.
+  const [settledLift, setSettledLift] = useState(lift)
   useEffect(() => {
     Animated.timing(value, {
       toValue: -lift,
       duration: BAR_SLIDE_MS,
       useNativeDriver: true
-    }).start()
+    }).start(({ finished }) => {
+      if (finished) {
+        setSettledLift(lift)
+      }
+    })
   }, [lift, value])
-  return value
+  return { slide: value, settledLift }
 }

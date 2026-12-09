@@ -4303,7 +4303,8 @@ export default function SessionScreen() {
       : 0
   const edges = useSessionEdgeLayout({
     keyboardHeight,
-    barZoneReady: !activePendingTerminalTab,
+    barZoneReady:
+      !activePendingTerminalTab && terminals.some((terminal) => terminal.handle === activeHandle),
     dictationBusy
   })
   const liftFor = (lift: number) =>

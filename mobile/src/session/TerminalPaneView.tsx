@@ -68,7 +68,7 @@ export function TerminalPaneView({
   onOpenUrl,
   onTextScaleChange
 }: TerminalPaneViewProps) {
-  const barSlide = useAnimatedBarLift(barLift)
+  const { slide: barSlide, settledLift: settledBarLift } = useAnimatedBarLift(barLift)
   const setRef = useCallback(
     (ref: TerminalWebViewHandle | null) => {
       onRef(handle, ref)
@@ -107,7 +107,7 @@ export function TerminalPaneView({
           barTapZone={active && barTapZone}
           visible={active}
           padGlassCircles={active ? padGlassCircles : null}
-          padGlassMeasureKey={keyboardLift * 1000 + barLift}
+          padGlassMeasureKey={keyboardLift * 1000 + settledBarLift}
           onPadZoneTap={(zone) => (zone === 'bar' ? onBarZoneTap() : onPadZoneTap())}
           onScrollActivity={onScrollActivity}
           onFileTap={(pathText, line, column) => onFileTap(handle, pathText, line, column)}
