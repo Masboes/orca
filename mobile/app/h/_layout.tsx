@@ -8,27 +8,14 @@ import { colors } from '../../src/theme/mobile-theme'
 import { useResponsiveLayout } from '../../src/layout/responsive-layout'
 import {
   HOST_SIDEBAR_DEFAULT_WIDTH,
-  HOST_SIDEBAR_MAX_WIDTH,
-  HOST_SIDEBAR_MIN_WIDTH,
   loadHostSidebarWidth,
   saveHostSidebarWidth
 } from '../../src/storage/preferences'
+import { clampSidebarToWindow } from '../../src/layout/host-sidebar-width'
 import { HostProtocolGate } from '../../src/components/HostProtocolGate'
 import { HostScreen } from './[hostId]/index'
 
-// Keep at least this much room for the detail pane when resizing the sidebar.
-const MIN_DETAIL_WIDTH = 320
 const RESIZE_EDGE_WIDTH = 24
-
-// Clamp a sidebar width to the bounds and to the current window, so a width
-// saved on a larger device can't starve the detail pane on a narrower one.
-function clampSidebarToWindow(width: number, windowWidth: number): number {
-  const hardMax = Math.max(
-    HOST_SIDEBAR_MIN_WIDTH,
-    Math.min(HOST_SIDEBAR_MAX_WIDTH, windowWidth - MIN_DETAIL_WIDTH)
-  )
-  return Math.min(hardMax, Math.max(HOST_SIDEBAR_MIN_WIDTH, Math.round(width)))
-}
 
 function HostStack({ animation }: { animation: 'none' | 'default' }) {
   return (
@@ -79,7 +66,9 @@ export default function HostGroupLayout() {
   }, [hostId])
   const pathname = usePathname()
   const [sidebarOpen, setSidebarOpen] = useState(true)
-  const [sidebarWidth, setSidebarWidth] = useState(HOST_SIDEBAR_DEFAULT_WIDTH)
+  // The width the user chose; the shown width is clamped to the current window at render.
+  const [preferredWidth, setPreferredWidth] = useState(HOST_SIDEBAR_DEFAULT_WIDTH)
+  const sidebarWidth = clampSidebarToWindow(preferredWidth, windowWidth)
   const widthLocked = useSidebarWidthLocked()
 
   // Refs keep the once-created PanResponder reading live values without
@@ -90,24 +79,17 @@ export default function HostGroupLayout() {
   windowWidthRef.current = windowWidth
   const dragStartRef = useRef(sidebarWidth)
 
-  // Restore the user's last sidebar width, clamped to the current window.
   useEffect(() => {
     let stale = false
     void loadHostSidebarWidth().then((saved) => {
       if (!stale) {
-        setSidebarWidth(clampSidebarToWindow(saved, windowWidthRef.current))
+        setPreferredWidth(saved)
       }
     })
     return () => {
       stale = true
     }
   }, [])
-
-  // Re-clamp when the window shrinks (fold, rotation, split-screen) so the
-  // detail pane keeps at least MIN_DETAIL_WIDTH.
-  useEffect(() => {
-    setSidebarWidth((current) => clampSidebarToWindow(current, windowWidth))
-  }, [windowWidth])
 
   const hideSidebar = useCallback(() => setSidebarOpen(false), [])
   const showSidebar = isWideLayout && !!hostId
@@ -155,7 +137,7 @@ export default function HostGroupLayout() {
         dragStartRef.current = widthRef.current
       },
       onPanResponderMove: (_evt, g) => {
-        setSidebarWidth(clampSidebarToWindow(dragStartRef.current + g.dx, windowWidthRef.current))
+        setPreferredWidth(clampSidebarToWindow(dragStartRef.current + g.dx, windowWidthRef.current))
       },
       onPanResponderRelease: () => {
         void saveHostSidebarWidth(widthRef.current)
