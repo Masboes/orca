@@ -28,6 +28,15 @@ export function useAgentFooterRows(sessionTabsRef: RefObject<MobileSessionTab[]>
     keyboardOpen: false
   })
   const footerRefitGuardRef = useRef(new FooterRefitGuard())
+  const waitTimersRef = useRef(new Map<string, ReturnType<typeof setTimeout>>())
+  useEffect(() => {
+    const timers = waitTimersRef.current
+    return () => {
+      for (const timer of timers.values()) {
+        clearTimeout(timer)
+      }
+    }
+  }, [])
   // After a subscribe the page still reports the old screen: until its metrics change (or 2 s pass) the rows
   // asked at subscribe stand, so stale content cannot undo them a moment later.
   const awaitingFreshRef = useRef(
@@ -36,25 +45,31 @@ export function useAgentFooterRows(sessionTabsRef: RefObject<MobileSessionTab[]>
   // assumeFooter: decide before the page has seen fresh output (a subscribe), from the tab alone.
   const desiredFooterRows = useCallback((handle: string, assumeFooter = false) => {
     const inputs = footerInputsRef.current
+    const tab = sessionTabsRef.current.find(
+      (candidate) => candidate.type === 'terminal' && candidate.terminal === handle
+    )
+    // Claude's own title ("✳ <task>" / "Claude …"): the footer layout is Claude Code's, not any agent's.
+    const liveAgent =
+      tab?.type === 'terminal' && resolveTerminalTitleAgentType(tab.title) === 'claude'
     const awaiting = assumeFooter ? undefined : awaitingFreshRef.current.get(handle)
     if (awaiting) {
-      if (inputs.metrics.get(handle) === awaiting.metrics && Date.now() < awaiting.until) {
+      // A title that stops being Claude's ends the wait at once.
+      if (
+        liveAgent &&
+        inputs.metrics.get(handle) === awaiting.metrics &&
+        Date.now() < awaiting.until
+      ) {
         return sentFooterRowsRef.current.get(handle) ?? 0
       }
       awaitingFreshRef.current.delete(handle)
     }
-    const tab = sessionTabsRef.current.find(
-      (candidate) => candidate.type === 'terminal' && candidate.terminal === handle
-    )
     const desired = footerRefitGuardRef.current.blocked(handle)
       ? 0
       : desiredHiddenFooterRows({
           enabled: inputs.enabled,
           phoneMode: isTerminalPhoneDisplayMode(handle, inputs.modes),
           agentFooter: assumeFooter || inputs.metrics.get(handle)?.agentFooter === true,
-          // Claude's own title ("✳ <task>" / "Claude …"): the footer layout is Claude Code's, not any agent's.
-          liveAgent:
-            tab?.type === 'terminal' && resolveTerminalTitleAgentType(tab.title) === 'claude'
+          liveAgent
         })
     // Hiding waits for the keyboard to close (no re-fit mid-typing); showing rows again never waits, so a prompt
     // or a shell line that replaced the footer is never kept below the edge.
@@ -84,7 +99,14 @@ export function useAgentFooterRows(sessionTabsRef: RefObject<MobileSessionTab[]>
           until: Date.now() + 2000
         })
         // Looks again once the wait ends, in case nothing else re-renders.
-        setTimeout(bumpSentVersion, 2100)
+        clearTimeout(waitTimersRef.current.get(handle))
+        waitTimersRef.current.set(
+          handle,
+          setTimeout(() => {
+            waitTimersRef.current.delete(handle)
+            bumpSentVersion()
+          }, 2100)
+        )
       }
       if ((sentFooterRowsRef.current.get(handle) ?? 0) !== rows) {
         sentFooterRowsRef.current.set(handle, rows)

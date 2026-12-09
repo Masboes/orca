@@ -1,4 +1,5 @@
 import {
+  Fragment,
   useCallback,
   useLayoutEffect,
   useRef,
@@ -11,7 +12,8 @@ import { useFocusEffect } from 'expo-router'
 
 // A layer over the whole host layout, so the floating pad can sit over the sidebar. Android ignores taps on
 // a view drawn outside its parent, so the pad cannot simply overflow the detail pane.
-let shown: { owner: symbol; node: ReactNode } | null = null
+let shown: { owner: string; node: ReactNode } | null = null
+let nextOwner = 0
 const listeners = new Set<() => void>()
 
 function publish(next: typeof shown): void {
@@ -30,17 +32,18 @@ function subscribe(listener: () => void): () => void {
 
 /** Renders the pad layer; only this component re-renders when the pad changes. */
 export function PadOverlayHost() {
-  const node = useSyncExternalStore(subscribe, () => shown?.node ?? null)
+  const current = useSyncExternalStore(subscribe, () => shown)
   return (
     <View style={styles.layer} pointerEvents="box-none">
-      {node}
+      {/* Keyed by screen, so another workspace's pad never inherits this one's state. */}
+      {current && <Fragment key={current.owner}>{current.node}</Fragment>}
     </View>
   )
 }
 
 /** Shows children in the layer while active, else in place. Switching remounts them. */
 export function PadOverlayPortal({ active, children }: { active: boolean; children: ReactNode }) {
-  const owner = useRef(Symbol('pad-overlay')).current
+  const owner = useRef(`pad-${(nextOwner += 1)}`).current
   useLayoutEffect(() => {
     if (active) {
       publish({ owner, node: children })

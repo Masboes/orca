@@ -4301,7 +4301,11 @@ export default function SessionScreen() {
         ? Math.max(0, keyboardHeight - insets.bottom)
         : keyboardHeight
       : 0
-  const edges = useSessionEdgeLayout(keyboardHeight)
+  const edges = useSessionEdgeLayout({
+    keyboardHeight,
+    barZoneReady: !activePendingTerminalTab,
+    dictationBusy
+  })
   const liftFor = (lift: number) =>
     computeActiveTerminalKeyboardLift({
       keyboardLift: lift,
@@ -4675,7 +4679,7 @@ export default function SessionScreen() {
                     onTerminalQueryReply={handleTerminalQueryReply}
                     onTerminalTap={handleTerminalTap}
                     padTapZone={liveInputEnabled && canSend && !showNativeChat}
-                    barTapZone={!showNativeChat}
+                    barTapZone={!showNativeChat && keyboardHeight === 0}
                     onBarZoneTap={edges.toggleBar}
                     padGlassCircles={
                       padGlass && !(terminalScrolling && padScrollOpacity < 1 && !dictationBusy)
@@ -4731,6 +4735,7 @@ export default function SessionScreen() {
             {/* Why: translate instead of resize so keyboard toggles don't trigger a server-side PTY viewport change. */}
             {!activeMarkdownTab && !activeFileTab && !activeBrowserTab && !showNativeChat && (
               <View
+                pointerEvents="box-none"
                 style={[
                   styles.commandDock,
                   {

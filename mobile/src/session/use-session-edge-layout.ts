@@ -9,13 +9,19 @@ import { triggerSelection } from '../platform/haptics'
 const BAR_SLIDE_MS = 180
 
 /** The session's edges: the bottom row, and the top edge and pad layer beside a right-hand sidebar. */
-export function useSessionEdgeLayout(keyboardHeight: number) {
+export function useSessionEdgeLayout(args: {
+  keyboardHeight: number
+  // No terminal page to tap (a terminal still loading): the row stays, so the session chip stays reachable.
+  barZoneReady: boolean
+  dictationBusy: boolean
+}) {
+  const { keyboardHeight, barZoneReady, dictationBusy } = args
   const hidden = useSessionBottomBarHidden()
   const [barHeight, setBarHeight] = useState(40)
   // The row always floats over the terminal's bottom, so showing or hiding it never resizes the PTY: the
   // terminal slides up past it instead. With the keyboard up it always shows (keys, dismiss, preview).
   const keyboardUp = keyboardHeight > 0
-  const visible = keyboardUp || !hidden
+  const visible = keyboardUp || !hidden || !barZoneReady
   const shown = useRef(new Animated.Value(visible ? 1 : 0)).current
   useEffect(() => {
     Animated.timing(shown, {
@@ -40,6 +46,12 @@ export function useSessionEdgeLayout(keyboardHeight: number) {
   const dockedRight = useSidebarDockedRight()
   const fullscreen = useFullscreenMode()
   const focused = useScreenFocused()
+  // Moving the pad between the layer and the pane remounts it, which drops a recording: a fold or rotation
+  // mid-dictation waits until it ends. Leaving the screen still moves it (and cancels, as intended).
+  const padOverSidebarRef = useRef(dockedRight && focused)
+  if (!dictationBusy || !focused) {
+    padOverSidebarRef.current = dockedRight && focused
+  }
   return {
     barHeight,
     barStyle: {
@@ -55,7 +67,7 @@ export function useSessionEdgeLayout(keyboardHeight: number) {
     toggleBar,
     // Full screen beside a right-hand sidebar: the camera sits above the sidebar, the terminal takes the top edge.
     topEdges: dockedRight && fullscreen ? ([] as const) : (['top'] as const),
-    padOverSidebar: dockedRight && focused
+    padOverSidebar: padOverSidebarRef.current
   }
 }
 
