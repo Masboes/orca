@@ -1,7 +1,13 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import { View, Text, SectionList, Pressable, Alert, RefreshControl } from 'react-native'
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
-import { useFocusEffect, useLocalSearchParams, usePathname, useRouter } from 'expo-router'
+import {
+  useFocusEffect,
+  useGlobalSearchParams,
+  useLocalSearchParams,
+  usePathname,
+  useRouter
+} from 'expo-router'
 import {
   Search,
   X,
@@ -33,6 +39,7 @@ import {
   applyWorktreeRowDisplayState,
   clearConfirmedActiveWorktreeIdentity,
   getWorktreeRowIdentity,
+  pickActiveWorktreeIdentity,
   removeWorktreeRow,
   retainLiveSleptWorktreeIdentities
 } from '../../../src/worktree/worktree-host-row-identity'
@@ -136,6 +143,10 @@ export function HostScreen({
   const routeNotice = visibleHostRouteNotice(embedded, noticeParam, dismissedNotice)
   const router = useRouter()
   const pathname = usePathname()
+  // The sidebar marks the workspace open beside it, also after a relaunch restored that route.
+  const { worktreeId: routeWorktreeId } = useGlobalSearchParams<{ worktreeId?: string }>()
+  const openWorktreeId =
+    embedded && typeof routeWorktreeId === 'string' && routeWorktreeId ? routeWorktreeId : null
   const insets = useSafeAreaInsets()
   // Why: cap and center the list on wide/tablet canvases; on phones isWideLayout is false so it stays edge-to-edge.
   const { isWideLayout, contentMaxWidth } = useResponsiveLayout()
@@ -740,8 +751,19 @@ export function HostScreen({
     // Why: live `worktrees` is authoritative only while connected; under the amber
     // mount default, connecting/handshaking must keep the pre-reconnect list too.
     const base = connState === 'connected' ? worktrees : lastKnownWorktrees
-    return applyWorktreeRowDisplayState(base, sleptIds, optimisticActiveWorktreeIdentity)
-  }, [connState, worktrees, lastKnownWorktrees, sleptIds, optimisticActiveWorktreeIdentity])
+    return applyWorktreeRowDisplayState(
+      base,
+      sleptIds,
+      pickActiveWorktreeIdentity(base, openWorktreeId, optimisticActiveWorktreeIdentity)
+    )
+  }, [
+    connState,
+    worktrees,
+    lastKnownWorktrees,
+    sleptIds,
+    openWorktreeId,
+    optimisticActiveWorktreeIdentity
+  ])
 
   const toggleCollapsed = useCallback(
     (key: string) => {

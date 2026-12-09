@@ -67,3 +67,16 @@ export function applyWorktreeRowDisplayState(
     return slept || active ? { ...w, ...slept, ...active } : w
   })
 }
+
+/**
+ * Which row the list marks active: the workspace open beside the sidebar wins, then a pending tap,
+ * else the host's own flag (null). The host's flag is shared with every client, so it can be another one's pick.
+ */
+export function pickActiveWorktreeIdentity(
+  rows: readonly Worktree[],
+  openWorktreeId: string | null,
+  optimisticActiveIdentity: string | null
+): string | null {
+  const openRow = openWorktreeId ? rows.find((w) => w.worktreeId === openWorktreeId) : undefined
+  return openRow ? getWorktreeRowIdentity(openRow) : optimisticActiveIdentity
+}

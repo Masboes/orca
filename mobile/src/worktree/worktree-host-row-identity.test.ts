@@ -3,6 +3,7 @@ import {
   applyWorktreeRowDisplayState,
   clearConfirmedActiveWorktreeIdentity,
   getWorktreeRowIdentity,
+  pickActiveWorktreeIdentity,
   removeWorktreeRow,
   retainLiveSleptWorktreeIdentities
 } from './worktree-host-row-identity'
@@ -74,5 +75,21 @@ describe('host-qualified row display state', () => {
       { hostId: 'host-a', liveTerminalCount: 0, status: 'inactive', isActive: false },
       { hostId: 'host-b', isActive: true }
     ])
+  })
+})
+
+describe('pickActiveWorktreeIdentity', () => {
+  const rows = [row('top', 'h', { isActive: true }), row('open', 'h')]
+
+  // After a relaunch the restored session had no tap, so the host's own pick (the top row) was marked.
+  it('marks the open workspace over the host flag and a pending tap', () => {
+    const picked = pickActiveWorktreeIdentity(rows, 'open', getWorktreeRowIdentity(rows[0]!))
+    const marked = applyWorktreeRowDisplayState(rows, new Set(), picked)
+    expect(marked.map((w) => w.isActive)).toEqual([false, true])
+  })
+
+  it('falls back to the pending tap, then to the host flag', () => {
+    expect(pickActiveWorktreeIdentity(rows, null, 'pending')).toBe('pending')
+    expect(pickActiveWorktreeIdentity(rows, 'gone', null)).toBeNull()
   })
 })
