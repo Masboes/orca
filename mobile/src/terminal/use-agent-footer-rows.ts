@@ -153,13 +153,16 @@ export function useAgentFooterRefit(args: {
     const timer = setTimeout(() => {
       if (footerRefitGuardRef.current.allow(activeHandle)) {
         refitActiveTerminal()
-      } else if ((sentFooterRowsRef.current.get(activeHandle) ?? 0) > 0) {
-        // Too many flips: settle on the plain size.
-        refitActiveTerminal()
+      } else {
+        // Too many flips: settle on the plain size, and re-render so the cooldown's re-check timer is armed.
+        if ((sentFooterRowsRef.current.get(activeHandle) ?? 0) > 0) {
+          refitActiveTerminal()
+        }
+        bumpSentVersion()
       }
     }, 600)
     return () => clearTimeout(timer)
-  }, [activeHandle, activeFooterRows, refitActiveTerminal, sentVersion])
+  }, [activeHandle, activeFooterRows, bumpSentVersion, refitActiveTerminal, sentVersion])
 
   // When the flip guard's pause ends, look again: an idle footer would otherwise wait for an unrelated event.
   const guardBlocked = activeHandle ? footerRefitGuardRef.current.blocked(activeHandle) : false
