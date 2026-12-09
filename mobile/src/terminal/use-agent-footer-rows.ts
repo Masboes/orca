@@ -28,8 +28,21 @@ export function useAgentFooterRows(sessionTabsRef: RefObject<MobileSessionTab[]>
     keyboardOpen: false
   })
   const footerRefitGuardRef = useRef(new FooterRefitGuard())
-  const desiredFooterRows = useCallback((handle: string) => {
+  // After a subscribe the page still reports the old screen: until its metrics change (or 2 s pass) the rows
+  // asked at subscribe stand, so stale content cannot undo them a moment later.
+  const awaitingFreshRef = useRef(
+    new Map<string, { metrics: TerminalKeyboardAvoidanceMetrics | undefined; until: number }>()
+  )
+  // assumeFooter: decide before the page has seen fresh output (a subscribe), from the tab alone.
+  const desiredFooterRows = useCallback((handle: string, assumeFooter = false) => {
     const inputs = footerInputsRef.current
+    const awaiting = assumeFooter ? undefined : awaitingFreshRef.current.get(handle)
+    if (awaiting) {
+      if (inputs.metrics.get(handle) === awaiting.metrics && Date.now() < awaiting.until) {
+        return sentFooterRowsRef.current.get(handle) ?? 0
+      }
+      awaitingFreshRef.current.delete(handle)
+    }
     const tab = sessionTabsRef.current.find(
       (candidate) => candidate.type === 'terminal' && candidate.terminal === handle
     )
@@ -38,7 +51,7 @@ export function useAgentFooterRows(sessionTabsRef: RefObject<MobileSessionTab[]>
       : desiredHiddenFooterRows({
           enabled: inputs.enabled,
           phoneMode: isTerminalPhoneDisplayMode(handle, inputs.modes),
-          agentFooter: inputs.metrics.get(handle)?.agentFooter === true,
+          agentFooter: assumeFooter || inputs.metrics.get(handle)?.agentFooter === true,
           // Claude's own title ("✳ <task>" / "Claude …"): the footer layout is Claude Code's, not any agent's.
           liveAgent:
             tab?.type === 'terminal' && resolveTerminalTitleAgentType(tab.title) === 'claude'
@@ -56,20 +69,30 @@ export function useAgentFooterRows(sessionTabsRef: RefObject<MobileSessionTab[]>
       withHiddenFooterRows(base, sentFooterRowsRef.current.get(handle) ?? 0),
     []
   )
-  // A (re)subscribe starts without hidden rows: the WebView may still show old content, so only fresh output
-  // that shows the footer again hides it (one re-fit after the snapshot).
+  // A (re)subscribe to Claude's tab starts with the footer rows already hidden, so opening it does not jump two
+  // rows a moment later. The WebView may still show old content: fresh output without the footer shows the rows
+  // again (one re-fit after the snapshot), the same check as always.
   const subscribeViewportFor = useCallback(
     (handle: string, base: { cols: number; rows: number }) => {
       if (keepSentOnSubscribeRef.current.delete(handle)) {
         return withHiddenFooterRows(base, sentFooterRowsRef.current.get(handle) ?? 0)
       }
-      if ((sentFooterRowsRef.current.get(handle) ?? 0) !== 0) {
-        sentFooterRowsRef.current.set(handle, 0)
+      const rows = desiredFooterRows(handle, true)
+      if (rows > 0) {
+        awaitingFreshRef.current.set(handle, {
+          metrics: footerInputsRef.current.metrics.get(handle),
+          until: Date.now() + 2000
+        })
+        // Looks again once the wait ends, in case nothing else re-renders.
+        setTimeout(bumpSentVersion, 2100)
+      }
+      if ((sentFooterRowsRef.current.get(handle) ?? 0) !== rows) {
+        sentFooterRowsRef.current.set(handle, rows)
         bumpSentVersion()
       }
-      return base
+      return withHiddenFooterRows(base, rows)
     },
-    []
+    [desiredFooterRows]
   )
   const keepSentOnNextSubscribe = useCallback((handle: string) => {
     keepSentOnSubscribeRef.current.add(handle)
