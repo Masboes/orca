@@ -39,11 +39,15 @@ export function HideBottomBarKey() {
   )
 }
 
-/** Floats just above the dock's bottom-right corner while the row is hidden; brings the row back. */
-export function ShowBottomBarButton() {
+/** Floats just above the dock's right end while the row is hidden; brings the row back. */
+export function ShowBottomBarButton({ bottom }: { bottom: number }) {
   return (
     <Pressable
-      style={({ pressed }) => [styles.showButton, pressed && styles.showButtonPressed]}
+      style={({ pressed }) => [
+        styles.showButton,
+        { bottom: bottom + spacing.xs },
+        pressed && styles.showButtonPressed
+      ]}
       onPress={() => toggle(false)}
       hitSlop={8}
       accessibilityRole="button"
@@ -64,8 +68,6 @@ const styles = StyleSheet.create({
   showButton: {
     position: 'absolute',
     right: spacing.sm,
-    bottom: '100%',
-    marginBottom: spacing.xs,
     width: 30,
     height: 30,
     borderRadius: radii.button,
