@@ -207,7 +207,9 @@ export class ClaudeRedrawHost {
       `╭${'─'.repeat(inner + 2)}╮`,
       `│ ${pad(`> ${typed}`, inner)} │`,
       `╰${'─'.repeat(inner + 2)}╯`,
-      `  ⏵⏵ accept edits on · tick ${String(t).padStart(5, '0')}`
+      // Real Claude Code: a blank row, then the permission-mode footer on the last row.
+      '',
+      `  ⏵⏵ auto mode on (shift+tab to cycle) · tick ${String(t).padStart(5, '0')}`
     ].map((line) => pad(line, cols))
   }
 

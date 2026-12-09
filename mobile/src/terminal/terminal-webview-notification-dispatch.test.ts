@@ -19,7 +19,8 @@ describe('dispatchTerminalWebViewNotification', () => {
       cursorY: 30,
       contentBottomRow: 39,
       rows: 40,
-      altScreen: true
+      altScreen: true,
+      agentFooter: false
     })
   })
 
@@ -33,7 +34,8 @@ describe('dispatchTerminalWebViewNotification', () => {
       cursorY: 12,
       contentBottomRow: 12,
       rows: 40,
-      altScreen: false
+      altScreen: false,
+      agentFooter: false
     })
   })
 })

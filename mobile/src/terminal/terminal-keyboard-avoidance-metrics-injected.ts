@@ -28,6 +28,26 @@ export const TERMINAL_KEYBOARD_AVOIDANCE_METRICS_JS = `
     return 0;
   }
 
+  // Claude's permission-mode footer on the last row with a blank row above it: only then may the app hide those
+  // two rows. A permission prompt, Codex status or any other bottom content keeps them visible.
+  function agentFooterAtBottom() {
+    if (!term || !term.buffer || !term.buffer.active) return false;
+    var buffer = term.buffer.active;
+    var rows = term.rows || 0;
+    if (rows < 3) return false;
+    try {
+      var last = buffer.getLine((buffer.viewportY || 0) + rows - 1);
+      var above = buffer.getLine((buffer.viewportY || 0) + rows - 2);
+      if (!last || !above || above.translateToString(true).trim().length > 0) return false;
+      var text = last.translateToString(true).toLowerCase();
+      return text.indexOf('shift+tab to cycle') >= 0 ||
+        text.indexOf('? for shortcuts') >= 0 ||
+        text.indexOf('esc to interrupt') >= 0;
+    } catch (e) {
+      return false;
+    }
+  }
+
   function emitKeyboardAvoidanceMetrics() {
     if (!term) return;
     var alt = false;
@@ -37,7 +57,8 @@ export const TERMINAL_KEYBOARD_AVOIDANCE_METRICS_JS = `
       cursorY: term.buffer && term.buffer.active ? term.buffer.active.cursorY : 0,
       contentBottomRow: alt ? 0 : computeContentBottomRow(),
       rows: term.rows || 0,
-      altScreen: alt
+      altScreen: alt,
+      agentFooter: alt && agentFooterAtBottom()
     });
   }
 `

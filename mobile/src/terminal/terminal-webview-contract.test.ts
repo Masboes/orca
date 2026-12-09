@@ -11,7 +11,7 @@ describe('parseTerminalKeyboardAvoidanceMetrics', () => {
         rows: 40,
         altScreen: true
       })
-    ).toEqual({ cursorY: 30, contentBottomRow: 34, rows: 40, altScreen: true })
+    ).toEqual({ cursorY: 30, contentBottomRow: 34, rows: 40, altScreen: true, agentFooter: false })
   })
 
   it('defaults contentBottomRow to cursorY when absent (older WebView bundles)', () => {
@@ -19,7 +19,8 @@ describe('parseTerminalKeyboardAvoidanceMetrics', () => {
       cursorY: 12,
       contentBottomRow: 12,
       rows: 40,
-      altScreen: false
+      altScreen: false,
+      agentFooter: false
     })
   })
 
@@ -28,7 +29,8 @@ describe('parseTerminalKeyboardAvoidanceMetrics', () => {
       cursorY: 0,
       contentBottomRow: 0,
       rows: 0,
-      altScreen: false
+      altScreen: false,
+      agentFooter: false
     })
   })
 
@@ -40,13 +42,13 @@ describe('parseTerminalKeyboardAvoidanceMetrics', () => {
         rows: 40.7,
         altScreen: 'true'
       })
-    ).toEqual({ cursorY: 0, contentBottomRow: 39, rows: 40, altScreen: false })
+    ).toEqual({ cursorY: 0, contentBottomRow: 39, rows: 40, altScreen: false, agentFooter: false })
     expect(
       parseTerminalKeyboardAvoidanceMetrics({
         cursorY: -4,
         contentBottomRow: Number.NaN,
         rows: -1
       })
-    ).toEqual({ cursorY: 0, contentBottomRow: 0, rows: 0, altScreen: false })
+    ).toEqual({ cursorY: 0, contentBottomRow: 0, rows: 0, altScreen: false, agentFooter: false })
   })
 })

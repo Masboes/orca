@@ -21,6 +21,7 @@ type MetricsNotification = {
   contentBottomRow: number
   rows: number
   altScreen: boolean
+  agentFooter?: boolean
 }
 
 function makeLine(text = '', styledColumns: number[] = []) {
@@ -72,6 +73,36 @@ function write(term: Terminal, data: string): Promise<void> {
 }
 
 describe('terminal keyboard-avoidance WebView metrics', () => {
+  it("reports Claude's footer only on the last row of the alternate screen, below a blank row", () => {
+    const footer = '⏵⏵ auto mode on (shift+tab to cycle) · ⧉ index'
+    const box = '─────────'
+    expect(
+      runMetrics([makeLine('● hi'), makeLine(box), makeLine(''), makeLine(footer)], true)
+        .agentFooter
+    ).toBe(true)
+    expect(
+      runMetrics([makeLine('● hi'), makeLine(box), makeLine(''), makeLine('? for shortcuts')], true)
+        .agentFooter
+    ).toBe(true)
+    // A permission prompt (or anything else) at the bottom keeps the rows visible.
+    expect(
+      runMetrics(
+        [makeLine('Allow?'), makeLine('1. Yes'), makeLine(''), makeLine('Esc to cancel')],
+        true
+      ).agentFooter
+    ).toBe(false)
+    // No blank row above the footer: not the expected layout.
+    expect(
+      runMetrics([makeLine('● hi'), makeLine(''), makeLine(box), makeLine(footer)], true)
+        .agentFooter
+    ).toBe(false)
+    // The normal screen (a shell) never hides rows.
+    expect(
+      runMetrics([makeLine('● hi'), makeLine(box), makeLine(''), makeLine(footer)], false)
+        .agentFooter
+    ).toBe(false)
+  })
+
   it('finds text on wrapped rows using the visible viewport offset', () => {
     const lines = [makeLine('header'), makeLine(''), makeLine('wrapped footer')]
     lines[2]!.isWrapped = true
@@ -115,11 +146,23 @@ describe('terminal keyboard-avoidance WebView metrics', () => {
     const term = new Terminal({ cols: 10, rows: 4, scrollback: 100 })
     try {
       await write(term, 'header\r\n\r\n\r\n\r\nfooter')
-      expect(runTerminalMetrics(term)).toMatchObject({ contentBottomRow: 3, altScreen: false })
+      expect(runTerminalMetrics(term)).toMatchObject({
+        contentBottomRow: 3,
+        altScreen: false,
+        agentFooter: false
+      })
       term.scrollLines(-2)
-      expect(runTerminalMetrics(term)).toMatchObject({ contentBottomRow: 0, altScreen: false })
+      expect(runTerminalMetrics(term)).toMatchObject({
+        contentBottomRow: 0,
+        altScreen: false,
+        agentFooter: false
+      })
       await write(term, '\x1b[?1049h\x1b[4m     \x1b[0m')
-      expect(runTerminalMetrics(term)).toMatchObject({ contentBottomRow: 0, altScreen: true })
+      expect(runTerminalMetrics(term)).toMatchObject({
+        contentBottomRow: 0,
+        altScreen: true,
+        agentFooter: false
+      })
     } finally {
       term.dispose()
     }
@@ -148,7 +191,8 @@ describe('terminal keyboard-avoidance WebView metrics', () => {
         cursorY: 1,
         contentBottomRow: 1,
         rows: 8,
-        altScreen: false
+        altScreen: false,
+        agentFooter: false
       })
     } finally {
       term.dispose()

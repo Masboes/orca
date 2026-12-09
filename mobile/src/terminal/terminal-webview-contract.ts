@@ -18,6 +18,8 @@ export type TerminalKeyboardAvoidanceMetrics = {
   contentBottomRow: number
   rows: number
   altScreen: boolean
+  // Claude's footer fills the last row, with a blank row above it (alternate screen only).
+  agentFooter: boolean
 }
 
 export function parseTerminalKeyboardAvoidanceMetrics(
@@ -34,7 +36,8 @@ export function parseTerminalKeyboardAvoidanceMetrics(
     cursorY,
     contentBottomRow,
     rows,
-    altScreen: msg.altScreen === true
+    altScreen: msg.altScreen === true,
+    agentFooter: msg.agentFooter === true
   }
 }
 
