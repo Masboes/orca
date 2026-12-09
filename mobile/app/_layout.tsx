@@ -32,6 +32,7 @@ import { loadHostPictures } from '../src/home/host-pictures'
 import { loadDictationAutoSend } from '../src/dictation/dictation-auto-send'
 import { loadOpenLastServer } from '../src/home/open-last-server'
 import { loadSidebarWidthLocked } from '../src/layout/sidebar-width-lock'
+import { loadSessionBottomBarHidden } from '../src/session/session-bottom-bar'
 import { loadHideAgentFooter } from '../src/terminal/agent-footer-rows'
 import {
   loadPadGlass,
@@ -215,6 +216,7 @@ export default function RootLayout() {
     void loadPadScrollOpacity()
     void loadOpenLastServer()
     void loadSidebarWidthLocked()
+    void loadSessionBottomBarHidden()
     void loadHideAgentFooter()
     void loadVoiceLook()
     void loadTalkTimerShown()

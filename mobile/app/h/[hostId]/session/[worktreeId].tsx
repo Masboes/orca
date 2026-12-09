@@ -295,7 +295,7 @@ import {
 } from '../../../../src/session/mobile-session-route-helpers'
 import { MobileSessionChip, MobileSessionSheet } from '../../../../src/session/MobileSessionSheet'
 import {
-  HideBottomBarKey,
+  BottomBarToggleKey,
   ShowBottomBarButton,
   sessionBottomBarStyles,
   useSessionBottomBarHidden
@@ -4305,8 +4305,14 @@ export default function SessionScreen() {
         ? Math.max(0, keyboardHeight - insets.bottom)
         : keyboardHeight
       : 0
+  const bottomBarHidden = useSessionBottomBarHidden()
+  const bottomBarCollapsed = bottomBarHidden && keyboardHeight === 0
+  const [dockHeight, setDockHeight] = useState(0)
+  const [barHeight, setBarHeight] = useState(44)
+  // With the keyboard up a hidden bar floats over the terminal (no PTY resize); the terminal lifts past it.
+  const barOverlay = bottomBarHidden && keyboardHeight > 0 ? barHeight : 0
   const activeTerminalKeyboardLift = computeActiveTerminalKeyboardLift({
-    keyboardLift,
+    keyboardLift: keyboardLift + barOverlay,
     metrics: activeHandle ? terminalKeyboardMetrics.get(activeHandle) : undefined,
     terminalFrameHeight: terminalFrameHeightRef.current
   })
@@ -4445,9 +4451,6 @@ export default function SessionScreen() {
   })
   const createTabBusy = creating || creatingBrowser || creatingMarkdown
 
-  const bottomBarHidden = useSessionBottomBarHidden()
-  const [dockHeight, setDockHeight] = useState(0)
-  const measureDock = (e: LayoutChangeEvent) => setDockHeight(e.nativeEvent.layout.height)
   // Opens the session sheet: tabs, panels, more actions and Back. Shown on every tab type.
   const sessionChip = (
     <MobileSessionChip
@@ -4722,20 +4725,8 @@ export default function SessionScreen() {
 
             {/* Files, notes, browser and chat have their own input: only the chip stays, so tabs and Back stay reachable. */}
             {(activeMarkdownTab || activeFileTab || activeBrowserTab || showNativeChat) && (
-              <View
-                style={[styles.commandDock, { paddingBottom: insets.bottom }]}
-                onLayout={measureDock}
-              >
-                <View
-                  style={[
-                    styles.accessoryBar,
-                    styles.chipOnlyBar,
-                    bottomBarHidden && sessionBottomBarStyles.hiddenBar
-                  ]}
-                >
-                  {sessionChip}
-                  <HideBottomBarKey />
-                </View>
+              <View style={[styles.commandDock, { paddingBottom: insets.bottom }]}>
+                <View style={[styles.accessoryBar, styles.chipOnlyBar]}>{sessionChip}</View>
               </View>
             )}
 
@@ -4744,13 +4735,26 @@ export default function SessionScreen() {
               <View
                 style={[
                   styles.commandDock,
-                  { paddingBottom: insets.bottom, transform: [{ translateY: -keyboardLift }] }
+                  {
+                    paddingBottom: insets.bottom,
+                    marginTop: -barOverlay,
+                    transform: [{ translateY: -keyboardLift }]
+                  }
                 ]}
-                onLayout={measureDock}
+                onLayout={(e) => setDockHeight(e.nativeEvent.layout.height)}
               >
                 {/* One row: the session chip, then keyboard and image in live mode, then the keys. */}
                 <View
-                  style={[styles.accessoryBar, bottomBarHidden && sessionBottomBarStyles.hiddenBar]}
+                  style={[
+                    styles.accessoryBar,
+                    bottomBarCollapsed && sessionBottomBarStyles.hiddenBar
+                  ]}
+                  onLayout={(e) => {
+                    const height = e.nativeEvent.layout.height
+                    if (height > 0) {
+                      setBarHeight(height)
+                    }
+                  }}
                 >
                   {sessionChip}
                   {liveInputEnabled ? (
@@ -4931,7 +4935,7 @@ export default function SessionScreen() {
                       <Plus size={14} color={colors.textSecondary} strokeWidth={2.2} />
                     </Pressable>
                   </ScrollView>
-                  <HideBottomBarKey />
+                  <BottomBarToggleKey hidden={bottomBarHidden} />
                 </View>
 
                 {/* Input bar */}
@@ -4996,6 +5000,14 @@ export default function SessionScreen() {
                 )}
               </View>
             )}
+            {/* Inside the content pane: never over a docked panel, and Android ignores taps outside a parent's box. */}
+            {bottomBarCollapsed &&
+            !activeMarkdownTab &&
+            !activeFileTab &&
+            !activeBrowserTab &&
+            !showNativeChat ? (
+              <ShowBottomBarButton bottom={dockHeight} />
+            ) : null}
           </View>
           {canDockPanel && activePanel !== null && (
             <SessionDockColumn
@@ -5012,17 +5024,6 @@ export default function SessionScreen() {
         </View>
       </View>
 
-      {/* At the screen root like the pad: Android ignores taps on a child drawn outside its parent. */}
-      {bottomBarHidden ? (
-        <ShowBottomBarButton
-          bottom={
-            dockHeight +
-            (activeMarkdownTab || activeFileTab || activeBrowserTab || showNativeChat
-              ? 0
-              : keyboardLift)
-          }
-        />
-      ) : null}
       <PadGlassContext.Provider value={padGlass}>
         <FloatingDictationPad
           enabled={liveInputEnabled && canSend && !showNativeChat}

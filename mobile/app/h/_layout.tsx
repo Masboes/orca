@@ -78,6 +78,12 @@ export default function HostGroupLayout() {
   const windowWidthRef = useRef(windowWidth)
   windowWidthRef.current = windowWidth
   const dragStartRef = useRef(sidebarWidth)
+  const draggedRef = useRef(false)
+  const saveDraggedWidth = () => {
+    if (draggedRef.current) {
+      void saveHostSidebarWidth(widthRef.current)
+    }
+  }
 
   useEffect(() => {
     let stale = false
@@ -135,16 +141,18 @@ export default function HostGroupLayout() {
       onPanResponderTerminationRequest: () => false,
       onPanResponderGrant: () => {
         dragStartRef.current = widthRef.current
+        draggedRef.current = false
       },
       onPanResponderMove: (_evt, g) => {
-        setPreferredWidth(clampSidebarToWindow(dragStartRef.current + g.dx, windowWidthRef.current))
+        const next = clampSidebarToWindow(dragStartRef.current + g.dx, windowWidthRef.current)
+        // A tap, or a push against the window cap, must not replace a wider saved width.
+        if (next !== dragStartRef.current || draggedRef.current) {
+          draggedRef.current = true
+          setPreferredWidth(next)
+        }
       },
-      onPanResponderRelease: () => {
-        void saveHostSidebarWidth(widthRef.current)
-      },
-      onPanResponderTerminate: () => {
-        void saveHostSidebarWidth(widthRef.current)
-      }
+      onPanResponderRelease: () => saveDraggedWidth(),
+      onPanResponderTerminate: () => saveDraggedWidth()
     })
   ).current
 

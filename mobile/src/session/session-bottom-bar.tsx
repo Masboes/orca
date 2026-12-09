@@ -13,28 +13,30 @@ const bottomBarHidden = createStoredPreference(
 )
 export const useSessionBottomBarHidden = bottomBarHidden.use
 export const setSessionBottomBarHidden = bottomBarHidden.set
+export const loadSessionBottomBarHidden = bottomBarHidden.load
 
 function toggle(hidden: boolean): void {
   triggerSelection()
   void setSessionBottomBarHidden(hidden).catch(() => {})
 }
 
-/** Last key of the bottom row: hides the row. */
-export function HideBottomBarKey() {
+/** Last key of the bottom row. While hidden the row only shows over the keyboard; this key pins it back. */
+export function BottomBarToggleKey({ hidden }: { hidden: boolean }) {
+  const Icon = hidden ? ChevronUp : ChevronDown
   return (
     <Pressable
       style={({ pressed }) => [
         mobileSessionCommandInputStyles.accessoryKey,
         mobileSessionCommandInputStyles.rowButton,
-        styles.hideKey,
+        styles.toggleKey,
         pressed && mobileSessionCommandInputStyles.accessoryKeyPressed
       ]}
-      onPress={() => toggle(true)}
+      onPress={() => toggle(!hidden)}
       hitSlop={4}
       accessibilityRole="button"
-      accessibilityLabel="Hide the bottom bar"
+      accessibilityLabel={hidden ? 'Keep the bottom bar shown' : 'Hide the bottom bar'}
     >
-      <ChevronDown size={15} color={colors.textSecondary} strokeWidth={2} />
+      <Icon size={15} color={colors.textSecondary} strokeWidth={2} />
     </Pressable>
   )
 }
@@ -64,7 +66,7 @@ export const sessionBottomBarStyles = StyleSheet.create({
 })
 
 const styles = StyleSheet.create({
-  hideKey: { marginRight: spacing.sm },
+  toggleKey: { marginRight: spacing.sm },
   showButton: {
     position: 'absolute',
     right: spacing.sm,
