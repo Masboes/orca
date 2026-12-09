@@ -38,6 +38,8 @@ class AudioEngine (context: Context) {
     private val playbackRunning = AtomicBoolean(false)
     private var echoCanceler: AcousticEchoCanceler? = null
     private var noiseSuppressor: NoiseSuppressor? = null
+    // Built ahead (not started), so a start only has to call startRecording: building costs 100-250 ms.
+    private var preparedRecord: AudioRecord? = null
     private val executorServiceMicrophone = Executors.newFixedThreadPool(1)
     private val executorServicePlayback = Executors.newFixedThreadPool(1)
     private var speakerDevice: AudioDeviceInfo? = null
@@ -61,6 +63,7 @@ class AudioEngine (context: Context) {
 
     init {
         initializeAudio(context)
+        prepareRecorder()
     }
 
     private fun flushBridgeStats(reason: String) {
@@ -237,11 +240,10 @@ class AudioEngine (context: Context) {
         }
     }
 
-    @RequiresApi(Build.VERSION_CODES.Q)
     @SuppressLint("MissingPermission")
-    private fun startRecording(){
+    private fun createRecorder(): AudioRecord {
         val bufferSize = AudioRecord.getMinBufferSize(SAMPLE_RATE, CHANNEL_CONFIG, AUDIO_FORMAT)
-        audioRecord = AudioRecord(
+        val record = AudioRecord(
             MediaRecorder.AudioSource.VOICE_COMMUNICATION,
             SAMPLE_RATE,
             CHANNEL_CONFIG,
@@ -249,12 +251,18 @@ class AudioEngine (context: Context) {
             bufferSize
         )
 
-        if (audioRecord.state != AudioRecord.STATE_INITIALIZED) {
+        if (record.state != AudioRecord.STATE_INITIALIZED) {
+            record.release()
             throw RuntimeException("Audio Record can't initialize!")
         }
 
+        // The effects belong to one recorder's session: the previous recorder's are released first.
+        echoCanceler?.release()
+        echoCanceler = null
+        noiseSuppressor?.release()
+        noiseSuppressor = null
         if (AcousticEchoCanceler.isAvailable()){
-            echoCanceler = AcousticEchoCanceler.create(audioRecord.audioSessionId)
+            echoCanceler = AcousticEchoCanceler.create(record.audioSessionId)
             if (echoCanceler != null) {
                 echoCanceler?.enabled = true
                 Log.i("AudioEngine", "Echo Canceler enabled")
@@ -262,13 +270,34 @@ class AudioEngine (context: Context) {
         }
 
         if (NoiseSuppressor.isAvailable()){
-            noiseSuppressor = NoiseSuppressor.create(audioRecord.audioSessionId)
+            noiseSuppressor = NoiseSuppressor.create(record.audioSessionId)
             if (noiseSuppressor != null) {
                 noiseSuppressor?.enabled = true
                 Log.i("AudioEngine", "Noise Suppressor enabled")
             }
         }
+        return record
+    }
 
+    /** Builds the next recorder now, off the tap's path. A failure only means the next start builds its own. */
+    fun prepareRecorder() {
+        if (isRecording || preparedRecord != null) return
+        try {
+            preparedRecord = createRecorder()
+        } catch (e: Exception) {
+            Log.w("AudioEngine", "Could not prepare the recorder", e)
+        }
+    }
+
+    private fun releasePreparedRecorder() {
+        preparedRecord?.release()
+        preparedRecord = null
+    }
+
+    @RequiresApi(Build.VERSION_CODES.Q)
+    private fun startRecording(){
+        audioRecord = preparedRecord ?: createRecorder()
+        preparedRecord = null
         audioRecord.startRecording()
         isRecording = true
         startMicSampleTap()
@@ -321,6 +350,9 @@ class AudioEngine (context: Context) {
         }
 
         isRecording = value
+        if (!value) {
+            prepareRecorder()
+        }
         return isRecording
     }
 
@@ -412,6 +444,7 @@ class AudioEngine (context: Context) {
     @SuppressLint("NewApi")
     fun tearDown() {
         stopRecording()
+        releasePreparedRecorder()
         if (::audioTrack.isInitialized) {
             audioTrack.stop()
             audioTrack.release()

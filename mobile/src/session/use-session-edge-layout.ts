@@ -3,6 +3,7 @@ import { Animated, type LayoutChangeEvent } from 'react-native'
 import { useFullscreenMode } from '../layout/fullscreen-mode'
 import { useScreenFocused } from '../layout/pad-overlay'
 import { useSidebarDockedRight } from '../layout/sidebar-side'
+import { useSidebarScrolling } from '../layout/sidebar-scroll'
 import { setSessionBottomBarHidden, useSessionBottomBarHidden } from './session-bottom-bar'
 import { triggerSelection } from '../platform/haptics'
 
@@ -46,6 +47,7 @@ export function useSessionEdgeLayout(args: {
   const dockedRight = useSidebarDockedRight()
   const fullscreen = useFullscreenMode()
   const focused = useScreenFocused()
+  const sidebarScrolling = useSidebarScrolling()
   // Moving the pad between the layer and the pane remounts it, which drops a recording: a fold or rotation
   // mid-dictation waits until it ends. Leaving the screen still moves it (and cancels, as intended).
   const padOverSidebarRef = useRef(dockedRight && focused)
@@ -67,7 +69,9 @@ export function useSessionEdgeLayout(args: {
     toggleBar,
     // Full screen beside a right-hand sidebar: the camera sits above the sidebar, the terminal takes the top edge.
     topEdges: dockedRight && fullscreen ? ([] as const) : (['top'] as const),
-    padOverSidebar: padOverSidebarRef.current
+    padOverSidebar: padOverSidebarRef.current,
+    // A pad over the sidebar fades while the sidebar scrolls, as it does over the terminal.
+    sidebarScrolling: padOverSidebarRef.current && sidebarScrolling
   }
 }
 

@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import { View, Text, SectionList, Pressable, Alert, RefreshControl } from 'react-native'
+import { reportSidebarScroll } from '../../../src/layout/sidebar-scroll'
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import {
   useFocusEffect,
@@ -1126,6 +1127,7 @@ export function HostScreen({
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="on-drag"
           onScrollToIndexFailed={onScrollToIndexFailed}
+          onScroll={embedded ? reportSidebarScroll : undefined}
           // Why: edge-to-edge under the system nav bar; insets.bottom keeps the last row above it.
           contentContainerStyle={[
             styles.list,

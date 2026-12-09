@@ -1,6 +1,8 @@
 import { createContext, useContext } from 'react'
 import { StyleSheet } from 'react-native'
+import { BlurView } from 'expo-blur'
 import { LinearGradient } from 'expo-linear-gradient'
+import { useSidebarBlurTarget } from '../../layout/sidebar-blur'
 
 /**
  * True while the glass pad is on. The frosting itself is drawn by the terminal page under each key
@@ -10,17 +12,31 @@ export const PadGlassContext = createContext(false)
 
 /** A glass key's highlight: brighter at the top, like light on a curved glass bead. Nothing when glass is off. */
 export function GlassFill() {
+  const sidebarTarget = useSidebarBlurTarget()
   if (!useContext(PadGlassContext)) {
     return null
   }
-  // A glass bead: bright light on the top curve, clear middle, a faint dark edge underneath.
+  // A glass bead: bright light on the top curve, clear middle, a faint dark edge underneath. Over a
+  // right-hand sidebar the native blur frosts it (the terminal page cannot reach there).
   return (
-    <LinearGradient
-      pointerEvents="none"
-      style={StyleSheet.absoluteFill}
-      colors={['rgba(255,255,255,0.7)', 'rgba(255,255,255,0.05)', 'rgba(60,55,48,0.1)']}
-      locations={[0, 0.5, 1]}
-    />
+    <>
+      {sidebarTarget && (
+        <BlurView
+          blurTarget={sidebarTarget}
+          blurMethod="dimezisBlurViewSdk31Plus"
+          intensity={40}
+          tint="light"
+          style={StyleSheet.absoluteFill}
+          pointerEvents="none"
+        />
+      )}
+      <LinearGradient
+        pointerEvents="none"
+        style={StyleSheet.absoluteFill}
+        colors={['rgba(255,255,255,0.7)', 'rgba(255,255,255,0.05)', 'rgba(60,55,48,0.1)']}
+        locations={[0, 0.5, 1]}
+      />
+    </>
   )
 }
 

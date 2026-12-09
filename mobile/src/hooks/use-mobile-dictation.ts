@@ -3,9 +3,9 @@ import {
   addExpoTwoWayAudioEventListener,
   initialize,
   requestMicrophonePermissionsAsync,
-  tearDown,
   toggleRecording
 } from '@orca/expo-two-way-audio'
+import { retainDictationEngine } from './dictation-engine-lifetime'
 import { MobileDictationPendingAudioBudget } from './mobile-dictation-pending-audio-budget'
 import {
   startMicrophone,
@@ -141,7 +141,6 @@ export function useMobileDictation(options: UseMobileDictationOptions): UseMobil
 
     const initialized = await initialize()
     if (isStale()) {
-      void tearDown()
       if (generationRef.current === generation) {
         setStatus('idle')
       }
@@ -313,13 +312,14 @@ export function useMobileDictation(options: UseMobileDictationOptions): UseMobil
   }, [cancel, enabled])
 
   useEffect(() => {
+    const releaseEngine = retainDictationEngine()
     return () => {
       const dictationId = activeIdRef.current
       generationRef.current += 1
       activeIdRef.current = null
       finishingIdRef.current = null
       closeDictationAudio(dictationId)
-      void tearDown()
+      releaseEngine()
       void cancelDesktopDictation(clientRef.current, dictationId)
     }
   }, [closeDictationAudio])

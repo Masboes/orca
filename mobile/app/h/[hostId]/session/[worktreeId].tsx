@@ -4307,6 +4307,7 @@ export default function SessionScreen() {
       !activePendingTerminalTab && terminals.some((terminal) => terminal.handle === activeHandle),
     dictationBusy
   })
+  const padScrolling = terminalScrolling || edges.sidebarScrolling
   const liftFor = (lift: number) =>
     computeActiveTerminalKeyboardLift({
       keyboardLift: lift,
@@ -4683,7 +4684,7 @@ export default function SessionScreen() {
                     barTapZone={!showNativeChat && keyboardHeight === 0}
                     onBarZoneTap={edges.toggleBar}
                     padGlassCircles={
-                      padGlass && !(terminalScrolling && padScrollOpacity < 1 && !dictationBusy)
+                      padGlass && !(padScrolling && padScrollOpacity < 1 && !dictationBusy)
                         ? padGlassCircles
                         : null
                     }
@@ -5018,7 +5019,7 @@ export default function SessionScreen() {
           <FloatingDictationPad
             positionKey={edges.padOverSidebar ? 'wide-right' : undefined}
             enabled={liveInputEnabled && canSend && !showNativeChat}
-            scrolling={terminalScrolling}
+            scrolling={padScrolling}
             activeHandle={activeHandle}
             dictation={dictation}
             onToggleDictation={handleDictationToggle}

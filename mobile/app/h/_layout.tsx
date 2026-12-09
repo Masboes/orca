@@ -5,6 +5,8 @@ import { updateLastConnected } from '../../src/transport/host-store'
 import { useSidebarWidthLocked } from '../../src/layout/sidebar-width-lock'
 import { SidebarDockedRightContext, useSidebarOnRight } from '../../src/layout/sidebar-side'
 import { PadOverlayHost } from '../../src/layout/pad-overlay'
+import { SidebarBlurTargetContext, SidebarBlurTargetView } from '../../src/layout/sidebar-blur'
+import { usePadGlass } from '../../src/session/floating-dictation/pad-opacity'
 import { Stack, useGlobalSearchParams, usePathname } from 'expo-router'
 import { colors } from '../../src/theme/mobile-theme'
 import { useResponsiveLayout } from '../../src/layout/responsive-layout'
@@ -170,48 +172,58 @@ export default function HostGroupLayout() {
   // changes so a fold/rotation doesn't remount the navigator and reset the
   // navigation stack — only the sidebar pane toggles in and out.
   const dockedSidebar = showSidebar && sidebarOpen && !overlaySidebar
+  // Glass keys over a right-hand sidebar frost it: the sidebar becomes the blur source.
+  const padGlass = usePadGlass()
+  const sidebarBlurRef = useRef<View | null>(null)
+  const sidebarBlur = dockedSidebar && onRight && padGlass
   const handle = widthLocked ? null : (
     <View style={[styles.resizeHandle, onRight && styles.handleLeft]} {...resizer.panHandlers} />
   )
   return (
     <HostProtocolGate hostId={hostId}>
       <SidebarDockedRightContext.Provider value={dockedSidebar && onRight}>
-        {/* row-reverse, not a reorder: the detail Stack keeps its place in the tree. */}
-        <View style={[styles.row, onRight && styles.rowReverse]}>
-          {dockedSidebar ? (
-            <View style={[styles.sidebar, onRight && styles.sidebarRight, { width: sidebarWidth }]}>
-              <HostScreen embedded hostId={hostId} action={action} />
-              {/* Dedicated drag handle on the border next to the detail pane — see resizer note. */}
-              {handle}
-            </View>
-          ) : null}
-          <View style={styles.detail}>
-            {/* Keyed on showSidebar alone: rotation must not change this, or the
-              native stack reconfigures mid-rotation and the detail pane blanks
-              for a frame. The overlay floats, so this stays a split view. */}
-            <HostStack animation={showSidebar ? 'none' : 'default'} />
-          </View>
-          {showSidebar && sidebarOpen && overlaySidebar ? (
-            <>
-              <Pressable
-                style={styles.backdrop}
-                onPress={hideSidebar}
-                accessibilityLabel="Close the sidebar"
-              />
+        <SidebarBlurTargetContext.Provider value={sidebarBlur ? sidebarBlurRef : null}>
+          {/* row-reverse, not a reorder: the detail Stack keeps its place in the tree. */}
+          <View style={[styles.row, onRight && styles.rowReverse]}>
+            {dockedSidebar ? (
               <View
-                style={[
-                  styles.sidebarOverlay,
-                  onRight && styles.sidebarOverlayRight,
-                  { width: sidebarWidth }
-                ]}
+                style={[styles.sidebar, onRight && styles.sidebarRight, { width: sidebarWidth }]}
               >
-                <HostScreen embedded hostId={hostId} action={action} />
+                <SidebarBlurTargetView enabled={sidebarBlur} targetRef={sidebarBlurRef}>
+                  <HostScreen embedded hostId={hostId} action={action} />
+                </SidebarBlurTargetView>
+                {/* Dedicated drag handle on the border next to the detail pane — see resizer note. */}
                 {handle}
               </View>
-            </>
-          ) : null}
-          <PadOverlayHost />
-        </View>
+            ) : null}
+            <View style={styles.detail}>
+              {/* Keyed on showSidebar alone: rotation must not change this, or the
+              native stack reconfigures mid-rotation and the detail pane blanks
+              for a frame. The overlay floats, so this stays a split view. */}
+              <HostStack animation={showSidebar ? 'none' : 'default'} />
+            </View>
+            {showSidebar && sidebarOpen && overlaySidebar ? (
+              <>
+                <Pressable
+                  style={styles.backdrop}
+                  onPress={hideSidebar}
+                  accessibilityLabel="Close the sidebar"
+                />
+                <View
+                  style={[
+                    styles.sidebarOverlay,
+                    onRight && styles.sidebarOverlayRight,
+                    { width: sidebarWidth }
+                  ]}
+                >
+                  <HostScreen embedded hostId={hostId} action={action} />
+                  {handle}
+                </View>
+              </>
+            ) : null}
+            <PadOverlayHost />
+          </View>
+        </SidebarBlurTargetContext.Provider>
       </SidebarDockedRightContext.Provider>
     </HostProtocolGate>
   )
