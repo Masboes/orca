@@ -24,8 +24,9 @@ export function GlassFill() {
         <BlurView
           blurTarget={sidebarTarget}
           blurMethod="dimezisBlurViewSdk31Plus"
-          intensity={40}
-          tint="light"
+          // Radius 15 px (intensity / 4) and a light paper veil: close to the terminal page's blur(12px).
+          intensity={60}
+          tint="default"
           style={StyleSheet.absoluteFill}
           pointerEvents="none"
         />
