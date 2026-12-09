@@ -40,9 +40,7 @@ export const TERMINAL_KEYBOARD_AVOIDANCE_METRICS_JS = `
       var above = buffer.getLine((buffer.viewportY || 0) + rows - 2);
       if (!last || !above || above.translateToString(true).trim().length > 0) return false;
       var text = last.translateToString(true).toLowerCase();
-      return text.indexOf('shift+tab to cycle') >= 0 ||
-        text.indexOf('? for shortcuts') >= 0 ||
-        text.indexOf('esc to interrupt') >= 0;
+      return text.indexOf('shift+tab to cycle') >= 0 || text.indexOf('? for shortcuts') >= 0;
     } catch (e) {
       return false;
     }

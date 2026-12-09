@@ -108,10 +108,9 @@ import type {
 import { isTerminalOscLinkRanges } from '../../../../../src/shared/terminal-osc-link-ranges'
 import { computeActiveTerminalKeyboardLift } from '../../../../src/terminal/terminal-keyboard-avoidance-lift'
 import {
-  desiredHiddenFooterRows,
-  useHideAgentFooter,
-  withHiddenFooterRows
-} from '../../../../src/terminal/agent-footer-rows'
+  useAgentFooterRefit,
+  useAgentFooterRows
+} from '../../../../src/terminal/use-agent-footer-rows'
 import { useTerminalViewportRefit } from '../../../../src/terminal/terminal-viewport-refit'
 import {
   getDefaultTerminalAccessoryBuiltInIds,
@@ -932,42 +931,9 @@ export default function SessionScreen() {
   // Why: measured once on mount, then passed with every subscribe so the server can auto-fit the PTY to phone dims.
   const viewportRef = useRef<{ cols: number; rows: number } | null>(null)
   const viewportMeasuredRef = useRef(false)
-  // Per terminal: the footer rows last asked of the host beyond the phone viewport (Claude's footer below the edge).
-  const sentFooterRowsRef = useRef(new Map<string, number>())
-  // Read fresh at every request, so a tab that changed in the background never reuses a stale answer.
-  const footerInputsRef = useRef({
-    enabled: true,
-    modes: new Map<string, MobileDisplayMode>(),
-    metrics: new Map<string, TerminalKeyboardAvoidanceMetrics>(),
-    keyboardOpen: false
-  })
-  const desiredFooterRows = useCallback((handle: string) => {
-    const inputs = footerInputsRef.current
-    // Never re-fit mid-typing: while the keyboard is open the last answer holds.
-    if (inputs.keyboardOpen) {
-      return sentFooterRowsRef.current.get(handle) ?? 0
-    }
-    return desiredHiddenFooterRows({
-      enabled: inputs.enabled,
-      phoneMode: isTerminalPhoneDisplayMode(handle, inputs.modes),
-      agentFooter: inputs.metrics.get(handle)?.agentFooter === true
-    })
-  }, [])
-  // What the host was asked for (fit checks compare against this) ...
-  const viewportFor = useCallback(
-    (handle: string, base: { cols: number; rows: number }) =>
-      withHiddenFooterRows(base, sentFooterRowsRef.current.get(handle) ?? 0),
-    []
-  )
-  // ... and what to ask for now (subscribe, display mode, refit), recorded as sent.
-  const requestViewportFor = useCallback(
-    (handle: string, base: { cols: number; rows: number }) => {
-      const requested = withHiddenFooterRows(base, desiredFooterRows(handle))
-      sentFooterRowsRef.current.set(handle, requested.rows - base.rows)
-      return requested
-    },
-    [desiredFooterRows]
-  )
+  // Claude's footer rows below the screen's edge (see use-agent-footer-rows).
+  const agentFooter = useAgentFooterRows(sessionTabsRef)
+  const { viewportFor, subscribeViewportFor, requestViewportFor } = agentFooter
   const terminalRefs = useRef<Map<string, TerminalWebViewHandle>>(new Map())
   const liveInputRef = useRef<TextInput>(null)
   const commandInputRef = useRef<TextInput>(null)
@@ -1434,7 +1400,7 @@ export default function SessionScreen() {
           client: { id: deviceTokenRef.current!, type: 'mobile' as const },
           viewport: nativeChatTerminalStream.mobileNativeChatSubscribeViewport(
             covered,
-            viewportRef.current ? requestViewportFor(handle, viewportRef.current) : null
+            viewportRef.current ? subscribeViewportFor(handle, viewportRef.current) : null
           ),
           capabilities: nativeChatTerminalStream.mobileNativeChatTerminalCapabilities(covered)
         },
@@ -2648,24 +2614,15 @@ export default function SessionScreen() {
       unsubscribeTerminal,
       subscribeToTerminal
     })
-  // Hide Claude's footer rows on the active terminal (setting on, phone size, footer on the last row). A change
-  // re-fits once it held for a moment (a prompt replacing the footer briefly must not resize twice), never while
-  // the keyboard is open.
-  const hideAgentFooter = useHideAgentFooter()
-  footerInputsRef.current = {
-    enabled: hideAgentFooter,
-    modes: terminalModes,
-    metrics: terminalKeyboardMetrics,
-    keyboardOpen: keyboardHeight > 0
-  }
-  const activeFooterRows = activeHandle ? desiredFooterRows(activeHandle) : 0
-  useEffect(() => {
-    if (!activeHandle || (sentFooterRowsRef.current.get(activeHandle) ?? 0) === activeFooterRows) {
-      return
-    }
-    const timer = setTimeout(refitActiveTerminal, 600)
-    return () => clearTimeout(timer)
-  }, [activeHandle, activeFooterRows, refitActiveTerminal])
+  useAgentFooterRefit({
+    footer: agentFooter,
+    activeHandle,
+    viewportRef,
+    terminalModes,
+    terminalKeyboardMetrics,
+    keyboardOpen: keyboardHeight > 0,
+    refitActiveTerminal
+  })
 
   useEffect(() => {
     const onShow = (e: KeyboardEvent) => {

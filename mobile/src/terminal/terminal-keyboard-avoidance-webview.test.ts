@@ -84,6 +84,13 @@ describe('terminal keyboard-avoidance WebView metrics', () => {
       runMetrics([makeLine('● hi'), makeLine(box), makeLine(''), makeLine('? for shortcuts')], true)
         .agentFooter
     ).toBe(true)
+    // A generic hint is not Claude's footer.
+    expect(
+      runMetrics(
+        [makeLine('● hi'), makeLine(box), makeLine(''), makeLine('esc to interrupt')],
+        true
+      ).agentFooter
+    ).toBe(false)
     // A permission prompt (or anything else) at the bottom keeps the rows visible.
     expect(
       runMetrics(

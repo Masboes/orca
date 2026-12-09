@@ -29,6 +29,33 @@ export function desiredHiddenFooterRows(args: {
   enabled: boolean
   phoneMode: boolean
   agentFooter: boolean
+  liveAgent: boolean
 }): number {
-  return args.enabled && args.phoneMode && args.agentFooter ? AGENT_FOOTER_ROWS : 0
+  return args.enabled && args.phoneMode && args.agentFooter && args.liveAgent
+    ? AGENT_FOOTER_ROWS
+    : 0
+}
+
+/**
+ * Footer-driven re-fits per terminal. A program that leaves footer-like text where the resize moved it would
+ * flip the footer on and off; after more than three flips in a minute the terminal stops hiding rows for a minute.
+ */
+export class FooterRefitGuard {
+  private readonly flips = new Map<string, number[]>()
+
+  constructor(private readonly now: () => number = Date.now) {}
+
+  /** Records a footer-driven re-fit; false once this terminal flips too often. */
+  allow(handle: string): boolean {
+    const now = this.now()
+    const recent = (this.flips.get(handle) ?? []).filter((at) => now - at < 60_000)
+    recent.push(now)
+    this.flips.set(handle, recent)
+    return recent.length <= 4
+  }
+
+  blocked(handle: string): boolean {
+    const now = this.now()
+    return (this.flips.get(handle) ?? []).filter((at) => now - at < 60_000).length > 4
+  }
 }
