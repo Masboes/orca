@@ -198,6 +198,11 @@ export type TerminalViewportFitPassArgs = {
   subscribeToTerminal: (handle: string) => void
   scheduleDelayedAction: (fn: () => void, ms: number) => void
   showToast: (message: string, durationMs?: number) => void
+  // The size this terminal asks for from the measured phone viewport (adds an agent's hidden footer rows).
+  viewportFor: (
+    handle: string,
+    base: { cols: number; rows: number }
+  ) => { cols: number; rows: number }
 }
 
 /** One bounded fit pass per scrollback frame: converge, hold, degrade visibly,
@@ -209,7 +214,7 @@ export function runTerminalViewportFitPass(args: TerminalViewportFitPassArgs): v
     hostCols,
     hostRows,
     viewportMeasured: args.viewportMeasuredRef.current,
-    viewport: args.viewportRef.current,
+    viewport: args.viewportRef.current ? args.viewportFor(handle, args.viewportRef.current) : null,
     attempts: budget.attempts(handle)
   })
   if (decision.kind === 'converged') {
@@ -256,7 +261,7 @@ export function runTerminalViewportFitPass(args: TerminalViewportFitPassArgs): v
       !shouldResubscribeAfterViewportMeasure({
         hostCols,
         hostRows,
-        measured: dims,
+        measured: args.viewportFor(handle, dims),
         viewportWasMeasured
       })
     ) {

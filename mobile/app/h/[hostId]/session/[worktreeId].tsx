@@ -107,6 +107,11 @@ import type {
 } from '../../../../src/terminal/terminal-webview-contract'
 import { isTerminalOscLinkRanges } from '../../../../../src/shared/terminal-osc-link-ranges'
 import { computeActiveTerminalKeyboardLift } from '../../../../src/terminal/terminal-keyboard-avoidance-lift'
+import {
+  desiredHiddenFooterRows,
+  useHideAgentFooter,
+  withHiddenFooterRows
+} from '../../../../src/terminal/agent-footer-rows'
 import { useTerminalViewportRefit } from '../../../../src/terminal/terminal-viewport-refit'
 import {
   getDefaultTerminalAccessoryBuiltInIds,
@@ -927,6 +932,13 @@ export default function SessionScreen() {
   // Why: measured once on mount, then passed with every subscribe so the server can auto-fit the PTY to phone dims.
   const viewportRef = useRef<{ cols: number; rows: number } | null>(null)
   const viewportMeasuredRef = useRef(false)
+  // Per terminal: rows asked for beyond the phone viewport, so an agent's footer sits below the screen's edge.
+  const hiddenFooterRowsRef = useRef(new Map<string, number>())
+  const viewportFor = useCallback(
+    (handle: string, base: { cols: number; rows: number }) =>
+      withHiddenFooterRows(base, hiddenFooterRowsRef.current.get(handle) ?? 0),
+    []
+  )
   const terminalRefs = useRef<Map<string, TerminalWebViewHandle>>(new Map())
   const liveInputRef = useRef<TextInput>(null)
   const commandInputRef = useRef<TextInput>(null)
@@ -1393,7 +1405,7 @@ export default function SessionScreen() {
           client: { id: deviceTokenRef.current!, type: 'mobile' as const },
           viewport: nativeChatTerminalStream.mobileNativeChatSubscribeViewport(
             covered,
-            viewportRef.current
+            viewportRef.current ? viewportFor(handle, viewportRef.current) : null
           ),
           capabilities: nativeChatTerminalStream.mobileNativeChatTerminalCapabilities(covered)
         },
@@ -1450,8 +1462,9 @@ export default function SessionScreen() {
             const { hostCols, hostRows } = readTerminalViewportDims(data)
             // Why: absent host dims must not be coerced into a comparable size — 80x24
             // never equals a phone viewport and armed a zero-delay resubscribe loop (STA-3337).
-            const cols = hostCols ?? viewportRef.current?.cols ?? 80
-            const rows = hostRows ?? viewportRef.current?.rows ?? 24
+            const requested = viewportRef.current ? viewportFor(handle, viewportRef.current) : null
+            const cols = hostCols ?? requested?.cols ?? 80
+            const rows = hostRows ?? requested?.rows ?? 24
             const initialData =
               typeof data.serialized === 'string' && data.serialized.length > 0
                 ? data.serialized
@@ -1490,6 +1503,7 @@ export default function SessionScreen() {
               diagnostics,
               viewportRef,
               viewportMeasuredRef,
+              viewportFor,
               subscribeSeqRef,
               initializedHandlesRef,
               terminalUnsubsRef,
@@ -1524,7 +1538,10 @@ export default function SessionScreen() {
           } else if (data.type === 'resized') {
             updateTerminalCwdFromStreamEvent(handle, data, terminalCwdRef.current)
             // Server resize: reinit xterm on a full-buffer snapshot (width reflow rewraps scrollback), else just resize geometry.
-            const viewport = viewportMeasuredRef.current ? viewportRef.current : null
+            const viewport =
+              viewportMeasuredRef.current && viewportRef.current
+                ? viewportFor(handle, viewportRef.current)
+                : null
             const [cols, rows] = viewportResubscribeBudgetRef.current.observeResize(
               handle,
               data,
@@ -1600,7 +1617,9 @@ export default function SessionScreen() {
             ? { client: { id: deviceTokenRef.current, type: 'mobile' as const } }
             : {}),
           // Why: late-bind viewport for terminals subscribed before measurement, or auto toggles no-op on a null stored viewport.
-          ...(viewportRef.current && next === 'auto' ? { viewport: viewportRef.current } : {})
+          ...(viewportRef.current && next === 'auto'
+            ? { viewport: viewportFor(handle, viewportRef.current) }
+            : {})
         })
       } catch {
         // Mode change failed — server state unchanged, UI stays in sync.
@@ -2581,23 +2600,50 @@ export default function SessionScreen() {
   }, [connState, scheduleDelayedAction, subscribeToTerminal, unsubscribeTerminal])
 
   // Why: non-subscribe layout refits (tab strip, fold, rotation) live in a dedicated hook — see terminal-viewport-refit.ts.
-  const { notifyTerminalFrameHeight, notifyKeyboardVisibility } = useTerminalViewportRefit({
-    activeHandleRef,
-    terminalRefs,
-    terminalFrameHeightRef,
-    viewportRef,
-    viewportMeasuredRef,
-    nativeChatCoveredRef: showNativeChatRef,
-    clientRef,
-    deviceTokenRef,
-    initializedHandlesRef,
-    connState,
-    tabStripVisible: terminals.length > 1,
-    textScale: terminalTextScale,
-    terminalFrameWidth,
-    unsubscribeTerminal,
-    subscribeToTerminal
-  })
+  const { notifyTerminalFrameHeight, notifyKeyboardVisibility, refitActiveTerminal } =
+    useTerminalViewportRefit({
+      viewportFor,
+      activeHandleRef,
+      terminalRefs,
+      terminalFrameHeightRef,
+      viewportRef,
+      viewportMeasuredRef,
+      nativeChatCoveredRef: showNativeChatRef,
+      clientRef,
+      deviceTokenRef,
+      initializedHandlesRef,
+      connState,
+      tabStripVisible: terminals.length > 1,
+      textScale: terminalTextScale,
+      terminalFrameWidth,
+      unsubscribeTerminal,
+      subscribeToTerminal
+    })
+  // Hide the active agent's footer rows (setting on, phone size, alternate screen, live agent); a change re-fits it.
+  const hideAgentFooter = useHideAgentFooter()
+  const activeTab = activeHandle
+    ? sessionTabs.find((tab) => tab.type === 'terminal' && tab.terminal === activeHandle)
+    : undefined
+  const activeHiddenFooterRows = activeHandle
+    ? desiredHiddenFooterRows({
+        enabled: hideAgentFooter,
+        phoneMode: isTerminalPhoneDisplayMode(activeHandle, terminalModes),
+        altScreen: terminalKeyboardMetrics.get(activeHandle)?.altScreen === true,
+        liveAgent: activeTab?.type === 'terminal' && isLiveAgentTerminal(activeTab)
+      })
+    : 0
+  useEffect(() => {
+    if (!activeHandle) {
+      return
+    }
+    if ((hiddenFooterRowsRef.current.get(activeHandle) ?? 0) === activeHiddenFooterRows) {
+      return
+    }
+    hiddenFooterRowsRef.current.set(activeHandle, activeHiddenFooterRows)
+    if (viewportMeasuredRef.current) {
+      refitActiveTerminal()
+    }
+  }, [activeHandle, activeHiddenFooterRows, refitActiveTerminal])
 
   useEffect(() => {
     const onShow = (e: KeyboardEvent) => {

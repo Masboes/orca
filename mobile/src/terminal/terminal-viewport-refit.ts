@@ -36,11 +36,15 @@ type TerminalViewportRefitOptions = {
   terminalFrameWidth: number
   unsubscribeTerminal: (handle: string) => void
   subscribeToTerminal: (handle: string) => void
+  // The size this terminal asks for from the measured phone viewport (adds an agent's hidden footer rows).
+  viewportFor: (handle: string, base: TerminalViewportDims) => TerminalViewportDims
 }
 
 type TerminalViewportRefitNotifications = {
   notifyTerminalFrameHeight: (height: number) => void
   notifyKeyboardVisibility: (visible: boolean) => void
+  // Re-fits the active terminal even when the phone viewport did not change (its hidden footer rows did).
+  refitActiveTerminal: () => void
 }
 
 // Why: re-measure on layout changes outside the subscribe path (tab strip, fold/rotate/resize), or a PTY renders "cut in half" (#4579).
@@ -62,7 +66,8 @@ export function useTerminalViewportRefit(
     textScale,
     terminalFrameWidth,
     unsubscribeTerminal,
-    subscribeToTerminal
+    subscribeToTerminal,
+    viewportFor
   } = options
 
   const refitTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -140,12 +145,13 @@ export function useTerminalViewportRefit(
           // Why: prefer in-place updateViewport over resubscribe to keep the mobile subscriber record alive. See docs/mobile-presence-lock.md.
           const rpc = clientRef.current
           const deviceToken = deviceTokenRef.current
+          const requested = viewportFor(handle, dims)
           if (rpc && deviceToken && updateViewportCapabilityRef.current !== 'unsupported') {
             try {
               const response = await rpc.sendRequest('terminal.updateViewport', {
                 terminal: handle,
                 client: { id: deviceToken, type: 'mobile' as const },
-                viewport: dims
+                viewport: requested
               })
               if (!isCurrentTarget()) {
                 return
@@ -153,10 +159,10 @@ export function useTerminalViewportRefit(
               updateViewportCapabilityRef.current =
                 resolveTerminalUpdateViewportCapability(response)
               if (isTerminalUpdateViewportUpdated(response)) {
-                rpc.updateTerminalSubscriptionViewport(handle, dims)
+                rpc.updateTerminalSubscriptionViewport(handle, requested)
                 if (isTerminalUpdateViewportApplied(response)) {
                   // Why: updateViewport re-streams only the visible screen, so local scrollback stays wrapped at the old width — reflow it locally.
-                  ref.reflow(dims.cols, dims.rows)
+                  ref.reflow(requested.cols, requested.rows)
                 }
                 return
               }
@@ -311,5 +317,10 @@ export function useTerminalViewportRefit(
     }
   }, [])
 
-  return { notifyTerminalFrameHeight, notifyKeyboardVisibility }
+  const refitActiveTerminal = useCallback(() => {
+    forceNextRefitRef.current = true
+    scheduleViewportRefit()
+  }, [scheduleViewportRefit])
+
+  return { notifyTerminalFrameHeight, notifyKeyboardVisibility, refitActiveTerminal }
 }
