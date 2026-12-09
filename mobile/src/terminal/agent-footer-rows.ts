@@ -1,4 +1,5 @@
 import { createStoredPreference } from '../storage/stored-preference'
+import type { TerminalKeyboardAvoidanceMetrics } from './terminal-webview-contract'
 
 // Claude's last two rows (a blank line and the "auto mode on (shift+tab to cycle)" footer) sit below the screen's
 // edge on the phone: the PTY gets two extra rows, which fill with conversation instead. Only while the page sees
@@ -58,4 +59,17 @@ export class FooterRefitGuard {
     const now = this.now()
     return (this.flips.get(handle) ?? []).filter((at) => now - at < 60_000).length > 4
   }
+}
+
+export type FooterWait = { metrics: TerminalKeyboardAvoidanceMetrics | undefined; until: number }
+
+/** Whether the rows asked at subscribe still stand: until a fresh report shows the footer, or the wait ends. */
+export function footerWaitHolds(args: {
+  liveAgent: boolean
+  metrics: TerminalKeyboardAvoidanceMetrics | undefined
+  wait: FooterWait
+  now: number
+}): boolean {
+  const footerSeen = args.metrics !== args.wait.metrics && args.metrics?.agentFooter === true
+  return args.liveAgent && !footerSeen && args.now < args.wait.until
 }

@@ -8,6 +8,7 @@ import {
   AGENT_FOOTER_ROWS,
   desiredHiddenFooterRows,
   FooterRefitGuard,
+  footerWaitHolds,
   withHiddenFooterRows
 } from './agent-footer-rows'
 
@@ -45,5 +46,23 @@ describe('agent footer rows', () => {
     expect(withHiddenFooterRows({ cols: 80, rows: 119 }, 2)).toEqual({ cols: 80, rows: 120 })
     const full = { cols: 80, rows: 120 }
     expect(withHiddenFooterRows(full, 2)).toBe(full)
+  })
+})
+
+describe('footerWaitHolds', () => {
+  const stale = { cursorY: 0, contentBottomRow: 0, rows: 44, altScreen: true, agentFooter: true }
+  const wait = { metrics: stale, until: 2000 }
+  const fresh = (agentFooter: boolean) => ({ ...stale, cursorY: 3, agentFooter })
+
+  it('holds through stale and footer-less reports while the screen settles', () => {
+    expect(footerWaitHolds({ liveAgent: true, metrics: stale, wait, now: 100 })).toBe(true)
+    expect(footerWaitHolds({ liveAgent: true, metrics: fresh(false), wait, now: 100 })).toBe(true)
+    expect(footerWaitHolds({ liveAgent: true, metrics: undefined, wait, now: 100 })).toBe(true)
+  })
+
+  it('ends once a fresh report shows the footer, the time is up, or the title is no longer Claude', () => {
+    expect(footerWaitHolds({ liveAgent: true, metrics: fresh(true), wait, now: 100 })).toBe(false)
+    expect(footerWaitHolds({ liveAgent: true, metrics: fresh(false), wait, now: 2000 })).toBe(false)
+    expect(footerWaitHolds({ liveAgent: false, metrics: stale, wait, now: 100 })).toBe(false)
   })
 })

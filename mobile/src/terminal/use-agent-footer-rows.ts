@@ -6,6 +6,8 @@ import type { TerminalKeyboardAvoidanceMetrics } from './terminal-webview-contra
 import {
   desiredHiddenFooterRows,
   FooterRefitGuard,
+  footerWaitHolds,
+  type FooterWait,
   useHideAgentFooter,
   withHiddenFooterRows,
   type ViewportDims
@@ -37,11 +39,10 @@ export function useAgentFooterRows(sessionTabsRef: RefObject<MobileSessionTab[]>
       }
     }
   }, [])
-  // After a subscribe the page still reports the old screen: until its metrics change (or 2 s pass) the rows
-  // asked at subscribe stand, so stale content cannot undo them a moment later.
-  const awaitingFreshRef = useRef(
-    new Map<string, { metrics: TerminalKeyboardAvoidanceMetrics | undefined; until: number }>()
-  )
+  // After a subscribe the page first reports a screen still settling (empty, the old size, or rows the
+  // resize cut off before Claude redraws): the rows asked at subscribe stand until a fresh report shows the
+  // footer (or 2 s pass), so a half-drawn screen cannot show them for a moment.
+  const awaitingFreshRef = useRef(new Map<string, FooterWait>())
   // assumeFooter: decide before the page has seen fresh output (a subscribe), from the tab alone.
   const desiredFooterRows = useCallback((handle: string, assumeFooter = false) => {
     const inputs = footerInputsRef.current
@@ -55,9 +56,12 @@ export function useAgentFooterRows(sessionTabsRef: RefObject<MobileSessionTab[]>
     if (awaiting) {
       // A title that stops being Claude's ends the wait at once.
       if (
-        liveAgent &&
-        inputs.metrics.get(handle) === awaiting.metrics &&
-        Date.now() < awaiting.until
+        footerWaitHolds({
+          liveAgent,
+          metrics: inputs.metrics.get(handle),
+          wait: awaiting,
+          now: Date.now()
+        })
       ) {
         return sentFooterRowsRef.current.get(handle) ?? 0
       }
