@@ -135,7 +135,11 @@ export function SidebarServerCarousel({
 
   return (
     <View style={styles.viewport} {...responder.panHandlers}>
-      <Animated.View style={[styles.strip, { transform: [{ translateX: x }] }]}>
+      {/* As wide as all pages: Android only delivers native touches (a list's scroll) inside a parent's box,
+      so a page outside the strip's own width would take taps but never scroll. */}
+      <Animated.View
+        style={[styles.strip, { width: ids.length * width, transform: [{ translateX: x }] }]}
+      >
         {ids.map((id, i) =>
           // The current server and its neighbours stay mounted, keyed by server, so a switch keeps them.
           Math.abs(i - index) <= 1 ? (
@@ -156,7 +160,8 @@ const styles = StyleSheet.create({
     overflow: 'hidden'
   },
   strip: {
-    flex: 1
+    flex: 1,
+    alignSelf: 'flex-start'
   },
   page: {
     position: 'absolute',
