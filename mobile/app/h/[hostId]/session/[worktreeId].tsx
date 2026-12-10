@@ -3329,7 +3329,8 @@ export default function SessionScreen() {
     []
   )
 
-  const flushTerminalGestureInput = useCallback(async (handle: string) => {
+  // Why: input queued behind our own in-flight send waited on the link's round trip, not a reconnect.
+  const flushTerminalGestureInput = useCallback(async (handle: string, waitedOnSend = false) => {
     const queued = terminalGestureInputQueuesRef.current.get(handle)
     if (!queued) {
       return
@@ -3345,13 +3346,15 @@ export default function SessionScreen() {
     terminalGestureInputQueuesRef.current.delete(handle)
     const isActive =
       handle === activeHandleRef.current && activeSessionTabTypeRef.current === 'terminal'
-    const isFresh = Date.now() - queued.lastUpdatedMs <= TERMINAL_GESTURE_INPUT_MAX_QUEUE_AGE_MS
+    const isFresh =
+      waitedOnSend || Date.now() - queued.lastUpdatedMs <= TERMINAL_GESTURE_INPUT_MAX_QUEUE_AGE_MS
     const rpc = clientRef.current
     if (!rpc || connStateRef.current !== 'connected' || !isActive || !isFresh) {
       return
     }
 
     terminalGestureInputInFlightRef.current.add(handle)
+    let sent = false
     try {
       // Why: gesture arrows parked across a reconnect would move a TUI long after the swipe.
       await rpc.sendRequest(
@@ -3364,19 +3367,20 @@ export default function SessionScreen() {
         }),
         TERMINAL_INPUT_SEND_OPTIONS
       )
+      sent = true
     } catch {
       // Transient failure
     } finally {
       terminalGestureInputInFlightRef.current.delete(handle)
       const next = terminalGestureInputQueuesRef.current.get(handle)
       if (next) {
-        if (Date.now() - next.lastUpdatedMs > TERMINAL_GESTURE_INPUT_MAX_QUEUE_AGE_MS) {
+        if (!sent) {
           if (next.timer) {
             clearTimeout(next.timer)
           }
           terminalGestureInputQueuesRef.current.delete(handle)
         } else {
-          void flushTerminalGestureInput(handle)
+          void flushTerminalGestureInput(handle, true)
         }
       }
     }

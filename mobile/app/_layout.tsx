@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { View, StyleSheet } from 'react-native'
+import { AppState, View, StyleSheet } from 'react-native'
 import { Stack, useRouter } from 'expo-router'
 import { StatusBar } from 'expo-status-bar'
 import * as SplashScreen from 'expo-splash-screen'
@@ -32,6 +32,7 @@ import { loadHostPictures } from '../src/home/host-pictures'
 import { loadDictationAutoSend } from '../src/dictation/dictation-auto-send'
 import { loadOpenLastServer } from '../src/home/open-last-server'
 import { installCrashRecorder } from '../modules/app-exit-reasons'
+import { setAppForeground } from '../src/transport/app-foreground'
 import { loadLastSessions } from '../src/worktree/last-session-by-host'
 import { loadSidebarWidthLocked } from '../src/layout/sidebar-width-lock'
 import { loadSidebarOnRight } from '../src/layout/sidebar-side'
@@ -207,6 +208,11 @@ export default function RootLayout() {
   const fullscreen = useFullscreenMode()
   const hideGestureLine = useHideGestureLine()
   useFullscreenNavigationBar(fullscreen || hideGestureLine)
+  useEffect(() => {
+    setAppForeground(AppState.currentState === 'active')
+    const sub = AppState.addEventListener('change', (state) => setAppForeground(state === 'active'))
+    return () => sub.remove()
+  }, [])
   useEffect(() => {
     void loadFullscreenMode()
     installCrashRecorder()
