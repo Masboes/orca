@@ -9,10 +9,24 @@ function formatExit(exit: AppExit): string {
   return `${when} · ${exit.reason}${exit.description ? ` · ${exit.description}` : ''}`
 }
 
+// The recorder writes "<ms>\n<thread>\n<stack>"; show the time as a date.
+function formatCrash(raw: string): string {
+  const [first, ...rest] = raw.split('\n')
+  const ms = Number(first)
+  return Number.isFinite(ms) && ms > 0 ? [new Date(ms).toLocaleString(), ...rest].join('\n') : raw
+}
+
 /** Why the app stopped the last few times, as Android recorded it, plus the last crash stack. */
 export function AppExitHistory() {
-  const exits = useMemo(() => recentExits(), [])
-  const crash = useMemo(() => lastCrash(), [])
+  // WebView helper processes end as "[ISOLATED NOT NEEDED]"; they are not the app stopping.
+  const exits = useMemo(
+    () => recentExits().filter((exit) => !exit.description?.startsWith('[ISOLATED')),
+    []
+  )
+  const crash = useMemo(() => {
+    const raw = lastCrash()
+    return raw ? formatCrash(raw) : null
+  }, [])
   const [copied, setCopied] = useState(false)
   if (exits.length === 0 && !crash) {
     return null
