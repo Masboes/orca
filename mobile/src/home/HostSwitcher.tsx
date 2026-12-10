@@ -146,9 +146,12 @@ export function HostSwitcherButton({
       switchTo(hosts[(index + direction + hosts.length) % hosts.length].id)
     }
   }
-  useEffect(
-    () => setServerSwipeHandler(hostId, (direction) => swipeRef.current(direction)),
-    [hostId]
+  // Only the focused header: a hidden copy of this server's page has no server list loaded.
+  useFocusEffect(
+    useCallback(
+      () => setServerSwipeHandler(hostId, (direction) => swipeRef.current(direction)),
+      [hostId]
+    )
   )
 
   const openList = () => {
