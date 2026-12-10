@@ -1,0 +1,7 @@
+{
+  "name": "app-exit-reasons",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Reads why the app's past processes ended (crash, ANR, system kill) and keeps the last crash stack",
+  "main": "index.ts"
+}

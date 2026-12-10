@@ -5,6 +5,7 @@ import { ChevronLeft, Globe } from 'lucide-react-native'
 import Svg, { Path } from 'react-native-svg'
 import Constants from 'expo-constants'
 import { OrcaLogo } from '../src/components/OrcaLogo'
+import { AppExitHistory } from '../src/diagnostics/AppExitHistory'
 import { colors, spacing, typography } from '../src/theme/mobile-theme'
 
 // Why: read version + native build identifier from expo-constants at
@@ -82,6 +83,7 @@ export default function AboutScreen() {
       </View>
 
       <Text style={styles.versionText}>{getVersionLabel()}</Text>
+      <AppExitHistory />
     </View>
   )
 }

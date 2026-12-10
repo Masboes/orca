@@ -342,10 +342,16 @@ class AudioEngine (context: Context) {
                 }
                 Log.d("AudioEngine", "Mic sample tap stopped.")
             }catch (e: Exception){
+                // Never rethrow: an uncaught error on this worker thread ends the whole app.
                 Log.e("AudioEngine", "Error reading mic sample data", e)
-                isRecording = false
-                tearDown()
-                throw e
+                synchronized(recorderLock) {
+                    if (audioRecord === record) {
+                        isRecording = false
+                        try { record.stop() } catch (_: Exception) {}
+                        record.release()
+                    }
+                }
+                onInputVolumeCallback?.invoke(0.0F)
             }
         }
     }

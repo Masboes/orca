@@ -31,6 +31,7 @@ import { sweepLeftoverDictationClips } from '../src/dictation/cloud-dictation-re
 import { loadHostPictures } from '../src/home/host-pictures'
 import { loadDictationAutoSend } from '../src/dictation/dictation-auto-send'
 import { loadOpenLastServer } from '../src/home/open-last-server'
+import { installCrashRecorder } from '../modules/app-exit-reasons'
 import { loadSidebarWidthLocked } from '../src/layout/sidebar-width-lock'
 import { loadSidebarOnRight } from '../src/layout/sidebar-side'
 import { loadSessionBottomBarHidden } from '../src/session/session-bottom-bar'
@@ -207,6 +208,7 @@ export default function RootLayout() {
   useFullscreenNavigationBar(fullscreen || hideGestureLine)
   useEffect(() => {
     void loadFullscreenMode()
+    installCrashRecorder()
     void loadCloudDictation()
     sweepLeftoverDictationClips()
     void loadHostPictures()
