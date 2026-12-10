@@ -130,12 +130,15 @@ type HostScreenProps = {
   // Route params aren't in scope when rendered from the layout, so the caller passes these explicitly.
   hostId?: string
   action?: string
+  // False for a neighbouring server the sidebar carousel keeps ready beside the current one.
+  current?: boolean
 }
 
 export function HostScreen({
   embedded = false,
   hostId: hostIdProp,
-  action: actionProp
+  action: actionProp,
+  current = true
 }: HostScreenProps = {}) {
   const params = useLocalSearchParams<{ hostId: string; action?: string; notice?: string }>()
   const hostId = hostIdProp ?? params.hostId
@@ -698,7 +701,7 @@ export function HostScreen({
 
   useRestoreLastSession({
     // The sidebar carousel keeps neighbouring servers mounted; only the route's server reopens a session.
-    active: !embedded || params.hostId === hostId,
+    active: current,
     hostId,
     worktrees,
     open: openWorktreeSession,

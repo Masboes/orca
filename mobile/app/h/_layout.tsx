@@ -200,6 +200,7 @@ export default function HostGroupLayout() {
                           embedded
                           hostId={id}
                           action={id === hostId ? action : undefined}
+                          current={id === hostId}
                         />
                       )}
                     />
