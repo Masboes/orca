@@ -6,17 +6,18 @@ import { consumeSessionRestore, pendingSessionRestore } from '../worktree/last-s
 
 /** After a server switch or the launch auto-open, reopens the workspace this server had open last. */
 export function useRestoreLastSession(args: {
+  active: boolean
   hostId: string | undefined
   worktrees: readonly Worktree[]
   open: (item: Worktree) => void
   openFloating: () => void
 }): void {
-  const { hostId, worktrees, open, openFloating } = args
+  const { active, hostId, worktrees, open, openFloating } = args
   // Focus only: a hidden copy of this server's page must not take the request. Runs again as rows arrive,
   // so a cached or partial list does not use up the request.
   useFocusEffect(
     useCallback(() => {
-      const worktreeId = hostId ? pendingSessionRestore(hostId) : null
+      const worktreeId = active && hostId ? pendingSessionRestore(hostId) : null
       if (!hostId || !worktreeId) {
         return
       }
@@ -30,6 +31,6 @@ export function useRestoreLastSession(args: {
         consumeSessionRestore(hostId)
         open(item)
       }
-    }, [hostId, worktrees, open, openFloating])
+    }, [active, hostId, worktrees, open, openFloating])
   )
 }

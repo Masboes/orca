@@ -6,6 +6,7 @@ import { useSidebarWidthLocked } from '../../src/layout/sidebar-width-lock'
 import { SidebarDockedRightContext, useSidebarOnRight } from '../../src/layout/sidebar-side'
 import { PadOverlayHost } from '../../src/layout/pad-overlay'
 import { SidebarBlurTargetContext, SidebarBlurTargetView } from '../../src/layout/sidebar-blur'
+import { SidebarServerCarousel } from '../../src/home/SidebarServerCarousel'
 import { usePadGlass } from '../../src/session/floating-dictation/pad-opacity'
 import { Stack, useGlobalSearchParams, usePathname } from 'expo-router'
 import { colors } from '../../src/theme/mobile-theme'
@@ -190,7 +191,21 @@ export default function HostGroupLayout() {
                 style={[styles.sidebar, onRight && styles.sidebarRight, { width: sidebarWidth }]}
               >
                 <SidebarBlurTargetView enabled={sidebarBlur} targetRef={sidebarBlurRef}>
-                  <HostScreen embedded hostId={hostId} action={action} />
+                  {typeof hostId === 'string' && hostId ? (
+                    <SidebarServerCarousel
+                      hostId={hostId}
+                      width={sidebarWidth}
+                      renderHost={(id) => (
+                        <HostScreen
+                          embedded
+                          hostId={id}
+                          action={id === hostId ? action : undefined}
+                        />
+                      )}
+                    />
+                  ) : (
+                    <HostScreen embedded hostId={hostId} action={action} />
+                  )}
                 </SidebarBlurTargetView>
                 {/* Dedicated drag handle on the border next to the detail pane — see resizer note. */}
                 {handle}

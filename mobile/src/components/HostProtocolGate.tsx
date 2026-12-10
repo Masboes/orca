@@ -4,6 +4,7 @@ import { useHostClient } from '../transport/client-context'
 import { useHostStatusGates, type HostStatusGates } from '../transport/host-status-gates'
 import { colors } from '../theme/mobile-theme'
 import { ProtocolBlockScreen } from './ProtocolBlockScreen'
+import { forgetHostVerified, isHostVerified, markHostVerified } from '../transport/verified-hosts'
 
 type Props = {
   hostId: string | undefined
@@ -31,7 +32,7 @@ export function HostProtocolGate({ hostId, children }: Props) {
   const hostKey = hostId ?? null
   const resolvedNow = state === 'connected' && client !== null && !statusPending
   const blocked = compatVerdict.kind === 'blocked'
-  const pending = statusPending && resolvedHostIdRef.current !== hostKey
+  const pending = statusPending && resolvedHostIdRef.current !== hostKey && !isHostVerified(hostKey)
   const holdBack = pending && mountedHostIdRef.current !== hostKey
 
   // Why: React can replay or discard a render, so the latches record committed
@@ -39,8 +40,14 @@ export function HostProtocolGate({ hostId, children }: Props) {
   useEffect(() => {
     if (resolvedNow) {
       resolvedHostIdRef.current = hostKey
+      if (hostKey && !blocked) {
+        markHostVerified(hostKey)
+      }
     }
     if (blocked) {
+      if (hostKey) {
+        forgetHostVerified(hostKey)
+      }
       // Why: the block screen unmounts the routes, so a later pending window
       // must not assume a live tree it can overlay.
       mountedHostIdRef.current = null
@@ -119,3 +126,19 @@ const styles = StyleSheet.create({
     elevation: 1000
   }
 })
+
+/** Runs the compatibility probe for a server shown beside the current one, so switching to it is instant. */
+export function HostVerifyProbe({ hostId }: { hostId: string }) {
+  const { client, state } = useHostClient(hostId)
+  const { compatVerdict, statusPending } = useHostStatusGates({ hostId, client, connState: state })
+  const resolved = state === 'connected' && client !== null && !statusPending
+  const blocked = compatVerdict.kind === 'blocked'
+  useEffect(() => {
+    if (resolved && !blocked) {
+      markHostVerified(hostId)
+    } else if (blocked) {
+      forgetHostVerified(hostId)
+    }
+  }, [blocked, hostId, resolved])
+  return null
+}

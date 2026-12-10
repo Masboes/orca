@@ -3,6 +3,7 @@ import { act, create, type ReactTestRenderer } from 'react-test-renderer'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { RpcClient } from '../transport/rpc-client'
 import { HostProtocolGate, useHostProtocolGates } from './HostProtocolGate'
+import { clearVerifiedHosts, markHostVerified } from '../transport/verified-hosts'
 
 const nativeTestState = vi.hoisted(() => ({
   openUrl: vi.fn(),
@@ -81,6 +82,7 @@ describe('HostProtocolGate', () => {
     nativeTestState.openUrl.mockClear()
     nativeTestState.platform.OS = 'ios'
     probeMounts.count = 0
+    clearVerifiedHosts()
   })
 
   afterEach(() => {
@@ -247,6 +249,19 @@ describe('HostProtocolGate', () => {
     // Why: the host already answered once, so a reconnect probe must not dim the UI it validated.
     expect(output).not.toContain('Checking host compatibility')
     expect(client.sendRequest).toHaveBeenCalledTimes(2)
+  })
+
+  it('mounts a server verified earlier in this run without the pending page', async () => {
+    const client = {
+      sendRequest: vi.fn().mockReturnValue(new Promise(() => {}))
+    } as unknown as RpcClient
+    hostClient.current = { client, state: 'connected' }
+    markHostVerified('host-1')
+    renderer = await renderGate()
+
+    const output = renderedText(renderer)
+    expect(output).toContain('HostContent')
+    expect(output).not.toContain('Checking host compatibility')
   })
 
   it('fails open when a connected host cannot answer the status probe', async () => {
