@@ -45,6 +45,8 @@ class AudioEngine (context: Context) {
     private val recorderLock = Any()
     private val executorServicePrepare = Executors.newSingleThreadExecutor()
     @Volatile private var tornDown = false
+    // Activity pause/resume, focus loss and JS teardown arrive on different threads.
+    private val lifecycleLock = Any()
     private val executorServiceMicrophone = Executors.newFixedThreadPool(1)
     private val executorServicePlayback = Executors.newFixedThreadPool(1)
     private var speakerDevice: AudioDeviceInfo? = null
@@ -317,6 +319,13 @@ class AudioEngine (context: Context) {
             preparedRecord = null
             audioRecord = next
             next.startRecording()
+            // Android can refuse the mic (another app records) without throwing.
+            if (next.recordingState != AudioRecord.RECORDSTATE_RECORDING) {
+                Log.w("AudioEngine", "Recorder did not start")
+                next.release()
+                isRecording = false
+                return
+            }
             isRecording = true
             next
         }
@@ -330,6 +339,8 @@ class AudioEngine (context: Context) {
             try {
                 while (isRecording && audioRecord === record) {
                     val read = record.read(buffer, 0, buffer.size)
+                    // A negative count is an error (dead object, released recorder); retrying only spins.
+                    if (read < 0) throw IllegalStateException("AudioRecord.read returned $read")
                     if (read > 0) {
                         val data = buffer.copyOf(read)
                         micEvents += 1
@@ -360,10 +371,8 @@ class AudioEngine (context: Context) {
         synchronized(recorderLock) {
             if (!isRecording) return
             isRecording = false
-            if (audioRecord.recordingState == AudioRecord.RECORDSTATE_RECORDING) {
-                audioRecord.stop()
-                audioRecord.release()
-            }
+            try { audioRecord.stop() } catch (_: Exception) {}
+            audioRecord.release()
         }
         onInputVolumeCallback?.invoke(0.0F)
     }
@@ -378,8 +387,6 @@ class AudioEngine (context: Context) {
             } else {
                 stopRecording()
             }
-
-            isRecording = value
         }
         if (!value) {
             prepareRecorder()
@@ -440,16 +447,27 @@ class AudioEngine (context: Context) {
 
     @RequiresApi(Build.VERSION_CODES.Q)
     fun pauseRecordingAndPlayer() {
-        isRecordingBeforePause = isRecording
-        isRecording = toggleRecording(false)
-        audioTrack.pause()
+        synchronized(lifecycleLock) {
+            if (tornDown) return
+            isRecordingBeforePause = isRecording
+            toggleRecording(false)
+            try { audioTrack.pause() } catch (e: Exception) { Log.w("AudioEngine", "Pause failed", e) }
+        }
     }
 
     @RequiresApi(Build.VERSION_CODES.Q)
     fun resumeRecordingAndPlayer() {
-        requestAudioFocus()
-        isRecording = toggleRecording(isRecordingBeforePause)
-        audioTrack.play()
+        synchronized(lifecycleLock) {
+            if (tornDown) return
+            // Runs on the Activity's resume: a throw here (focus refused during a call) ends the app.
+            try {
+                requestAudioFocus()
+            } catch (e: Exception) {
+                Log.w("AudioEngine", "Audio focus not granted on resume", e)
+            }
+            toggleRecording(isRecordingBeforePause)
+            try { audioTrack.play() } catch (e: Exception) { Log.w("AudioEngine", "Play failed", e) }
+        }
     }
 
     fun stopPlayback() {
@@ -473,7 +491,8 @@ class AudioEngine (context: Context) {
     }
 
     @SuppressLint("NewApi")
-    fun tearDown() {
+    fun tearDown() { synchronized(lifecycleLock) {
+        if (tornDown) return
         tornDown = true
         stopRecording()
         releasePreparedRecorder()
@@ -506,7 +525,7 @@ class AudioEngine (context: Context) {
         }
         executorServiceMicrophone.shutdownNow()
         executorServicePlayback.shutdownNow()
-    }
+    } }
 
 
     private fun calculateRMSLevel(buffer: ByteArray): Float {

@@ -29,19 +29,28 @@ export function useServerSwipe(enabled: boolean, hostId: string) {
   const { width } = useWindowDimensions()
   const widthRef = useRef(width)
   widthRef.current = width
+  // PanResponder restarts dx at the grant; keep what the finger moved before it so the threshold is total travel.
+  const claimDxRef = useRef(0)
   const responder = useMemo(
     () =>
       PanResponder.create({
         // x0 is only set at grant; before it, the start is where the finger is minus how far it moved.
-        onMoveShouldSetPanResponderCapture: (_event, g) =>
-          enabled &&
-          handlers.has(hostId) &&
-          g.moveX - g.dx > EDGE_ZONE &&
-          g.moveX - g.dx < widthRef.current - EDGE_ZONE &&
-          Math.abs(g.dx) > CLAIM_DX &&
-          Math.abs(g.dx) > SIDEWAYS_RATIO * Math.abs(g.dy),
-        onPanResponderMove: (_event, g) => offset.setValue(g.dx * 0.35),
-        onPanResponderRelease: (_event, g) => {
+        onMoveShouldSetPanResponderCapture: (_event, g) => {
+          const claim =
+            enabled &&
+            handlers.has(hostId) &&
+            g.moveX - g.dx > EDGE_ZONE &&
+            g.moveX - g.dx < widthRef.current - EDGE_ZONE &&
+            Math.abs(g.dx) > CLAIM_DX &&
+            Math.abs(g.dx) > SIDEWAYS_RATIO * Math.abs(g.dy)
+          if (claim) {
+            claimDxRef.current = g.dx
+          }
+          return claim
+        },
+        onPanResponderMove: (_event, g) => offset.setValue((claimDxRef.current + g.dx) * 0.35),
+        onPanResponderRelease: (_event, gesture) => {
+          const g = { ...gesture, dx: claimDxRef.current + gesture.dx }
           Animated.spring(offset, { toValue: 0, useNativeDriver: true, bounciness: 4 }).start()
           if (
             Math.abs(g.dx) > SWITCH_DX ||

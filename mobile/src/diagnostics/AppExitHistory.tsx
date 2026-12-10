@@ -20,7 +20,10 @@ function formatCrash(raw: string): string {
 export function AppExitHistory() {
   // WebView helper processes end as "[ISOLATED NOT NEEDED]"; they are not the app stopping.
   const exits = useMemo(
-    () => recentExits().filter((exit) => !exit.description?.startsWith('[ISOLATED')),
+    () =>
+      recentExits(30)
+        .filter((exit) => !exit.description?.startsWith('[ISOLATED'))
+        .slice(0, 8),
     []
   )
   const crash = useMemo(() => {

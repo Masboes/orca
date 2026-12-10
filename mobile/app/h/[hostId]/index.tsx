@@ -694,13 +694,18 @@ export function HostScreen({
     [client, connState, hostId, navigateFromHostList]
   )
 
-  useRestoreLastSession({ hostId, worktrees, worktreesLoaded, open: openWorktreeSession })
-
   const openFloatingWorkspace = useCallback(() => {
     // Why: no worktree.activate here — the floating sentinel has no worktree
     // record; session.tabs.list hydrates its host-owned tabs on open.
     navigateFromHostList(floatingWorkspaceSessionPath(hostId))
   }, [hostId, navigateFromHostList])
+
+  useRestoreLastSession({
+    hostId,
+    worktrees,
+    open: openWorktreeSession,
+    openFloating: openFloatingWorkspace
+  })
 
   const handleSortChange = useCallback(
     (value: MobileSortMode) => {

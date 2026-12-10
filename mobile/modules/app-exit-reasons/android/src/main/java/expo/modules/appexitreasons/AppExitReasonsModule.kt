@@ -56,7 +56,7 @@ class AppExitReasonsModule : Module() {
       val previous = Thread.getDefaultUncaughtExceptionHandler()
       Thread.setDefaultUncaughtExceptionHandler { thread, error ->
         try {
-          val stack = android.util.Log.getStackTraceString(error)
+          val stack = error.stackTraceToString()
           file.writeText("${System.currentTimeMillis()}\n${thread.name}\n$stack".take(MAX_STACK_CHARS))
         } catch (_: Throwable) {
         }

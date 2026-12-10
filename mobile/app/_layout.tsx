@@ -32,6 +32,7 @@ import { loadHostPictures } from '../src/home/host-pictures'
 import { loadDictationAutoSend } from '../src/dictation/dictation-auto-send'
 import { loadOpenLastServer } from '../src/home/open-last-server'
 import { installCrashRecorder } from '../modules/app-exit-reasons'
+import { loadLastSessions } from '../src/worktree/last-session-by-host'
 import { loadSidebarWidthLocked } from '../src/layout/sidebar-width-lock'
 import { loadSidebarOnRight } from '../src/layout/sidebar-side'
 import { loadSessionBottomBarHidden } from '../src/session/session-bottom-bar'
@@ -209,6 +210,7 @@ export default function RootLayout() {
   useEffect(() => {
     void loadFullscreenMode()
     installCrashRecorder()
+    void loadLastSessions()
     void loadCloudDictation()
     sweepLeftoverDictationClips()
     void loadHostPictures()

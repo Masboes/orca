@@ -25,43 +25,69 @@ export function readLastSessionByHost(raw: string | null): Record<string, string
   }
 }
 
-// Writes are chained so two quick visits cannot overwrite each other's read-modify-write.
-let writeChain: Promise<void> = Promise.resolve()
+// In memory after the first load, so a restore decides at once: an async read would leave a gap in which
+// the user's own choice (Back, another workspace) could be overridden by the old one.
+let cache: Record<string, string> | null = null
+let loading: Promise<void> | null = null
+
+export function loadLastSessions(): Promise<void> {
+  loading ??= AsyncStorage.getItem(LAST_SESSION_BY_HOST_STORAGE_KEY)
+    .then((raw) => {
+      cache = { ...readLastSessionByHost(raw), ...cache }
+    })
+    .catch(() => {
+      cache ??= {}
+    })
+  return loading
+}
 
 /** Records an opened workspace: the app-wide last visit and this server's last session. */
 export function rememberVisitedWorktree(hostId: string, worktreeId: string): void {
+  // A workspace the user opened is the destination; a pending restore must not replace it.
+  pendingRestore.delete(hostId)
   void AsyncStorage.setItem(
     LAST_VISITED_WORKTREE_STORAGE_KEY,
     JSON.stringify({ hostId, worktreeId })
   ).catch(() => {})
-  writeChain = writeChain
-    .then(async () => {
-      const map = readLastSessionByHost(
-        await AsyncStorage.getItem(LAST_SESSION_BY_HOST_STORAGE_KEY)
-      )
-      map[hostId] = worktreeId
-      await AsyncStorage.setItem(LAST_SESSION_BY_HOST_STORAGE_KEY, JSON.stringify(map))
-    })
-    .catch(() => {})
+  cache = { ...cache, [hostId]: worktreeId }
+  void loadLastSessions().then(() => {
+    cache = { ...cache, [hostId]: worktreeId }
+    void AsyncStorage.setItem(LAST_SESSION_BY_HOST_STORAGE_KEY, JSON.stringify(cache)).catch(
+      () => {}
+    )
+  })
 }
 
-// Servers whose page should reopen the last session once: set by a server switch and the launch auto-open,
-// never by Back, so leaving a session for the server's list does not bounce straight back in.
-const pendingRestore = new Set<string>()
+// Servers whose page should reopen the last session: set by a server switch and the launch auto-open,
+// never by Back. A request waits for the server's list to hold the workspace, but only briefly, so a
+// late list cannot pull the user out of where they went meanwhile.
+const RESTORE_WINDOW_MS = 6000
+const pendingRestore = new Map<string, number>()
 
 export function requestSessionRestore(hostId: string): void {
-  pendingRestore.add(hostId)
+  pendingRestore.set(hostId, Date.now() + RESTORE_WINDOW_MS)
 }
 
-export function hasSessionRestore(hostId: string): boolean {
-  return pendingRestore.has(hostId)
-}
-
-/** Consumes the request; resolves to the workspace to reopen, if one was recorded. */
-export async function takeSessionRestore(hostId: string): Promise<string | null> {
-  if (!pendingRestore.delete(hostId)) {
+/** The workspace to reopen for this server, if a live request and a record exist; does not consume. */
+export function pendingSessionRestore(hostId: string, now = Date.now()): string | null {
+  const until = pendingRestore.get(hostId)
+  if (until === undefined) {
     return null
   }
-  const map = readLastSessionByHost(await AsyncStorage.getItem(LAST_SESSION_BY_HOST_STORAGE_KEY))
-  return map[hostId] ?? null
+  if (now > until || !cache) {
+    if (now > until) {
+      pendingRestore.delete(hostId)
+    }
+    return null
+  }
+  const worktreeId = cache[hostId]
+  if (!worktreeId) {
+    pendingRestore.delete(hostId)
+    return null
+  }
+  return worktreeId
+}
+
+export function consumeSessionRestore(hostId: string): void {
+  pendingRestore.delete(hostId)
 }
