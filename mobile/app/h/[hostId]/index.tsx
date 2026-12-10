@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import { View, Text, SectionList, Pressable, Alert, RefreshControl, Animated } from 'react-native'
 import { reportSidebarScroll } from '../../../src/layout/sidebar-scroll'
 import { useServerSwipe } from '../../../src/home/server-swipe'
+import { useRestoreLastSession } from '../../../src/home/use-restore-last-session'
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import {
   useFocusEffect,
@@ -692,6 +693,8 @@ export function HostScreen({
     },
     [client, connState, hostId, navigateFromHostList]
   )
+
+  useRestoreLastSession({ hostId, worktrees, worktreesLoaded, open: openWorktreeSession })
 
   const openFloatingWorkspace = useCallback(() => {
     // Why: no worktree.activate here — the floating sentinel has no worktree

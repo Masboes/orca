@@ -16,6 +16,7 @@ import { statusDotColor } from '../components/StatusDot'
 import { triggerSelection } from '../platform/haptics'
 import { useSidebarDockedRight } from '../layout/sidebar-side'
 import { setServerSwipeHandler } from './server-swipe'
+import { requestSessionRestore } from '../worktree/last-session-by-host'
 import { colors, spacing } from '../theme/mobile-theme'
 import type { ConnectionVerdict } from '../transport/connection-health'
 import { sortHostsByName } from '../transport/host-catalog-selection'
@@ -123,6 +124,7 @@ export function HostSwitcherButton({
       return
     }
     triggerSelection()
+    requestSessionRestore(id)
     // Swap the server in place, without a slide: replace this server's page. When pages are open on top of it
     // (a session), close them first and replace only once that landed; queued together, the replace would hit
     // the session and leave the old server underneath. Popping from the page itself would reach home instead.

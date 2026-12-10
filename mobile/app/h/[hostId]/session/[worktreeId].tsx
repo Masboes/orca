@@ -22,7 +22,6 @@ import {
 import * as Clipboard from 'expo-clipboard'
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router'
-import AsyncStorage from '@react-native-async-storage/async-storage'
 import {
   AlertTriangle,
   ArrowUp,
@@ -209,7 +208,7 @@ import { useMobileFileTapHandlers } from '../../../../src/session/use-mobile-fil
 import { useLiveWorktreeName } from '../../../../src/session/use-live-worktree-name'
 import { useMissingWorktreeBounce } from '../../../../src/session/use-missing-worktree-bounce'
 import { hostRouteWithNotice } from '../../../../src/host-route-notice'
-import { LAST_VISITED_WORKTREE_STORAGE_KEY } from '../../../../src/worktree/last-visited-worktree-repo'
+import { rememberVisitedWorktree } from '../../../../src/worktree/last-session-by-host'
 import {
   acceptSessionSnapshot,
   applyClosedTabTombstones,
@@ -2649,10 +2648,7 @@ export default function SessionScreen() {
 
   useEffect(() => {
     if (hostId && worktreeId) {
-      void AsyncStorage.setItem(
-        LAST_VISITED_WORKTREE_STORAGE_KEY,
-        JSON.stringify({ hostId, worktreeId })
-      )
+      rememberVisitedWorktree(hostId, worktreeId)
     }
   }, [hostId, worktreeId])
 
