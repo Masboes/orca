@@ -177,6 +177,24 @@ export default function HostGroupLayout() {
   const padGlass = usePadGlass()
   const sidebarBlurRef = useRef<View | null>(null)
   const sidebarBlur = dockedSidebar && onRight && padGlass
+  // Docked or overlaid, the sidebar is the server carousel: a sideways swipe slides in the next server.
+  const renderSidebar = () =>
+    typeof hostId === 'string' && hostId ? (
+      <SidebarServerCarousel
+        hostId={hostId}
+        width={sidebarWidth}
+        renderHost={(id) => (
+          <HostScreen
+            embedded
+            hostId={id}
+            action={id === hostId ? action : undefined}
+            current={id === hostId}
+          />
+        )}
+      />
+    ) : (
+      <HostScreen embedded hostId={hostId} action={action} />
+    )
   const handle = widthLocked ? null : (
     <View style={[styles.resizeHandle, onRight && styles.handleLeft]} {...resizer.panHandlers} />
   )
@@ -191,22 +209,7 @@ export default function HostGroupLayout() {
                 style={[styles.sidebar, onRight && styles.sidebarRight, { width: sidebarWidth }]}
               >
                 <SidebarBlurTargetView enabled={sidebarBlur} targetRef={sidebarBlurRef}>
-                  {typeof hostId === 'string' && hostId ? (
-                    <SidebarServerCarousel
-                      hostId={hostId}
-                      width={sidebarWidth}
-                      renderHost={(id) => (
-                        <HostScreen
-                          embedded
-                          hostId={id}
-                          action={id === hostId ? action : undefined}
-                          current={id === hostId}
-                        />
-                      )}
-                    />
-                  ) : (
-                    <HostScreen embedded hostId={hostId} action={action} />
-                  )}
+                  {renderSidebar()}
                 </SidebarBlurTargetView>
                 {/* Dedicated drag handle on the border next to the detail pane — see resizer note. */}
                 {handle}
@@ -232,7 +235,7 @@ export default function HostGroupLayout() {
                     { width: sidebarWidth }
                   ]}
                 >
-                  <HostScreen embedded hostId={hostId} action={action} />
+                  {renderSidebar()}
                   {handle}
                 </View>
               </>

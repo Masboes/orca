@@ -128,7 +128,13 @@ const styles = StyleSheet.create({
 })
 
 /** Runs the compatibility probe for a server shown beside the current one, so switching to it is instant. */
-export function HostVerifyProbe({ hostId }: { hostId: string }) {
+export function HostVerifyProbe({
+  hostId,
+  onVerdict
+}: {
+  hostId: string
+  onVerdict: (hostId: string, verified: boolean) => void
+}) {
   const { client, state } = useHostClient(hostId)
   const { compatVerdict, statusPending } = useHostStatusGates({ hostId, client, connState: state })
   const resolved = state === 'connected' && client !== null && !statusPending
@@ -136,9 +142,11 @@ export function HostVerifyProbe({ hostId }: { hostId: string }) {
   useEffect(() => {
     if (resolved && !blocked) {
       markHostVerified(hostId)
+      onVerdict(hostId, true)
     } else if (blocked) {
       forgetHostVerified(hostId)
+      onVerdict(hostId, false)
     }
-  }, [blocked, hostId, resolved])
+  }, [blocked, hostId, onVerdict, resolved])
   return null
 }

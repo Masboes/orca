@@ -385,7 +385,10 @@ export function HostScreen({
         return
       }
       setHostName(host.name)
-      void updateLastConnected(host.id)
+      // A neighbour the sidebar keeps ready must not become the server the app opens next time.
+      if (current) {
+        void updateLastConnected(host.id)
+      }
     })
     return () => {
       stale = true
