@@ -146,7 +146,10 @@ export function HostSwitcherButton({
       switchTo(hosts[(index + direction + hosts.length) % hosts.length].id)
     }
   }
-  useEffect(() => setServerSwipeHandler((direction) => swipeRef.current(direction)), [])
+  useEffect(
+    () => setServerSwipeHandler(hostId, (direction) => swipeRef.current(direction)),
+    [hostId]
+  )
 
   const openList = () => {
     triggerSelection()

@@ -2,14 +2,16 @@ import { useMemo, useRef } from 'react'
 import { Animated, PanResponder, useWindowDimensions } from 'react-native'
 
 // A sideways swipe on the sidebar switches to the next or previous server. The header owns the switch (it
-// knows the servers and how to replace the page); the sidebar only reports the gesture.
-let handler: ((direction: 1 | -1) => void) | null = null
+// knows the servers and how to replace the page); the sidebar only reports the gesture. Keyed by server:
+// an older server page can stay mounted under the visible one, and its header must not take the swipe.
+type SwipeHandler = (direction: 1 | -1) => void
+const handlers = new Map<string, SwipeHandler>()
 
-export function setServerSwipeHandler(next: (direction: 1 | -1) => void): () => void {
-  handler = next
+export function setServerSwipeHandler(hostId: string, next: SwipeHandler): () => void {
+  handlers.set(hostId, next)
   return () => {
-    if (handler === next) {
-      handler = null
+    if (handlers.get(hostId) === next) {
+      handlers.delete(hostId)
     }
   }
 }
@@ -22,7 +24,7 @@ const SWITCH_DX = 90
 const EDGE_ZONE = 32
 
 /** Pan handlers and a follow-the-finger offset for the sidebar. */
-export function useServerSwipe(enabled: boolean) {
+export function useServerSwipe(enabled: boolean, hostId: string) {
   const offset = useRef(new Animated.Value(0)).current
   const { width } = useWindowDimensions()
   const widthRef = useRef(width)
@@ -33,7 +35,7 @@ export function useServerSwipe(enabled: boolean) {
         // x0 is only set at grant; before it, the start is where the finger is minus how far it moved.
         onMoveShouldSetPanResponderCapture: (_event, g) =>
           enabled &&
-          handler !== null &&
+          handlers.has(hostId) &&
           g.moveX - g.dx > EDGE_ZONE &&
           g.moveX - g.dx < widthRef.current - EDGE_ZONE &&
           Math.abs(g.dx) > CLAIM_DX &&
@@ -46,13 +48,13 @@ export function useServerSwipe(enabled: boolean) {
             (Math.abs(g.vx) > 0.6 && Math.abs(g.dx) > CLAIM_DX * 2)
           ) {
             // Swipe left for the next server, right for the previous one, like turning pages.
-            handler?.(g.dx < 0 ? 1 : -1)
+            handlers.get(hostId)?.(g.dx < 0 ? 1 : -1)
           }
         },
         onPanResponderTerminate: () =>
           Animated.spring(offset, { toValue: 0, useNativeDriver: true }).start()
       }),
-    [enabled, offset]
+    [enabled, hostId, offset]
   )
   return { panHandlers: responder.panHandlers, style: { transform: [{ translateX: offset }] } }
 }

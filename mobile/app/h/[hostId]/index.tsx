@@ -152,7 +152,7 @@ export function HostScreen({
     embedded && typeof routeWorktreeId === 'string' && routeWorktreeId ? routeWorktreeId : null
   const insets = useSafeAreaInsets()
   // In the sidebar a sideways swipe switches servers.
-  const serverSwipe = useServerSwipe(embedded)
+  const serverSwipe = useServerSwipe(embedded, hostId)
   // Why: cap and center the list on wide/tablet canvases; on phones isWideLayout is false so it stays edge-to-edge.
   const { isWideLayout, contentMaxWidth } = useResponsiveLayout()
   const [initialCache] = useState(() =>
