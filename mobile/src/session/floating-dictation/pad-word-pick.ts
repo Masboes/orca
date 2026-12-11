@@ -1,12 +1,29 @@
 import { triggerSelection } from '../../platform/haptics'
 import { padWordSlotAt } from './pad-words'
 
+type Point = { x: number; y: number }
+type Measure = (
+  callback: (
+    x: number,
+    y: number,
+    width: number,
+    height: number,
+    pageX: number,
+    pageY: number
+  ) => void
+) => void
+
 /** One slide from the mic: which word slot it points at. `show` gets undefined when no slide is shown. */
 export function createPadWordPick(show: (slot: number | null | undefined) => void) {
   let picking = false
   let slot: number | null = null
-  const point = (dx: number, dy: number) => {
-    const next = padWordSlotAt(dx, dy)
+  let handle: string | null = null
+  // The mic's centre in page coordinates; the touch-down point until the measure answers.
+  let centre: Point = { x: 0, y: 0 }
+  const slotAt = (at: Point) => padWordSlotAt(at.x - centre.x, at.y - centre.y)
+  const point = (at: Point) => {
+    // From the mic's centre, not from touch-down: an off-centre press must still cancel on the mic.
+    const next = slotAt(at)
     if (next !== slot) {
       slot = next
       if (next !== null) {
@@ -17,19 +34,29 @@ export function createPadWordPick(show: (slot: number | null | undefined) => voi
   }
   return {
     isPicking: () => picking,
-    start(dx: number, dy: number) {
+    /** On touch-down on the mic. */
+    press(at: Point, measure: Measure | undefined) {
+      centre = at
+      measure?.((_x, _y, width, height, pageX, pageY) => {
+        centre = { x: pageX + width / 2, y: pageY + height / 2 }
+      })
+    },
+    /** The slide picks for this terminal only. */
+    start(at: Point, terminal: string | null) {
       picking = true
       slot = null
-      point(dx, dy)
+      handle = terminal
+      point(at)
     },
-    move(dx: number, dy: number) {
+    move(at: Point) {
       if (picking) {
-        point(dx, dy)
+        point(at)
       }
     },
-    /** Ends the slide; the slot it ended on, or null to cancel. */
-    finish(): number | null {
-      const ended = picking ? slot : null
+    /** Ends the slide where the finger lifted; the slot and terminal, or null to cancel. */
+    finish(at?: Point): { slot: number; handle: string | null } | null {
+      const lifted = picking && at ? slotAt(at) : slot
+      const ended = picking && lifted !== null ? { slot: lifted, handle } : null
       picking = false
       slot = null
       show(undefined)

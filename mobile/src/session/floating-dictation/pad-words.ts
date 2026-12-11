@@ -56,7 +56,16 @@ const padWords = createStoredPreference<readonly PadWord[]>(
 export const usePadWords = padWords.use
 export const getPadWords = padWords.get
 export const loadPadWords = padWords.load
-export const setPadWords = padWords.set
+
+let writes: Promise<void> = Promise.resolve()
+/** Changes one slot on top of the latest stored words; edits run in turn, so one never undoes another. */
+export function updatePadWord(slot: number, change: Partial<PadWord>): Promise<void> {
+  const run = writes.then(() =>
+    padWords.set(padWords.get().map((word, i) => (i === slot ? { ...word, ...change } : word)))
+  )
+  writes = run.catch(() => undefined)
+  return run
+}
 
 // Inside this distance from the mic's centre the slide picks nothing, so letting go there cancels.
 const PICK_DEAD_ZONE = 28

@@ -60,7 +60,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: colors.bgPanel,
     borderWidth: 1,
-    borderColor: colors.borderSubtle
+    borderColor: colors.borderSubtle,
+    // Above the raised keys (elevation 2), which Android would otherwise draw over the words.
+    elevation: 3
   },
   active: {
     backgroundColor: colors.bgRaised,

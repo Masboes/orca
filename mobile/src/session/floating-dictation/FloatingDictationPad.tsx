@@ -52,7 +52,7 @@ type Props = {
   /** Overrides which saved position the pad uses. */
   readonly positionKey?: PadLayoutKey
   /** A slide from the mic to a key types that key's word (Settings → Voice → Pad words). */
-  readonly onInsertWord?: (word: PadWord) => void
+  readonly onInsertWord?: (word: PadWord, handle: string) => void
 }
 
 const LONG_PRESS_MS = 350
@@ -70,6 +70,7 @@ export function FloatingDictationPad(props: Props) {
   const voiceLook = useVoiceLook()
   const glassKey = useGlassKey()
   const padRef = useRef<View>(null)
+  const micRef = useRef<View>(null)
   const { onGlassGeometry } = props
   const fluidPalette = FLUID_LOOK_PALETTES[voiceLook]
   const fluidActive = isRecording && fluidPalette !== undefined
@@ -222,9 +223,13 @@ export function FloatingDictationPad(props: Props) {
     return PanResponder.create({
       onStartShouldSetPanResponder: () => true,
       onPanResponderTerminationRequest: () => !dragging && !pick.isPicking(),
-      onPanResponderGrant: () => {
+      onPanResponderGrant: (event) => {
         dragging = false
         moved = false
+        pick.press(
+          { x: event.nativeEvent.pageX, y: event.nativeEvent.pageY },
+          micRef.current?.measure.bind(micRef.current)
+        )
         origin = centreRef.current
         last = origin
         longPressTimerRef.current = setTimeout(() => {
@@ -240,15 +245,15 @@ export function FloatingDictationPad(props: Props) {
           last = { x: origin.x + gesture.dx, y: origin.y + gesture.dy }
           setDrag(last)
         } else if (pick.isPicking()) {
-          pick.move(gesture.dx, gesture.dy)
+          pick.move({ x: gesture.moveX, y: gesture.moveY })
         } else if (Math.abs(gesture.dx) + Math.abs(gesture.dy) > 10) {
           moved = true
           if (!live.current.busy && live.current.props.onInsertWord) {
-            pick.start(gesture.dx, gesture.dy)
+            pick.start({ x: gesture.moveX, y: gesture.moveY }, live.current.props.activeHandle)
           }
         }
       },
-      onPanResponderRelease: () => {
+      onPanResponderRelease: (event) => {
         if (longPressTimerRef.current) {
           clearTimeout(longPressTimerRef.current)
         }
@@ -261,11 +266,12 @@ export function FloatingDictationPad(props: Props) {
           setDrag(null)
           savePadPosition(current.layout, position)
         } else if (pick.isPicking()) {
-          const slot = pick.finish()
-          const word = slot === null ? undefined : getPadWords()[slot]
-          // Never ahead of a dictation's text still on its way.
-          if (word?.text && !current.busy && !isLiveDictationDeliveryInFlight()) {
-            current.props.onInsertWord?.(word)
+          const picked = pick.finish({ x: event.nativeEvent.pageX, y: event.nativeEvent.pageY })
+          const word = picked ? getPadWords()[picked.slot] : undefined
+          // Never ahead of a dictation's text still on its way, and only into the terminal the slide began on.
+          const sameTerminal = picked?.handle && picked.handle === current.props.activeHandle
+          if (word?.text && sameTerminal && !current.busy && !isLiveDictationDeliveryInFlight()) {
+            current.props.onInsertWord?.(word, picked.handle!)
           }
         } else if (moved) {
           return
@@ -377,6 +383,7 @@ export function FloatingDictationPad(props: Props) {
           {wordPick !== undefined ? <PadWordLabels words={padWords} selected={wordPick} /> : null}
           <View style={styles.centre} pointerEvents="box-none">
             <View
+              ref={micRef}
               {...micResponder.panHandlers}
               style={[
                 styles.mic,

@@ -5030,9 +5030,8 @@ export default function SessionScreen() {
                 getTerminalRef(activeHandle)?.scrollToLastPrompt()
               }
             }}
-            onInsertWord={(word) => {
-              const handle = activeHandleRef.current
-              if (handle) {
+            onInsertWord={(word, handle) => {
+              if (handle === activeHandleRef.current) {
                 void flushPendingLiveInputBeforeExternalSend(handle)
                   .then((flushed) => flushed && sendLiveTerminalInput(handle, word.text, word.send))
                   .then((ok) => !ok && triggerError(), triggerError)

@@ -1,10 +1,10 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { StyleSheet, Switch, Text, TextInput, View } from 'react-native'
 import { colors, radii, spacing, typography } from '../theme/mobile-theme'
 import {
   PAD_WORD_MAX_LENGTH,
   PAD_WORD_SLOT_NAMES,
-  setPadWords,
+  updatePadWord,
   usePadWords,
   type PadWord
 } from '../session/floating-dictation/pad-words'
@@ -14,9 +14,15 @@ export function PadWordsSettings() {
   const words = usePadWords()
   // Typed text is kept here and stored when the field is left, so each keystroke is not a write.
   const [drafts, setDrafts] = useState(() => words.map((word) => word.text))
+  // Slots typed in since their last save; the others follow the stored words (a late startup load).
+  const edited = useRef(new Set<number>())
+  useEffect(() => {
+    setDrafts((current) =>
+      words.map((word, i) => (edited.current.has(i) ? current[i]! : word.text))
+    )
+  }, [words])
   const save = (slot: number, change: Partial<PadWord>) => {
-    const next = words.map((word, i) => (i === slot ? { ...word, ...change } : word))
-    void setPadWords(next).catch(() => {})
+    void updatePadWord(slot, change).catch(() => {})
   }
   return (
     <View style={styles.wrap}>
@@ -34,13 +40,13 @@ export function PadWordsSettings() {
               <TextInput
                 style={styles.input}
                 value={drafts[slot] ?? ''}
-                onChangeText={(text) =>
+                onChangeText={(text) => {
+                  edited.current.add(slot)
                   setDrafts((current) => current.map((draft, i) => (i === slot ? text : draft)))
-                }
+                }}
                 onEndEditing={() => {
-                  const text = (drafts[slot] ?? '').slice(0, PAD_WORD_MAX_LENGTH)
-                  if (text !== words[slot]?.text) {
-                    save(slot, { text })
+                  if (edited.current.delete(slot)) {
+                    save(slot, { text: (drafts[slot] ?? '').slice(0, PAD_WORD_MAX_LENGTH) })
                   }
                 }}
                 placeholder="(empty)"
