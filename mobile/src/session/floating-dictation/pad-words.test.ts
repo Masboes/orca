@@ -5,6 +5,7 @@ describe('padWordSlotAt', () => {
   it('picks nothing near the mic, so letting go there cancels', () => {
     expect(padWordSlotAt(0, 0)).toBeNull()
     expect(padWordSlotAt(15, -15)).toBeNull()
+    expect(padWordSlotAt(0, -30)).toBeNull()
   })
 
   it('maps the eight directions to the key slots in pad order', () => {

@@ -228,7 +228,8 @@ export function FloatingDictationPad(props: Props) {
         moved = false
         pick.press(
           { x: event.nativeEvent.pageX, y: event.nativeEvent.pageY },
-          micRef.current?.measure.bind(micRef.current)
+          micRef.current?.measure.bind(micRef.current),
+          live.current.props.activeHandle
         )
         origin = centreRef.current
         last = origin
@@ -249,7 +250,7 @@ export function FloatingDictationPad(props: Props) {
         } else if (Math.abs(gesture.dx) + Math.abs(gesture.dy) > 10) {
           moved = true
           if (!live.current.busy && live.current.props.onInsertWord) {
-            pick.start({ x: gesture.moveX, y: gesture.moveY }, live.current.props.activeHandle)
+            pick.start({ x: gesture.moveX, y: gesture.moveY })
           }
         }
       },

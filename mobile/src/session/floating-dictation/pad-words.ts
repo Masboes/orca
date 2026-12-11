@@ -55,20 +55,28 @@ const padWords = createStoredPreference<readonly PadWord[]>(
 )
 export const usePadWords = padWords.use
 export const getPadWords = padWords.get
-export const loadPadWords = padWords.load
+// An edit waits for the startup read, so it never builds on the defaults and overwrites stored words.
+let loaded: Promise<void> | null = null
+export function loadPadWords(): Promise<void> {
+  loaded ??= padWords.load()
+  return loaded
+}
 
 let writes: Promise<void> = Promise.resolve()
 /** Changes one slot on top of the latest stored words; edits run in turn, so one never undoes another. */
 export function updatePadWord(slot: number, change: Partial<PadWord>): Promise<void> {
-  const run = writes.then(() =>
-    padWords.set(padWords.get().map((word, i) => (i === slot ? { ...word, ...change } : word)))
-  )
+  const run = writes
+    .then(loadPadWords)
+    .then(() =>
+      padWords.set(padWords.get().map((word, i) => (i === slot ? { ...word, ...change } : word)))
+    )
   writes = run.catch(() => undefined)
   return run
 }
 
-// Inside this distance from the mic's centre the slide picks nothing, so letting go there cancels.
-const PICK_DEAD_ZONE = 28
+// Inside this distance from the mic's centre the slide picks nothing, so letting go anywhere on the mic
+// (radius 30) cancels.
+const PICK_DEAD_ZONE = 34
 // Unit direction (x, y) of each slot, in slot order.
 const SLOT_DIRECTIONS = [
   [-1, -1],

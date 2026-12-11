@@ -15,7 +15,7 @@ export function PadWordLabels({
   selected: number | null
 }) {
   return (
-    <View style={StyleSheet.absoluteFill} pointerEvents="none">
+    <View style={styles.layer} pointerEvents="none">
       {words.map((word, slot) => {
         const key = PAD_KEY_CIRCLES[slot]!
         const active = slot === selected
@@ -50,6 +50,8 @@ export function PadWordLabels({
 }
 
 const styles = StyleSheet.create({
+  // Elevated as a whole: Android orders siblings by elevation, and the keys beside this layer have 2.
+  layer: { ...StyleSheet.absoluteFillObject, elevation: 3 },
   label: {
     position: 'absolute',
     width: LABEL.width,

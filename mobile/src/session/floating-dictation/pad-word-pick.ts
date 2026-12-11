@@ -34,18 +34,17 @@ export function createPadWordPick(show: (slot: number | null | undefined) => voi
   }
   return {
     isPicking: () => picking,
-    /** On touch-down on the mic. */
-    press(at: Point, measure: Measure | undefined) {
+    /** On touch-down on the mic; a slide types only into the terminal shown at this moment. */
+    press(at: Point, measure: Measure | undefined, terminal: string | null) {
       centre = at
+      handle = terminal
       measure?.((_x, _y, width, height, pageX, pageY) => {
         centre = { x: pageX + width / 2, y: pageY + height / 2 }
       })
     },
-    /** The slide picks for this terminal only. */
-    start(at: Point, terminal: string | null) {
+    start(at: Point) {
       picking = true
       slot = null
-      handle = terminal
       point(at)
     },
     move(at: Point) {
