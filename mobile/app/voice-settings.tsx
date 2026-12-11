@@ -19,6 +19,7 @@ import type { RpcClient } from '../src/transport/rpc-client'
 import { BottomDrawer } from '../src/components/BottomDrawer'
 import { CloudDictationSection } from '../src/components/CloudDictationSection'
 import { DictationPadSettings } from '../src/components/DictationPadSettings'
+import { PadWordsSettings } from '../src/components/PadWordsSettings'
 import { VoiceModelList } from '../src/components/VoiceModelList'
 import { useDictationSetupPoller } from '../src/dictation/use-dictation-setup-poller'
 import {
@@ -204,6 +205,7 @@ export default function VoiceSettingsScreen(): React.JSX.Element {
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         <CloudDictationSection />
         <DictationPadSettings />
+        <PadWordsSettings />
 
         {!client ? (
           <View style={[styles.section, styles.sectionTopGap]}>

@@ -1,0 +1,72 @@
+import { StyleSheet, Text, View } from 'react-native'
+import { CornerDownLeft } from 'lucide-react-native'
+import { colors } from '../../theme/mobile-theme'
+import { PAD, PAD_KEY_CIRCLES } from './floating-dictation-pad-styles'
+import { PAD_WORD_SLOT_NAMES, type PadWord } from './pad-words'
+
+const LABEL = { width: 58, height: 46 }
+
+/** While the thumb slides from the mic: the eight keys show their words, the one it points at raised. */
+export function PadWordLabels({
+  words,
+  selected
+}: {
+  words: readonly PadWord[]
+  selected: number | null
+}) {
+  return (
+    <View style={StyleSheet.absoluteFill} pointerEvents="none">
+      {words.map((word, slot) => {
+        const key = PAD_KEY_CIRCLES[slot]!
+        const active = slot === selected
+        return (
+          <View
+            key={PAD_WORD_SLOT_NAMES[slot]}
+            style={[
+              styles.label,
+              {
+                left: PAD.size / 2 + key.dx - LABEL.width / 2,
+                top: PAD.size / 2 + key.dy - LABEL.height / 2
+              },
+              active && styles.active
+            ]}
+          >
+            <Text
+              style={[styles.text, !word.text && styles.empty]}
+              numberOfLines={2}
+              adjustsFontSizeToFit
+              minimumFontScale={0.7}
+            >
+              {word.text || '—'}
+            </Text>
+            {word.send && word.text ? (
+              <CornerDownLeft size={10} color={colors.textMuted} strokeWidth={2.4} />
+            ) : null}
+          </View>
+        )
+      })}
+    </View>
+  )
+}
+
+const styles = StyleSheet.create({
+  label: {
+    position: 'absolute',
+    width: LABEL.width,
+    height: LABEL.height,
+    borderRadius: 14,
+    paddingHorizontal: 4,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.bgPanel,
+    borderWidth: 1,
+    borderColor: colors.borderSubtle
+  },
+  active: {
+    backgroundColor: colors.bgRaised,
+    borderColor: colors.textSecondary,
+    transform: [{ scale: 1.12 }]
+  },
+  text: { fontSize: 12, lineHeight: 14, color: colors.textPrimary, textAlign: 'center' },
+  empty: { color: colors.textMuted }
+})

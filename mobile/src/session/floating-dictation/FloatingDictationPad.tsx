@@ -11,6 +11,7 @@ import { useVoiceLevelStream } from '../use-dictation-input-level'
 import { VoiceVisualizer } from './voice-visualizers'
 import { FluidOrb, fluidIconColor } from './fluid-orb'
 import { GlassFill, useGlassKey } from './pad-glass'
+import { usePadGlassGeometry } from './pad-glass-geometry'
 import { FLUID_LOOK_PALETTES, useVoiceLook } from './voice-look'
 import { usePadDeliveryFeedback } from './use-pad-delivery-feedback'
 import { usePadOpacity, usePadScrollOpacity } from './pad-opacity'
@@ -23,9 +24,12 @@ import {
   type PadLayoutKey,
   type PadPosition
 } from './floating-dictation-pad-position'
-import { PAD, PAD_KEY_CIRCLES, padStyles as styles } from './floating-dictation-pad-styles'
+import { PAD, padStyles as styles } from './floating-dictation-pad-styles'
 import type { PadGlassCircle } from '../../terminal/terminal-webview-contract'
 import { DictationCornerArrows, DictationRing, keyInput } from './floating-pad-rings'
+import { getPadWords, usePadWords, type PadWord } from './pad-words'
+import { createPadWordPick } from './pad-word-pick'
+import { PadWordLabels } from './pad-word-labels'
 
 type Props = {
   // True while the user scrolls the terminal: the pad fades to the "while scrolling" opacity.
@@ -47,6 +51,8 @@ type Props = {
   readonly onGlassGeometry?: (circles: PadGlassCircle[] | null) => void
   /** Overrides which saved position the pad uses. */
   readonly positionKey?: PadLayoutKey
+  /** A slide from the mic to a key types that key's word (Settings → Voice → Pad words). */
+  readonly onInsertWord?: (word: PadWord) => void
 }
 
 const LONG_PRESS_MS = 350
@@ -82,6 +88,9 @@ export function FloatingDictationPad(props: Props) {
     position: DEFAULT_PAD_POSITION
   })
   const [drag, setDrag] = useState<{ x: number; y: number } | null>(null)
+  // The word slot a slide from the mic points at: undefined while not sliding, null near the mic (cancel).
+  const [wordPick, setWordPick] = useState<number | null | undefined>(undefined)
+  const padWords = usePadWords()
   // One direct Enter at a time.
   const sendingEnterRef = useRef(false)
   const restOpacity = usePadOpacity()
@@ -195,47 +204,24 @@ export function FloatingDictationPad(props: Props) {
   centreRef.current = centre
 
   // The terminal draws frosted circles under the keys; it needs their place on screen. Hidden while dragging.
-  const glassVisible = Boolean(glassKey) && open && enabled && pane.width > 0 && !drag
-  useEffect(() => {
-    if (!onGlassGeometry) {
-      return
-    }
-    if (!glassVisible) {
-      onGlassGeometry(null)
-      return
-    }
-    let stale = false
-    const frame = requestAnimationFrame(() => {
-      padRef.current?.measureInWindow((x, y) => {
-        if (stale) {
-          return
-        }
-        const middle = PAD.size / 2
-        onGlassGeometry(
-          PAD_KEY_CIRCLES.map((key) => ({
-            x: x + middle + key.dx,
-            y: y + middle + key.dy,
-            r: key.r
-          }))
-        )
-      })
-    })
-    return () => {
-      stale = true
-      cancelAnimationFrame(frame)
-    }
-  }, [centre.x, centre.y, glassVisible, onGlassGeometry])
-  useEffect(() => () => onGlassGeometry?.(null), [onGlassGeometry])
+  usePadGlassGeometry(
+    padRef,
+    centre,
+    Boolean(glassKey) && open && enabled && pane.width > 0 && !drag,
+    onGlassGeometry
+  )
 
-  // The middle button: a tap toggles the mic; a long press while idle picks the pad up to move it.
+  // The middle button: a tap toggles the mic; a long press while idle picks the pad up to move it; a slide while
+  // idle picks a word.
   const micResponder = useMemo(() => {
     let dragging = false
     let moved = false
+    const pick = createPadWordPick(setWordPick)
     let origin = { x: 0, y: 0 }
     let last = origin
     return PanResponder.create({
       onStartShouldSetPanResponder: () => true,
-      onPanResponderTerminationRequest: () => !dragging,
+      onPanResponderTerminationRequest: () => !dragging && !pick.isPicking(),
       onPanResponderGrant: () => {
         dragging = false
         moved = false
@@ -253,8 +239,13 @@ export function FloatingDictationPad(props: Props) {
         if (dragging) {
           last = { x: origin.x + gesture.dx, y: origin.y + gesture.dy }
           setDrag(last)
+        } else if (pick.isPicking()) {
+          pick.move(gesture.dx, gesture.dy)
         } else if (Math.abs(gesture.dx) + Math.abs(gesture.dy) > 10) {
           moved = true
+          if (!live.current.busy && live.current.props.onInsertWord) {
+            pick.start(gesture.dx, gesture.dy)
+          }
         }
       },
       onPanResponderRelease: () => {
@@ -269,6 +260,13 @@ export function FloatingDictationPad(props: Props) {
           setFraction({ layout: current.layout, position })
           setDrag(null)
           savePadPosition(current.layout, position)
+        } else if (pick.isPicking()) {
+          const slot = pick.finish()
+          const word = slot === null ? undefined : getPadWords()[slot]
+          // Never ahead of a dictation's text still on its way.
+          if (word?.text && !current.busy && !isLiveDictationDeliveryInFlight()) {
+            current.props.onInsertWord?.(word)
+          }
         } else if (moved) {
           return
         } else if (!current.props.dictation.isProcessing) {
@@ -282,6 +280,7 @@ export function FloatingDictationPad(props: Props) {
           clearTimeout(longPressTimerRef.current)
         }
         setDrag(null)
+        pick.finish()
       }
     })
   }, [])
@@ -375,6 +374,7 @@ export function FloatingDictationPad(props: Props) {
             actions={keyActions}
             onJumpToLastPrompt={props.onJumpToLastPrompt}
           />
+          {wordPick !== undefined ? <PadWordLabels words={padWords} selected={wordPick} /> : null}
           <View style={styles.centre} pointerEvents="box-none">
             <View
               {...micResponder.panHandlers}

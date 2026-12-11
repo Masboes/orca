@@ -1,0 +1,39 @@
+import { describe, expect, it } from 'vitest'
+import { DEFAULT_PAD_WORDS, padWordSlotAt, parsePadWords } from './pad-words'
+
+describe('padWordSlotAt', () => {
+  it('picks nothing near the mic, so letting go there cancels', () => {
+    expect(padWordSlotAt(0, 0)).toBeNull()
+    expect(padWordSlotAt(15, -15)).toBeNull()
+  })
+
+  it('maps the eight directions to the key slots in pad order', () => {
+    const r = 60
+    expect(padWordSlotAt(-r, -r)).toBe(0)
+    expect(padWordSlotAt(0, -r)).toBe(1)
+    expect(padWordSlotAt(r, -r)).toBe(2)
+    expect(padWordSlotAt(-r, 0)).toBe(3)
+    expect(padWordSlotAt(r, 0)).toBe(4)
+    expect(padWordSlotAt(-r, r)).toBe(5)
+    expect(padWordSlotAt(0, r)).toBe(6)
+    expect(padWordSlotAt(r, r)).toBe(7)
+  })
+
+  it('snaps a slightly crooked slide to the nearest key', () => {
+    expect(padWordSlotAt(60, -15)).toBe(4)
+    expect(padWordSlotAt(10, -60)).toBe(1)
+  })
+})
+
+describe('parsePadWords', () => {
+  it('reads back what it stores', () => {
+    expect(parsePadWords(JSON.stringify(DEFAULT_PAD_WORDS))).toEqual(DEFAULT_PAD_WORDS)
+  })
+
+  it('rejects a wrong slot count, bad entries and broken JSON', () => {
+    expect(parsePadWords(JSON.stringify(DEFAULT_PAD_WORDS.slice(1)))).toBeUndefined()
+    const bad = [...DEFAULT_PAD_WORDS.slice(1), { text: 1, send: true }]
+    expect(parsePadWords(JSON.stringify(bad))).toBeUndefined()
+    expect(parsePadWords('{')).toBeUndefined()
+  })
+})

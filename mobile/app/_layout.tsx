@@ -44,6 +44,7 @@ import {
   loadPadRightKey,
   loadPadScrollOpacity
 } from '../src/session/floating-dictation/pad-opacity'
+import { loadPadWords } from '../src/session/floating-dictation/pad-words'
 import { loadTalkTimerShown, loadVoiceLook } from '../src/session/floating-dictation/voice-look'
 import { loadDictationCues } from '../src/dictation/dictation-cues'
 import { loadDictationMarker } from '../src/dictation/dictation-marker'
@@ -224,6 +225,7 @@ export default function RootLayout() {
     void loadPadOpacity()
     void loadPadGlass()
     void loadPadRightKey()
+    void loadPadWords()
     void loadPadScrollOpacity()
     void loadOpenLastServer()
     void loadSidebarWidthLocked()
