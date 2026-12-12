@@ -17,15 +17,17 @@ export const PAD_WORD_SLOT_NAMES = [
   'Bottom right'
 ] as const
 
+// From his own short replies to Claude, grouped by meaning (Dec 2026, both accounts): the most common intents.
+// Openers he finishes himself (Slack + a name) and risky actions (merge and deploy) do not press Enter.
 export const DEFAULT_PAD_WORDS: readonly PadWord[] = [
-  { title: '', text: '1', send: false },
-  { title: '', text: 'yes', send: true },
-  { title: '', text: '2', send: false },
-  { title: '', text: 'go on', send: true },
-  { title: '', text: 'thanks', send: true },
-  { title: '', text: '3', send: false },
-  { title: '', text: 'no', send: true },
-  { title: 'Push', text: 'commit and push', send: true }
+  { title: 'Status', text: 'status', send: true },
+  { title: 'Yes', text: 'yes', send: true },
+  { title: 'Yes all', text: 'yes to all', send: true },
+  { title: 'Slack', text: 'check slack ', send: false },
+  { title: 'Next', text: "what's next? anything we can pick up?", send: true },
+  { title: 'Done', text: 'done', send: true },
+  { title: 'Simpler', text: 'shorter and simpler, adhd friendly', send: true },
+  { title: 'Ship', text: 'merge and deploy', send: false }
 ]
 
 export const PAD_WORD_MAX_LENGTH = 200
