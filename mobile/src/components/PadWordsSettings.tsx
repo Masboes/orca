@@ -3,34 +3,50 @@ import { StyleSheet, Switch, Text, TextInput, View } from 'react-native'
 import { colors, radii, spacing, typography } from '../theme/mobile-theme'
 import {
   PAD_WORD_MAX_LENGTH,
+  PAD_WORD_TITLE_MAX_LENGTH,
   cleanPadWordText,
+  cleanPadWordTitle,
   PAD_WORD_SLOT_NAMES,
   updatePadWord,
   usePadWords,
   type PadWord
 } from '../session/floating-dictation/pad-words'
 
-/** Settings → Voice: the eight words a slide from the pad's mic types, each with its own "send" switch. */
+type Field = 'title' | 'text'
+
+/** Settings → Voice: the eight words a slide from the pad's mic types: a short title for the key, the text,
+ *  and a "send" switch. */
 export function PadWordsSettings() {
   const words = usePadWords()
   // Typed text shows from here at once; each change is also stored, so leaving the screen loses nothing.
-  const [drafts, setDrafts] = useState(() => words.map((word) => word.text))
-  // Slots typed in on this screen; the others follow the stored words (a late startup load).
-  const edited = useRef(new Set<number>())
+  const [drafts, setDrafts] = useState(() => words.map(({ title, text }) => ({ title, text })))
+  // Fields typed in on this screen; the others follow the stored words (a late startup load).
+  const edited = useRef(new Set<string>())
   useEffect(() => {
     setDrafts((current) =>
-      words.map((word, i) => (edited.current.has(i) ? current[i]! : word.text))
+      words.map((word, i) => ({
+        title: edited.current.has(`${i}:title`) ? current[i]!.title : word.title,
+        text: edited.current.has(`${i}:text`) ? current[i]!.text : word.text
+      }))
     )
   }, [words])
   const save = (slot: number, change: Partial<PadWord>) => {
     void updatePadWord(slot, change).catch(() => {})
   }
+  const type = (slot: number, field: Field, typed: string) => {
+    const value = field === 'title' ? cleanPadWordTitle(typed) : cleanPadWordText(typed)
+    edited.current.add(`${slot}:${field}`)
+    setDrafts((current) =>
+      current.map((draft, i) => (i === slot ? { ...draft, [field]: value } : draft))
+    )
+    save(slot, { [field]: value })
+  }
   return (
     <View style={styles.wrap}>
       <Text style={styles.groupHeading}>PAD WORDS</Text>
       <Text style={styles.intro}>
-        Slide from the mic toward a key and let go to type its word. Let go on the mic to cancel.
-        Send presses Enter after the word.
+        Slide from the mic toward a key and let go to type its text. Let go on the mic to cancel.
+        The key shows the title (or the start of the text). Send presses Enter after the text.
       </Text>
       <View style={styles.section}>
         {PAD_WORD_SLOT_NAMES.map((name, slot) => (
@@ -39,20 +55,14 @@ export function PadWordsSettings() {
             <View style={styles.row}>
               <Text style={styles.slot}>{name}</Text>
               <TextInput
-                style={styles.input}
-                value={drafts[slot] ?? ''}
-                onChangeText={(typed) => {
-                  const text = cleanPadWordText(typed)
-                  edited.current.add(slot)
-                  setDrafts((current) => current.map((draft, i) => (i === slot ? text : draft)))
-                  save(slot, { text })
-                }}
-                placeholder="(empty)"
+                style={[styles.input, styles.title]}
+                value={drafts[slot]?.title ?? ''}
+                onChangeText={(typed) => type(slot, 'title', typed)}
+                placeholder="Title"
                 placeholderTextColor={colors.textMuted}
-                autoCapitalize="none"
                 autoCorrect={false}
-                maxLength={PAD_WORD_MAX_LENGTH}
-                accessibilityLabel={`${name} word`}
+                maxLength={PAD_WORD_TITLE_MAX_LENGTH}
+                accessibilityLabel={`${name} title`}
               />
               <Text style={styles.sendLabel}>Send</Text>
               <Switch
@@ -60,9 +70,20 @@ export function PadWordsSettings() {
                 onValueChange={(send) => save(slot, { send })}
                 trackColor={{ false: colors.bgRaised, true: colors.textSecondary }}
                 thumbColor={colors.textPrimary}
-                accessibilityLabel={`${name}: press Enter after the word`}
+                accessibilityLabel={`${name}: press Enter after the text`}
               />
             </View>
+            <TextInput
+              style={[styles.input, styles.text]}
+              value={drafts[slot]?.text ?? ''}
+              onChangeText={(typed) => type(slot, 'text', typed)}
+              placeholder="Text to type (empty: key unused)"
+              placeholderTextColor={colors.textMuted}
+              autoCapitalize="none"
+              autoCorrect={false}
+              maxLength={PAD_WORD_MAX_LENGTH}
+              accessibilityLabel={`${name} text`}
+            />
           </View>
         ))}
       </View>
@@ -96,11 +117,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md + 2
   },
   slot: { width: 92, fontSize: typography.metaSize, color: colors.textSecondary },
-  input: {
-    flex: 1,
-    fontSize: typography.bodySize,
-    color: colors.textPrimary,
-    paddingVertical: spacing.sm
+  input: { fontSize: typography.bodySize, color: colors.textPrimary, paddingVertical: spacing.sm },
+  title: { flex: 1, fontWeight: '500' },
+  text: {
+    marginHorizontal: spacing.md + 2,
+    marginBottom: spacing.sm,
+    paddingHorizontal: spacing.sm,
+    borderRadius: radii.button,
+    backgroundColor: colors.bgRaised
   },
   sendLabel: { fontSize: typography.metaSize, color: colors.textSecondary },
   divider: { height: 1, backgroundColor: colors.borderSubtle, marginLeft: spacing.md + 2 }

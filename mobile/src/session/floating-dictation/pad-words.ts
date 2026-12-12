@@ -1,7 +1,8 @@
 import { createStoredPreference } from '../../storage/stored-preference'
 
-/** A word the pad types when the thumb slides from the mic to its key; `send` presses Enter after it. */
-export type PadWord = { readonly text: string; readonly send: boolean }
+/** What the pad types when the thumb slides from the mic to its key. `title` is the short label on the key
+ *  (empty: the start of `text`); `send` presses Enter after the text. */
+export type PadWord = { readonly title: string; readonly text: string; readonly send: boolean }
 
 export const PAD_WORD_SLOT_COUNT = 8
 // Slot order matches PAD_KEY_CIRCLES: top row left to right, then left, right, then the bottom row.
@@ -17,17 +18,35 @@ export const PAD_WORD_SLOT_NAMES = [
 ] as const
 
 export const DEFAULT_PAD_WORDS: readonly PadWord[] = [
-  { text: '1', send: false },
-  { text: 'yes', send: true },
-  { text: '2', send: false },
-  { text: 'go on', send: true },
-  { text: 'thanks', send: true },
-  { text: '3', send: false },
-  { text: 'no', send: true },
-  { text: 'commit and push', send: true }
+  { title: '', text: '1', send: false },
+  { title: '', text: 'yes', send: true },
+  { title: '', text: '2', send: false },
+  { title: '', text: 'go on', send: true },
+  { title: '', text: 'thanks', send: true },
+  { title: '', text: '3', send: false },
+  { title: '', text: 'no', send: true },
+  { title: 'Push', text: 'commit and push', send: true }
 ]
 
 export const PAD_WORD_MAX_LENGTH = 200
+export const PAD_WORD_TITLE_MAX_LENGTH = 12
+const TITLE_FROM_TEXT_LENGTH = 10
+
+/** The label on the key: the title, else the start of the text. */
+export function padWordTitle(word: PadWord): string {
+  const title = word.title.trim()
+  if (title) {
+    return title
+  }
+  const text = word.text.trim()
+  return text.length > TITLE_FROM_TEXT_LENGTH
+    ? `${text.slice(0, TITLE_FROM_TEXT_LENGTH - 1)}…`
+    : text
+}
+
+export function cleanPadWordTitle(title: string): string {
+  return title.replace(/[\r\n]+/g, ' ').slice(0, PAD_WORD_TITLE_MAX_LENGTH)
+}
 
 // One line only: a pasted line break would press Enter even with Send off.
 export function cleanPadWordText(text: string): string {
@@ -42,8 +61,10 @@ export function parsePadWords(raw: string): PadWord[] | undefined {
     }
     const words = value.map((item: unknown) => {
       const word = item as Partial<PadWord> | null
+      // Words stored before titles existed have none: their key shows the start of the text.
+      const title = typeof word?.title === 'string' ? cleanPadWordTitle(word.title) : ''
       return typeof word?.text === 'string' && typeof word.send === 'boolean'
-        ? { text: cleanPadWordText(word.text), send: word.send }
+        ? { title, text: cleanPadWordText(word.text), send: word.send }
         : null
     })
     return words.every((word) => word !== null) ? (words as PadWord[]) : undefined

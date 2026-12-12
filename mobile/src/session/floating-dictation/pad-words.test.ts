@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { DEFAULT_PAD_WORDS, cleanPadWordText, padWordSlotAt, parsePadWords } from './pad-words'
+import {
+  DEFAULT_PAD_WORDS,
+  cleanPadWordText,
+  padWordSlotAt,
+  padWordTitle,
+  parsePadWords
+} from './pad-words'
 
 describe('padWordSlotAt', () => {
   it('picks nothing near the mic, so letting go there cancels', () => {
@@ -43,5 +49,18 @@ describe('cleanPadWordText', () => {
   it('keeps a word on one line, so only Send can press Enter', () => {
     expect(cleanPadWordText('git push\n')).toBe('git push ')
     expect(cleanPadWordText('a\r\nb')).toBe('a b')
+  })
+})
+
+describe('padWordTitle', () => {
+  it('uses the title, else the start of the text', () => {
+    expect(padWordTitle({ title: 'ADHD', text: 'short answers please', send: true })).toBe('ADHD')
+    expect(padWordTitle({ title: ' ', text: 'yes', send: true })).toBe('yes')
+    expect(padWordTitle({ title: '', text: 'commit and push', send: true })).toBe('commit an…')
+  })
+
+  it('reads words stored before titles existed', () => {
+    const old = DEFAULT_PAD_WORDS.map(({ text, send }) => ({ text, send }))
+    expect(parsePadWords(JSON.stringify(old))?.[1]).toEqual({ title: '', text: 'yes', send: true })
   })
 })
