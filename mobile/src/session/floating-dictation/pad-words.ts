@@ -29,6 +29,11 @@ export const DEFAULT_PAD_WORDS: readonly PadWord[] = [
 
 export const PAD_WORD_MAX_LENGTH = 200
 
+// One line only: a pasted line break would press Enter even with Send off.
+export function cleanPadWordText(text: string): string {
+  return text.replace(/[\r\n]+/g, ' ').slice(0, PAD_WORD_MAX_LENGTH)
+}
+
 export function parsePadWords(raw: string): PadWord[] | undefined {
   try {
     const value: unknown = JSON.parse(raw)
@@ -38,7 +43,7 @@ export function parsePadWords(raw: string): PadWord[] | undefined {
     const words = value.map((item: unknown) => {
       const word = item as Partial<PadWord> | null
       return typeof word?.text === 'string' && typeof word.send === 'boolean'
-        ? { text: word.text.slice(0, PAD_WORD_MAX_LENGTH), send: word.send }
+        ? { text: cleanPadWordText(word.text), send: word.send }
         : null
     })
     return words.every((word) => word !== null) ? (words as PadWord[]) : undefined

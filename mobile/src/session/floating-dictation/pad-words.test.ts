@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { DEFAULT_PAD_WORDS, padWordSlotAt, parsePadWords } from './pad-words'
+import { DEFAULT_PAD_WORDS, cleanPadWordText, padWordSlotAt, parsePadWords } from './pad-words'
 
 describe('padWordSlotAt', () => {
   it('picks nothing near the mic, so letting go there cancels', () => {
@@ -36,5 +36,12 @@ describe('parsePadWords', () => {
     const bad = [...DEFAULT_PAD_WORDS.slice(1), { text: 1, send: true }]
     expect(parsePadWords(JSON.stringify(bad))).toBeUndefined()
     expect(parsePadWords('{')).toBeUndefined()
+  })
+})
+
+describe('cleanPadWordText', () => {
+  it('keeps a word on one line, so only Send can press Enter', () => {
+    expect(cleanPadWordText('git push\n')).toBe('git push ')
+    expect(cleanPadWordText('a\r\nb')).toBe('a b')
   })
 })

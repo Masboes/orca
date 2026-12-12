@@ -245,6 +245,9 @@ export function FloatingDictationPad(props: Props) {
         if (dragging) {
           last = { x: origin.x + gesture.dx, y: origin.y + gesture.dy }
           setDrag(last)
+        } else if (pick.isPicking() && gesture.numberActiveTouches > 1) {
+          // A second finger makes the lift point ambiguous: cancel rather than guess.
+          pick.finish()
         } else if (pick.isPicking()) {
           pick.move({ x: gesture.moveX, y: gesture.moveY })
         } else if (Math.abs(gesture.dx) + Math.abs(gesture.dy) > 10) {

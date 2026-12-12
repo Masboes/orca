@@ -3,6 +3,7 @@ import { StyleSheet, Switch, Text, TextInput, View } from 'react-native'
 import { colors, radii, spacing, typography } from '../theme/mobile-theme'
 import {
   PAD_WORD_MAX_LENGTH,
+  cleanPadWordText,
   PAD_WORD_SLOT_NAMES,
   updatePadWord,
   usePadWords,
@@ -12,9 +13,9 @@ import {
 /** Settings → Voice: the eight words a slide from the pad's mic types, each with its own "send" switch. */
 export function PadWordsSettings() {
   const words = usePadWords()
-  // Typed text is kept here and stored when the field is left, so each keystroke is not a write.
+  // Typed text shows from here at once; each change is also stored, so leaving the screen loses nothing.
   const [drafts, setDrafts] = useState(() => words.map((word) => word.text))
-  // Slots typed in since their last save; the others follow the stored words (a late startup load).
+  // Slots typed in on this screen; the others follow the stored words (a late startup load).
   const edited = useRef(new Set<number>())
   useEffect(() => {
     setDrafts((current) =>
@@ -40,14 +41,11 @@ export function PadWordsSettings() {
               <TextInput
                 style={styles.input}
                 value={drafts[slot] ?? ''}
-                onChangeText={(text) => {
+                onChangeText={(typed) => {
+                  const text = cleanPadWordText(typed)
                   edited.current.add(slot)
                   setDrafts((current) => current.map((draft, i) => (i === slot ? text : draft)))
-                }}
-                onEndEditing={() => {
-                  if (edited.current.delete(slot)) {
-                    save(slot, { text: (drafts[slot] ?? '').slice(0, PAD_WORD_MAX_LENGTH) })
-                  }
+                  save(slot, { text })
                 }}
                 placeholder="(empty)"
                 placeholderTextColor={colors.textMuted}

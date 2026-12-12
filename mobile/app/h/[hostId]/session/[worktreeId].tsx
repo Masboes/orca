@@ -964,6 +964,7 @@ export default function SessionScreen() {
   const padScrollOpacity = usePadScrollOpacity()
   const ignoreScrollActivity = useCallback(() => {}, [])
   const dictationPadBackRef = useRef<() => boolean>(() => false)
+  const padWordQueueRef = useRef<Promise<unknown>>(Promise.resolve())
   const terminalUnsubsRef = useRef<Map<string, () => void>>(new Map())
   const subscribingHandlesRef = useRef<Set<string>>(new Set())
   // Why: a lease-only subscribe never renders, so the reconciler needs to tell it apart
@@ -5031,11 +5032,15 @@ export default function SessionScreen() {
               }
             }}
             onInsertWord={(word, handle) => {
-              if (handle === activeHandleRef.current) {
-                void flushPendingLiveInputBeforeExternalSend(handle)
-                  .then((flushed) => flushed && sendLiveTerminalInput(handle, word.text, word.send))
-                  .then((ok) => !ok && triggerError(), triggerError)
-              }
+              // One word (and its Enter) at a time, so two quick slides never merge into one line.
+              padWordQueueRef.current = padWordQueueRef.current
+                .then(
+                  () =>
+                    handle === activeHandleRef.current &&
+                    flushPendingLiveInputBeforeExternalSend(handle)
+                )
+                .then((flushed) => flushed && sendLiveTerminalInput(handle, word.text, word.send))
+                .then((ok) => !ok && triggerError(), triggerError)
             }}
           />
         </PadGlassContext.Provider>
